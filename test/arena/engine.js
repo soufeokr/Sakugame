@@ -72,7 +72,7 @@
     { sujet: 'Itachi', texte: "Amaterasu : une utilisation, cible une case du plateau. 25 dégâts à la carte présente sur cette case à la fin de chaque tour, alliée ou adverse ; les flammes ne disparaissent jamais et se cumulent si la case est visée plusieurs fois par des Itachi différents." },
     { sujet: 'Sasuke', texte: "Dernier des Uchiha (passif) : +10 % de stats (ATK et PV maximum) par carte alliée morte depuis le début de la partie ; les PV courants ne suivent pas automatiquement la hausse." },
     { sujet: 'Hohenheim', texte: "Vengeance (passif) : même mécanique que Sasuke, à +5 % par carte alliée morte." },
-    { sujet: 'Makima', texte: "« Contrôle » place une carte ennemie au bas de la pioche pour la partie, une fois. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
+    { sujet: 'Makima et Lelouch', texte: "Lelouch a le même pouvoir que Makima, sous le nom de son Geass. « Contrôle » place une carte ennemie au bas de la pioche pour la partie, une fois. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
     { sujet: 'Gogeta', texte: "« Verrouillage » reste actif : la cible et ses voisines ne peuvent pas attaquer au tour suivant ; la version Mythique ne peut pas attaquer au tour suivant. « SSJ Blue » est un PASSIF : à la révélation de Gogeta, +100 % des stats de base pendant trois tours." }
   ];
 
@@ -103,6 +103,7 @@
     'gokuu son': 'goku', 'son goku': 'goku', 'goku': 'goku',
     'yoru': 'yoru', 'megumi fushiguro': 'megumi fushiguro',
     'angel devil': 'angel devil', 'reze': 'reze', 'makima': 'makima', 'gogeta': 'gogeta',
+    'lelouch lamperouge': 'lelouch', 'lelouch vi britannia': 'lelouch', 'lelouch': 'lelouch',
     'itachi uchiha': 'itachi', 'sasuke uchiha': 'sasuke',
     'van hohenheim': 'hohenheim', 'hoenheim': 'hohenheim', 'hohenheim': 'hohenheim',
     'pochita': 'pochita', 'denji': 'denji',
@@ -318,6 +319,8 @@
       d: function (t) { return 'Remplace son attaque du tour : une seule attaque à ' + fv(this.m, t) + ' de son ATK, puis elle perd ' + fv(this.self, t) + ' de ses PV max.'; } },
     lumiere: { nom: 'Frappe vitale', fam: 'soigneur', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.75, 0.85, 0.95], h: [0.08, 0.1, 0.12, 0.14], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée, puis toutes vos cartes visibles récupèrent ' + fv(this.h, t) + ' de leurs PV max.'; } },
+    zoltraak: { nom: 'Salve magique', fam: 'tireur', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.6, 0.8, 0.9, 1], s: [0.25, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle ennemie visible et ' + fv(this.s, t) + ' sur toutes les autres ennemies visibles ; rien ne l’arrête (ni esquive, ni réduction, ni renfort).'; } },
     seisme: { nom: 'Onde de choc', fam: 'seisme', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.45, 0.55, 0.6, 0.65], p: [0.2, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée et autant sur ses voisines visibles ; chacune a ' + fv(this.p, t) + ' de chances d’être paralysée.'; } }
   };
@@ -486,6 +489,13 @@
     'makima': function () {
       return [{
         key: 'controle', nom: 'Contrôle', cible: 'ennemi',
+        desc: 'Vole une carte ennemie et la place au bas de sa pioche pour la partie. Une fois.', uses: 1
+      }];
+    },
+    // Lelouch : le même pouvoir que Makima, sous le nom de son Geass.
+    'lelouch': function () {
+      return [{
+        key: 'controle', nom: 'Geass : « Obéis-moi ! »', cible: 'ennemi',
         desc: 'Vole une carte ennemie et la place au bas de sa pioche pour la partie. Une fois.', uses: 1
       }];
     },
@@ -1442,7 +1452,7 @@
         tc.owner = c.owner;
         resetCard(st, tc);
         st.players[c.owner].deck.unshift(targetUid); // bas de la pioche = index 0
-        log(st, 'abil', 'Makima — Contrôle : ' + def(st, tc).name + ' rejoint le bas de votre pioche (propriété rendue en fin de partie).');
+        log(st, 'abil', name + ' — ' + ab.nom + ' : ' + def(st, tc).name + ' rejoint le bas de votre pioche (propriété rendue en fin de partie).');
         refreshBonuses(st, false);
         checkEnd(st);
         break;
@@ -1941,6 +1951,19 @@
           if (x && x.faceUp) lut += heal(st, u, Math.round(stats(st, x).maxPv * luh));
         });
         if (lut > 0) log(st, 'soin', '+' + lut + ' PV au total pour vos cartes visibles.');
+        break;
+      }
+      case 'zoltraak': {
+        var zom = Math.round(atk * P('m')), zos = Math.round(atk * P('s'));
+        var zoOthers = visibleFoes(st, me).filter(function (u) { return u !== targetUid; });
+        log(st, 'abil', head + ' : ' + zom + ' dégâts sur ' + tname + (zoOthers.length ? ' et ' + zos + ' sur ' + zoOthers.length + ' autre(s) ennemie(s)' : '') + ', rien ne l’arrête.');
+        fx(st, { t: 'shot', from: where(st, uid), to: where(st, targetUid), fam: ab.fam });
+        damage(st, targetUid, zom, uid, { kind: 'ability', pierce: true, primary: true });
+        zoOthers.forEach(function (u) {
+          if (!st.cards[u] || !where(st, u) || !st.cards[uid]) return;
+          fx(st, { t: 'bullet', from: where(st, uid), to: where(st, u) });
+          damage(st, u, zos, uid, { kind: 'ability', pierce: true });
+        });
         break;
       }
       case 'seisme': {

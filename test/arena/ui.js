@@ -197,21 +197,16 @@
         attrs: attrs
       }) + clone + deco + '</div>';
     }
-    var counters;
-    if (isOpp) {
-      counters = '<div class="counters"><span class="counter">terrain <b>' + p.terrain.filter(Boolean).length + '</b></span>' +
-        '<span class="counter">cartes restantes <b>' + A.totalCards(st, pi) + '</b></span>' +
-        (see.oppNext && p.deck.length ? '<span class="counter spy" title="Stratège Légendaire">prochaine pioche <b>' + esc(A.def(st, st.cards[p.deck[p.deck.length - 1]]).name) + '</b></span>' : '') + '</div>';
-    } else {
-      counters = '<div class="counters"><span class="counter">pioche <b>' + p.deck.length + '</b></span>' +
-        '<span class="counter">main <b>' + p.hand.length + '</b></span><span class="counter">visibles <b>' + visible + '</b></span>' +
-        (see.myNext && p.deck.length ? '<span class="counter spy" title="Stratège">prochaine pioche <b>' + esc(A.def(st, st.cards[p.deck[p.deck.length - 1]]).name) + '</b></span>' : '') + '</div>';
-    }
+    var spy = function (who, title) {
+      return '<span class="cnt spy" title="' + title + '">prochaine pioche <b>' + esc(A.def(st, st.cards[who.deck[who.deck.length - 1]]).name) + '</b></span>';
+    };
+    var counters = '<div class="counters"><span class="cnt" title="Cartes restantes : terrain, main et pioche"><b>' + A.totalCards(st, pi) + '</b> restantes</span>' +
+      '<span class="cnt"><b>' + p.hand.length + '</b> en main</span><span class="cnt"><b>' + p.deck.length + '</b> en pioche</span>' +
+      (isOpp ? (see.oppNext && p.deck.length ? spy(p, 'Stratège Légendaire') : '') : (see.myNext && p.deck.length ? spy(p, 'Stratège') : '')) + '</div>';
     var peekHand = isOpp && see.oppHand ? '<div class="peekhand">👁 main adverse : ' + (p.hand.length ? p.hand.map(function (u) { return '<span>' + esc(A.def(st, st.cards[u]).name) + '</span>'; }).join('') : '<span>vide</span>') + '</div>' : '';
-    var cols = '<div class="cols">' + [1, 2, 3, 4, 5].map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div>';
-    return '<section class="zone ' + (isOpp ? 'opp' : 'me') + '"><div class="zonehead"><div class="zname">' + (isOpp ? esc(p.nom === 'Adversaire' ? 'Adversaire' : p.nom) : 'Votre terrain') +
-      '<span class="tag">' + (isOpp ? (see.hidden ? 'cartes cachées vues (Stratège)' : 'face cachée') : (st.phase === 'setup' ? 'mise en place' : st.turnOwner === ME ? 'à vous' : 'en attente')) + '</span></div>' + counters + '</div>' +
-      peekHand + '<div class="board">' + cells + '</div>' + cols + '</section>';
+    return '<section class="zone ' + (isOpp ? 'opp' : 'me') + '"><div class="zonehead"><div class="zname">' + (isOpp ? esc(p.nom) : 'Toi') +
+      (isOpp && see.hidden ? '<span class="tag">cartes cachées vues (Stratège)</span>' : '') + '</div>' + counters + '</div>' +
+      peekHand + '<div class="board">' + cells + '</div></section>';
   }
 
   function handStrip() {
@@ -223,40 +218,76 @@
         nom: A.displayName(st, c), thumb: c.fusion && window.__FUSION_IMG__ ? window.__FUSION_IMG__ : null, attrs: 'data-act="hand" data-i="' + i + '"' });
     });
     for (var k = p.hand.length; k < 3; k++) html += '<div class="slot-empty">main</div>';
-    return '<div class="handwrap"><div class="zonehead"><div class="zname">Votre main <span class="tag">poser ou remplacer = 1 coup</span></div></div><div class="hand">' + html + '</div></div>';
+    return '<div class="handwrap"><div class="zonehead"><div class="zname">Ta main <span class="tag">poser = 1 coup</span></div></div><div class="hand">' + html + '</div></div>';
   }
 
-  function actionBar() {
-    var st = UI.st;
-    if (st.over) return '<div class="actionbar"><span class="hint">Partie terminée.</span>' + (isOnline() ? '<button class="act" data-act="go" data-s="friendly">Salon</button>' : '<button class="act" data-act="again">Rejouer</button>') + '<button class="act" data-act="go" data-s="menu">Menu Arena</button></div>';
-    if (st.phase === 'setup') {
-      if (setupDone()) return '<div class="actionbar"><span class="hint">Cartes choisies. En attente de ' + esc(st.players[OP].nom) + '…</span></div>';
-      var n = UI.setupSel.length;
-      return '<div class="actionbar setupbar"><span class="hint"><b style="color:#fff">Mise en place</b> : touche 2 cartes de ton terrain à retourner (' + n + '/2)</span>' +
-        '<button class="act go" data-act="setupok"' + (n === 2 ? '' : ' disabled') + '>Retourner ces cartes</button></div>';
-    }
-    var fiche = UI.inspect && st.cards[UI.inspect] ? '<button class="act" data-act="sheet" data-uid="' + UI.inspect + '">Fiche</button>' : '';
-    if (st.turnOwner !== ME) return '<div class="actionbar"><span class="hint">' + esc(st.players[OP].nom) + (st.refill ? ' remplit ses cases vides…' : ' joue…') + '</span>' + fiche + '</div>';
-    if (st.refill) {
-      var R = st.refill, pp = st.players[ME];
-      return '<div class="actionbar setupbar"><span class="hint"><b style="color:#fff">Case vide — colonne ' + (R.slots[0] + 1) + '</b>' + (R.slots.length > 1 ? ' (encore ' + (R.slots.length - 1) + ' après)' : '') +
-        ' : touche une carte de ta main pour l’y poser face cachée, ou prends la carte du dessus de ta pioche. Gratuit.</span>' +
-        '<button class="act go" data-act="refilldeck"' + (pp.deck.length ? '' : ' disabled') + '>Prendre dans la pioche (' + pp.deck.length + ')</button></div>';
-    }
-    var btn = [], sel = UI.sel && UI.sel.uid ? st.cards[UI.sel.uid] : null;
-    if (UI.mode === 'attack') btn.push('<span class="hint">Choisissez une cible en surbrillance —</span><button class="act" data-act="cancel">annuler</button>');
-    else if (UI.mode === 'move') btn.push('<span class="hint">Échangez avec une carte visible alliée, ou visez une case vide —</span><button class="act" data-act="cancel">annuler</button>');
-    else if (UI.mode === 'place') btn.push('<span class="hint">Touchez une case vide pour la poser, ou une de vos cartes visibles pour la remplacer (elle part au fond de la pioche) —</span><button class="act" data-act="cancel">annuler</button>');
+  /* Dernier événement du journal (hors annonces de tour). */
+  function lastEvent() {
+    var L = UI.st.log;
+    for (var i = L.length - 1; i >= 0; i--) if (L[i].type !== 'turn') return L[i].text;
+    return '';
+  }
+  /* Bandeau central : où en est la partie et ce qu'il faut faire maintenant. */
+  function gameStrip() {
+    var st = UI.st, cls = 'strip', t = '', x = '';
+    var mine = st.turnOwner === ME;
+    if (st.over) { cls += ' over'; t = st.over.winner === ME ? 'Victoire' : 'Défaite'; x = esc(st.over.reason || 'Partie terminée.'); }
+    else if (st.phase === 'setup') {
+      cls += ' todo'; t = 'Mise en place';
+      x = setupDone() ? 'Cartes choisies. En attente de ' + esc(st.players[OP].nom) + '…' : 'Touche 2 cartes de ton terrain à retourner face visible (' + UI.setupSel.length + '/2).';
+    } else if (!mine) { cls += ' opp'; t = 'Tour de ' + esc(st.players[OP].nom); x = st.refill ? 'Il remplit ses cases vides…' : 'Il joue…'; }
+    else if (st.refill) {
+      cls += ' todo'; t = 'Case vide à remplir';
+      x = 'Touche une carte de ta main pour la poser face cachée, ou prends la carte du dessus de ta pioche. Gratuit.' + (st.refill.slots.length > 1 ? ' Encore ' + (st.refill.slots.length - 1) + ' après.' : '');
+    } else if (UI.mode === 'attack') { cls += ' todo'; t = 'Attaque'; x = 'Touche la cible en surbrillance rouge.'; }
+    else if (UI.mode === 'move') { cls += ' todo'; t = 'Déplacement'; x = 'Touche une de tes cartes visibles pour échanger, ou une case vide.'; }
+    else if (UI.mode === 'place') { cls += ' todo'; t = 'Poser une carte'; x = 'Touche une case vide, ou une de tes cartes visibles pour la remplacer (elle part au fond de ta pioche).'; }
     else if (UI.mode === 'ability' && UI.pending) {
       var T = currentTargets();
       var quoi = T.kind === 'cell' ? 'une case adverse' : (T.kind === 'ally' ? (UI.pending.cible === 'allie-puis-ennemi' ? 'une alliée qui a déjà attaqué' : 'une alliée') : (UI.pending.stage1 ? 'la cible de son attaque' : 'une cible ennemie'));
-      btn.push('<span class="hint"><b style="color:#fff">' + esc(UI.pending.nom) + '</b> : choisissez ' + quoi + (T.uids.size + T.cells.size ? '' : ' (aucune cible possible)') + ' —</span><button class="act" data-act="cancel">annuler</button>');
+      cls += ' todo'; t = esc(UI.pending.nom); x = 'Choisis ' + quoi + (T.uids.size + T.cells.size ? ' en surbrillance.' : ' (aucune cible possible).');
+    } else if (UI.sel && UI.sel.uid && st.cards[UI.sel.uid] && st.cards[UI.sel.uid].owner === ME) {
+      var sc = st.cards[UI.sel.uid];
+      t = esc(A.displayName(st, sc)); x = sc.faceUp ? 'Choisis une action : attaquer, capacité ou déplacer.' : 'Carte face cachée : la révéler coûte 1 coup.';
+    } else {
+      t = 'À toi de jouer';
+      x = 'Touche une carte de ton terrain pour agir, ou une carte de ta main pour la poser. ' + st.actionsLeft + ' coup' + (st.actionsLeft > 1 ? 's' : '') + ' restant' + (st.actionsLeft > 1 ? 's' : '') + '.';
+    }
+    var last = lastEvent();
+    return '<div class="' + cls + '"><div class="prompt"><b>' + t + '</b><span>' + x + '</span></div>' +
+      (last ? '<button class="lastev" data-act="journal" title="Ouvrir le journal">' + esc(last) + '</button>' : '') + '</div>';
+  }
+  /* Résumé de la carte regardée (téléphone : l'inspecteur n'est pas affiché). */
+  function selInfo() {
+    var st = UI.st, u = UI.inspect, c = u && st.cards[u];
+    if (!c || (!c.faceUp && c.owner !== ME && !A.insight(st, ME).hidden)) return '';
+    var s = A.stats(st, c);
+    return '<button class="selinfo" data-act="sheet" data-uid="' + u + '" title="Voir la fiche"><b>' + esc(A.displayName(st, c)) + '</b><span class="pv">' + s.pv + '</span><span class="atk">' + s.atk + '</span><i>Fiche</i></button>';
+  }
+
+  function actionBar() {
+    var st = UI.st, info = selInfo();
+    if (st.over) return '<div class="actionbar">' + (isOnline() ? '<button class="act go" data-act="go" data-s="friendly">Salon</button>' : '<button class="act go" data-act="again">Rejouer</button>') + '<button class="act" data-act="go" data-s="menu">Menu Arena</button></div>';
+    if (st.phase === 'setup') {
+      if (setupDone()) return '<div class="actionbar">' + info + '</div>';
+      var n = UI.setupSel.length;
+      return '<div class="actionbar">' + info + '<button class="act go end" data-act="setupok"' + (n === 2 ? '' : ' disabled') + '>Retourner ces cartes (' + n + '/2)</button></div>';
+    }
+    var fiche = UI.inspect && st.cards[UI.inspect] ? '<button class="act fiche" data-act="sheet" data-uid="' + UI.inspect + '">Fiche</button>' : '';
+    if (st.turnOwner !== ME) return '<div class="actionbar">' + info + fiche + '</div>';
+    if (st.refill) {
+      var pp = st.players[ME];
+      return '<div class="actionbar">' + info + '<button class="act go end" data-act="refilldeck"' + (pp.deck.length ? '' : ' disabled') + '>Prendre dans la pioche (' + pp.deck.length + ')</button></div>';
+    }
+    var btn = [], sel = UI.sel && UI.sel.uid ? st.cards[UI.sel.uid] : null;
+    if (UI.mode === 'attack' || UI.mode === 'move' || UI.mode === 'place' || (UI.mode === 'ability' && UI.pending)) {
+      btn.push('<button class="act" data-act="cancel">Annuler</button>');
     } else if (sel && sel.owner === ME) {
       if (!sel.faceUp) {
-        btn.push('<button class="act" data-act="reveal"' + (st.actionsLeft > 0 && A.canReveal(st, sel.uid) ? '' : ' disabled') + '>Révéler <b>1 coup</b></button>');
+        btn.push('<button class="act go" data-act="reveal"' + (st.actionsLeft > 0 && A.canReveal(st, sel.uid) ? '' : ' disabled') + '>Révéler <b>1 coup</b></button>');
       } else {
         var canAct = A.canAct(st, sel.uid) && st.actionsLeft > 0, targets = A.legalTargetsForAttack(st, sel.uid);
-        btn.push('<button class="act" data-act="toattack"' + (canAct && targets.length ? '' : ' disabled') + '>Attaquer' + (targets.length ? ' <b>' + targets.length + '</b>' : '') + '</button>');
+        btn.push('<button class="act atk" data-act="toattack"' + (canAct && targets.length ? '' : ' disabled') + '>Attaquer' + (targets.length ? ' <b>' + targets.length + ' cible' + (targets.length > 1 ? 's' : '') + '</b>' : '') + '</button>');
         A.abilitiesOf(st, sel.uid).forEach(function (ab) {
           if (ab.key === 'janedoe') return;
           var used = sel.usedAbil[ab.key] || 0, dis = (used >= ab.uses) || st.actionsLeft <= 0 || (ab.key === 'clonage' && sel.clone) || (A.imprisoned(st, sel) && sel.prison.full) || A.sealed(st, sel) ||
@@ -266,14 +297,12 @@
         });
         btn.push('<button class="act" data-act="tomove"' + (st.actionsLeft > 0 && A.canMove(st, sel.uid) ? '' : ' disabled') + '>Déplacer</button>');
       }
-      btn.push('<button class="act" data-act="deselect">Désélectionner</button>');
+      btn.push('<button class="act ghost" data-act="deselect" title="Désélectionner" aria-label="Désélectionner">✕</button>');
     } else {
-      btn.push('<span class="hint">Sélectionnez une carte de votre terrain ou de votre main —</span>');
-      btn.push('<button class="act" data-act="draw"' + (st.players[ME].deck.length && st.actionsLeft ? '' : ' disabled') + '>Piocher</button>');
+      btn.push('<button class="act" data-act="draw"' + (st.players[ME].deck.length && st.actionsLeft ? '' : ' disabled') + '>Piocher <b>1 coup</b></button>');
     }
-    if (fiche) btn.push(fiche);
-    btn.push('<button class="act danger" data-act="end" style="margin-left:auto">Terminer le tour</button>');
-    return '<div class="actionbar">' + btn.join(' ') + '</div>';
+    return '<div class="actionbar">' + info + '<div class="acts">' + btn.join('') + fiche + '</div>' +
+      '<button class="act end" data-act="end">Terminer le tour</button></div>';
   }
 
   function inspector() {
@@ -398,13 +427,17 @@
   }
 
   function renderGame() {
-    var st = UI.st, T = currentTargets();
-    var hud = '<div class="hud"><div class="turnline"><span class="turnbadge' + (st.turnOwner === ME ? '' : ' opp') + '"><i class="dot"></i>' + (st.turnOwner === ME ? 'À vous' : 'Adversaire') + '</span>' +
-      '<span class="who">Tour <b>' + Math.ceil(st.turnNo / 2) + '</b></span></div>' +
-      '<div class="who" style="display:flex;align-items:center;gap:9px">Coups<div class="pips">' + pipsHtml(st.actionsLeft) + '</div></div>' +
-      '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + '<button class="ghostbtn" data-act="go" data-s="menu">Menu</button><button class="ghostbtn" data-act="rules">Règles</button>' +
-      (st.over ? '' : '<button class="ghostbtn danger" data-act="forfeit">Abandonner</button>') + '</div></div>';
-    return '<div class="game"><div class="arena" id="arena">' + hud + zone(OP, true, T) + zone(ME, false, T) + handStrip() + actionBar() + '</div>' +
+    var st = UI.st, T = currentTargets(), mine = st.turnOwner === ME;
+    var hb = function (act, ic, label, extra) { return '<button class="ghostbtn hb' + (extra || '') + '" data-act="' + act + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></button>'; };
+    var hud = '<div class="hud"><div class="turnline"><span class="turnbadge' + (mine || st.phase === 'setup' ? '' : ' opp') + '"><i class="dot"></i>' +
+        (st.over ? 'Terminé' : st.phase === 'setup' ? 'Mise en place' : mine ? 'À toi' : esc(st.players[OP].nom)) + '</span>' +
+        '<span class="who">Tour <b>' + Math.ceil(st.turnNo / 2) + '</b></span></div>' +
+      '<div class="coups" title="Coups restants ce tour">Coups<div class="pips">' + pipsHtml(st.actionsLeft) + '</div></div>' +
+      '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + hb('journal', 'log', 'Journal', ' hb-journal') + hb('rules', 'rules', 'Règles') +
+        '<button class="ghostbtn hb" data-act="go" data-s="menu" title="Menu Arena" aria-label="Menu Arena">' + icon('home') + '<span>Menu</span></button>' +
+        (st.over ? '' : '<button class="ghostbtn hb danger" data-act="forfeit" title="Abandonner" aria-label="Abandonner">' + icon('flag') + '<span>Abandonner</span></button>') + '</div></div>';
+    return '<div class="game"><div class="arena" id="arena">' + hud + zone(OP, true, T) + gameStrip() + zone(ME, false, T) +
+      '<div class="dock">' + handStrip() + actionBar() + '</div></div>' +
       '<div class="side">' + inspector() + logPanel() + '</div></div>';
   }
 
@@ -1093,6 +1126,9 @@
     history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+    home: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
+    flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    log: '<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
     ranks: '<path d="M12 2 20 6v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="m8.5 12 3.5-3 3.5 3M8.5 15.5l3.5-3 3.5 3"/>'
   };
   function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + '</svg>'; }
@@ -1122,33 +1158,36 @@
     var shown = list.slice().sort(function (a, b) { return RARITY_ORDER.indexOf(POOL[a].rarity) - RARITY_ORDER.indexOf(POOL[b].rarity); }).slice(0, 10);
     var thumbs = shown.map(function (i) { var d = POOL[i]; return '<span class="mth r-' + d.rarity + '" title="' + esc(d.name) + '"><img src="' + esc(d.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'"></span>'; }).join('');
     for (var k = shown.length; k < 10; k++) thumbs += '<span class="mth empty"></span>';
-    var lv = LEVEL_FR[SET.level || 'normal'];
-    function play(key, title, desc, meta, cta) {
-      return '<button class="mplaycard ' + key + '" data-act="go" data-s="' + key + '"><span class="bgico" aria-hidden="true">' + icon(key) + '</span>' +
-        '<span class="ti">' + icon(key) + '</span><span class="tx"><b>' + title + '</b><span>' + desc + '</span></span>' +
-        '<span class="foot"><em>' + meta + '</em><span class="cta">' + cta + ' <span aria-hidden="true">→</span></span></span></button>';
-    }
+    var lvk = SET.level || 'normal', stake = eloStake(AI_ELO[lvk]);
     function link(key, title, desc) {
       return '<button class="mlink" data-act="go" data-s="' + key + '"><span class="ti">' + icon(key) + '</span><span class="tx"><b>' + title + '</b><span>' + desc + '</span></span><span class="arr" aria-hidden="true">›</span></button>';
     }
+    var levels = '<div class="seg lvseg" role="group" aria-label="Difficulté">' + ['easy', 'normal', 'hard'].map(function (k) {
+      return '<button data-act="level" data-v="' + k + '" class="' + (lvk === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>';
+    var tabs = '<div class="dtabs mtabs" role="group" aria-label="Deck de combat">' + UI.decks.decks.map(function (d, k) {
+      var sk = deckSummary(k);
+      return '<button class="' + (k === n ? 'on' : '') + '" data-act="pickactive" data-n="' + k + '">' + esc(d.name) + ' <small' + (sk.ok ? '' : ' class="bad"') + '>' + sk.n + '/20</small></button>'; }).join('') + '</div>';
     return '<div class="amenu">' +
       '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA <i class="testtag">version test</i></span><h1>Arena</h1>' +
-        '<p class="sub">Combats de cartes en 1 contre 1 : 5 cases, 3 cartes en main, 2 coups par tour. Élimine toutes les cartes adverses.</p></div>' +
-        '<button class="herorank" data-act="go" data-s="ranks">' + rankLogo(RK.t, 78, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang</span><b>' + esc(RK.name) + '</b>' +
-          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi ? ' / ' + RK.hi : '') + ' · ' + h.length + ' combat' + (h.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button>' +
-        '<span class="who">' + (m.signedIn ? esc(m.name) : 'Invité (non connecté)') + '</span></section>' +
+        '<p class="sub">1 contre 1 · 5 cases · 3 cartes en main · 2 coups par tour. Élimine toutes les cartes adverses.</p></div>' +
+        '<button class="herorank" data-act="go" data-s="ranks">' + rankLogo(RK.t, 64, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang · ' + (m.signedIn ? esc(m.name) : 'invité') + '</span><b>' + esc(RK.name) + '</b>' +
+          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi ? ' / ' + RK.hi : '') + ' · ' + h.length + ' combat' + (h.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +
       (UI.net ? '<button class="resume" data-act="go" data-s="friendly">Salon Amical en cours · ' + esc(UI.net.code) + ' — revenir</button>' : '') +
       (UI.st && !UI.st.over ? '<button class="resume" data-act="resume">Partie en cours — reprendre</button>' : '') +
-      '<div class="mgrid"><div class="mplay">' +
-        play('duel', 'Duel', 'Affronte l’IA avec ton deck. Trois niveaux de difficulté.', 'Niveau ' + lv, 'Jouer') +
-        play('friendly', 'Amical', 'Défie un ami en ligne avec un code de salon. Sans enjeu.', 'Salon privé à 2', '<span class="lg">Créer ou rejoindre</span><span class="sm">Jouer</span>') +
-      '</div><aside class="mside">' +
-        '<button class="mdeck" data-act="go" data-s="deck"><span class="kicker">Deck de combat</span>' +
-          '<span class="mdhead"><b>' + esc(act.name) + '</b><small' + (s.ok ? '' : ' class="bad"') + '>' + s.n + '/20</small></span>' +
-          '<span class="mthumbs">' + thumbs + '</span><span class="rbar">' + bar + '</span>' +
-          '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet')) + '</small><span class="cta">Modifier mes decks <span aria-hidden="true">→</span></span></span></button>' +
+      '<div class="mgrid2"><div class="mcol">' +
+        '<section class="mduel"><span class="bgico" aria-hidden="true">' + icon('duel') + '</span>' +
+          '<div class="mtop"><span class="ti">' + icon('duel') + '</span><span class="tx"><b>Duel</b><span>Affronte l’IA avec ton deck de combat.</span></span></div>' +
+          '<div class="mrow"><span class="lbl">Difficulté</span>' + levels + '</div>' +
+          '<p class="stake">' + rankLogo(RK.t, 24) + '<span>IA ' + AI_ELO[lvk] + ' Elo · Victoire <b class="up">+' + stake.win + '</b> · Défaite <b class="dn">' + stake.loss + '</b></span></p>' +
+          '<button class="primary bigplay" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Jouer <small>avec ' + esc(act.name) + '</small>' : 'Ton deck doit compter 20 cartes') + '</button></section>' +
+        '<button class="mfriend" data-act="go" data-s="friendly"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Amical</b><span>Défie un ami en ligne avec un code de salon. Sans enjeu.</span></span><span class="cta">Créer ou rejoindre <span aria-hidden="true">→</span></span></button>' +
         '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et le calcul Elo') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
-      '</aside></div></div>';
+      '</div><div class="mcol">' +
+        '<section class="mdeck"><span class="kicker">Deck de combat</span>' + tabs +
+          '<span class="mthumbs">' + thumbs + '</span><span class="rbar">' + bar + '</span>' +
+          '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet : ' + s.n + '/20')) + '</small>' +
+          '<button class="cta" data-act="go" data-s="deck">Modifier mes decks <span aria-hidden="true">→</span></button></span></section>' +
+      '</div></div></div>';
   }
 
   function renderDeck() {
@@ -1299,7 +1338,7 @@
       '<p class="sub"><b style="color:#fff">Lire la capacité d’une carte</b> : bouton ⓘ dans Deck, bouton « Fiche » en partie, ou appui long (clic droit à la souris) sur n’importe quelle carte.</p>' +
       '<h2>Effets passifs</h2><p class="sub">Aucun coup : ils s’appliquent tant que la carte est visible.</p>' + rows(pas) +
       '<h2>Effets actifs</h2><p class="sub">Un coup par utilisation (sauf mention contraire).</p>' + rows(act) +
-      '<p class="sub" style="margin-top:12px">Quelques personnages ont des capacités uniques aux règles propres (Goku, Sukuna, Megumi, Makima, Reze, Angel Devil, Yoru, Gogeta, Itachi, Sasuke, Hohenheim, Denji, Pochita) : elles sont décrites sur leur carte. Rare et Uncommon n’ont pas de capacité.</p>';
+      '<p class="sub" style="margin-top:12px">Quelques personnages ont des capacités uniques aux règles propres (Goku, Sukuna, Megumi, Makima, Lelouch, Reze, Angel Devil, Yoru, Gogeta, Itachi, Sasuke, Hohenheim, Denji, Pochita) : elles sont décrites sur leur carte. Rare et Uncommon n’ont pas de capacité.</p>';
   }
   function renderRules() {
     var rows = A.RULES.filter(function (r) { return r.id !== 'familles'; }).map(function (r) { return '<div class="row"><b>' + esc(r.titre) + '</b><p>' + esc(r.texte) + '</p></div>'; }).join('');
@@ -1667,6 +1706,13 @@
       UI.net.ref.child('arena/rematch/' + UI.net.pid).set(true).catch(function () {}); return;
     }
     if (act === 'rules') { openRules(); return; }
+    if (act === 'journal') {
+      if (!UI.st) return;
+      var jl = UI.st.log.slice(-80).map(function (l) { return '<div class="l-' + l.type + ' entry">' + esc(l.text) + '</div>'; }).join('');
+      openSheet('<h2>Journal</h2><div class="logbox journal">' + (jl || '<div class="sub">Aucun événement.</div>') + '</div>');
+      var jb = document.querySelector('#sheetmodal .journal'); if (jb) jb.scrollTop = jb.scrollHeight;
+      return;
+    }
     if (act === 'forfeit') {
       if (!UI.st || UI.st.over) return;
       if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = 'Confirmer l’abandon'; setTimeout(function () { if (el.isConnected) { el.classList.remove('confirm'); el.textContent = 'Abandonner'; } }, 3000); return; }
