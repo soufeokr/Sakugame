@@ -4,6 +4,7 @@
      • index.html  <meta name="saku-build" content="N">
      • index.html  every ?v=N cache-buster (css/js/favicon)
      • app.js      const SAKU_BUILD = 'N';
+     • index.html  numéro de version affiché sous SAKUGAME (#betaBadge) : 1.0.(N − 314)
      • sitemap.xml <lastmod>YYYY-MM-DD</lastmod>  (today — fresh signal for Google)
    Usage:  node tools/stamp.js            → auto-increment (49 → 50)
            node tools/stamp.js 51         → set explicitly
@@ -21,6 +22,14 @@ let html = fs.readFileSync(htmlPath, 'utf8');
 let app = fs.readFileSync(appPath, 'utf8');
 let map = fs.readFileSync(mapPath, 'utf8');
 
+// Version publique : la b314 est le lancement de la 1.0 (22/11/2026), chaque
+// mise à jour publiée ajoute 1 au dernier chiffre (b338 = 1.0.24, b339 = 1.0.25…).
+// Pour passer un jour en 1.1, change VERSION_MAJOR et mets VERSION_BASE au build de départ.
+const VERSION_MAJOR = '1.0';
+const VERSION_BASE = 314;
+const versionOf = n => VERSION_MAJOR + '.' + (n - VERSION_BASE);
+const BADGE_RE = /(<span id="betaBadge" title="Sakugame )[^"]*(" data-noi18n>)[^<]*(<\/span>)/;
+
 const metaMatch = html.match(/<meta name="saku-build" content="(\d+)">/);
 const appMatch = app.match(/const SAKU_BUILD = '(\d+)';/);
 const tags = [...html.matchAll(/\?v=(\d+)/g)].map(m => m[1]);
@@ -34,12 +43,15 @@ const today = new Date().toISOString().slice(0, 10);
 // ---------- CHECK mode (CI) ----------
 if (arg === '--check') {
   const bad = [];
+  const badge = html.match(BADGE_RE);
+  if (!badge) bad.push('index.html : badge de version (#betaBadge) introuvable');
+  else if (!badge[0].includes('Sakugame ' + versionOf(cur) + '"') || !badge[0].includes('>' + versionOf(cur) + '<')) bad.push(`index.html badge de version ≠ ${versionOf(cur)}`);
   if (appMatch[1] !== String(cur)) bad.push(`app.js SAKU_BUILD='${appMatch[1]}' ≠ meta '${cur}'`);
   tags.forEach(t => { if (t !== String(cur)) bad.push(`index.html ?v=${t} ≠ meta '${cur}'`); });
   const lm = (map.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/) || [])[1];
   if (!lm) bad.push('sitemap.xml has no <lastmod>');
   if (bad.length) { console.error('❌ STAMPS OUT OF SYNC:\n - ' + bad.join('\n - ')); process.exit(1); }
-  console.log(`✅ stamps coherent — build ${cur}${lm ? `, sitemap lastmod ${lm}` : ''}`);
+  console.log(`✅ stamps coherent — build ${cur}, version ${versionOf(cur)}${lm ? `, sitemap lastmod ${lm}` : ''}`);
   process.exit(0);
 }
 
@@ -49,10 +61,12 @@ if (!Number.isFinite(next) || next <= 0) { console.error('❌ bad build number: 
 
 html = html.replace(/(<meta name="saku-build" content=")\d+(">)/, `$1${next}$2`);
 html = html.replace(/\?v=\d+/g, `?v=${next}`);
+if (!BADGE_RE.test(html)) { console.error('❌ badge de version (#betaBadge) introuvable dans index.html'); process.exit(2); }
+html = html.replace(BADGE_RE, `$1${versionOf(next)}$2${versionOf(next)}$3`);
 app = app.replace(/const SAKU_BUILD = '\d+';/, `const SAKU_BUILD = '${next}';`);
 map = map.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`);
 
 fs.writeFileSync(htmlPath, html);
 fs.writeFileSync(appPath, app);
 fs.writeFileSync(mapPath, map);
-console.log(`✅ build ${cur} → ${next} · ${tags.length} cache-busters · sitemap lastmod=${today}`);
+console.log(`✅ build ${cur} → ${next} · version ${versionOf(next)} · ${tags.length} cache-busters · sitemap lastmod=${today}`);

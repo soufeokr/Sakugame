@@ -704,7 +704,7 @@ h3 .info-btn, h4 .info-btn { vertical-align: 0; }
   #bottomBar .username-change-btn:hover { transform: none; }
 
   /* 🧪 Bêta badge — pinned to the far LEFT of the bottom bar on PC & phones */
-  #betaBadge { flex-shrink: 0; margin-right: auto; font-size: 0.66rem; font-weight: 900; letter-spacing: 2.2px; text-transform: uppercase; line-height: 1; color: var(--accent); background: rgba(2, 169, 255, 0.10); border: 1px solid rgba(2, 169, 255, 0.45); border-radius: 999px; padding: 4px 10px 3px 12px; user-select: none; cursor: default; }
+  #betaBadge { flex-shrink: 0; font-size: 0.6rem; font-weight: 900; letter-spacing: 1.6px; text-transform: uppercase; line-height: 1; color: var(--accent); background: rgba(2, 169, 255, 0.10); border: 1px solid rgba(2, 169, 255, 0.45); border-radius: 999px; padding: 3px 7px 2px 8.6px; user-select: none; white-space: nowrap; text-shadow: none; font-variant-numeric: tabular-nums; }
 
   /* Host admin buttons (👑 / ✕): hidden by default — they appear when the host
      hovers the player card (PC) or taps it (phone, adds .show-actions) */
@@ -2631,7 +2631,9 @@ h3 .info-btn, h4 .info-btn { vertical-align: 0; }
   #bottomBar .desktop-brand:hover { transform:none; background:transparent; color:#e6f6ff; }
   #bottomBar .desktop-brand:focus-visible { outline:2px solid #9fdcff; outline-offset:4px; border-radius:5px; }
   #bottomBar .desktop-brand img { width:48px; height:48px; object-fit:contain; flex:none; }
-  #bottomBar #betaBadge { order:-1; margin:0; }
+  /* b338 : numéro de version juste sous SAKUGAME, le nom remonte un peu */
+  #bottomBar .desktop-brand .brand-stack { display:flex; flex-direction:column; align-items:flex-start; gap:5px; }
+  #bottomBar #betaBadge { margin:0 0 0 1px; }
   #bottomBar #musicNowPlaying { max-width: min(26vw, 300px); min-width:0; margin-left:6px; }
   #bottomBar .username-change-btn { margin-left:auto; padding:11px 22px; font-size:.9rem; }
   .site-header, .bar-position-config { display:none; }
@@ -3448,7 +3450,7 @@ html.motion-reduce .machine-showcase-card,html.motion-reduce .is-active .machine
  body #bottomBar .room-window-button{position:static;transform:none;max-width:92px;min-width:0;min-height:35px;padding:5px;font-size:.6rem;overflow:hidden}#bottomBar .room-window-button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  body.bar-top .summon-carousel{top:clamp(10px,5svh,45px)}
 }
-@media(max-width:390px){#bottomBar .desktop-brand{font-size:.73rem}#bottomBar .desktop-brand img{width:30px;height:30px}#bottomBar #betaBadge{display:none}#bottomBar .username-change-btn{max-width:75px}}
+@media(max-width:390px){#bottomBar .desktop-brand{font-size:.73rem}#bottomBar .desktop-brand img{width:30px;height:30px}#bottomBar .username-change-btn{max-width:75px}}
 /* The opening stays fixed; only the results tray scrolls. */
 .portal-open-panel.portal-results-mode{height:min(860px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);display:flex;flex-direction:column;overflow:hidden}.portal-results-mode header{flex:none}.portal-results-mode #portalOpenBody{display:flex;flex:1;min-height:0;flex-direction:column}.portal-results-mode .portal-reveal-instruction{flex:none;margin:8px 0;min-height:0}.portal-results-mode .portal-reveal-scene{flex:none;margin:0 auto 10px}.portal-results-mode .portal-reveal-card{width:min(220px,27dvh,55vw)}.portal-results-mode .portal-reveal-tray{flex:1;min-height:70px;overflow:auto;overscroll-behavior:contain}.portal-results-mode .portal-reveal-tray h3{position:sticky;top:0;z-index:1;background:#101827;padding:5px}
 @media(max-width:550px){.portal-open-panel.portal-results-mode{height:calc(100dvh - 20px);max-height:calc(100dvh - 20px)}.portal-results-mode .portal-reveal-card{width:min(205px,27dvh,55vw)}}
@@ -4960,9 +4962,11 @@ html.motion-reduce .side-nav-donate::after{animation:none;display:none}
 #bottomBar .username-change-btn .user-btn-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:900px){
  #bottomBar .desktop-brand{order:-3}
- #bottomBar .desktop-brand span{display:none}
- #bottomBar .desktop-brand img{width:36px;height:36px}
- #bottomBar #betaBadge{order:-2}
+ #bottomBar .desktop-brand .brand-word{display:none}
+ #bottomBar .desktop-brand{flex-direction:column;justify-content:center;gap:0}
+ #bottomBar .desktop-brand img{width:33px;height:33px}
+ #bottomBar .desktop-brand .brand-stack{display:flex;position:relative;margin-top:-3px}
+ #bottomBar #betaBadge{margin:0;font-size:.5rem;letter-spacing:.9px;padding:2px 4px 1px 4.9px;background:#0b2540}
  #bottomBar .room-window-button{order:-4}
  body.has-room-window #bottomBar .desktop-brand{display:none}
  body #bottomBar .room-window-button{max-width:min(130px,32vw)}
