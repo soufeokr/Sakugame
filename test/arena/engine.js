@@ -263,13 +263,13 @@
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur la cible puis ' + fv(this.s, t) + ' sur ' + fv(this.n, t, nb) + ' ennemie(s) visible(s) voisine(s). ' + (t === 0 ? '10 % de paralyser la cible.' : t > 0 ? 'La cible est paralysée ; 10 % de paralyser les voisines.' : 'Épique : 10 % de paralyser la cible ; à partir de Légendaire, la cible est paralysée.'); } },
     murflammes: { nom: 'Mur de flammes', fam: 'feu', kind: 'active', cible: 'case', dmg: [15, 20, 25, 30], tours: [4, 6, 6, 6], imm: [0, 0.5, 0.7, 0.8], uses: [1, 1, 2, 2],
       d: function (t) { return 'Enflamme une case adverse : ' + fv(this.dmg, t, nb) + ' dégâts à la fin de chaque tour pendant ' + fv(this.tours, t, nb) + ' tours' + (t === 0 ? '.' : t > 0 ? ', et ' + fv(this.imm, t) + ' de l’ATK immédiats sur la carte de la case.' : ' ; à partir de Légendaire, ' + fv(this.imm.slice(1), -1) + ' de l’ATK immédiats.'); } },
-    prison: { nom: 'Entrave', fam: 'glace', kind: 'active', cible: 'ennemi-cache', portee: 'attaque', uses: [1, 2, 2, 2],
+    prison: { nom: 'Entrave', fam: 'glace', kind: 'active', cible: 'ennemi-cache', portee: 'attaque', tours: [2, 2, 3, 3], uses: [1, 2, 2, 2],
       d: function (t) {
-        var e = 'Une ennemie à portée ne peut pas attaquer à son prochain tour ; cachée, elle ne peut pas être retournée.';
-        var l = 'Une ennemie à portée ne peut ni attaquer, ni utiliser de capacité, ni se déplacer à son prochain tour ; cachée, elle ne peut pas être retournée.';
+        var n = t < 0 ? '2 à 3' : fv(this.tours, t, nb), e = 'Une ennemie à portée ne peut pas attaquer pendant ses ' + n + ' prochains tours ; cachée, elle ne peut pas être retournée.';
+        var l = 'Une ennemie à portée ne peut ni attaquer, ni utiliser de capacité, ni se déplacer pendant ses ' + n + ' prochains tours ; cachée, elle ne peut pas être retournée.';
         return t === 0 ? e : t > 0 ? l : e + ' À partir de Légendaire : ni capacité ni déplacement non plus.';
       } },
-    incisif: { nom: 'Incisif', fam: 'lame', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [1, 1.15, 1.25, 1.3], b: [0.1, 0.2, 0.25, 0.3], uses: [1, 2, 2, 2],
+    incisif: { nom: 'Incisif', fam: 'lame', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.9, 0.95, 1, 1], b: [0.1, 0.2, 0.25, 0.3], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée en ignorant les réductions de dégâts ; +' + fv(this.b, t) + ' d’ATK pour le reste de la partie.'; } },
     durcuire: { nom: 'Dur à cuire', fam: 'rempart', kind: 'active', cible: 'soi', r: [0.6, 0.8, 0.85, 0.9], uses: [1, 2, 2, 2],
       d: function (t) { return 'Encaisse la prochaine attaque adverse, quelle que soit la carte visée, avec ' + fv(this.r, t) + ' de dégâts en moins (jusqu’à votre prochain tour).'; } },
@@ -287,7 +287,7 @@
       d: function (t) { return 'Frappe un point vital d’une ennemie à portée : ' + fv(this.m, t) + ' de l’ATK, ou ' + fv(this.pc, t) + ' des PV max de la cible si c’est plus ; ignore réductions de dégâts, renfort et familier.'; } },
     projection: { nom: 'Projection', fam: 'psychique', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.7, 0.9, 1, 1.1], uses: [1, 2, 2, 2],
       d: function (t) { return 'Inflige ' + fv(this.m, t) + ' de l’ATK et renvoie la carte au fond de la pioche adverse (elle ne compte pas comme morte).'; } },
-    bigboom: { nom: 'Déflagration', fam: 'explosifs', kind: 'active', cible: 'ennemi', portee: 'attaque', r1: [1.1, 1.2, 1.3, 1.4], r2: [0.65, 0.75, 0.8, 0.85], r3: [0.25, 0.33, 0.4, 0.45], self: [0.2, 0.1, 0.1, 0.05], uses: [1, 2, 2, 2],
+    bigboom: { nom: 'Déflagration', fam: 'explosifs', kind: 'active', cible: 'ennemi', portee: 'attaque', r1: [1.1, 1.2, 1.3, 1.4], r2: [0.65, 0.75, 0.8, 0.85], r3: [0.25, 0.33, 0.4, 0.45], self: [0.3, 0.22, 0.2, 0.16], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.r1, t) + ' de l’ATK sur la cible et ' + fv(this.r2, t) + ' sur ses voisines visibles ; retourne les voisines cachées en leur infligeant ' + fv(this.r3, t) + ' ; contrecoup : perd ' + fv(this.self, t) + ' de ses PV max.'; } },
     attaqueaerienne: { nom: 'Attaque aérienne', fam: 'vol', kind: 'active', cible: 'ennemi', portee: 2, m: [1, 1.2, 1.3, 1.4], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie visible jusqu’à 2 colonnes d’écart.'; } },
@@ -329,7 +329,7 @@
       d: function (t) { return 'Jusqu’à votre prochain tour : subit ' + fv(this.r, t) + ' de dégâts en moins et répond à chaque attaque ou capacité qui la vise en renvoyant ' + fv(this.rp, t) + ' de son ATK à son auteur, quelle que soit sa colonne.'; } },
     eclair: { nom: 'Frappe éclair', fam: 'vitesse', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.7, 0.85, 0.95, 1.05], dd: [0.3, 0.4, 0.45, 0.5], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle ennemie visible, puis ' + fv(this.dd, t) + ' d’esquive jusqu’à votre prochain tour.'; } },
-    fureur: { nom: 'Fureur', fam: 'force', kind: 'active', cible: 'ennemi', m: [1.5, 1.8, 1.9, 2], self: [0.12, 0.1, 0.08, 0.06], uses: [1, 2, 2, 2],
+    fureur: { nom: 'Fureur', fam: 'force', kind: 'active', cible: 'ennemi', m: [1.5, 1.8, 1.9, 2], self: [0.22, 0.2, 0.18, 0.15], uses: [1, 2, 2, 2],
       d: function (t) { return 'Remplace son attaque du tour : une seule attaque à ' + fv(this.m, t) + ' de son ATK, puis elle perd ' + fv(this.self, t) + ' de ses PV max.'; } },
     lumiere: { nom: 'Frappe vitale', fam: 'soigneur', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.75, 0.85, 0.95], h: [0.08, 0.1, 0.12, 0.14], uses: [1, 2, 2, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée, puis toutes vos cartes visibles récupèrent ' + fv(this.h, t) + ' de leurs PV max.'; } },
@@ -1668,8 +1668,10 @@
         break;
       }
       case 'prison': {
-        t.prison = { until: nextTurnOf(st, t.owner), full: T1 };
-        log(st, 'abil', head + ' : ' + (t.faceUp ? tname + (T1 ? ' ne pourra ni attaquer, ni utiliser de capacité, ni se déplacer' : ' ne pourra pas attaquer') + ' à son prochain tour.' : 'la carte cachée ne pourra pas être retournée à son prochain tour.'));
+        var ptn = Math.max(1, Math.round(P('tours')));
+        t.prison = { until: nextTurnOf(st, t.owner) + 2 * (ptn - 1), full: T1 };
+        var pdur = ' pendant ses ' + ptn + ' prochains tours.';
+        log(st, 'abil', head + ' : ' + (t.faceUp ? tname + (T1 ? ' ne pourra ni attaquer, ni utiliser de capacité, ni se déplacer' : ' ne pourra pas attaquer') + pdur : 'la carte cachée ne pourra pas être retournée' + pdur));
         fx(st, { t: 'ice', at: where(st, targetUid), from: where(st, uid) });
         break;
       }
