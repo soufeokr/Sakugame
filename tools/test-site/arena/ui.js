@@ -1003,8 +1003,8 @@
     return { t: t, tier: T, div: divLabel, name: T.nom + (divLabel ? ' ' + divLabel : ''), lo: lo, hi: next || T.div > 1 ? hi : null,
       pct: hi ? Math.max(0, Math.min(100, Math.round((pts - lo) / (hi - lo) * 100))) : 100, pts: raw };
   }
-  /* Emblèmes de rang : blasons japonais (kamon) façon pin émaillé — aplats, pas de dégradé ni d'éclat.
-     Au centre, toujours le même sakura (le motif des dos de cartes Arena). C'est la monture qui évolue,
+  /* Emblèmes de rang : blasons japonais (kamon) façon pin émaillé, touche cyber (filet néon, cadran).
+     Au centre, toujours la fleur du médaillon Sakugame (le dos des cartes Arena). C'est la monture qui évolue,
      de la plus simple à la plus travaillée, pour que chaque rang se reconnaisse à sa silhouette :
      Bronze  disque          Argent  double anneau      Or       anneau festonné
      Platine kikkō (hexagone) Diamant double kikkō (étoile à 12 pointes)
@@ -1013,7 +1013,7 @@
   var RSEQ = 0;
   function rankLogo(t, size, extraCls, pips) {
     var T = TIERS[t], lvl = t, id = 'rk' + (++RSEQ);
-    var L = T.c1, M = T.c2, D = T.c3, F = '#0f1a2f', SW = 1.6;
+    var L = T.c1, M = T.c2, D = T.c3, F = '#0c2240', SW = 1.6;
     function P(n) { return (Math.round(n * 10) / 10).toString(); }
     function pt(r, a) { a = (a - 90) * Math.PI / 180; return [60 + Math.cos(a) * r, 58 + Math.sin(a) * r]; }
     function poly(r, n, rot) { var d = ''; for (var i = 0; i < n; i++) { var p = pt(r, rot + i * 360 / n); d += (i ? 'L' : 'M') + P(p[0]) + ' ' + P(p[1]); } return d + 'Z'; }
@@ -1022,16 +1022,22 @@
         '<path d="' + d1 + '" fill="none" stroke="' + L + '" stroke-opacity=".75" stroke-width="1.3" stroke-linejoin="round" transform="translate(60 58) scale(.955) translate(-60 -58)"/>';
     }
     function circ(r) { return 'M' + (60 - r) + ' 58a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 -' + (2 * r) + ' 0Z'; }
-    /* pétale de sakura (pointe vers le haut, encoche au bout), coupé en deux facettes */
+    /* fleur du médaillon Sakugame (dos des cartes Arena) : 5 pétales ovales, cœur en anneau ;
+       chaque pétale est coupé en deux facettes (claire / foncée) comme un pin émaillé */
     function petal(r, rot, cl, cr) {
-      var a = 'M0 -3C' + P(-r * .5) + ' ' + P(-r * .32) + ' ' + P(-r * .56) + ' ' + P(-r * .84) + ' ' + P(-r * .2) + ' ' + P(-r);
-      var b = 'M0 -3C' + P(r * .5) + ' ' + P(-r * .32) + ' ' + P(r * .56) + ' ' + P(-r * .84) + ' ' + P(r * .2) + ' ' + P(-r);
-      var tr = ' transform="translate(60 58) rotate(' + rot + ')"';
-      return '<path d="' + a + 'L0 ' + P(-r * .84) + 'Z"' + tr + ' fill="' + cl + '"/>' +
-        '<path d="' + b + 'L0 ' + P(-r * .84) + 'Z"' + tr + ' fill="' + cr + '"/>' +
-        '<path d="' + a + 'L0 ' + P(-r * .84) + 'L' + P(r * .2) + ' ' + P(-r) + 'C' + P(r * .56) + ' ' + P(-r * .84) + ' ' + P(r * .5) + ' ' + P(-r * .32) + ' 0 -3Z"' + tr + ' fill="none" stroke="' + D + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
+      var rx = r * .34, ry = r * .52, cy0 = -r * .5, tr = ' transform="translate(60 58) rotate(' + rot + ')"';
+      var top = P(cy0 - ry), bot = P(cy0 + ry), k = .5523;
+      var left = 'M0 ' + top + 'C' + P(-rx * k) + ' ' + top + ' ' + P(-rx) + ' ' + P(cy0 - ry * k) + ' ' + P(-rx) + ' ' + P(cy0) + 'C' + P(-rx) + ' ' + P(cy0 + ry * k) + ' ' + P(-rx * k) + ' ' + bot + ' 0 ' + bot + 'Z';
+      var right = 'M0 ' + top + 'C' + P(rx * k) + ' ' + top + ' ' + P(rx) + ' ' + P(cy0 - ry * k) + ' ' + P(rx) + ' ' + P(cy0) + 'C' + P(rx) + ' ' + P(cy0 + ry * k) + ' ' + P(rx * k) + ' ' + bot + ' 0 ' + bot + 'Z';
+      return '<ellipse cx="0" cy="' + P(cy0) + '" rx="' + P(rx) + '" ry="' + P(ry) + '"' + tr + ' fill="' + cl + '" stroke="' + D + '" stroke-width="' + SW + '"/>' +
+        '<ellipse cx="0" cy="' + P(cy0 + ry * .22) + '" rx="' + P(rx * .42) + '" ry="' + P(ry * .5) + '"' + tr + ' fill="' + cr + '" fill-opacity=".7"/>';
     }
-    function sakura(r, rot, cl, cr) { var s = ''; for (var i = 0; i < 5; i++) s += petal(r, rot + i * 72, cl, cr); return s; }
+    function sakura(r, rot, cl, cr) {
+      var s2 = '';
+      for (var i = 0; i < 5; i++) s2 += petal(r, rot + i * 72, cl, cr);
+      for (var k2 = 0; k2 < 5; k2++) { var q = pt(r * .72, rot + 36 + k2 * 72); s2 += '<circle cx="' + P(q[0]) + '" cy="' + P(q[1]) + '" r="1.3" fill="' + L + '"/>'; }
+      return s2;
+    }
     function mini(cx, cy, r) {   // petite fleur pleine (couronne de la Légende)
       var s = '';
       for (var i = 0; i < 5; i++) s += '<ellipse cx="' + P(cx) + '" cy="' + P(cy - r * .55) + '" rx="' + P(r * .42) + '" ry="' + P(r * .55) + '" transform="rotate(' + (i * 72) + ' ' + P(cx) + ' ' + P(cy) + ')" fill="' + L + '" stroke="' + D + '" stroke-width="1.2"/>';
@@ -1046,7 +1052,7 @@
         '<path d="M60 119.2l2 2.4-2 2.4-2-2.4zM60 125.6l2 2.4-2 2.4-2-2.4z" fill="' + L + '"/>' +
         '</g>';
     }
-    var defs = '<defs><clipPath id="' + id + 'k"><path d="M-20 -20H140L-20 140Z" transform="translate(0 -4)"/></clipPath></defs>';
+    var defs = '<defs><filter id="' + id + 'n" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
     var b = '';
     if (lvl >= 5) b += katana(-44) + katana(44);
     if (lvl >= 4) b += band(poly(54, 6, 30), poly(46, 6, 30));
@@ -1058,10 +1064,15 @@
     }
     if (lvl === 1) b += band(circ(43), circ(38.5));
     b += band(circ(35), circ(29));   // anneau commun
+    /* touche cyber : filet néon segmenté dans l'anneau, cadran pointillé et repères dans le champ */
+    var cN = 2 * Math.PI * 32, seg = cN / 8;
+    b += '<circle cx="60" cy="58" r="32" fill="none" stroke="' + T.glow + '" stroke-width="1.1" stroke-dasharray="' + P(seg - 4) + ' 4" transform="rotate(-' + (90 - 360 / 16 + 2) + ' 60 58)" filter="url(#' + id + 'n)"/>';
     b += '<circle cx="60" cy="58" r="29" fill="' + F + '" stroke="' + D + '" stroke-width="1"/>';
-    if (lvl === 6) b += sakura(25, 36, M, D);   // sakura double (yae-zakura)
-    b += sakura(lvl === 6 ? 23 : 22, 0, L, M);
-    b += '<circle cx="60" cy="58" r="4.2" fill="' + F + '" stroke="' + D + '" stroke-width="1.2"/><circle cx="60" cy="58" r="1.7" fill="' + L + '"/>';
+    b += '<circle cx="60" cy="58" r="26" fill="none" stroke="' + T.glow + '" stroke-opacity=".38" stroke-width=".8" stroke-dasharray="1.2 2.6"/>';
+    [0, 90, 180, 270].forEach(function (a) { var p1 = pt(28.6, a), p2 = pt(24.4, a); b += '<path d="M' + P(p1[0]) + ' ' + P(p1[1]) + 'L' + P(p2[0]) + ' ' + P(p2[1]) + '" stroke="' + T.glow + '" stroke-opacity=".8" stroke-width="1.4" stroke-linecap="round"/>'; });
+    if (lvl === 6) b += sakura(26, 36, M, D);   // sakura double (yae-zakura)
+    b += sakura(lvl === 6 ? 23 : 23, 0, L, M);
+    b += '<circle cx="60" cy="58" r="5" fill="' + F + '" stroke="' + L + '" stroke-width="1.8"/>';
     if (lvl === 6) for (var g6 = 1; g6 < 5; g6++) { var q = pt(54, 30 + g6 * 60); var gx = P(q[0]), gy = q[1]; b += '<path d="M' + gx + ' ' + P(gy - 6) + 'l4.4 6-4.4 6-4.4-6z" fill="' + M + '" stroke="' + D + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + gx + ' ' + P(gy - 6) + 'l-4.4 6h4.4z" fill="' + L + '"/>'; }
     var pipsHtml = '';
     if (pips) for (var n = 0; n < pips; n++) { var px = 60 + (n - (pips - 1) / 2) * 11; pipsHtml += '<path d="M' + px + ' 110l4 4.6-4 4.6-4-4.6z" fill="' + L + '" stroke="' + D + '" stroke-width="1.1"/>'; }
