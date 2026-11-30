@@ -130,7 +130,7 @@
     'Yhwach': ['sceau', 'The Almighty'],
     'Yoruichi Shihouin': ['combo', 'Shunkō'],
     'Zangetsu': ['riposte', 'Lame de Zangetsu'],
-    'Zaraki Kenpachi': [['incisif', 'Kendō à deux mains'], ['pression', 'Reiatsu écrasant']],
+    'Zaraki Kenpachi': [['incisif', 'Kendō à deux mains'], ['presence', 'Reiatsu écrasant']],
     /* Blood Blockade Battlefront */
     'Klaus von Reinherz': ['sceau', 'Brain Knuckle Style Blood Battle Art'],
     'Leonardo Watch': ['strategie', 'Yeux divins'],
@@ -238,7 +238,7 @@
     /* Dragon Ball */
     'Bardock': ['tirprecision', 'Riot Javelin'],
     'Beerus': ['execution', 'Hakai'],
-    'Broly': [['eveil', 'Super Saiyan Légendaire'], ['deferlante', 'Eraser Cannon', { m: 1.1 }]],
+    'Broly': [['eveil', 'Super Saiyan Légendaire'], ['deferlante', 'Eraser Cannon', { m: 1.15 }]],
     'Cell': ['regen', 'Régénération de Piccolo'],
     'Freeza': ['tirprecision', 'Death Beam'],
     'Gohan Son': ['eveil', 'Forme Ultime'],
@@ -281,7 +281,7 @@
     /* EVANGELION */
     'Asuka Langley Souryuu': [['combo', 'Couteau progressif'], ['bouclier', 'Champ AT']],
     /* FAIRY TAIL */
-    'Acnologia': [['deferlante', 'Hurlement du Roi des Dragons'], ['pression', 'Roi des Dragons']],
+    'Acnologia': [['deferlante', 'Hurlement du Roi des Dragons'], ['presence', 'Roi des Dragons']],
     'Erza Scarlet': ['deferlante', 'Armure de la Roue Céleste'],
     'Gajeel Redfox': ['invincible', 'Écailles du Dragon d\'acier'],
     'Gray Fullbuster': ['blizzard', 'Ice Make : Lance'],
@@ -320,7 +320,7 @@
     'Aura': ['prison', 'Balance de l\'obéissance'],
     'Eisen': ['durcuire', 'Corps de guerrier'],
     'Fern': ['rafale', 'Zoltraak'],
-    'Frieren': [['zoltraak', 'Zoltraak'], ['embuscade', 'Dissimulation de mana']],
+    'Frieren': [['zoltraak', 'Zoltraak'], ['mana', 'Dissimulation de mana']],
     'Himmel': ['incisif', 'Épée du héros'],
     'Methode': ['prison', 'Magie de contention'],
     'Serie': ['strategie', 'Œil de la Grande Mage'],
@@ -378,7 +378,7 @@
     /* Guilty Crown */
     'Inori Yuzuriha': ['incisif', 'Void d\'Inori'],
     /* Gurren Lagann */
-    'Anti spiral': [['deferlante', 'Infinite Big Bang Storm'], ['sceau', 'Anti-Spirale']],
+    'Anti spiral': [['deferlante', 'Infinite Big Bang Storm'], ['sceau', 'Anti-Spirale', { tours: 3 }]],
     'Kamina': ['ordre', 'Qui diable crois-tu que je suis ?!'],
     'Kittan Bachika': ['bigboom', 'Giga Drill Break de Kittan'],
     'Simon': ['incisif', 'Giga Drill Break'],
@@ -577,7 +577,7 @@
     'Sylphiette': ['soinzone', 'Soin sans incantation'],
     /* My Hero Academia */
     'All For One': ['sceau', 'All For One'],
-    'All Might': [['fureur', 'United States of Smash'], ['pression', 'Symbole de la Paix']],
+    'All Might': [['fureur', 'United States of Smash'], ['presence', 'Symbole de la Paix']],
     'Dabi': ['brulure', 'Flammes bleues'],
     'Denki Kaminari': ['paralysie', 'Décharge de 1,3 million de volts'],
     'Eijirou Kirishima': ['durcuire', 'Red Riot Unbreakable'],
@@ -663,7 +663,7 @@
     'Crocodile': ['morsure', 'Suna Suna no Mi'],
     'Doflamingo Donquixote': ['deferlante', 'Birdcage'],
     'Dracule Mihawk': ['incisif', 'Yoru'],
-    'Edward Newgate': [['seisme', 'Gura Gura no Mi'], ['pression', 'Haki des rois']],
+    'Edward Newgate': [['seisme', 'Gura Gura no Mi', { m: 0.85 }], ['presence', 'Haki des rois']],
     'Franky': ['tirprecision', 'Radical Beam'],
     'Jewelry Bonney': ['gel', 'Toshi Toshi no Mi'],
     'Jinbe': ['seisme', 'Karaté des hommes-poissons'],
@@ -675,7 +675,7 @@
     'Linlin Charlotte': ['clonage', 'Homies (Zeus & Prometheus)'],
     'Monkey D. Luffy': ['eveil', 'Gear Fifth'],
     'Nami': ['decharge', 'Thunderbolt Tempo'],
-    'Newgate Edward': ['seisme', 'Gura Gura no Mi'],
+    'Newgate Edward': ['seisme', 'Gura Gura no Mi', { m: 0.85 }],
     'Portgas D. Ace': ['brasier', 'Hiken'],
     'Rayleigh Silvers': ['pression', 'Haki des rois'],
     'Robin Nico': ['prison', 'Clutch'],
@@ -694,7 +694,7 @@
     'Yamato': ['gel', 'Okuchi no Makami'],
     'Zoro Roronoa': ['incisif', 'Santōryū'],
     /* ONE PIECE FILM RED */
-    'Uta': [['prison', 'Uta Uta no Mi'], ['deferlante', 'Tot Musica', { m: 1 }]],
+    'Uta': [['prison', 'Uta Uta no Mi'], ['deferlante', 'Tot Musica']],
     /* One Punch Man */
     'Bad': ['eveil', 'Esprit combatif'],
     'Bang': ['riposte', 'Poing de l\'eau qui coule'],
@@ -813,7 +813,7 @@
     'Shinigami': ['frappe', 'Shinigami Chop'],
     'Soul Eater Evans': ['fusionsoul', 'Résonance des âmes'],
     /* Spider-Verse */
-    'Miles Morales': [['esquive', 'Sens d’araignée'], ['embuscade', 'Camouflage']],
+    'Miles Morales': [['embuscade', 'Camouflage'], ['insaisissable', 'Sens d’araignée', { dd: 0.7 }]],
     /* SPY×FAMILY */
     'Fiona Frost': ['embuscade', 'Nightfall'],
     'Loid Forger': ['strategie', 'Twilight'],
@@ -869,7 +869,7 @@
     'Mi-Ra Yu': ['incisif', 'Style de l\'épée du clair de lune'],
     'Mo-Ri Jin': ['eveil', 'Sun Wukong'],
     /* The Heroic Legend of Arslan */
-    'Daryun': [['riposte', 'Marzbān des Marzbāns'], ['durcuire', 'Chevalier noir']],
+    'Daryun': [['marzban', 'Marzbān des Marzbāns'], ['durcuire', 'Chevalier noir']],
     /* The Irregular at Magic High School */
     'Mayumi Saegusa': ['tirprecision', 'Tir magique'],
     'Tatsuya Shiba': ['execution', 'Décomposition'],
@@ -1096,7 +1096,7 @@
     'Tao Saotome|Gokurakugai|epic': ['incisif', 'Troubleshooteuse'],
     'Tatsu|Gokushufudou|epic': ['pression', 'Dragon immortel'],
     'Eikichi Onizuka|GTO|mythic': ['frappe', 'Coup de poing de GTO'],
-    'Anti-Spiral|Gurren Lagann|legendary': ['sceau', 'Anti-Spirale'],
+    'Anti-Spiral|Gurren Lagann|legendary': ['sceau', 'Anti-Spirale', { tours: 2 }],
     'Takeshi Sendo|Hajime no Ippo: The Fighting!|epic': ['frappe', 'Smash de Sendo'],
     'Ippo Makunouchi|Hajime no Ippo: THE FIGHTING!|mythic': ['combo', 'Dempsey Roll'],
     'Mamoru Takamura|Hajime no Ippo: THE FIGHTING!|legendary': ['fureur', 'Droite de Takamura'],
@@ -1254,7 +1254,7 @@
     'Hobie Brown|Spider-Man: Miles Morales|legendary': ['frappe', 'Guitare de Spider-Punk'],
     'Jonathan Ohnn|Spider-Man: Miles Morales|legendary': ['projection', 'Trous de la Tache'],
     'Miguel O’Hara|Spider-Man: Miles Morales|mythic': ['incisif', 'Griffes de Spider-Man 2099'],
-    'Miles Morales|Spider-Man: Miles Morales|mythic': ['esquive', 'Sens d’araignée'],
+    'Miles Morales|Spider-Man: Miles Morales|mythic': ['insaisissable', 'Sens d’araignée', { dd: 0.6 }],
     'Peter B. Parker|Spider-Man: Miles Morales|epic': ['prison', 'Toiles d\'araignée'],
     'Wilson Fisk|Spider-Man: Miles Morales|epic': ['durcuire', 'Caïd'],
     'Kim Gong-Ja|SSS-Class Revival Hunter|epic': ['regen', 'Résurrection'],

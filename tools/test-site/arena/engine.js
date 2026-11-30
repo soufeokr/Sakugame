@@ -75,7 +75,7 @@
     { sujet: 'Effets — choix du prototype', texte: "Éveil multiplie ATK et PV max de base et rend les PV gagnés ; il disparaît si la carte quitte le terrain. Déferlante et Pression ne touchent que les cartes ennemies visibles. Accélération rend son coup et en ajoute un. Analyse rend son coup. Barrière et Garde durent jusqu'au prochain tour du lanceur. Vol de vie soigne sur les attaques et les capacités, pas sur les statuts. Annulation ne suspend pas les capacités uniques. Les passives « cible touchée » (Paralysie, Brûlure, Gel, Morsure) se déclenchent sur les attaques et sur la cible principale des capacités, pas sur les éclaboussures. Mur de flammes brûle à la fin de chaque tour (des deux joueurs) et ne touche qu'une carte visible. Morsure draine l'ATK pour le reste de la partie ; le boost d'Incisif dure toute la partie. Combo remplace l'attaque de la carte (elle ne doit pas avoir déjà attaqué ce tour) : ses deux frappes partent pour un seul coup et une seule utilisation. Ordre tactique résout la frappe aussitôt (sinon il ne resterait pas de coup pour attaquer). Dur à cuire dure jusqu'au prochain tour de la carte. Entrave peut viser une carte cachée (elle ne pourra pas être retournée). Le clone encaisse 50 % des coups reçus par son utilisateur, attaque avec lui et ne peut pas être visé directement. Projection renvoie la carte au fond de la pioche adverse, PV et statuts remis à zéro. Big Boom retourne les voisines cachées (effets d'entrée compris) avant de les toucher." },
     { sujet: 'Effets hybrides', texte: "Tempête de glace, Embrasement et Onde de choc touchent la cible et ses voisines visibles (gel, brûlure ou risque de paralysie). Rafale tire au hasard parmi les ennemies visibles, cible redésignée à chaque tir. Point faible dure jusqu'à la fin du prochain tour du lanceur et s'applique à toutes les sources, statuts compris. Contre-attaque répond aux coups directs (attaques et capacités ciblées), pas aux éclaboussures ni aux statuts. Fureur et Combo remplacent l'attaque du tour de la carte. Aucun effet ne dépend des PV restants de la cible : les cartes meurent en deux ou trois coups." },
     { sujet: 'Angel Devil', texte: "Deux passifs : « Absorption de sang » soigne 50 % des dégâts infligés ; « Absorption de force vitale » (Spéciale) fait perdre à l'attaquant le double des dégâts qu'il lui inflige." },
-    { sujet: 'Reze', texte: "Jane Doe (passif) : 80 dégâts à l'adversaire visible le plus proche à son entrée sur le terrain — révélation ou pose ; égalité de distance tranchée par la colonne la plus à gauche. « Rang » interprété comme tranche de 100 de characterRank : ATK −10 % par tranche, plancher à −10 % (sans classement connu)." },
+    { sujet: 'Reze', texte: "Jane Doe (passif) : 80 dégâts à l'adversaire visible le plus proche à son entrée sur le terrain — révélation ou pose. « Bomb Devil » : explosion qui touche toutes les cartes ennemies (visibles ou cachées), 110 % de l'ATK sur la cible (Spéciale) puis 75 / 50 / 30 / 15 % selon la distance ; 100 / 65 / 40 / 25 / 10 % pour la Mythique." },
     { sujet: 'Sukuna', texte: "« Autel démoniaque » répartit 250 dégâts entre les cartes ennemies visibles adjacentes, 250/n arrondi au supérieur par cible ; sans cible adjacente, aucune cible. « Réceptacle » (Spéciale, automatique) se déclenche sous 16 % de PV si Sukuna a survécu au coup : il échange ses pourcentages de PV avec le dernier attaquant, deux fois au maximum." },
     { sujet: 'Megumi', texte: "« Jardin des ombres » : Megumi augmente ses stats de 50 %, quatre fois au maximum, jusqu'à la fin de la partie." },
     { sujet: 'Yoru', texte: "« Manipulation » oblige deux cartes ennemies visibles adjacentes à s'attaquer mutuellement, une fois ; chaque attaque applique son ATK, sans riposte." },
@@ -226,6 +226,12 @@
     /* ---------- passives ---------- */
     susanoo: { nom: 'Susanoo', fam: 'protection', kind: 'passive', r: [0.5, 0.5, 0.5, 0.5],
       d: function (t) { return 'Tant qu’il est visible : −' + fv(this.r, t) + ' de dégâts pour lui-même et toutes les cartes alliées.'; } },
+    presence: { nom: 'Pression', fam: 'pression', kind: 'passive', pct: [0.15, 0.25, 0.3, 0.35],
+      d: function (t) { return 'Passif : pendant 2 tours après son entrée face visible (révélation ou pose), les ennemies visibles perdent ' + fv(this.pct, t) + ' d’ATK.'; } },
+    marzban: { nom: 'Garde impériale', fam: 'protection', kind: 'passive', red: [0.8, 0.8, 0.8, 0.8], p: [0.25, 0.25, 0.25, 0.25], rp: [1.1, 1.1, 1.1, 1.1],
+      d: function (t) { return 'Ne subit pas les dégâts de groupe (explosions, Déflagration, Déferlante…) ; −' + fv(this.red, t) + ' de dégâts sur les attaques venues d’une autre colonne (diagonales) ; ' + fv(this.p, t) + ' de chances de riposter à ' + fv(this.rp, t) + ' des dégâts initiaux de l’attaque.'; } },
+    mana: { nom: 'Dissimulation', fam: 'assassin', kind: 'passive', lo: [0.2, 0.2, 0.2, 0.2], hi: [1.05, 1.05, 1.05, 1.05],
+      d: function (t) { return 'Pendant son premier tour face visible : −' + fv(this.lo, t) + ' d’ATK ; ensuite, +' + fv(this.hi, t) + ' d’ATK pour le reste de la partie.'; } },
     blackflash: { nom: 'Kokusen', fam: 'force', kind: 'passive', p: [0.66, 0.66, 0.66, 0.66],
       d: function (t) { return fv(this.p, t) + ' de chances que son attaque fasse le double de dégâts.'; } },
     onepunch: { nom: 'Coup de poing', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
@@ -326,7 +332,7 @@
       d: function (t) { return 'Pioche ' + fv(this.n, t, nb) + ' carte(s) sans dépenser de coup.'; } },
     eveil: { nom: 'Éveil', fam: 'eveil', kind: 'active', cible: 'soi', b: [0.2, 0.35, 0.5, 0.6], uses: [1, 1, 1, 1],
       d: function (t) { return '+' + fv(this.b, t) + ' d’ATK et de PV max pour le reste de la partie (les PV gagnés sont rendus). Perdu si la carte quitte le terrain.'; } },
-    deferlante: { nom: 'Déferlante', fam: 'zone', kind: 'active', cible: 'auto', m: [0.25, 0.35, 0.45, 0.55], uses: [1, 1, 1, 2],
+    deferlante: { nom: 'Déferlante', fam: 'zone', kind: 'active', cible: 'auto', m: [0.5, 0.65, 0.8, 1.05], uses: [1, 1, 1, 2],
       d: function (t) { return fv(this.m, t) + ' de l’ATK sur chaque carte ennemie visible.'; } },
     bouclier: { nom: 'Barrière', fam: 'protection', kind: 'active', cible: 'allie', r: [0.4, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
       d: function (t) { return 'Une alliée visible (ou elle-même) subit ' + fv(this.r, t) + ' de dégâts en moins jusqu’à votre prochain tour.'; } },
@@ -336,8 +342,8 @@
       d: function () { return 'Copie la capacité active d’une carte visible au choix (alliée ou adverse). Ne coûte aucun coup, sans limite d’utilisation ; la capacité copiée remplace la précédente.'; } },
     tempo: { nom: 'Accélération', fam: 'temps', kind: 'active', cible: 'soi', uses: [1, 1, 1, 2],
       d: function () { return 'Ne coûte pas de coup et en rapporte un de plus ce tour.'; } },
-    sceau: { nom: 'Annulation', fam: 'sceau', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.4, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée ; jusqu’à la fin de son prochain tour, elle ne peut plus utiliser de capacité active et sa passive est suspendue (les capacités uniques ne sont pas suspendues).'; } },
+    sceau: { nom: 'Annulation', fam: 'sceau', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.4, 0.6, 0.7, 0.8], tours: [1, 1, 1, 1], uses: [1, 2, 2, 2],
+      d: function (t) { var n = t < 0 ? 1 : this.tours[t]; return fv(this.m, t) + ' de l’ATK sur une ennemie à portée ; ' + (n > 1 ? 'pendant ses ' + n + ' prochains tours' : 'jusqu’à la fin de son prochain tour') + ', elle ne peut plus utiliser de capacité active et sa passive est suspendue (les capacités uniques ne sont pas suspendues).'; } },
 
     /* ---------- actives hybrides : forme d'attaque × élément ---------- */
     blizzard: { nom: 'Tempête de glace', fam: 'glace', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.45, 0.55, 0.6, 0.7], s: [0.3, 0.35, 0.4, 0.45], g: [0.2, 0.25, 0.3, 0.35], uses: [1, 2, 2, 2],
@@ -514,7 +520,10 @@
         desc: 'Pose des flammes sur une case : 25 dégâts à la carte présente à la fin de chaque tour. Les flammes ne peuvent pas être retirées. Une utilisation.', uses: 1
       }];
     },
-    'reze': function () { return []; },
+    'reze': function (rar) {
+      return [{ key: 'bombdevil', nom: 'Bomb Devil', cible: 'ennemi',
+        desc: 'Explosion qui touche toutes les cartes ennemies : ' + (rar === 'special' ? '110' : '100') + ' % de l’ATK sur la cible, puis de moins en moins à mesure qu’on s’en éloigne (' + (rar === 'special' ? '75 / 50 / 30 / 15' : '65 / 40 / 25 / 10') + ' % à 1, 2, 3, 4 cases).', uses: 2 }];
+    },
     'sukuna': function () {
       return [
         { key: 'clivage', nom: 'Autel démoniaque', cible: 'auto-ennemis', desc: 'Répartit 250 dégâts (arrondi au supérieur) entre les cartes ennemies visibles adjacentes.', uses: 2, total: 250 }
@@ -564,8 +573,7 @@
     },
     'reze': function () {
       return [
-        { key: 'janedoe', nom: 'Jane Doe', desc: 'À son entrée sur le terrain (révélation ou pose) : 80 dégâts à l’adversaire visible le plus proche.' },
-        { key: 'atkmalus', nom: 'Charge instable', desc: 'ATK −10 % par tranche de 100 de rang (plancher −10 %).' }
+        { key: 'janedoe', nom: 'Jane Doe', desc: 'À son entrée sur le terrain (révélation ou pose) : 80 dégâts à l’adversaire visible le plus proche.' }
       ];
     },
     'denji': function () {
@@ -609,7 +617,7 @@
     var pass = PASSIVES[key] ? PASSIVES[key]().length : 0;
     var acts = NAMED_ACTIVE[key];
     if (acts) {
-      var list = acts().slice(0, rar === 'special' ? 2 : 1);
+      var list = acts(rar).slice(0, rar === 'special' ? 2 : 1);
       if (rar === 'special' && list.length + pass < 2) {
         list = list.concat([genericAbility(def.profil, 'legendary')]).slice(0, 2 - pass);
       }
@@ -731,10 +739,7 @@
   function baseAtk(st, card) {
     var d = def(st, card);
     var atk = d.atk * card.atkMul * (1 + 0.5 * card.invoked) * (1 + (card.awaken || 0)) + (card.flatAtk || 0);
-    if (canonName(d.name) === 'reze') {
-      var tier = Math.max(1, Math.ceil((d.characterRank || 100) / 100));
-      atk = atk * (1 - 0.1 * tier);
-    }
+    if (card.manaAt != null && hasSig(st, card, 'mana')) atk *= st.turnNo >= card.manaAt ? 1 + EV(st, card, 'mana', 'hi') : 1 - EV(st, card, 'mana', 'lo');
     atk *= lostMult(st, card);
     return Math.max(0, atk);
   }
@@ -749,7 +754,7 @@
     if (card.dodgeUntil >= st.turnNo) d = card.dodge;
     if (card.faceUp && canonName(def(st, card).name) === 'goku' && def(st, card).rarity === 'special') d = Math.max(d, 0.7);
     var f = fam(st, card);
-    if (f === 'vitesse') d = Math.max(d, EV(st, card, 'insaisissable', 'dd'));
+    if (f === 'vitesse' || hasSig(st, card, 'insaisissable')) d = Math.max(d, EV(st, card, 'insaisissable', 'dd'));
     if (f === 'vol') d = Math.min(0.95, d + EV(st, card, 'defaerienne', 'dd'));
     return d;
   }
@@ -757,11 +762,21 @@
     if (card && card.fusion) return card.fusion === 'soul' ? 'Maka & Evans' : 'Chainsaw Man';
     return card ? def(st, card).name : '?';
   }
+  /* Pression passive : une carte adverse visible dans ses 2 tours d'aura. */
+  function auraOn(st, owner) {
+    var best = 0, foe = 1 - owner;
+    st.players[foe].terrain.forEach(function (u) {
+      var x = u && st.cards[u];
+      if (x && x.auraUntil >= st.turnNo && hasSig(st, x, 'presence')) best = Math.max(best, EV(st, x, 'presence', 'pct'));
+    });
+    return best;
+  }
   function stats(st, card) {
     var raw = baseAtk(st, card) * (1 + (card.atkBoost || 0));
     if (card.faceUp && strategistAura(st, card.owner)) raw *= 1.1;
     var fz = card.status && card.status.freeze;
     if (fz && fz.until >= st.turnNo) raw *= (1 - fz.pct);
+    if (card.faceUp) { var au = auraOn(st, card.owner); if (au) raw *= (1 - au); }
     var atk = Math.round(raw) + card.bonus;
     var maxPv = baseMaxPv(st, card) + card.bonus;
     return { atk: Math.max(0, atk), maxPv: maxPv, pv: clamp(card.pv, 0, maxPv) };
@@ -926,6 +941,7 @@
         if (card.counter && card.counter.until >= st.turnNo) dmg = Math.round(dmg * (1 - card.counter.r));
         if (tf === 'rempart') dmg = Math.round(dmg * (1 - EV(st, card, 'invincible', 'r')));
         if (opts.taunt) dmg = Math.round(dmg * (1 - opts.taunt));
+        if (hasSig(st, card, 'marzban') && kind === 'attack' && src && slotOf(st, sourceUid) !== slotOf(st, targetUid)) dmg = Math.round(dmg * (1 - EV(st, card, 'marzban', 'red')));
         var suso = susanooOf(st, card.owner);
         if (suso && dmg > 0) dmg = Math.round(dmg * (1 - EV(st, st.cards[suso], 'susanoo', 'r')));
         if (kind === 'ability' && tf === 'psychique') dmg = Math.round(dmg * (1 - EV(st, card, 'barriere', 'r')));
@@ -948,6 +964,10 @@
       log(st, 'abil', d.name + ' — ' + snom(st, card, 'inebranlable') + ' : aucun dégât.');
       dmg = 0;
     }
+    if (dmg > 0 && kind === 'ability' && (opts.group || !opts.primary) && hasSig(st, card, 'marzban')) {
+      log(st, 'abil', d.name + ' — ' + snom(st, card, 'marzban') + ' : ne subit pas les dégâts de groupe.');
+      dmg = 0;
+    }
     if (dmg <= 0) { fx(st, { t: 'hit', uid: targetUid, n: 0, at: at, kind: kind }); return 0; }
     if (!opts.sure && card.pv - dmg <= 0 && fam(st, card) === 'regeneration' && tierC(st, card) >= 1 && !card.undyingUsed && card.pv > 1) {
       card.undyingUsed = true;
@@ -960,6 +980,12 @@
     st.stats.degats[card.owner] += dmg;
     st.lastDamageTurn = st.turnNo;
     fx(st, { t: 'hit', uid: targetUid, n: dmg, at: at, kind: kind, fam: src ? (famAny(st, src) || '') : '' });
+    /* Garde impériale (Daryun) : chance de riposter à 110 % des dégâts initiaux de l'attaque. */
+    if (src && kind === 'attack' && src.owner !== card.owner && card.pv > 0 && hasSig(st, card, 'marzban') && st.cards[sourceUid] && where(st, sourceUid) && st.rng() < EV(st, card, 'marzban', 'p')) {
+      var mzr = Math.round(amount * EV(st, card, 'marzban', 'rp'));
+      log(st, 'abil', d.name + ' — ' + snom(st, card, 'marzban') + ' : riposte ' + mzr + ' dégâts sur ' + def(st, src).name + '.');
+      damage(st, sourceUid, mzr, targetUid, { kind: 'effect' });
+    }
     /* Absorption de force vitale (Angel Devil Spéciale) : l'attaquant perd le double des dégâts infligés. */
     if (src && (kind === 'attack' || kind === 'ability') && src.owner !== card.owner && card.faceUp && !sealed(st, card) &&
         d.rarity === 'special' && canonName(d.name) === 'angel devil' && st.cards[sourceUid] && where(st, sourceUid)) {
@@ -1560,6 +1586,18 @@
         if (st.cards[pair[0].uid]) damage(st, pair[0].uid, a2, pair[1].uid);
         break;
       }
+      case 'bombdevil': {
+        var spe = def(st, c).rarity === 'special', falls = spe ? [1.1, 0.75, 0.5, 0.3, 0.15] : [1, 0.65, 0.4, 0.25, 0.1];
+        var bdOwner = st.cards[targetUid].owner, bdSlot = slotOf(st, targetUid), batk = stats(st, c).atk;
+        log(st, 'abil', name + ' — Bomb Devil : explosion centrée sur ' + def(st, st.cards[targetUid]).name + ' !');
+        fx(st, { t: 'boom', at: where(st, targetUid), from: where(st, uid) });
+        st.players[bdOwner].terrain.slice().forEach(function (u, s2) {
+          if (!u || !st.cards[u] || !where(st, u)) return;
+          var k2 = falls[Math.min(falls.length - 1, Math.abs(s2 - bdSlot))];
+          damage(st, u, Math.round(batk * k2), uid, { kind: 'ability', primary: u === targetUid, group: true });
+        });
+        break;
+      }
       case 'kamehameha': {
         if (ab.cible === 'ennemi' && st.cards[targetUid].owner === c.owner) return fail('La cible doit être ennemie.');
         var ss = stats(st, c);
@@ -1888,7 +1926,7 @@
           var u = s2 >= 0 && s2 < colsOf(st) ? st.players[bOwner].terrain[s2] : null;
           if (u) around.push(u);
         });
-        damage(st, targetUid, Math.round(atk * r1), uid, { kind: 'ability', primary: true });
+        damage(st, targetUid, Math.round(atk * r1), uid, { kind: 'ability', primary: true, group: true });
         around.forEach(function (u) {
           var x = st.cards[u]; if (!x || !where(st, u)) return;
           if (x.faceUp) { damage(st, u, Math.round(atk * r2), uid, { kind: 'ability' }); return; }
@@ -1964,7 +2002,7 @@
         foes.forEach(function (u) {
           if (!st.cards[u] || !where(st, u)) return;
           fx(st, { t: 'wave', at: where(st, u), fam: ab.fam });
-          damage(st, u, dz, uid, { kind: 'ability' });
+          damage(st, u, dz, uid, { kind: 'ability', group: true });
         });
         break;
       }
@@ -1993,8 +2031,9 @@
         damage(st, targetUid, dsc, uid, { kind: 'ability', primary: true });
         var sc = st.cards[targetUid];
         if (sc && where(st, targetUid)) {
-          sc.sealUntil = nextTurnOf(st, sc.owner);
-          log(st, 'status', tname + ' est annulé : pas de capacité active et passive suspendue jusqu’à la fin de son prochain tour.');
+          var sct = Math.max(1, Math.round(P('tours')));
+          sc.sealUntil = nextTurnOf(st, sc.owner) + 2 * (sct - 1);
+          log(st, 'status', tname + ' est annulé : pas de capacité active et passive suspendue ' + (sct > 1 ? 'pendant ses ' + sct + ' prochains tours.' : 'jusqu’à la fin de son prochain tour.'));
           fx(st, { t: 'seal', at: where(st, targetUid) });
         }
         break;
@@ -2136,7 +2175,7 @@
   /* Une carte qui quitte le terrain sans mourir (Projection, Contrôle) perd ses statuts et bonus. */
   function resetCard(st, c) {
     var d = def(st, c);
-    c.faceUp = false; c.bonus = 0; c.status = {}; c.prison = null; c.taunt = null; c.clone = null; c.copy = null;
+    c.faceUp = false; c.bonus = 0; c.status = {}; c.prison = null; c.taunt = null; c.clone = null; c.copy = null; c.auraUntil = null; c.manaAt = null;
     c.atkMul = 1; c.pvMul = 1; c.buffUntil = 0; c.attacked = false; c.ambush = false; c.awaken = 0; c.sealUntil = 0; c.mark = null; c.counter = null;
     /* Renvoyée dans la pioche, la carte ne se régénère pas : elle garde ses dégâts (bonus de PV retirés). */
     c.pv = Math.max(1, Math.min(c.pv, d.pv)); c.lockedUntil = 0;
@@ -2220,7 +2259,15 @@
     if (!c) return;
     var k = canonName(def(st, c).name);
     var f0 = fam(st, c);
-    if (f0 === 'assassin') c.ambush = true;
+    if (f0 === 'assassin' && !hasSig(st, c, 'mana')) c.ambush = true;
+    if (hasSig(st, c, 'presence') && !(c.auraUntil >= st.turnNo)) {
+      c.auraUntil = nextTurnOf(st, 1 - c.owner) + 2;
+      log(st, 'abil', def(st, c).name + ' — ' + snom(st, c, 'presence') + ' : les ennemies visibles perdent ' + Math.round(EV(st, c, 'presence', 'pct') * 100) + ' % d’ATK pendant 2 tours.');
+    }
+    if (hasSig(st, c, 'mana') && c.manaAt == null) {
+      c.manaAt = nextTurnOf(st, c.owner) + (st.turnOwner === c.owner ? 0 : 2);
+      log(st, 'abil', def(st, c).name + ' — ' + snom(st, c, 'mana') + ' : mana dissimulé (−20 % d’ATK ce tour), puis +105 % d’ATK.');
+    }
     if (f0 === 'copie' && tierC(st, c) === 0 && !c.copySeries) {
       var sl = slotOf(st, uid), row0 = st.players[c.owner].terrain;
       [sl - 1, sl + 1].some(function (s2) {

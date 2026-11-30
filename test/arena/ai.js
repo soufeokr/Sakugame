@@ -89,6 +89,12 @@
           A.abilityTargets(st, uid, ab).uids.forEach(function (t) {
             out.push({ type: 'ability', uid: uid, key: ab.key, target: t, score: 20 });
           });
+        } else if (ab.key === 'bombdevil') {
+          var cnt = st.players[1 - c.owner].terrain.filter(Boolean).length;
+          A.abilityTargets(st, uid, ab).uids.forEach(function (t) {
+            var sl = A.slotOf(st, t), mid = Math.abs(sl - (A.colsOf(st) - 1) / 2);
+            out.push({ type: 'ability', uid: uid, key: ab.key, target: t, score: 30 + cnt * 6 - mid * 3 });
+          });
         } else if (ab.key === 'verrou') {
           A.legalTargetsForAttack(st, uid).forEach(function (t) {
             out.push({ type: 'ability', uid: uid, key: ab.key, target: t, score: 40 });
