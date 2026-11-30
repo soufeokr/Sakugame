@@ -1003,93 +1003,70 @@
     return { t: t, tier: T, div: divLabel, name: T.nom + (divLabel ? ' ' + divLabel : ''), lo: lo, hi: next || T.div > 1 ? hi : null,
       pct: hi ? Math.max(0, Math.min(100, Math.round((pts - lo) / (hi - lo) * 100))) : 100, pts: raw };
   }
-  /* Emblèmes de rang (SVG 120×124), dans le style Sakugame : une carte et sa fleur de cerisier,
-     un anneau lumineux comme le logo du site. Chaque rang garde la même base et ajoute un élément :
-     Bronze  : la carte seule, fleur en bouton
-     Argent  : + une 2e carte en éventail, + l'anneau (moitié)
-     Or      : anneau complet, fleur ouverte, étoile
-     Platine : + une 3e carte, pétales de cristal
-     Diamant : anneau double serti de gemmes, carte facettée
-     Maître  : + ailes, couronne
-     Légende : grandes ailes, couronne, fleur en pleine floraison qui déborde de la carte, éclat.
+  /* Emblèmes de rang : blasons japonais (kamon) façon pin émaillé — aplats, pas de dégradé ni d'éclat.
+     Au centre, toujours le même sakura (le motif des dos de cartes Arena). C'est la monture qui évolue,
+     de la plus simple à la plus travaillée, pour que chaque rang se reconnaisse à sa silhouette :
+     Bronze  disque          Argent  double anneau      Or       anneau festonné
+     Platine kikkō (hexagone) Diamant double kikkō (étoile à 12 pointes)
+     Maître  + deux katanas croisés                     Légende  + sakura double et couronne de fleurs.
      Les pastilles de division (III = 1, II = 2, I = 3) restent sous l'emblème. */
   var RSEQ = 0;
-  var GEMS = { bronze: ['#ffd9a8', '#c2601e'], argent: ['#e9f6ff', '#5b86b8'], or: ['#fff4b0', '#e08a00'], platine: ['#d4fff6', '#139c8c'],
-    diamant: ['#eaf7ff', '#2f6fe8'], maitre: ['#f3dcff', '#8a2be2'], legende: ['#ffe1ea', '#d81b55'] };
   function rankLogo(t, size, extraCls, pips) {
-    var T = TIERS[t], id = 'rk' + (++RSEQ), G = GEMS[T.key];
-    var m = 'url(#' + id + 'm)', dk = 'url(#' + id + 'd)', hl = 'url(#' + id + 'h)', gm = 'url(#' + id + 'g)', gl = 'url(#' + id + 'l)';
-    var defs = '<defs>' +
-      '<linearGradient id="' + id + 'm" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="' + T.c1 + '"/><stop offset=".4" stop-color="' + T.c2 + '"/><stop offset=".56" stop-color="' + T.c1 + '" stop-opacity=".9"/><stop offset=".74" stop-color="' + T.c2 + '"/><stop offset="1" stop-color="' + T.c3 + '"/></linearGradient>' +
-      '<linearGradient id="' + id + 'd" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#1b2a4a"/><stop offset="1" stop-color="#070c1a"/></linearGradient>' +
-      '<linearGradient id="' + id + 'h" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-      '<radialGradient id="' + id + 'g" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="' + G[0] + '"/><stop offset="1" stop-color="' + G[1] + '"/></radialGradient>' +
-      '<radialGradient id="' + id + 'l" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="' + T.glow + '" stop-opacity=".5"/><stop offset="1" stop-color="' + T.glow + '" stop-opacity="0"/></radialGradient></defs>';
-    var lvl = t;   // 0 Bronze … 6 Légende
-    function P(n) { return n.toFixed(1); }
-    function card(cx, cy, rot, main) {   // carte à jouer : cadre métal, fond nuit
-      var w = 40, h = 56, x = cx - w / 2, y = cy - h / 2;
-      var g = '<g transform="rotate(' + rot + ' ' + cx + ' ' + (cy + 30) + ')">' +
-        '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="7" fill="' + m + '" stroke="' + T.c3 + '" stroke-width="1.4"/>' +
-        '<rect x="' + (x + .8) + '" y="' + (y + 1.2) + '" width="' + (w - 1.6) + '" height="' + (h - 2) + '" rx="6.4" fill="none" stroke="' + hl + '" stroke-width="1.2"/>' +
-        '<rect x="' + (x + 4) + '" y="' + (y + 4) + '" width="' + (w - 8) + '" height="' + (h - 8) + '" rx="4.5" fill="' + dk + '" stroke="' + T.c1 + '" stroke-opacity="' + (main ? .5 : .3) + '" stroke-width="1"/>';
-      if (main && lvl >= 4) g += '<path d="M' + (x + 4) + ' ' + (y + 4) + 'L' + cx + ' ' + (cy - 4) + 'L' + (x + w - 4) + ' ' + (y + 4) + 'M' + (x + 4) + ' ' + (y + h - 4) + 'L' + cx + ' ' + (cy + 6) + 'L' + (x + w - 4) + ' ' + (y + h - 4) + '" fill="none" stroke="' + T.c1 + '" stroke-opacity=".22" stroke-width="1"/>';
-      return g + '</g>';
+    var T = TIERS[t], lvl = t, id = 'rk' + (++RSEQ);
+    var L = T.c1, M = T.c2, D = T.c3, F = '#0f1a2f', SW = 1.6;
+    function P(n) { return (Math.round(n * 10) / 10).toString(); }
+    function pt(r, a) { a = (a - 90) * Math.PI / 180; return [60 + Math.cos(a) * r, 58 + Math.sin(a) * r]; }
+    function poly(r, n, rot) { var d = ''; for (var i = 0; i < n; i++) { var p = pt(r, rot + i * 360 / n); d += (i ? 'L' : 'M') + P(p[0]) + ' ' + P(p[1]); } return d + 'Z'; }
+    function band(d1, d2) {   // bande de métal entre deux contours, arête claire en haut à gauche
+      return '<path d="' + d1 + d2 + '" fill="' + M + '" fill-rule="evenodd" stroke="' + D + '" stroke-width="' + SW + '" stroke-linejoin="round"/>' +
+        '<path d="' + d1 + '" fill="none" stroke="' + L + '" stroke-opacity=".75" stroke-width="1.3" stroke-linejoin="round" transform="translate(60 58) scale(.955) translate(-60 -58)"/>';
     }
-    function sakura(cx, cy, R, open, fill, edge) {   // fleur de cerisier : open = ouverture des pétales (0 bouton → 1 pleine fleur)
-      var s = R / 23, pet = 'M0 0C-7-6-9-16-4-23L0-20 4-23C9-16 7-6 0 0z', out = '';
-      for (var i = 0; i < 5; i++) {
-        var a = i * 72, sx = (0.55 + 0.45 * open) * s, sy = (0.75 + 0.25 * open) * s;
-        out += '<path d="' + pet + '" transform="translate(' + cx + ' ' + cy + ') rotate(' + a + ') scale(' + P(sx) + ' ' + P(sy) + ')" fill="' + fill + '" stroke="' + edge + '" stroke-width="' + P(1.1 / s) + '" stroke-linejoin="round"/>';
-        out += '<path d="M0-4C-1-10-1-15 0-19" transform="translate(' + cx + ' ' + cy + ') rotate(' + a + ') scale(' + P(sx) + ' ' + P(sy) + ')" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="' + P(1 / s) + '" stroke-linecap="round"/>';
-      }
-      var cr = Math.max(2.4, R * (0.2 + 0.08 * open));
-      out += '<circle cx="' + cx + '" cy="' + cy + '" r="' + P(cr) + '" fill="' + gm + '" stroke="' + T.c3 + '" stroke-width=".9"/>' +
-        '<circle cx="' + P(cx - cr * .3) + '" cy="' + P(cy - cr * .35) + '" r="' + P(cr * .32) + '" fill="#fff" fill-opacity=".85"/>';
-      if (open >= .8) for (var k = 0; k < 5; k++) { var b = (k * 72 + 36) * Math.PI / 180; out += '<circle cx="' + P(cx + Math.cos(b - Math.PI / 2) * R * .42) + '" cy="' + P(cy + Math.sin(b - Math.PI / 2) * R * .42) + '" r="' + P(R * .06) + '" fill="#fff" fill-opacity=".8"/>'; }
-      return out;
+    function circ(r) { return 'M' + (60 - r) + ' 58a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 -' + (2 * r) + ' 0Z'; }
+    /* pétale de sakura (pointe vers le haut, encoche au bout), coupé en deux facettes */
+    function petal(r, rot, cl, cr) {
+      var a = 'M0 -3C' + P(-r * .5) + ' ' + P(-r * .32) + ' ' + P(-r * .56) + ' ' + P(-r * .84) + ' ' + P(-r * .2) + ' ' + P(-r);
+      var b = 'M0 -3C' + P(r * .5) + ' ' + P(-r * .32) + ' ' + P(r * .56) + ' ' + P(-r * .84) + ' ' + P(r * .2) + ' ' + P(-r);
+      var tr = ' transform="translate(60 58) rotate(' + rot + ')"';
+      return '<path d="' + a + 'L0 ' + P(-r * .84) + 'Z"' + tr + ' fill="' + cl + '"/>' +
+        '<path d="' + b + 'L0 ' + P(-r * .84) + 'Z"' + tr + ' fill="' + cr + '"/>' +
+        '<path d="' + a + 'L0 ' + P(-r * .84) + 'L' + P(r * .2) + ' ' + P(-r) + 'C' + P(r * .56) + ' ' + P(-r * .84) + ' ' + P(r * .5) + ' ' + P(-r * .32) + ' 0 -3Z"' + tr + ' fill="none" stroke="' + D + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
     }
-    function ring(r, frac, w, op) {   // anneau lumineux (comme le logo du site)
-      var c = 2 * Math.PI * r, dash = frac >= 1 ? '' : ' stroke-dasharray="' + P(c * frac / 2) + ' ' + P(c * (1 - frac) / 2) + '" transform="rotate(-135 60 58)"';
-      return '<circle cx="60" cy="58" r="' + r + '" fill="none" stroke="' + T.glow + '" stroke-opacity="' + (op * .35) + '" stroke-width="' + (w + 4) + '"' + dash + '/>' +
-        '<circle cx="60" cy="58" r="' + r + '" fill="none" stroke="' + T.c1 + '" stroke-opacity="' + op + '" stroke-width="' + w + '" stroke-linecap="round"' + dash + '/>';
+    function sakura(r, rot, cl, cr) { var s = ''; for (var i = 0; i < 5; i++) s += petal(r, rot + i * 72, cl, cr); return s; }
+    function mini(cx, cy, r) {   // petite fleur pleine (couronne de la Légende)
+      var s = '';
+      for (var i = 0; i < 5; i++) s += '<ellipse cx="' + P(cx) + '" cy="' + P(cy - r * .55) + '" rx="' + P(r * .42) + '" ry="' + P(r * .55) + '" transform="rotate(' + (i * 72) + ' ' + P(cx) + ' ' + P(cy) + ')" fill="' + L + '" stroke="' + D + '" stroke-width="1.2"/>';
+      return s + '<circle cx="' + P(cx) + '" cy="' + P(cy) + '" r="' + P(r * .28) + '" fill="' + M + '" stroke="' + D + '" stroke-width="1"/>';
     }
-    function sparkle(x, y, r) { return '<path d="M' + x + ' ' + (y - r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x - r) + ' ' + y + 'Q' + x + ' ' + y + ' ' + x + ' ' + (y - r) + 'Z" fill="#fff"/>'; }
-    function star(x, y, r) { var d = ''; for (var i = 0; i < 10; i++) { var a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + P(x + Math.cos(a) * rr) + ' ' + P(y + Math.sin(a) * rr); } return '<path d="' + d + 'Z" fill="' + gm + '" stroke="' + T.c3 + '" stroke-width=".9" stroke-linejoin="round"/>'; }
-    function crown(cx, cy, s) {
-      return '<g transform="translate(' + cx + ' ' + cy + ') scale(' + s + ')"><path d="M-15 6-17-8-8-1 0-12 8-1 17-8 15 6z" fill="' + m + '" stroke="' + T.c3 + '" stroke-width="1.2" stroke-linejoin="round"/>' +
-        '<rect x="-15" y="5" width="30" height="4" rx="1" fill="' + m + '" stroke="' + T.c3 + '" stroke-width="1"/><circle cx="0" cy="-12" r="2.4" fill="' + gm + '"/><circle cx="-17" cy="-8" r="1.8" fill="' + gm + '"/><circle cx="17" cy="-8" r="1.8" fill="' + gm + '"/></g>';
+    function katana(rot) {   // lame courbe qui dépasse en haut, garde et poignée tressée qui dépassent en bas
+      return '<g transform="rotate(' + rot + ' 60 58)">' +
+        '<path d="M56.6 58 C56 26 57.6 -2 62.6 -16 C64.6 -2 64.2 30 63.4 58Z" fill="' + L + '" stroke="' + D + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<path d="M60.4 58 C60.2 30 61 2 62.6 -16 C64.6 -2 64.2 30 63.4 58Z" fill="' + M + '"/>' +
+        '<rect x="51" y="112" width="18" height="5" rx="2" fill="' + M + '" stroke="' + D + '" stroke-width="1.4"/>' +
+        '<rect x="56.4" y="117" width="7.2" height="15" rx="2.4" fill="' + D + '"/>' +
+        '<path d="M60 119.2l2 2.4-2 2.4-2-2.4zM60 125.6l2 2.4-2 2.4-2-2.4z" fill="' + L + '"/>' +
+        '</g>';
     }
-    function wings(span, n) {   // plumes de part et d'autre
-      var f = 'M0 0C-10-5-' + span + '-6-' + (span + 10) + ' 0-' + span + ' 6-11 7 0 4z', out = '';
-      for (var k = 0; k < n; k++) {
-        var deg = -30 + k * (60 / Math.max(1, n - 1)), sc = 1 - k * .08;
-        out += '<path d="' + f + '" transform="translate(24 60) rotate(' + deg.toFixed(0) + ') scale(' + sc.toFixed(2) + ')" fill="' + m + '" stroke="' + T.c3 + '" stroke-width="1"/>';
-        out += '<path d="' + f + '" transform="translate(96 60) scale(-1 1) rotate(' + deg.toFixed(0) + ') scale(' + sc.toFixed(2) + ')" fill="' + m + '" stroke="' + T.c3 + '" stroke-width="1"/>';
-      }
-      return out;
+    var defs = '<defs><clipPath id="' + id + 'k"><path d="M-20 -20H140L-20 140Z" transform="translate(0 -4)"/></clipPath></defs>';
+    var b = '';
+    if (lvl >= 5) b += katana(-44) + katana(44);
+    if (lvl >= 4) b += band(poly(54, 6, 30), poly(46, 6, 30));
+    if (lvl >= 3) b += band(poly(lvl >= 4 ? 50 : 50, 6, 0), poly(lvl >= 4 ? 43 : 43, 6, 0)) + '<path d="' + poly(43, 6, 0) + '" fill="' + F + '" stroke="' + D + '" stroke-width="1"/>';
+    if (lvl === 2) {
+      var sc = '';
+      for (var i = 0; i < 12; i++) { var q = pt(40, i * 30); sc += '<circle cx="' + P(q[0]) + '" cy="' + P(q[1]) + '" r="7.4" fill="' + M + '" stroke="' + D + '" stroke-width="' + SW + '"/>'; }
+      b += sc + '<circle cx="60" cy="58" r="40" fill="' + M + '"/><circle cx="60" cy="58" r="38" fill="none" stroke="' + L + '" stroke-opacity=".75" stroke-width="1.3"/>';
     }
-    var body = '<circle cx="60" cy="58" r="' + (44 + lvl * 2) + '" fill="' + gl + '"/>';
-    if (lvl === 6) {   // éclat de la Légende
-      for (var q = 0; q < 16; q++) { var a1 = q * 22.5, L = q % 2 ? 50 : 60;
-        body += '<path d="M60 58L' + P(60 + Math.cos((a1 - 4) * Math.PI / 180) * 22) + ' ' + P(58 + Math.sin((a1 - 4) * Math.PI / 180) * 22) + 'L' + P(60 + Math.cos(a1 * Math.PI / 180) * L) + ' ' + P(58 + Math.sin(a1 * Math.PI / 180) * L) + 'L' + P(60 + Math.cos((a1 + 4) * Math.PI / 180) * 22) + ' ' + P(58 + Math.sin((a1 + 4) * Math.PI / 180) * 22) + 'z" fill="' + (q % 2 ? T.glow : '#fff') + '" fill-opacity="' + (q % 2 ? .45 : .5) + '"/>'; }
-    }
-    if (lvl >= 5) body += wings(lvl === 6 ? 24 : 17, lvl === 6 ? 5 : 4);
-    if (lvl >= 1) body += ring(44, lvl === 1 ? .5 : 1, lvl >= 4 ? 2.6 : 2, lvl === 1 ? .75 : .95);
-    if (lvl >= 4) { body += ring(49, 1, 1, .5); [45, 135, 225, 315].forEach(function (a) { var x = 60 + Math.cos(a * Math.PI / 180) * 44, y = 58 + Math.sin(a * Math.PI / 180) * 44; body += '<path d="M' + P(x) + ' ' + P(y - 4.5) + 'l3.6 4.5-3.6 4.5-3.6-4.5z" fill="' + gm + '" stroke="' + T.c3 + '" stroke-width=".8"/>'; }); }
-    if (lvl >= 3) body += card(60, 58, -24, false);
-    if (lvl >= 1) body += card(60, 58, lvl >= 3 ? 24 : 14, false);
-    body += card(60, 58, 0, true);
-    var petal = lvl >= 3 ? gm : m, open = [0, .35, .7, .85, 1, 1, 1][lvl], R = [14, 15, 16, 16.5, 17, 18, 29][lvl];
-    body += sakura(60, 58, R, open, petal, T.c3);
-    if (lvl === 2) body += star(60, 14, 6);
-    if (lvl >= 4 && lvl < 6) body += sparkle(100, 22, 6) + sparkle(20, 92, 4);
-    if (lvl >= 5) body += crown(60, 13, lvl === 6 ? 1.15 : .95);
-    if (lvl === 6) body += sparkle(102, 26, 7) + sparkle(17, 30, 5) + sparkle(96, 96, 4.5);
+    if (lvl === 1) b += band(circ(43), circ(38.5));
+    b += band(circ(35), circ(29));   // anneau commun
+    b += '<circle cx="60" cy="58" r="29" fill="' + F + '" stroke="' + D + '" stroke-width="1"/>';
+    if (lvl === 6) b += sakura(25, 36, M, D);   // sakura double (yae-zakura)
+    b += sakura(lvl === 6 ? 23 : 22, 0, L, M);
+    b += '<circle cx="60" cy="58" r="4.2" fill="' + F + '" stroke="' + D + '" stroke-width="1.2"/><circle cx="60" cy="58" r="1.7" fill="' + L + '"/>';
+    if (lvl === 6) for (var g6 = 1; g6 < 5; g6++) { var q = pt(54, 30 + g6 * 60); var gx = P(q[0]), gy = q[1]; b += '<path d="M' + gx + ' ' + P(gy - 6) + 'l4.4 6-4.4 6-4.4-6z" fill="' + M + '" stroke="' + D + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + gx + ' ' + P(gy - 6) + 'l-4.4 6h4.4z" fill="' + L + '"/>'; }
     var pipsHtml = '';
-    if (pips) { for (var n = 0; n < pips; n++) { var px = 60 + (n - (pips - 1) / 2) * 11; pipsHtml += '<path d="M' + px + ' 109l4.2 5-4.2 5-4.2-5z" fill="' + gm + '" stroke="' + T.c3 + '" stroke-width="1"/>'; } }
+    if (pips) for (var n = 0; n < pips; n++) { var px = 60 + (n - (pips - 1) / 2) * 11; pipsHtml += '<path d="M' + px + ' 110l4 4.6-4 4.6-4-4.6z" fill="' + L + '" stroke="' + D + '" stroke-width="1.1"/>'; }
     return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 124" width="' + size + '" height="' + size + '" role="img" aria-label="Rang ' + T.nom + '">' + defs +
-      '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 40).toFixed(1) + 'px ' + Math.max(2, size / 16).toFixed(1) + 'px #000a)">' + body + '</g>' + pipsHtml + '</svg>';
+      '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 50).toFixed(1) + 'px 0 #0008)">' + b + '</g>' + pipsHtml + '</svg>';
   }
   function divPips(R) { return R.tier.div > 1 ? R.tier.div - ROMAN.indexOf(R.div) : 0; }
   function rankBadge(pts, size) { var R = rankInfo(pts || 0); return '<span class="rbadge" title="' + esc(R.name) + ' · ' + R.pts + ' Elo">' + rankLogo(R.t, size || 22) + '<b>' + esc(R.name) + '</b></span>'; }
