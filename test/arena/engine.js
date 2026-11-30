@@ -74,7 +74,7 @@
   var INTERPRETATIONS = [
     { sujet: 'Effets — choix du prototype', texte: "Éveil multiplie ATK et PV max de base et rend les PV gagnés ; il disparaît si la carte quitte le terrain. Déferlante et Pression ne touchent que les cartes ennemies visibles. Accélération rend son coup et en ajoute un. Analyse rend son coup. Barrière et Garde durent jusqu'au prochain tour du lanceur. Vol de vie soigne sur les attaques et les capacités, pas sur les statuts. Annulation ne suspend pas les capacités uniques. Les passives « cible touchée » (Paralysie, Brûlure, Gel, Morsure) se déclenchent sur les attaques et sur la cible principale des capacités, pas sur les éclaboussures. Mur de flammes brûle à la fin de chaque tour (des deux joueurs) et ne touche qu'une carte visible. Morsure draine l'ATK pour le reste de la partie ; le boost d'Incisif dure toute la partie. Combo remplace l'attaque de la carte (elle ne doit pas avoir déjà attaqué ce tour) : ses deux frappes partent pour un seul coup et une seule utilisation. Ordre tactique résout la frappe aussitôt (sinon il ne resterait pas de coup pour attaquer). Dur à cuire dure jusqu'au prochain tour de la carte. Entrave peut viser une carte cachée (elle ne pourra pas être retournée). Le clone encaisse 50 % des coups reçus par son utilisateur, attaque avec lui et ne peut pas être visé directement. Projection renvoie la carte au fond de la pioche adverse, PV et statuts remis à zéro. Big Boom retourne les voisines cachées (effets d'entrée compris) avant de les toucher." },
     { sujet: 'Effets hybrides', texte: "Tempête de glace, Embrasement et Onde de choc touchent la cible et ses voisines visibles (gel, brûlure ou risque de paralysie). Rafale tire au hasard parmi les ennemies visibles, cible redésignée à chaque tir. Point faible dure jusqu'à la fin du prochain tour du lanceur et s'applique à toutes les sources, statuts compris. Contre-attaque répond aux coups directs (attaques et capacités ciblées), pas aux éclaboussures ni aux statuts. Fureur et Combo remplacent l'attaque du tour de la carte. Aucun effet ne dépend des PV restants de la cible : les cartes meurent en deux ou trois coups." },
-    { sujet: 'Angel Devil', texte: "Soin passif de 50 % des dégâts infligés ; « Ailes démoniaques » double les dégâts de sa prochaine attaque, une fois par partie." },
+    { sujet: 'Angel Devil', texte: "Deux passifs : « Absorption de sang » soigne 50 % des dégâts infligés ; « Absorption de force vitale » (Spéciale) fait perdre à l'attaquant le double des dégâts qu'il lui inflige." },
     { sujet: 'Reze', texte: "Jane Doe (passif) : 80 dégâts à l'adversaire visible le plus proche à son entrée sur le terrain — révélation ou pose ; égalité de distance tranchée par la colonne la plus à gauche. « Rang » interprété comme tranche de 100 de characterRank : ATK −10 % par tranche, plancher à −10 % (sans classement connu)." },
     { sujet: 'Sukuna', texte: "« Autel démoniaque » répartit 250 dégâts entre les cartes ennemies visibles adjacentes, 250/n arrondi au supérieur par cible ; sans cible adjacente, aucune cible. « Réceptacle » (Spéciale, automatique) se déclenche sous 16 % de PV si Sukuna a survécu au coup : il échange ses pourcentages de PV avec le dernier attaquant, deux fois au maximum." },
     { sujet: 'Megumi', texte: "« Jardin des ombres » : Megumi augmente ses stats de 50 %, quatre fois au maximum, jusqu'à la fin de la partie." },
@@ -226,6 +226,8 @@
     /* ---------- passives ---------- */
     susanoo: { nom: 'Susanoo', fam: 'protection', kind: 'passive', r: [0.5, 0.5, 0.5, 0.5],
       d: function (t) { return 'Tant qu’il est visible : −' + fv(this.r, t) + ' de dégâts pour lui-même et toutes les cartes alliées.'; } },
+    blackflash: { nom: 'Kokusen', fam: 'force', kind: 'passive', p: [0.66, 0.66, 0.66, 0.66],
+      d: function (t) { return fv(this.p, t) + ' de chances que son attaque fasse le double de dégâts.'; } },
     onepunch: { nom: 'Coup de poing', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
       d: function (t) { return fv(this.p, t) + ' de chances que son attaque élimine à coup sûr la carte visée.'; } },
     inebranlable: { nom: 'Inébranlable', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
@@ -506,12 +508,6 @@
   }
 
   var NAMED_ACTIVE = {
-    'angel devil': function () {
-      return [{
-        key: 'ailes', nom: 'Ailes démoniaques', cible: 'soi',
-        desc: 'Double les dégâts de sa prochaine attaque.', uses: 1
-      }];
-    },
     'itachi': function () {
       return [{
         key: 'amaterasu', nom: 'Amaterasu', cible: 'case',
@@ -561,7 +557,10 @@
   /* Capacités passives : elles ne coûtent pas de coup et ne s’activent pas. */
   var PASSIVES = {
     'angel devil': function () {
-      return [{ key: 'lifesteal', nom: 'Absorption', desc: 'Se soigne de 50 % des dégâts infligés.' }];
+      return [
+        { key: 'lifesteal', nom: 'Absorption de sang', desc: 'Récupère en PV 50 % des dégâts infligés.' },
+        { key: 'forcevitale', nom: 'Absorption de force vitale', desc: 'Quand il subit une attaque, l’attaquant perd le double des dégâts infligés en PV.' }
+      ];
     },
     'reze': function () {
       return [
@@ -961,12 +960,19 @@
     st.stats.degats[card.owner] += dmg;
     st.lastDamageTurn = st.turnNo;
     fx(st, { t: 'hit', uid: targetUid, n: dmg, at: at, kind: kind, fam: src ? (famAny(st, src) || '') : '' });
+    /* Absorption de force vitale (Angel Devil Spéciale) : l'attaquant perd le double des dégâts infligés. */
+    if (src && (kind === 'attack' || kind === 'ability') && src.owner !== card.owner && card.faceUp && !sealed(st, card) &&
+        d.rarity === 'special' && canonName(d.name) === 'angel devil' && st.cards[sourceUid] && where(st, sourceUid)) {
+      var fvd = dmg * 2;
+      log(st, 'abil', 'Angel Devil — Absorption de force vitale : ' + def(st, src).name + ' perd ' + fvd + ' PV.');
+      damage(st, sourceUid, fvd, null, { kind: 'effect', pierce: true, noReduce: true });
+    }
     if (src) {
       if (canonName(def(st, src).name) === 'angel devil') {
         var soinAngel = Math.round(dmg * 0.5);
         var sm = stats(st, src);
         src.pv = Math.min(sm.maxPv, src.pv + soinAngel);
-        log(st, 'soin', 'Angel Devil se soigne de ' + soinAngel + ' PV (50 % des dégâts infligés).');
+        log(st, 'soin', 'Angel Devil — Absorption de sang : +' + soinAngel + ' PV (50 % des dégâts infligés).');
         fx(st, { t: 'heal', uid: sourceUid, n: soinAngel, at: where(st, sourceUid) });
       }
       /* Vol de vie (passive de signature) : soin d'une part des dégâts infligés. */
@@ -1232,6 +1238,10 @@
       log(st, 'miss', def(st, t).name + ' esquive l’attaque (' + Math.round(dodge * 100) + ' %).');
       fx(st, { t: 'dodge', uid: tUid, at: where(st, tUid) });
       return;
+    }
+    if (hasSig(st, a, 'blackflash') && st.rng() < EV(st, a, 'blackflash', 'p')) {
+      atk = atk * 2;
+      log(st, 'abil', aname + ' — ' + snom(st, a, 'blackflash') + ' : dégâts doublés !');
     }
     log(st, 'attaque', aname + (label ? ' — ' + label : '') + ' attaque ' + def(st, t).name + ' (' + Math.round(atk) + ' dégâts).');
     t.lastAttacker = aUid;

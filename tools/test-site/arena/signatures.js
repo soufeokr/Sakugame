@@ -484,7 +484,7 @@
     'Suguru Getou': ['clonage', 'Manipulation des fléaux'],
     'Toge Inumaki': ['prison', 'Paroles maudites : « Ne bouge pas »'],
     'Touji Fushiguro': ['sceau', 'Lance céleste inversée'],
-    'Yuuji Itadori': ['fureur', 'Black Flash'],
+    'Yuuji Itadori': ['blackflash', 'Black Flash'],
     'Yuuta Okkotsu': ['mimetisme', 'Copie'],
     'Yuta Okkotsu': [['mimetisme', 'Copie'], ['soigneurregen', 'Énergie occulte inversée']],
     /* Kaiju No. 8 */
