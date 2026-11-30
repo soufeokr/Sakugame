@@ -75,7 +75,7 @@
     { sujet: 'Effets — choix du prototype', texte: "Éveil multiplie ATK et PV max de base et rend les PV gagnés ; il disparaît si la carte quitte le terrain. Déferlante et Pression ne touchent que les cartes ennemies visibles. Accélération rend son coup et en ajoute un. Analyse rend son coup. Barrière et Garde durent jusqu'au prochain tour du lanceur. Vol de vie soigne sur les attaques et les capacités, pas sur les statuts. Annulation ne suspend pas les capacités uniques. Les passives « cible touchée » (Paralysie, Brûlure, Gel, Morsure) se déclenchent sur les attaques et sur la cible principale des capacités, pas sur les éclaboussures. Mur de flammes brûle à la fin de chaque tour (des deux joueurs) et ne touche qu'une carte visible. Morsure draine l'ATK pour le reste de la partie ; le boost d'Incisif dure toute la partie. Combo remplace l'attaque de la carte (elle ne doit pas avoir déjà attaqué ce tour) : ses deux frappes partent pour un seul coup et une seule utilisation. Ordre tactique résout la frappe aussitôt (sinon il ne resterait pas de coup pour attaquer). Dur à cuire dure jusqu'au prochain tour de la carte. Entrave peut viser une carte cachée (elle ne pourra pas être retournée). Le clone encaisse 50 % des coups reçus par son utilisateur, attaque avec lui et ne peut pas être visé directement. Projection renvoie la carte au fond de la pioche adverse, PV et statuts remis à zéro. Big Boom retourne les voisines cachées (effets d'entrée compris) avant de les toucher." },
     { sujet: 'Effets hybrides', texte: "Tempête de glace, Embrasement et Onde de choc touchent la cible et ses voisines visibles (gel, brûlure ou risque de paralysie). Rafale tire au hasard parmi les ennemies visibles, cible redésignée à chaque tir. Point faible dure jusqu'à la fin du prochain tour du lanceur et s'applique à toutes les sources, statuts compris. Contre-attaque répond aux coups directs (attaques et capacités ciblées), pas aux éclaboussures ni aux statuts. Fureur et Combo remplacent l'attaque du tour de la carte. Aucun effet ne dépend des PV restants de la cible : les cartes meurent en deux ou trois coups." },
     { sujet: 'Angel Devil', texte: "Deux passifs : « Absorption de sang » soigne 50 % des dégâts infligés ; « Absorption de force vitale » (Spéciale) fait perdre à l'attaquant le double des dégâts qu'il lui inflige." },
-    { sujet: 'Reze', texte: "Jane Doe (passif) : 80 dégâts à l'adversaire visible le plus proche à son entrée sur le terrain — révélation ou pose. « Bomb Devil » : explosion qui touche toutes les cartes ennemies (visibles ou cachées), 110 % de l'ATK sur la cible (Spéciale) puis 75 / 50 / 30 / 15 % selon la distance ; 100 / 65 / 40 / 25 / 10 % pour la Mythique." },
+    { sujet: 'Reze', texte: "Jane Doe (passif) : 80 dégâts à l'adversaire visible le plus proche à son entrée sur le terrain — révélation ou pose. « Bomb Devil » : explosion qui touche toutes les cartes ennemies (visibles ou cachées), 110 % de l'ATK sur la cible (Spéciale) puis 85 / 65 / 45 / 30 % selon la distance ; 100 / 75 / 55 / 35 / 20 % pour la Mythique. Les cartes cachées touchées restent cachées." },
     { sujet: 'Sukuna', texte: "« Autel démoniaque » répartit 250 dégâts entre les cartes ennemies visibles adjacentes, 250/n arrondi au supérieur par cible ; sans cible adjacente, aucune cible. « Réceptacle » (Spéciale, automatique) se déclenche sous 16 % de PV si Sukuna a survécu au coup : il échange ses pourcentages de PV avec le dernier attaquant, deux fois au maximum." },
     { sujet: 'Megumi', texte: "« Jardin des ombres » : Megumi augmente ses stats de 50 %, quatre fois au maximum, jusqu'à la fin de la partie." },
     { sujet: 'Yoru', texte: "« Manipulation » oblige deux cartes ennemies visibles adjacentes à s'attaquer mutuellement, une fois ; chaque attaque applique son ATK, sans riposte." },
@@ -522,7 +522,7 @@
     },
     'reze': function (rar) {
       return [{ key: 'bombdevil', nom: 'Bomb Devil', cible: 'ennemi',
-        desc: 'Explosion qui touche toutes les cartes ennemies : ' + (rar === 'special' ? '110' : '100') + ' % de l’ATK sur la cible, puis de moins en moins à mesure qu’on s’en éloigne (' + (rar === 'special' ? '75 / 50 / 30 / 15' : '65 / 40 / 25 / 10') + ' % à 1, 2, 3, 4 cases).', uses: 2 }];
+        desc: 'Explosion qui touche toutes les cartes ennemies, sans retourner les cartes cachées : ' + (rar === 'special' ? '110' : '100') + ' % de l’ATK sur la cible, puis de moins en moins à mesure qu’on s’en éloigne (' + (rar === 'special' ? '85 / 65 / 45 / 30' : '75 / 55 / 35 / 20') + ' % à 1, 2, 3, 4 cases).', uses: 2 }];
     },
     'sukuna': function () {
       return [
@@ -1587,7 +1587,7 @@
         break;
       }
       case 'bombdevil': {
-        var spe = def(st, c).rarity === 'special', falls = spe ? [1.1, 0.75, 0.5, 0.3, 0.15] : [1, 0.65, 0.4, 0.25, 0.1];
+        var spe = def(st, c).rarity === 'special', falls = spe ? [1.1, 0.85, 0.65, 0.45, 0.3] : [1, 0.75, 0.55, 0.35, 0.2];
         var bdOwner = st.cards[targetUid].owner, bdSlot = slotOf(st, targetUid), batk = stats(st, c).atk;
         log(st, 'abil', name + ' — Bomb Devil : explosion centrée sur ' + def(st, st.cards[targetUid]).name + ' !');
         fx(st, { t: 'boom', at: where(st, targetUid), from: where(st, uid) });

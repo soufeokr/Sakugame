@@ -238,7 +238,7 @@
     /* Dragon Ball */
     'Bardock': ['tirprecision', 'Riot Javelin'],
     'Beerus': ['execution', 'Hakai'],
-    'Broly': [['eveil', 'Super Saiyan Légendaire'], ['deferlante', 'Eraser Cannon', { m: 1.15 }]],
+    'Broly': [['eveil', 'Super Saiyan Légendaire'], ['deferlante', 'Eraser Cannon', { m: 1.1 }]],
     'Cell': ['regen', 'Régénération de Piccolo'],
     'Freeza': ['tirprecision', 'Death Beam'],
     'Gohan Son': ['eveil', 'Forme Ultime'],
@@ -675,7 +675,7 @@
     'Linlin Charlotte': ['clonage', 'Homies (Zeus & Prometheus)'],
     'Monkey D. Luffy': ['eveil', 'Gear Fifth'],
     'Nami': ['decharge', 'Thunderbolt Tempo'],
-    'Newgate Edward': ['seisme', 'Gura Gura no Mi', { m: 0.85 }],
+    'Newgate Edward': ['seisme', 'Gura Gura no Mi', { m: 0.7 }],
     'Portgas D. Ace': ['brasier', 'Hiken'],
     'Rayleigh Silvers': ['pression', 'Haki des rois'],
     'Robin Nico': ['prison', 'Clutch'],
