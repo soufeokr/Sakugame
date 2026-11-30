@@ -1023,16 +1023,24 @@
         '<path d="' + d1 + '" fill="none" stroke="' + L + '" stroke-opacity=".75" stroke-width="1.3" stroke-linejoin="round" transform="translate(60 58) scale(.955) translate(-60 -58)"/>';
     }
     function circ(r) { return 'M' + (60 - r) + ' 58a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 -' + (2 * r) + ' 0Z'; }
-    /* pétale de sakura (pointe vers le haut, encoche au bout), coupé en deux facettes */
-    function petal(r, rot, cl, cr) {
-      var a = 'M0 -3C' + P(-r * .5) + ' ' + P(-r * .32) + ' ' + P(-r * .56) + ' ' + P(-r * .84) + ' ' + P(-r * .2) + ' ' + P(-r);
-      var b = 'M0 -3C' + P(r * .5) + ' ' + P(-r * .32) + ' ' + P(r * .56) + ' ' + P(-r * .84) + ' ' + P(r * .2) + ' ' + P(-r);
-      var tr = ' transform="translate(60 58) rotate(' + rot + ')"';
-      return '<path d="' + a + 'L0 ' + P(-r * .84) + 'Z"' + tr + ' fill="' + cl + '"/>' +
-        '<path d="' + b + 'L0 ' + P(-r * .84) + 'Z"' + tr + ' fill="' + cr + '"/>' +
-        '<path d="' + a + 'L0 ' + P(-r * .84) + 'L' + P(r * .2) + ' ' + P(-r) + 'C' + P(r * .56) + ' ' + P(-r * .84) + ' ' + P(r * .5) + ' ' + P(-r * .32) + ' 0 -3Z"' + tr + ' fill="none" stroke="' + D + '" stroke-width="' + SW + '" stroke-linejoin="round"/>';
+    /* la fleur du médaillon Sakugame (sakuraPackBloom du site) : pétales dentelés, nervure,
+       fleur de fond décalée de 36°, cœur blanc et 5 étamines ; teintée aux couleurs du rang */
+    var BLOOM_P = 'M-0.27 0.04 -0.38 -0.27 -1.07 -1.14 -1.46 -2.06 -1.71 -2.35 -3.08 -3.43 -3.29 -3.72 -3.45 -4.34 -3.6 -4.64 -3.83 -4.93 -5.1 -6.02 -5.61 -6.58 -5.77 -6.88 -5.86 -7.5 -6.08 -8.11 -6.9 -9.26 -7.25 -9.84 -7.35 -10.14 -7.38 -10.78 -6.95 -13.7 -6.85 -14.03 -6.66 -14.38 -6.06 -15.11 -5 -16.23 -4.53 -16.93 -4.43 -17.26 0.7 -13.79 4.43 -18.74 4.42 -18.42 4.52 -18.13 4.7 -17.84 5.73 -16.76 5.93 -16.48 6.04 -16.18 6.04 -13.33 6.01 -12.69 5.94 -12.36 5.64 -11.67 4.58 -9.89 4.37 -9.21 4.3 -8.55 4.16 -8.21 3.69 -7.48 2.56 -6 2.27 -5.3 2.22 -4.64 2.07 -4.29 0.98 -2.8 0.8 -2.44 0.67 -1.43 0.27 -0.38 0.27 -0.04Z', BLOOM_V = 'M0 -0 -0.51 -3.86 -0.75 -8.36 -0.59 -13.18 0 -18';
+    function sakura(r, big) {
+      var k = r / 19.26, o = '', sb = big ? .82 : .62;
+      function mix(c1, c2, t) { var x = parseInt(c1.slice(1), 16), y = parseInt(c2.slice(1), 16), out = '#';
+        [16, 8, 0].forEach(function (sh) { var v = Math.round(((x >> sh) & 255) * (1 - t) + ((y >> sh) & 255) * t); out += (v < 16 ? '0' : '') + v.toString(16); }); return out; }
+      var PF = mix(L, M, .3);   // ton des pétales : clair mais pas blanc, comme la fleur du site
+      for (var i = 0; i < 5; i++) o += '<path d="' + BLOOM_P + '" transform="translate(60 58) scale(' + P(k) + ') rotate(' + (36 + i * 72) + ') scale(' + sb + ')" fill="' + M + '" stroke="' + D + '" stroke-width="' + P(.75 / k / sb) + '" stroke-linejoin="round"/>';
+      for (var j = 0; j < 5; j++) {
+        var tr = ' transform="translate(60 58) scale(' + P(k) + ') rotate(' + (j * 72) + ')"';
+        o += '<path d="' + BLOOM_P + '"' + tr + ' fill="' + PF + '" stroke="' + D + '" stroke-width="' + P(.75 / k) + '" stroke-linejoin="round"/>' +
+          '<path d="' + BLOOM_V + '"' + tr + ' fill="none" stroke="' + D + '" stroke-opacity=".35" stroke-width="' + P(.7 / k) + '" stroke-linecap="round"/>';
+      }
+      for (var e = 0; e < 5; e++) { var a = (e * 72 - 90) * Math.PI / 180, x2 = 60 + Math.cos(a) * 5 * k, y2 = 58 + Math.sin(a) * 5 * k;
+        o += '<path d="M60 58L' + P(x2) + ' ' + P(y2) + '" stroke="#eef8ff" stroke-width="' + P(.55 * k) + '" stroke-linecap="round"/><circle cx="' + P(x2) + '" cy="' + P(y2) + '" r="' + P(1.05 * k) + '" fill="#eef8ff"/>'; }
+      return o + '<circle cx="60" cy="58" r="' + P(2.3 * k) + '" fill="#eef8ff"/>';
     }
-    function sakura(r, rot, cl, cr) { var s = ''; for (var i = 0; i < 5; i++) s += petal(r, rot + i * 72, cl, cr); return s; }
     function mini(cx, cy, r) {   // petite fleur pleine (couronne de la Légende)
       var s = '';
       for (var i = 0; i < 5; i++) s += '<ellipse cx="' + P(cx) + '" cy="' + P(cy - r * .55) + '" rx="' + P(r * .42) + '" ry="' + P(r * .55) + '" transform="rotate(' + (i * 72) + ' ' + P(cx) + ' ' + P(cy) + ')" fill="' + L + '" stroke="' + D + '" stroke-width="1.2"/>';
@@ -1064,11 +1072,7 @@
     b += '<circle cx="60" cy="58" r="26.4" fill="none" stroke="' + CY + '" stroke-width="1.5" filter="url(#' + id + 'n)"/>' +
       '<circle cx="60" cy="58" r="26.4" fill="none" stroke="' + CYL + '" stroke-width=".6"/>';
     [45, 135, 225, 315].forEach(function (a) { var p1 = pt(30, a), p2 = pt(34, a); b += '<path d="M' + P(p1[0]) + ' ' + P(p1[1]) + 'L' + P(p2[0]) + ' ' + P(p2[1]) + '" stroke="' + D + '" stroke-width="3.4"/><path d="M' + P(p1[0]) + ' ' + P(p1[1]) + 'L' + P(p2[0]) + ' ' + P(p2[1]) + '" stroke="' + CYL + '" stroke-width="1.2" stroke-linecap="round" filter="url(#' + id + 'n)"/>'; });
-    if (lvl === 6) b += sakura(25, 36, M, D);   // sakura double (yae-zakura)
-    b += sakura(lvl === 6 ? 23 : 22, 0, L, M);
-    /* étamines comme la fleur du logo : petites tiges terminées par un point entre les pétales */
-    for (var e5 = 0; e5 < 5; e5++) { var ea = 36 + e5 * 72, e1 = pt(5, ea), e2 = pt(11.5, ea); b += '<path d="M' + P(e1[0]) + ' ' + P(e1[1]) + 'L' + P(e2[0]) + ' ' + P(e2[1]) + '" stroke="' + D + '" stroke-width="1"/><circle cx="' + P(e2[0]) + '" cy="' + P(e2[1]) + '" r="1.7" fill="#eef8ff" stroke="' + D + '" stroke-width=".8"/>'; }
-    b += '<circle cx="60" cy="58" r="4.6" fill="#eef8ff" stroke="' + D + '" stroke-width="1.3"/><circle cx="60" cy="58" r="1.8" fill="' + M + '"/>';
+    b += sakura(lvl === 6 ? 25 : 23, lvl === 6);
     if (lvl === 6) for (var g6 = 1; g6 < 5; g6++) { var q = pt(54, 30 + g6 * 60); var gx = P(q[0]), gy = q[1]; b += '<path d="M' + gx + ' ' + P(gy - 6) + 'l4.4 6-4.4 6-4.4-6z" fill="' + M + '" stroke="' + D + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + gx + ' ' + P(gy - 6) + 'l-4.4 6h4.4z" fill="' + L + '"/>'; }
     var pipsHtml = '';
     if (pips) for (var n = 0; n < pips; n++) { var px = 60 + (n - (pips - 1) / 2) * 11; pipsHtml += '<path d="M' + px + ' 110l4 4.6-4 4.6-4-4.6z" fill="' + L + '" stroke="' + D + '" stroke-width="1.1"/>'; }
