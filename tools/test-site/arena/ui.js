@@ -836,7 +836,7 @@
       '<div><span>Éliminations</span><b>' + UI.st.stats.eliminations[ME] + '</b></div><div><span>Tours</span><b>' + Math.ceil(UI.st.turnNo / 2) + '</b></div></div>' +
       (rk ? '<div class="rankgain' + (rk.up ? ' promo' : '') + '">' + rankLogo(rk.after.t, 62, '', divPips(rk.after)) + '<div><span>' + (rk.up && rk.after.t > rk.before.t ? 'Nouveau rang !' : rk.up ? 'Division supérieure !' : 'Rang') + '</span>' +
         '<b>' + esc(rk.after.name) + '</b><div class="rbar2"><i style="width:' + rk.after.pct + '%"></i></div><small>' + rk.after.pts + ' Elo' + (rk.after.hi ? ' / ' + rk.after.hi : '') + ' · adversaire ' + rk.opp + '</small></div>' +
-        '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo</em></div>' : '') +
+        '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo' + (rk.bonus ? ' <small>dont +' + rk.bonus + ' série de ' + rk.streak + '</small>' : '') + '</em></div>' : '') +
       '<div class="endbtns">' + btns + '</div></div>';
     document.body.appendChild(box0);
     if (UI.fxOn && res === 'win') {
@@ -988,14 +988,22 @@
   var ROMAN = ['I', 'II', 'III'];
   /* Elo : on gagne plus en battant un adversaire mieux classé, on perd moins en tombant contre lui. */
   var ELO_START = 1000, AI_ELO = { easy: 850, normal: 1100, hard: 1400 };
-  function kFactor(games) { return games < 10 ? 48 : games < 30 ? 36 : 28; }
-  function eloExpected(me, opp) { return 1 / (1 + Math.pow(10, (opp - me) / 400)); }
-  function eloDelta(me, opp, score, games) {
-    var d = Math.round(kFactor(games || 0) * (score - eloExpected(me, opp)));
-    if (score === 1) d = Math.max(d, 2); else if (score === 0) d = Math.min(d, -2);
-    return d;
+  /* Points de rang (b350) : chacun utilise le multiplicateur de son propre rang.
+     Victoire : gain × (Elo du perdant − Elo du vainqueur), entre 10 et 250.
+     Défaite  : perte × (Elo du perdant − Elo du vainqueur), entre 10 et 250 (la perte est faible en bas,
+                presque égale au gain en haut). Égalité : aucun changement.
+     Série de victoires : à partir de la 3e victoire d'affilée, +5 par victoire de plus (max +25). */
+  var MULT_GAIN = [1, 0.9, 0.8, 0.75, 0.7, 0.6, 0.5], MULT_LOSS = [0.25, 0.35, 0.45, 0.55, 0.6, 0.6, 0.5];
+  var PTS_MIN = 10, PTS_MAX = 250;
+  function clampPts(v) { return Math.max(PTS_MIN, Math.min(PTS_MAX, Math.round(v))); }
+  function streakBonus(n) { return n >= 3 ? Math.min(25, 5 * (n - 2)) : 0; }
+  function rankPoints(me, opp, score, streak) {
+    var t = rankInfo(me).t;
+    if (score === 1) { var base = clampPts(MULT_GAIN[t] * (opp - me)), bon = streakBonus((streak || 0) + 1); return { delta: Math.min(PTS_MAX, base + bon), bonus: Math.min(PTS_MAX, base + bon) - base }; }
+    if (score === 0) return { delta: -clampPts(MULT_LOSS[t] * (me - opp)), bonus: 0 };
+    return { delta: 0, bonus: 0 };
   }
-  function eloStake(opp) { var r = rankLoad(); return { win: eloDelta(r.pts, opp, 1, r.games), loss: eloDelta(r.pts, opp, 0, r.games), draw: eloDelta(r.pts, opp, .5, r.games) }; }
+  function eloStake(opp) { var r = rankLoad(); return { win: rankPoints(r.pts, opp, 1, r.streak).delta, loss: rankPoints(r.pts, opp, 0).delta, draw: 0 }; }
   function rankKey() { return 'sakuArena:rank:' + (UI.who || 'guest'); }
   function rankLoad() { var r = load(rankKey(), null); return r && r.v === 2 && typeof r.pts === 'number' ? r : { v: 2, pts: ELO_START, best: ELO_START, games: 0, done: [] }; }
   function rankInfo(pts) {
@@ -1107,13 +1115,14 @@
     var r = rankLoad(), before = rankInfo(r.pts);
     if (matchId && (r.done || []).indexOf(matchId) >= 0) return null;
     var score = res === 'win' ? 1 : res === 'loss' ? 0 : .5;
-    var delta = eloDelta(r.pts, oppRating, score, r.games);
+    var rp = rankPoints(r.pts, oppRating, score, r.streak), delta = rp.delta;
+    r.streak = score === 1 ? (r.streak || 0) + 1 : 0;
     var pts = Math.max(0, r.pts + delta);
     delta = pts - r.pts; r.pts = pts; r.games = (r.games || 0) + 1; r.best = Math.max(r.best || 0, pts);
     if (matchId) r.done = (r.done || []).concat([matchId]).slice(-40);
     save(rankKey(), r);
     var after = rankInfo(pts);
-    return { delta: delta, opp: oppRating, before: before, after: after, up: after.t > before.t || (after.t === before.t && after.lo > before.lo) };
+    return { delta: delta, bonus: rp.bonus, streak: r.streak, opp: oppRating, before: before, after: after, up: after.t > before.t || (after.t === before.t && after.lo > before.lo) };
   }
   function renderRanks() {
     var rr = rankLoad(), me0 = rankInfo(rr.pts);
@@ -1123,20 +1132,22 @@
       return '<div class="rkrow' + (cur ? ' cur' : '') + (t > me0.t ? ' locked' : '') + '">' + rankLogo(t, 64, '', cur ? divPips(me0) : 0) +
         '<div><b>' + T.nom + '</b><span>' + (t === 0 ? 'moins de ' + next.min : T.min + (next ? ' – ' + (next.min - 1) : ' et plus')) + ' Elo · ' + divs + '</span>' + (cur ? '<em>Ton rang : ' + esc(me0.name) + ' · ' + rr.pts + ' Elo</em>' : '') + '</div></div>';
     }).join('');
-    var diffs = [-300, -150, 0, 150, 300], k = kFactor(rr.games);
+    var diffs = [-300, -100, 0, 100, 300];
     var table = diffs.map(function (d) {
-      var w = Math.max(2, Math.round(k * (1 - eloExpected(1500, 1500 + d)))), l = Math.min(-2, Math.round(k * (0 - eloExpected(1500, 1500 + d))));
+      var w = rankPoints(rr.pts, rr.pts + d, 1, 0).delta, l = rankPoints(rr.pts, rr.pts + d, 0).delta;
       return '<div><span>' + (d === 0 ? 'Même cote' : (d > 0 ? '+' : '') + d + ' Elo') + '</span><b class="up">+' + w + '</b><b class="dn">' + l + '</b></div>';
     }).join('');
     var ai = ['easy', 'normal', 'hard'].map(function (lv) { var st = eloStake(AI_ELO[lv]); return '<div><span>IA ' + LEVEL_FR[lv] + ' (' + AI_ELO[lv] + ')</span><b class="up">+' + st.win + '</b><b class="dn">' + st.loss + '</b></div>'; }).join('');
     return head('Rangs', 'Ta cote Elo monte ou descend après chaque match classé, selon le niveau de ton adversaire.') +
       '<div class="setup"><section class="panel"><h2>Les 7 rangs</h2><div class="rklist">' + rows + '</div></section>' +
-      '<section class="panel"><h2>Points selon l’adversaire</h2><p class="sub">Écart entre la cote de ton adversaire et la tienne (coefficient actuel : ' + k + ').</p>' +
+      '<section class="panel"><h2>Points selon l’adversaire</h2><p class="sub">Écart entre la cote de ton adversaire et la tienne, à ton rang actuel (' + esc(me0.tier.nom) + ' : gain × ' + String(MULT_GAIN[me0.t]).replace('.', ',') + ', perte × ' + String(MULT_LOSS[me0.t]).replace('.', ',') + ').</p>' +
         '<div class="rkgain"><div class="h"><span>Adversaire</span><b>Victoire</b><b>Défaite</b></div>' + table + '</div>' +
         '<h2 style="margin-top:20px">Duel contre l’IA</h2><div class="rkgain"><div class="h"><span>Niveau</span><b>Victoire</b><b>Défaite</b></div>' + ai + '</div>' +
-      '<ul class="ess" style="margin-top:14px"><li>Battre un joueur mieux classé rapporte beaucoup ; battre un joueur moins bien classé rapporte peu.</li>' +
-      '<li>Perdre contre plus fort coûte peu ; perdre contre plus faible coûte cher.</li>' +
-      '<li>Départ à 1000 Elo. Les 10 premiers matchs comptent plus (coefficient 48), puis 36 jusqu’au 30e, puis 28.</li>' +
+      '<ul class="ess" style="margin-top:14px"><li>Victoire : multiplicateur de ton rang × (Elo du perdant − Elo du vainqueur), entre 10 et 250 points. Battre plus fort rapporte beaucoup, battre plus faible rapporte 10.</li>' +
+      '<li>Défaite : même calcul avec le multiplicateur de perte de ton rang, entre 10 et 250 points. Il est faible en Bronze et rejoint celui des gains en Légende.</li>' +
+      '<li>Série de victoires : à partir de la 3e victoire d’affilée, +5 points par victoire en plus (jusqu’à +25). ' + (rr.streak ? 'Ta série actuelle : ' + rr.streak + ' victoire' + (rr.streak > 1 ? 's' : '') + '.' : 'Pas de série en cours.') + '</li>' +
+      '<li>Gains et pertes par rang — ' + TIERS.map(function (T, i) { return T.nom + ' ×' + String(MULT_GAIN[i]).replace('.', ',') + ' / ×' + String(MULT_LOSS[i]).replace('.', ','); }).join(' · ') + '.</li>' +
+      '<li>Départ à 1000 Elo. Une égalité ne change pas la cote.</li>' +
       '<li>En Amical, l’hôte peut rendre la partie classée ; sinon elle ne compte pas.</li>' +
       '<li>Version test : la cote est enregistrée sur cet appareil.</li></ul></section></div>';
   }
@@ -1880,6 +1891,7 @@
   window.addEventListener('error', function (e) { toast('Erreur : ' + e.message, true); });
   UI.render = render;
   UI.rankLogo = rankLogo;
+  UI.rankPoints = rankPoints;
   UI.showEnd = showEnd;
   UI.doAction = doAction;
   UI.isAnimating = function () { return UI.anim || UI.busy; };
