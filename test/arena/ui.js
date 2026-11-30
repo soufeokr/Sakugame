@@ -971,15 +971,20 @@
   /* ================================================================== */
   /* Rangs Arena : cote Elo (départ 1000), 7 paliers.                    */
   /* ================================================================== */
+  /* Couleurs des rangs = couleurs des raretés de cartes (Peu commune → Spéciale), plus le bronze. */
   var TIERS = [
-    { key: 'bronze',  nom: 'Bronze',  min: 600,  div: 3, c1: '#ffd2ad', c2: '#a35a2a', c3: '#4a2410', glow: '#e08a50' },
-    { key: 'argent',  nom: 'Argent',  min: 900,  div: 3, c1: '#ffffff', c2: '#8fa3bd', c3: '#2c3a4d', glow: '#c9d8ea' },
-    { key: 'or',      nom: 'Or',      min: 1200, div: 3, c1: '#fff1b8', c2: '#d99a14', c3: '#5a3a06', glow: '#ffc24d' },
-    { key: 'platine', nom: 'Platine', min: 1500, div: 3, c1: '#d9fff7', c2: '#2fb3a6', c3: '#0c3d3a', glow: '#5fe0d0' },
-    { key: 'diamant', nom: 'Diamant', min: 1800, div: 3, c1: '#e6f6ff', c2: '#3b82f0', c3: '#0e2a66', glow: '#6fb8ff' },
-    { key: 'maitre',  nom: 'Maître',  min: 2100, div: 1, c1: '#f6e0ff', c2: '#9b4fe8', c3: '#33105c', glow: '#c27cff' },
-    { key: 'legende', nom: 'Légende', min: 2400, div: 1, c1: '#ffe0e8', c2: '#e2456e', c3: '#4f0c22', glow: '#ff8fb0' }
+    { key: 'bronze',    nom: 'Bronze',    min: 600,  div: 3, c2: '#a8683a' },
+    { key: 'emeraude',  nom: 'Émeraude',  min: 900,  div: 3, c2: '#3fd69a' },
+    { key: 'diamant',   nom: 'Diamant',   min: 1200, div: 3, c2: '#3fb8f0' },
+    { key: 'amethyste', nom: 'Améthyste', min: 1500, div: 3, c2: '#a07cf5' },
+    { key: 'topaze',    nom: 'Topaze',    min: 1800, div: 3, c2: '#f2a93b' },
+    { key: 'sakura',    nom: 'Sakura',    min: 2100, div: 1, c2: '#f28ab0' },
+    { key: 'legende',   nom: 'Légende',   min: 2400, div: 1, c2: '#e8c469' }
   ];
+  function hexMix(c1, c2, k) { var x = parseInt(c1.slice(1), 16), y = parseInt(c2.slice(1), 16), o = '#';
+    [16, 8, 0].forEach(function (sh) { var v = Math.round(((x >> sh) & 255) * (1 - k) + ((y >> sh) & 255) * k); o += (v < 16 ? '0' : '') + v.toString(16); }); return o; }
+  TIERS.forEach(function (T) { T.c1 = hexMix(T.c2, '#ffffff', .55); T.c3 = hexMix(T.c2, '#050a18', .62); T.glow = T.c2; });
+
   var ROMAN = ['I', 'II', 'III'];
   /* Elo : on gagne plus en battant un adversaire mieux classé, on perd moins en tombant contre lui. */
   var ELO_START = 1000, AI_ELO = { easy: 850, normal: 1100, hard: 1400 };
@@ -1003,81 +1008,97 @@
     return { t: t, tier: T, div: divLabel, name: T.nom + (divLabel ? ' ' + divLabel : ''), lo: lo, hi: next || T.div > 1 ? hi : null,
       pct: hi ? Math.max(0, Math.min(100, Math.round((pts - lo) / (hi - lo) * 100))) : 100, pts: raw };
   }
-  /* Emblèmes de rang : blasons japonais (kamon) façon pin émaillé — aplats, pas de dégradé ni d'éclat.
-     Au centre, toujours le même sakura (le motif des dos de cartes Arena). C'est la monture qui évolue,
-     de la plus simple à la plus travaillée, pour que chaque rang se reconnaisse à sa silhouette :
-     Bronze  disque          Argent  double anneau      Or       anneau festonné
-     Platine kikkō (hexagone) Diamant double kikkō (étoile à 12 pointes)
-     Maître  + deux katanas croisés                     Légende  + sakura double et couronne de fleurs.
-     Style Sakugame : champ bleu nuit, anneau néon cyan du logo, encoches lumineuses, étamines de la fleur du logo.
-     Les pastilles de division (III = 1, II = 2, I = 3) restent sous l'emblème. */
+  /* Emblèmes de rang : des bijoux. La fleur Sakugame est gravée au centre de chaque pierre ;
+     la taille de la pierre et sa monture se compliquent d'un rang à l'autre :
+     Bronze    médaille de métal, fleur en relief
+     Émeraude  taille émeraude (octogone à gradins)
+     Diamant   taille brillant (ronde, facettes en étoile)
+     Améthyste taille coussin, sertie de 4 griffes
+     Topaze    taille princesse sur la pointe, entourée d'un halo de petites pierres
+     Sakura    la pierre elle-même a la forme de la fleur, halo de pierres
+     Légende   fleur d'or, monture complète : griffes, halo et deux katanas croisés.
+     Facettes en aplats éclairés depuis le haut à gauche. Les divisions (III = 1, II = 2, I = 3)
+     sont de petites pierres sous l'emblème. */
+  var BLOOM_P = 'M-0.27 0.04 -0.38 -0.27 -1.07 -1.14 -1.46 -2.06 -1.71 -2.35 -3.08 -3.43 -3.29 -3.72 -3.45 -4.34 -3.6 -4.64 -3.83 -4.93 -5.1 -6.02 -5.61 -6.58 -5.77 -6.88 -5.86 -7.5 -6.08 -8.11 -6.9 -9.26 -7.25 -9.84 -7.35 -10.14 -7.38 -10.78 -6.95 -13.7 -6.85 -14.03 -6.66 -14.38 -6.06 -15.11 -5 -16.23 -4.53 -16.93 -4.43 -17.26 0.7 -13.79 4.43 -18.74 4.42 -18.42 4.52 -18.13 4.7 -17.84 5.73 -16.76 5.93 -16.48 6.04 -16.18 6.04 -13.33 6.01 -12.69 5.94 -12.36 5.64 -11.67 4.58 -9.89 4.37 -9.21 4.3 -8.55 4.16 -8.21 3.69 -7.48 2.56 -6 2.27 -5.3 2.22 -4.64 2.07 -4.29 0.98 -2.8 0.8 -2.44 0.67 -1.43 0.27 -0.38 0.27 -0.04Z', BLOOM_V = 'M0 -0 -0.51 -3.86 -0.75 -8.36 -0.59 -13.18 0 -18';
   var RSEQ = 0;
   function rankLogo(t, size, extraCls, pips) {
-    var T = TIERS[t], lvl = t, id = 'rk' + (++RSEQ);
-    var L = T.c1, M = T.c2, D = T.c3, F = '#0c2240', SW = 1.6, CY = '#02a9ff', CYL = '#8fe0ff';   // CY : le néon cyan du logo Sakugame
-    function P(n) { return (Math.round(n * 10) / 10).toString(); }
-    function pt(r, a) { a = (a - 90) * Math.PI / 180; return [60 + Math.cos(a) * r, 58 + Math.sin(a) * r]; }
-    function poly(r, n, rot) { var d = ''; for (var i = 0; i < n; i++) { var p = pt(r, rot + i * 360 / n); d += (i ? 'L' : 'M') + P(p[0]) + ' ' + P(p[1]); } return d + 'Z'; }
-    function band(d1, d2) {   // bande de métal entre deux contours, arête claire en haut à gauche
-      return '<path d="' + d1 + d2 + '" fill="' + M + '" fill-rule="evenodd" stroke="' + D + '" stroke-width="' + SW + '" stroke-linejoin="round"/>' +
-        '<path d="' + d1 + '" fill="none" stroke="' + L + '" stroke-opacity=".75" stroke-width="1.3" stroke-linejoin="round" transform="translate(60 58) scale(.955) translate(-60 -58)"/>';
+    var T = TIERS[t], lvl = t;
+    var C = T.c2, LT = T.c1, DK = T.c3, MET = lvl === 6 ? '#e8c469' : '#c9d6e6', METD = lvl === 6 ? '#6b4f12' : '#4a5a70';
+    function P(n) { return (Math.round(n * 100) / 100).toString(); }
+    function pts(n, rx, ry, rot, cx, cy) { var o = []; for (var i = 0; i < n; i++) { var a = (rot + i * 360 / n - 90) * Math.PI / 180; o.push([(cx || 60) + Math.cos(a) * rx, (cy || 58) + Math.sin(a) * (ry || rx)]); } return o; }
+    function path(ps) { return 'M' + ps.map(function (q) { return P(q[0]) + ' ' + P(q[1]); }).join('L') + 'Z'; }
+    function shade(a, b2) {   // ton d'une facette selon son orientation (lumière en haut à gauche)
+      var mx = (a[0] + b2[0]) / 2 - 60, my = (a[1] + b2[1]) / 2 - 58, ang = Math.atan2(my, mx), l = Math.cos(ang - (-2.36));
+      return l > .45 ? hexMix(C, '#ffffff', .45) : l > -.1 ? C : l > -.6 ? hexMix(C, '#050a18', .28) : hexMix(C, '#050a18', .48);
     }
-    function circ(r) { return 'M' + (60 - r) + ' 58a' + r + ' ' + r + ' 0 1 0 ' + (2 * r) + ' 0a' + r + ' ' + r + ' 0 1 0 -' + (2 * r) + ' 0Z'; }
-    /* la fleur du médaillon Sakugame (sakuraPackBloom du site) : pétales dentelés, nervure,
-       fleur de fond décalée de 36°, cœur blanc et 5 étamines ; teintée aux couleurs du rang */
-    var BLOOM_P = 'M-0.27 0.04 -0.38 -0.27 -1.07 -1.14 -1.46 -2.06 -1.71 -2.35 -3.08 -3.43 -3.29 -3.72 -3.45 -4.34 -3.6 -4.64 -3.83 -4.93 -5.1 -6.02 -5.61 -6.58 -5.77 -6.88 -5.86 -7.5 -6.08 -8.11 -6.9 -9.26 -7.25 -9.84 -7.35 -10.14 -7.38 -10.78 -6.95 -13.7 -6.85 -14.03 -6.66 -14.38 -6.06 -15.11 -5 -16.23 -4.53 -16.93 -4.43 -17.26 0.7 -13.79 4.43 -18.74 4.42 -18.42 4.52 -18.13 4.7 -17.84 5.73 -16.76 5.93 -16.48 6.04 -16.18 6.04 -13.33 6.01 -12.69 5.94 -12.36 5.64 -11.67 4.58 -9.89 4.37 -9.21 4.3 -8.55 4.16 -8.21 3.69 -7.48 2.56 -6 2.27 -5.3 2.22 -4.64 2.07 -4.29 0.98 -2.8 0.8 -2.44 0.67 -1.43 0.27 -0.38 0.27 -0.04Z', BLOOM_V = 'M0 -0 -0.51 -3.86 -0.75 -8.36 -0.59 -13.18 0 -18';
-    function sakura(r, big) {
-      var k = r / 19.26, o = '', sb = big ? .82 : .62;
-      function mix(c1, c2, t) { var x = parseInt(c1.slice(1), 16), y = parseInt(c2.slice(1), 16), out = '#';
-        [16, 8, 0].forEach(function (sh) { var v = Math.round(((x >> sh) & 255) * (1 - t) + ((y >> sh) & 255) * t); out += (v < 16 ? '0' : '') + v.toString(16); }); return out; }
-      var PF = mix(L, M, .3);   // ton des pétales : clair mais pas blanc, comme la fleur du site
-      for (var i = 0; i < 5; i++) o += '<path d="' + BLOOM_P + '" transform="translate(60 58) scale(' + P(k) + ') rotate(' + (36 + i * 72) + ') scale(' + sb + ')" fill="' + M + '" stroke="' + D + '" stroke-width="' + P(.75 / k / sb) + '" stroke-linejoin="round"/>';
+    function facets(outer, k, twist) {   // anneau de facettes entre un contour et sa table réduite
+      var n = outer.length, inner = outer.map(function (q, i) { var q2 = twist ? outer[(i + 1) % n] : q; var x = twist ? (q[0] + q2[0]) / 2 : q[0], y = twist ? (q[1] + q2[1]) / 2 : q[1]; return [60 + (x - 60) * k, 58 + (y - 58) * k]; });
+      var o = '';
+      for (var i = 0; i < n; i++) {
+        var a = outer[i], b2 = outer[(i + 1) % n], ti = inner[i], tj = inner[(i + 1) % n];
+        o += twist ? '<path d="' + path([a, b2, ti]) + '" fill="' + shade(a, b2) + '"/><path d="' + path([b2, tj, ti]) + '" fill="' + shade(ti, tj) + '"/>'
+          : '<path d="' + path([a, b2, tj, ti]) + '" fill="' + shade(a, b2) + '"/>';
+      }
+      return { svg: o + '<path d="' + path(outer) + '" fill="none" stroke="' + DK + '" stroke-width="1.6" stroke-linejoin="round"/>', inner: inner };
+    }
+    function table(ps) { return '<path d="' + path(ps) + '" fill="' + hexMix(C, '#ffffff', .2) + '" stroke="' + DK + '" stroke-opacity=".5" stroke-width=".9" stroke-linejoin="round"/>'; }
+    function bloom(r, fill, line, op) {   // la fleur Sakugame, gravée
+      var k = r / 19.26, o = '';
+      for (var j = 0; j < 5; j++) { var tr = ' transform="translate(60 58) scale(' + P(k) + ') rotate(' + (j * 72) + ')"';
+        o += '<path d="' + BLOOM_P + '"' + tr + ' fill="' + fill + '" fill-opacity="' + (op || 1) + '" stroke="' + line + '" stroke-width="' + P(1.1 / k) + '" stroke-linejoin="round"/>' +
+          '<path d="' + BLOOM_V + '"' + tr + ' fill="none" stroke="' + line + '" stroke-opacity=".45" stroke-width="' + P(.7 / k) + '" stroke-linecap="round"/>'; }
+      for (var e = 0; e < 5; e++) { var a = (e * 72 - 90) * Math.PI / 180; o += '<circle cx="' + P(60 + Math.cos(a) * 5 * k) + '" cy="' + P(58 + Math.sin(a) * 5 * k) + '" r="' + P(1.05 * k) + '" fill="' + line + '"/>'; }
+      return o + '<circle cx="60" cy="58" r="' + P(2.3 * k) + '" fill="' + line + '"/>';
+    }
+    function stone(x, y, r, col) {   // petite pierre ronde du halo
+      return '<circle cx="' + P(x) + '" cy="' + P(y) + '" r="' + r + '" fill="' + (col || C) + '" stroke="' + METD + '" stroke-width="1.1"/>' +
+        '<path d="M' + P(x - r * .7) + ' ' + P(y) + 'A' + P(r * .7) + ' ' + P(r * .7) + ' 0 0 1 ' + P(x) + ' ' + P(y - r * .7) + 'L' + P(x) + ' ' + P(y) + 'Z" fill="#fff" fill-opacity=".55"/>';
+    }
+    function halo(rr, n, r) { var o = ''; pts(n, rr, rr, 180 / n).forEach(function (q) { o += stone(q[0], q[1], r); }); return o; }
+    function prong(x, y) { return '<circle cx="' + P(x) + '" cy="' + P(y) + '" r="4.2" fill="' + MET + '" stroke="' + METD + '" stroke-width="1.3"/><circle cx="' + P(x - 1.2) + '" cy="' + P(y - 1.2) + '" r="1.3" fill="#fff" fill-opacity=".7"/>'; }
+    function katana(rot) {
+      return '<g transform="rotate(' + rot + ' 60 58)"><path d="M57.6 58C57 30 58.4 4 62.4 -10C63.8 4 63.4 32 62.6 58Z" fill="#e9eef5" stroke="#2a3446" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<path d="M60.7 58C60.5 32 61 8 62.4 -10C63.8 4 63.4 32 62.6 58Z" fill="#aeb9c8"/>' +
+        '<rect x="52" y="108" width="16" height="4.6" rx="1.8" fill="' + MET + '" stroke="' + METD + '" stroke-width="1.2"/><rect x="56.6" y="112.6" width="6.8" height="13" rx="2.2" fill="#1b2233"/>' +
+        '<path d="M60 115l2 2.4-2 2.4-2-2.4zM60 121l2 2.4-2 2.4-2-2.4z" fill="' + MET + '"/></g>';
+    }
+    var b = '', f, eng = hexMix(C, '#ffffff', .78), engL = hexMix(C, '#050a18', .45);
+    if (lvl === 0) {   // médaille de bronze
+      b += '<circle cx="60" cy="58" r="44" fill="' + DK + '"/><circle cx="60" cy="58" r="42" fill="' + C + '" stroke="' + DK + '" stroke-width="1.6"/>' +
+        '<path d="M28 42A36 36 0 0 1 76 24" fill="none" stroke="' + LT + '" stroke-width="3" stroke-linecap="round" stroke-opacity=".8"/>' +
+        '<circle cx="60" cy="58" r="33" fill="' + hexMix(C, '#050a18', .2) + '" stroke="' + DK + '" stroke-width="1.4"/>' +
+        bloom(27, hexMix(C, '#ffffff', .25), DK);
+    } else if (lvl === 1) {   // taille émeraude
+      var oe = [[44, 14], [76, 14], [90, 28], [90, 88], [76, 102], [44, 102], [30, 88], [30, 28]];
+      f = facets(oe, .8); b += f.svg; var f2 = facets(f.inner, .78); b += f2.svg.replace(/stroke-width="1.6"/, 'stroke-width=".8" stroke-opacity=".5"');
+      b += table(f2.inner) + bloom(17, eng, engL, .95);
+    } else if (lvl === 2) {   // taille brillant
+      f = facets(pts(16, 44, 44, 0), .66, true); b += f.svg; b += table(f.inner) + bloom(19, eng, engL, .95);
+    } else if (lvl === 3) {   // taille ovale + 4 griffes
+      var ov = pts(18, 36, 46, 0);
+      f = facets(ov, .68, true); b += f.svg + table(f.inner) + bloom(17, eng, engL, .95);
+      [45, 135, 225, 315].forEach(function (a) { var r = (a * Math.PI / 180); b += prong(60 + Math.sin(r) * 35.5, 58 - Math.cos(r) * 45); });
+    } else if (lvl === 4) {   // princesse sur la pointe + halo
+      f = facets([[60, 10], [106, 58], [60, 106], [14, 58]], .62); b += f.svg; var f3 = facets(f.inner, .7); b += f3.svg.replace(/stroke-width="1.6"/, 'stroke-width=".8" stroke-opacity=".5"');
+      b += table(f3.inner) + bloom(15, eng, engL, .95) + prong(60, 12) + prong(104, 58) + prong(60, 104) + prong(16, 58);
+    } else {   // Sakura et Légende : la pierre a la forme de la fleur, sertie d'un pavé de petites pierres
+      var pv = '', npv = 30;
+      pts(npv, 52, 52, 0).forEach(function (q) { pv += '<circle cx="' + P(q[0]) + '" cy="' + P(q[1]) + '" r="3" fill="' + (lvl === 6 ? '#fff3c9' : hexMix(C, '#ffffff', .35)) + '" stroke="' + METD + '" stroke-width=".9"/>'; });
+      b += '<circle cx="60" cy="58" r="52" fill="none" stroke="' + MET + '" stroke-width="8"/><circle cx="60" cy="58" r="56" fill="none" stroke="' + METD + '" stroke-width="1.2"/><circle cx="60" cy="58" r="48" fill="none" stroke="' + METD + '" stroke-width="1.2"/>' + pv;
+      b += '<circle cx="60" cy="58" r="47.4" fill="#0c2240"/>';
+      var k = 43 / 19.26, tones = [hexMix(C, '#ffffff', .5), hexMix(C, '#ffffff', .25), C, hexMix(C, '#ffffff', .12), hexMix(C, '#ffffff', .38)];
+      if (lvl === 6) for (var j2 = 0; j2 < 5; j2++) b += '<path d="' + BLOOM_P + '" transform="translate(60 58) scale(' + P(k) + ') rotate(' + (36 + j2 * 72) + ') scale(.8)" fill="#f28ab0" stroke="#5a1d33" stroke-width="' + P(1.4 / k / .8) + '" stroke-linejoin="round"/>';
       for (var j = 0; j < 5; j++) {
         var tr = ' transform="translate(60 58) scale(' + P(k) + ') rotate(' + (j * 72) + ')"';
-        o += '<path d="' + BLOOM_P + '"' + tr + ' fill="' + PF + '" stroke="' + D + '" stroke-width="' + P(.75 / k) + '" stroke-linejoin="round"/>' +
-          '<path d="' + BLOOM_V + '"' + tr + ' fill="none" stroke="' + D + '" stroke-opacity=".35" stroke-width="' + P(.7 / k) + '" stroke-linecap="round"/>';
+        b += '<path d="' + BLOOM_P + '"' + tr + ' fill="' + tones[j] + '" stroke="' + DK + '" stroke-width="' + P(1.4 / k) + '" stroke-linejoin="round"/>';
       }
-      for (var e = 0; e < 5; e++) { var a = (e * 72 - 90) * Math.PI / 180, x2 = 60 + Math.cos(a) * 5 * k, y2 = 58 + Math.sin(a) * 5 * k;
-        o += '<path d="M60 58L' + P(x2) + ' ' + P(y2) + '" stroke="#eef8ff" stroke-width="' + P(.55 * k) + '" stroke-linecap="round"/><circle cx="' + P(x2) + '" cy="' + P(y2) + '" r="' + P(1.05 * k) + '" fill="#eef8ff"/>'; }
-      return o + '<circle cx="60" cy="58" r="' + P(2.3 * k) + '" fill="#eef8ff"/>';
+      for (var e = 0; e < 5; e++) { var a = (e * 72 - 90) * Math.PI / 180; b += '<path d="M60 58L' + P(60 + Math.cos(a) * 11) + ' ' + P(58 + Math.sin(a) * 11) + '" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><circle cx="' + P(60 + Math.cos(a) * 11) + '" cy="' + P(58 + Math.sin(a) * 11) + '" r="2.2" fill="#fff" stroke="' + DK + '" stroke-width=".8"/>'; }
+      b += '<circle cx="60" cy="58" r="5.2" fill="#fff" stroke="' + DK + '" stroke-width="1.1"/>';
     }
-    function mini(cx, cy, r) {   // petite fleur pleine (couronne de la Légende)
-      var s = '';
-      for (var i = 0; i < 5; i++) s += '<ellipse cx="' + P(cx) + '" cy="' + P(cy - r * .55) + '" rx="' + P(r * .42) + '" ry="' + P(r * .55) + '" transform="rotate(' + (i * 72) + ' ' + P(cx) + ' ' + P(cy) + ')" fill="' + L + '" stroke="' + D + '" stroke-width="1.2"/>';
-      return s + '<circle cx="' + P(cx) + '" cy="' + P(cy) + '" r="' + P(r * .28) + '" fill="' + M + '" stroke="' + D + '" stroke-width="1"/>';
-    }
-    function katana(rot) {   // lame courbe qui dépasse en haut, garde et poignée tressée qui dépassent en bas
-      return '<g transform="rotate(' + rot + ' 60 58)">' +
-        '<path d="M56.6 58 C56 26 57.6 -2 62.6 -16 C64.6 -2 64.2 30 63.4 58Z" fill="' + L + '" stroke="' + D + '" stroke-width="1.6" stroke-linejoin="round"/>' +
-        '<path d="M60.4 58 C60.2 30 61 2 62.6 -16 C64.6 -2 64.2 30 63.4 58Z" fill="' + M + '"/>' +
-        '<rect x="51" y="112" width="18" height="5" rx="2" fill="' + M + '" stroke="' + D + '" stroke-width="1.4"/>' +
-        '<rect x="56.4" y="117" width="7.2" height="15" rx="2.4" fill="' + D + '"/>' +
-        '<path d="M60 119.2l2 2.4-2 2.4-2-2.4zM60 125.6l2 2.4-2 2.4-2-2.4z" fill="' + L + '"/>' +
-        '</g>';
-    }
-    var defs = '<defs><filter id="' + id + 'n" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-    var b = '';
-    if (lvl >= 5) b += katana(-44) + katana(44);
-    if (lvl >= 4) b += band(poly(54, 6, 30), poly(46, 6, 30));
-    if (lvl >= 3) b += band(poly(lvl >= 4 ? 50 : 50, 6, 0), poly(lvl >= 4 ? 43 : 43, 6, 0)) + '<path d="' + poly(43, 6, 0) + '" fill="' + F + '" stroke="' + D + '" stroke-width="1"/>';
-    if (lvl === 2) {
-      var sc = '';
-      for (var i = 0; i < 12; i++) { var q = pt(40, i * 30); sc += '<circle cx="' + P(q[0]) + '" cy="' + P(q[1]) + '" r="7.4" fill="' + M + '" stroke="' + D + '" stroke-width="' + SW + '"/>'; }
-      b += sc + '<circle cx="60" cy="58" r="40" fill="' + M + '"/><circle cx="60" cy="58" r="38" fill="none" stroke="' + L + '" stroke-opacity=".75" stroke-width="1.3"/>';
-    }
-    if (lvl === 1) b += band(circ(43), circ(38.5));
-    b += band(circ(35), circ(29));   // anneau commun
-    b += '<circle cx="60" cy="58" r="29" fill="' + F + '" stroke="' + D + '" stroke-width="1"/>';
-    /* style Sakugame : l'anneau néon cyan du logo dans le champ, et 4 encoches lumineuses dans la monture */
-    b += '<circle cx="60" cy="58" r="26.4" fill="none" stroke="' + CY + '" stroke-width="1.5" filter="url(#' + id + 'n)"/>' +
-      '<circle cx="60" cy="58" r="26.4" fill="none" stroke="' + CYL + '" stroke-width=".6"/>';
-    [45, 135, 225, 315].forEach(function (a) { var p1 = pt(30, a), p2 = pt(34, a); b += '<path d="M' + P(p1[0]) + ' ' + P(p1[1]) + 'L' + P(p2[0]) + ' ' + P(p2[1]) + '" stroke="' + D + '" stroke-width="3.4"/><path d="M' + P(p1[0]) + ' ' + P(p1[1]) + 'L' + P(p2[0]) + ' ' + P(p2[1]) + '" stroke="' + CYL + '" stroke-width="1.2" stroke-linecap="round" filter="url(#' + id + 'n)"/>'; });
-    b += sakura(lvl === 6 ? 25 : 23, lvl === 6);
-    if (lvl === 6) for (var g6 = 1; g6 < 5; g6++) { var q = pt(54, 30 + g6 * 60); var gx = P(q[0]), gy = q[1]; b += '<path d="M' + gx + ' ' + P(gy - 6) + 'l4.4 6-4.4 6-4.4-6z" fill="' + M + '" stroke="' + D + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M' + gx + ' ' + P(gy - 6) + 'l-4.4 6h4.4z" fill="' + L + '"/>'; }
     var pipsHtml = '';
-    if (pips) for (var n = 0; n < pips; n++) { var px = 60 + (n - (pips - 1) / 2) * 11; pipsHtml += '<path d="M' + px + ' 110l4 4.6-4 4.6-4-4.6z" fill="' + L + '" stroke="' + D + '" stroke-width="1.1"/>'; }
-    return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 124" width="' + size + '" height="' + size + '" role="img" aria-label="Rang ' + T.nom + '">' + defs +
-      '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 50).toFixed(1) + 'px 0 #0008)">' + b + '</g>' + pipsHtml + '</svg>';
+    if (pips) for (var n = 0; n < pips; n++) { var px = 60 + (n - (pips - 1) / 2) * 11; pipsHtml += stone(px, 118, 3.6); }
+    return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 124" width="' + size + '" height="' + size + '" role="img" aria-label="Rang ' + T.nom + '">' +
+      '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 50).toFixed(1) + 'px 0 #0009)">' + b + '</g>' + pipsHtml + '</svg>';
   }
   function divPips(R) { return R.tier.div > 1 ? R.tier.div - ROMAN.indexOf(R.div) : 0; }
   function rankBadge(pts, size) { var R = rankInfo(pts || 0); return '<span class="rbadge" title="' + esc(R.name) + ' · ' + R.pts + ' Elo">' + rankLogo(R.t, size || 22) + '<b>' + esc(R.name) + '</b></span>'; }
