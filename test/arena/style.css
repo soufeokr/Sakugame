@@ -173,7 +173,7 @@ select{height:45px;border:1px solid var(--line);border-radius:12px;background:#1
 .counter.spy{border-color:#c9b6f2aa;color:#e3d8ff;background:#2a1f4d}
 .peekhand{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap;align-items:center;font-size:11px;color:#e3d8ff}
 .peekhand span{padding:3px 9px;border-radius:99px;background:#2a1f4d;border:1px solid #c9b6f266}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.board{display:grid;grid-template-columns:repeat(var(--cols,5),minmax(0,1fr));gap:12px}
 .slot{aspect-ratio:0.60;border-radius:13px;border:1.5px dashed #9bc1dd26;background:#08142680;position:relative}
 .slot.filled{border:0;background:none}
 .slot.filled .card{height:100%}

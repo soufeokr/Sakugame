@@ -5,7 +5,20 @@
 (function (global) {
   'use strict';
 
-  var COLS = 5;
+  var COLS = 5;          // Classique : 5 cases ; Rapide : 4 (st.cols)
+  var MODES = {
+    classic: { cols: 5, deck: 20, nom: 'Classique' },
+    quick: { cols: 4, deck: 14, nom: 'Rapide' }
+  };
+  function colsOf(st) { return (st && st.cols) || COLS; }
+  /* Manipulation (Contrôle de Makima, Geass de Lelouch…) : 2 utilisations par joueur et par partie, tous personnages confondus. */
+  var CTRL_MAX = 2;
+  function ctrlLeft(st, owner) { return CTRL_MAX - ((st.ctrlUsed || [0, 0])[owner] || 0); }
+  function abilityBlocked(st, uid, key) {
+    var c = st.cards[uid];
+    if (c && key === 'controle' && ctrlLeft(st, c.owner) <= 0) return 'Manipulation : déjà utilisée ' + CTRL_MAX + ' fois cette partie (tous personnages confondus).';
+    return null;
+  }
   var RARITY_ORDER = { uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5, special: 6 };
   var RARITY_FR = {
     uncommon: 'Uncommon', rare: 'Rare', epic: 'Épique',
@@ -72,7 +85,8 @@
     { sujet: 'Itachi', texte: "Amaterasu : une utilisation, cible une case du plateau. 25 dégâts à la carte présente sur cette case à la fin de chaque tour, alliée ou adverse ; les flammes ne disparaissent jamais et se cumulent si la case est visée plusieurs fois par des Itachi différents." },
     { sujet: 'Sasuke', texte: "Dernier des Uchiha (passif) : +10 % de stats (ATK et PV maximum) par carte alliée morte depuis le début de la partie ; les PV courants ne suivent pas automatiquement la hausse." },
     { sujet: 'Hohenheim', texte: "Vengeance (passif) : même mécanique que Sasuke, à +5 % par carte alliée morte." },
-    { sujet: 'Makima et Lelouch', texte: "Lelouch a le même pouvoir que Makima, sous le nom de son Geass. « Contrôle » place une carte ennemie au bas de la pioche pour la partie, une fois. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
+    { sujet: 'Manipulation (Makima, Lelouch…)', texte: "Makima, Lelouch et les Mythiques au pouvoir de manipulation (Haumea, Aizen, Sinbad, Johan Liebert, Light Yagami, Ayanokoji, Tobi) ont la même capacité : elle place une carte ennemie au bas de ta pioche pour la partie, une fois par carte. Chaque joueur peut manipuler au plus 2 fois par partie, tous personnages confondus. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
+    { sujet: 'Mode Rapide', texte: "Deck de 14 cartes, 4 cases sur le terrain, 3 cartes en main, 7 en pioche. Toutes les autres règles sont celles du mode Classique (20 cartes, 5 cases)." },
     { sujet: 'Gogeta', texte: "« Verrouillage » reste actif : la cible et ses voisines ne peuvent pas attaquer au tour suivant ; la version Mythique ne peut pas attaquer au tour suivant. « SSJ Blue » est un PASSIF : à la révélation de Gogeta, +100 % des stats de base pendant trois tours." }
   ];
 
@@ -327,12 +341,28 @@
 
   /* Signature d'une définition : [{ key, nom }] (vide pour Rare, Uncommon et capacités uniques). */
   var sigCache = {};
+  /* Mythiques au pouvoir de manipulation : même capacité que Makima (Contrôle), leur seule capacité.
+     Clé = nom normalisé ; seule l'édition Mythique est concernée. */
+  var CTRL_DESC = 'Vole une carte ennemie et la place au bas de ta pioche pour la partie. Une fois par carte, et 2 manipulations au plus par joueur et par partie, tous personnages confondus.';
+  var CTRL_MYTHIC = {
+    'haumea': 'Manipulation cérébrale',
+    'sousuke aizen': 'Kyôka Suigetsu : hypnose complète',
+    'sinbad': 'Zepar : contrôle mental',
+    'johan liebert': 'Emprise',
+    'light yagami': 'Death Note : contrôle avant la mort',
+    'kiyotaka ayanokoji': 'Manipulation en coulisses',
+    'tobi': 'Sharingan : contrôle'
+  };
+  function ctrlMythic(d) {
+    var nom = d && d.rarity === 'mythic' ? CTRL_MYTHIC[normName(d.name)] : null;
+    return nom ? { key: 'controle', nom: nom, cible: 'ennemi', desc: CTRL_DESC, uses: 1 } : null;
+  }
   function isNamed(d) { var k = canonName(d.name); return !!(NAMED_ACTIVE[k] || PASSIVES[k]); }
   function sigOf(d) {
     if (!d || tierOfDef(d) < 0) return [];
     var ck = d.name + '|' + d.series + '|' + d.rarity;
     if (sigCache[ck]) return sigCache[ck];
-    var out = [], raw = isNamed(d) ? null : (SIG[d.name + '|' + d.series + '|' + d.rarity] || SIG[d.name]);
+    var out = [], raw = isNamed(d) || ctrlMythic(d) ? null : (SIG[d.name + '|' + d.series + '|' + d.rarity] || SIG[d.name]);
     if (raw) {
       var list = Array.isArray(raw[0]) ? raw : [raw];
       list.slice(0, d.rarity === 'special' ? 2 : 1).forEach(function (x) { if (EFFECTS[x[0]]) out.push({ key: x[0], nom: x[1] }); });
@@ -489,14 +519,14 @@
     'makima': function () {
       return [{
         key: 'controle', nom: 'Contrôle', cible: 'ennemi',
-        desc: 'Vole une carte ennemie et la place au bas de sa pioche pour la partie. Une fois.', uses: 1
+        desc: CTRL_DESC, uses: 1
       }];
     },
     // Lelouch : le même pouvoir que Makima, sous le nom de son Geass.
     'lelouch': function () {
       return [{
         key: 'controle', nom: 'Geass : « Obéis-moi ! »', cible: 'ennemi',
-        desc: 'Vole une carte ennemie et la place au bas de sa pioche pour la partie. Une fois.', uses: 1
+        desc: CTRL_DESC, uses: 1
       }];
     },
     'gogeta': function () {
@@ -559,6 +589,8 @@
       }
       return list;
     }
+    var cm = ctrlMythic(def);
+    if (cm) return [cm];
     /* Personnage dont la capacité unique est entièrement passive. */
     if (pass > 0) return [];
     /* Capacité de signature : ses actives (une passive seule ne donne aucune active). */
@@ -582,15 +614,19 @@
     var pool = opts.pool;
     var seed = (opts.seed == null ? Math.floor(Math.random() * 1e9) : opts.seed) >>> 0;
     var rng = mulberry32(seed);
+    var mode = MODES[opts.mode] ? opts.mode : 'classic', cols = MODES[mode].cols;
     var st = {
+      mode: mode,
+      cols: cols,
+      ctrlUsed: [0, 0],
       pool: pool,
       seed: seed,
       rng: rng,
       uid: 0,
       cards: {},
       players: [
-        { nom: opts.nom0 || 'Vous', terrain: new Array(COLS).fill(null), hand: [], deck: [], lost: 0 },
-        { nom: opts.nom1 || 'Adversaire', terrain: new Array(COLS).fill(null), hand: [], deck: [], lost: 0 }
+        { nom: opts.nom0 || 'Vous', terrain: new Array(cols).fill(null), hand: [], deck: [], lost: 0 },
+        { nom: opts.nom1 || 'Adversaire', terrain: new Array(cols).fill(null), hand: [], deck: [], lost: 0 }
       ],
       turnOwner: 0,
       turnNo: 0,
@@ -610,7 +646,7 @@
     st.players[1].deck = shuffle(deck1, rng).map(function (i) { return makeCard(st, i, 1); });
 
     st.players.forEach(function (p) {
-      for (var s = 0; s < COLS; s++) p.terrain[s] = p.deck.pop() || null;
+      for (var s = 0; s < cols; s++) p.terrain[s] = p.deck.pop() || null;
       for (var h = 0; h < 3; h++) { var c = p.deck.pop(); if (c) p.hand.push(c); }
     });
 
@@ -621,7 +657,8 @@
     st.phase = 'setup';
     st.setup = [null, null];
     st.log = [];
-    log(st, 'p', 'Mise en place : deck de 20 cartes, 5 sur le terrain, 3 en main, 12 en pioche. Chaque joueur choisit 2 cartes à retourner.');
+    var nd = MODES[mode].deck;
+    log(st, 'p', (mode === 'quick' ? 'Mode Rapide — ' : '') + 'Mise en place : deck de ' + nd + ' cartes, ' + cols + ' sur le terrain, 3 en main, ' + (nd - cols - 3) + ' en pioche. Chaque joueur choisit 2 cartes à retourner.');
     return st;
   }
 
@@ -709,12 +746,12 @@
     var row = st.players[owner].terrain;
     [-1, 1].forEach(function (d) {
       var s2 = slot + d;
-      if (s2 >= 0 && s2 < COLS && row[s2]) out.push({ owner: owner, slot: s2, uid: row[s2] });
+      if (s2 >= 0 && s2 < colsOf(st) && row[s2]) out.push({ owner: owner, slot: s2, uid: row[s2] });
     });
     var other = st.players[1 - owner].terrain;
     [-1, 0, 1].forEach(function (d) {
       var s2 = slot + d;
-      if (s2 >= 0 && s2 < COLS && other[s2]) out.push({ owner: 1 - owner, slot: s2, uid: other[s2] });
+      if (s2 >= 0 && s2 < colsOf(st) && other[s2]) out.push({ owner: 1 - owner, slot: s2, uid: other[s2] });
     });
     return out;
   }
@@ -989,7 +1026,7 @@
     if (st.over) return fail('La partie est terminée.');
     var p = st.players[st.turnOwner];
     if (handIndex < 0 || handIndex >= p.hand.length) return fail('Carte en main invalide.');
-    if (slot < 0 || slot >= COLS) return fail('Case invalide.');
+    if (slot < 0 || slot >= colsOf(st)) return fail('Case invalide.');
     if (p.terrain[slot]) return fail('Cette case est occupée.');
     if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
     var uid = p.hand.splice(handIndex, 1)[0];
@@ -1043,7 +1080,7 @@
     if (st.over) return fail('La partie est terminée.');
     var p = st.players[st.turnOwner];
     if (handIndex < 0 || handIndex >= p.hand.length) return fail('Carte en main invalide.');
-    if (slot < 0 || slot >= COLS) return fail('Case invalide.');
+    if (slot < 0 || slot >= colsOf(st)) return fail('Case invalide.');
     var oldUid = p.terrain[slot];
     if (!oldUid) return fail('Case vide : posez simplement la carte.');
     var old = st.cards[oldUid];
@@ -1158,7 +1195,7 @@
     if (st.cards[aUid] && fam(st, a) === 'explosifs') {
       var r = EV(st, a, 'explosif', 's'), splash = Math.round(stats(st, a).atk * r);
       [tSlot - 1, tSlot + 1].forEach(function (s2) {
-        var u = s2 >= 0 && s2 < COLS ? st.players[tOwner].terrain[s2] : null;
+        var u = s2 >= 0 && s2 < colsOf(st) ? st.players[tOwner].terrain[s2] : null;
         if (u && st.cards[u] && st.cards[u].faceUp) {
           fx(st, { t: 'splash', at: { owner: tOwner, slot: s2 } });
           damage(st, u, splash, aUid, { kind: 'attack' });
@@ -1243,7 +1280,7 @@
     if (card.owner !== st.turnOwner) return fail('Cette carte ne vous appartient pas.');
     var p = st.players[card.owner];
     if (!card.faceUp) return fail('La carte doit être visible.');
-    if (slot < 0 || slot >= COLS || p.terrain[slot]) return fail('Case cible occupée.');
+    if (slot < 0 || slot >= colsOf(st) || p.terrain[slot]) return fail('Case cible occupée.');
     if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
     var mb1 = moveBlocked(st, card);
     if (mb1) return fail(mb1);
@@ -1325,6 +1362,8 @@
     if (!info) return fail('Capacité inconnue.');
     var ab = info.ab;
     if (info.used >= ab.uses) return fail('Capacité épuisée.');
+    var blk = abilityBlocked(st, uid, key);
+    if (blk) return fail(blk);
     var name = def(st, c).name;
     if (imprisoned(st, c) && c.prison.full) return fail('Entrave : pas de capacité ce tour.');
     if (sealed(st, c)) return fail('Annulation : ' + name + ' ne peut pas utiliser de capacité ce tour.');
@@ -1452,6 +1491,8 @@
         tc.owner = c.owner;
         resetCard(st, tc);
         st.players[c.owner].deck.unshift(targetUid); // bas de la pioche = index 0
+        if (!st.ctrlUsed) st.ctrlUsed = [0, 0];
+        st.ctrlUsed[c.owner] = (st.ctrlUsed[c.owner] || 0) + 1;
         log(st, 'abil', name + ' — ' + ab.nom + ' : ' + def(st, tc).name + ' rejoint le bas de votre pioche (propriété rendue en fin de partie).');
         refreshBonuses(st, false);
         checkEnd(st);
@@ -1468,7 +1509,7 @@
         break;
       }
       case 'amaterasu': {
-        if (cell.owner < 0 || cell.owner > 1 || cell.slot < 0 || cell.slot >= COLS) return fail('Case invalide.');
+        if (cell.owner < 0 || cell.owner > 1 || cell.slot < 0 || cell.slot >= colsOf(st)) return fail('Case invalide.');
         st.flames.push({ owner: cell.owner, slot: cell.slot });
         log(st, 'abil', 'Itachi — Amaterasu : les flammes brûlent la colonne ' + (cell.slot + 1) +
           ' du terrain ' + (cell.owner === c.owner ? 'allié' : 'adverse') + ' (25 dégâts à la fin de chaque tour).');
@@ -1499,7 +1540,7 @@
     if (ab.cible === 'soi' || ab.cible === 'auto' || ab.cible === 'auto-ennemis') return { kind: 'none', uids: [], cells: [] };
     if (ab.cible === 'case') {
       var cells = [];
-      for (var s2 = 0; s2 < COLS; s2++) {
+      for (var s2 = 0; s2 < colsOf(st); s2++) {
         if (ab.fam) cells.push({ owner: foe, slot: s2 });
         else { cells.push({ owner: 0, slot: s2 }); cells.push({ owner: 1, slot: s2 }); }
       }
@@ -1567,7 +1608,7 @@
     if (!c) return out;
     var s0 = slotOf(st, uid), row = st.players[c.owner].terrain;
     [s0 - 1, s0 + 1].forEach(function (s2) {
-      var u = s2 >= 0 && s2 < COLS ? row[s2] : null;
+      var u = s2 >= 0 && s2 < colsOf(st) ? row[s2] : null;
       if (u && st.cards[u] && st.cards[u].faceUp) out.push(u);
     });
     return out;
@@ -1602,7 +1643,7 @@
         var main = Math.round(atk * P('m')), sec = Math.round(atk * P('s'));
         var side = [];
         [tSlot - 1, tSlot + 1].forEach(function (s2) {
-          var u = s2 >= 0 && s2 < COLS ? st.players[tOwner].terrain[s2] : null;
+          var u = s2 >= 0 && s2 < colsOf(st) ? st.players[tOwner].terrain[s2] : null;
           if (u && st.cards[u].faceUp) side.push(u);
         });
         side.sort(function (x, y) { return st.cards[x].pv - st.cards[y].pv; });
@@ -1735,7 +1776,7 @@
         fx(st, { t: 'boom', at: where(st, targetUid), from: where(st, uid) });
         var around = [];
         [bSlot - 1, bSlot + 1].forEach(function (s2) {
-          var u = s2 >= 0 && s2 < COLS ? st.players[bOwner].terrain[s2] : null;
+          var u = s2 >= 0 && s2 < colsOf(st) ? st.players[bOwner].terrain[s2] : null;
           if (u) around.push(u);
         });
         damage(st, targetUid, Math.round(atk * r1), uid, { kind: 'ability', primary: true });
@@ -2050,7 +2091,7 @@
     if (f0 === 'copie' && tierC(st, c) === 0 && !c.copySeries) {
       var sl = slotOf(st, uid), row0 = st.players[c.owner].terrain;
       [sl - 1, sl + 1].some(function (s2) {
-        var u = s2 >= 0 && s2 < COLS ? row0[s2] : null;
+        var u = s2 >= 0 && s2 < colsOf(st) ? row0[s2] : null;
         if (u && st.cards[u] && st.cards[u].faceUp) {
           c.copySeries = normName(def(st, st.cards[u]).series);
           log(st, 'abil', def(st, c).name + ' — ' + pname(st, c) + ' : compte comme ' + def(st, st.cards[u]).series + '.');
@@ -2089,7 +2130,7 @@
       if (f1 === 'soigneur') {
         var sl1 = slotOf(st, uid), amt = EV(st, c, 'aura', 'h');
         [sl1 - 1, sl1 + 1].forEach(function (s2) {
-          var u = s2 >= 0 && s2 < COLS ? st.players[pi].terrain[s2] : null;
+          var u = s2 >= 0 && s2 < colsOf(st) ? st.players[pi].terrain[s2] : null;
           if (u && st.cards[u] && st.cards[u].faceUp) {
             var hh = heal(st, u, amt);
             if (hh > 0) log(st, 'soin', d.name + ' — ' + pname(st, c) + ' : +' + hh + ' PV à ' + def(st, st.cards[u]).name + '.');
@@ -2114,7 +2155,7 @@
      le joueur choisit pour chaque case une carte de sa main ou la carte du dessus de sa pioche (gratuit, face cachée). */
   function refillTerrain(st, pi) {
     var p = st.players[pi], slots = [];
-    for (var s = 0; s < COLS; s++) if (!p.terrain[s]) slots.push(s);
+    for (var s = 0; s < colsOf(st); s++) if (!p.terrain[s]) slots.push(s);
     st.refill = null;
     if (!slots.length || (!p.hand.length && !p.deck.length)) return;
     if (!p.hand.length) {            // main vide : la pioche remplit sans choix
@@ -2265,6 +2306,11 @@
 
   global.Arena = {
     COLS: COLS,
+    MODES: MODES,
+    CTRL_MAX: CTRL_MAX,
+    colsOf: colsOf,
+    ctrlLeft: ctrlLeft,
+    abilityBlocked: abilityBlocked,
     RULES: RULES,
     INTERPRETATIONS: INTERPRETATIONS,
     RARITY_FR: RARITY_FR,

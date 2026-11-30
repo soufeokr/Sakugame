@@ -41,10 +41,15 @@
   function setSeat(s) { ME = s; OP = 1 - s; }
 
   var UI = {
-    screen: 'menu', st: null, setupSel: [], setupSent: false, match: null, net: null, decks: null, editing: 0, who: undefined, colMode: null, joinCode: '', sel: null, mode: 'idle', pending: null,
+    screen: 'menu', st: null, setupSel: [], setupSent: false, match: null, net: null, editing: 0, who: undefined, colMode: null, joinCode: '', sel: null, mode: 'idle', pending: null,
     busy: false, anim: false, endShown: false, search: '', rarity: 'all', series: 'all', famf: 'all',
-    limit: 60, inspect: null, fxOn: true
+    limit: 60, inspect: null, fxOn: true, store: null, fmt: 'classic'
   };
+  /* Modes de jeu : Classique (deck 20, 5 cases) et Rapide (deck 14, 4 cases). Chaque mode a ses 3 decks. */
+  var FMT = { classic: { n: 20, cols: 5, nom: 'Classique' }, quick: { n: 14, cols: 4, nom: 'Rapide' } };
+  function fmt() { return FMT[UI.fmt] ? UI.fmt : 'classic'; }
+  function NEED() { return FMT[fmt()].n; }
+  Object.defineProperty(UI, 'decks', { get: function () { return UI.store ? UI.store[fmt()] : null; }, set: function () {}, configurable: true });
 
   var RARITY_ORDER = ['special', 'mythic', 'legendary', 'epic', 'rare', 'uncommon'];
   var SERIES = Array.from(new Set(POOL.map(function (d) { return d.series; }))).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
@@ -140,7 +145,7 @@
     var see = A.insight(st, ME);
     var visible = p.terrain.filter(function (u) { return u && st.cards[u].faceUp; }).length;
     var fires = A.fires(st), cells = '';
-    for (var s = 0; s < A.COLS; s++) {
+    for (var s = 0; s < A.colsOf(st); s++) {
       var uid = p.terrain[s], pos = pi + ':' + s;
       var flamed = (st.flames || []).some(function (f) { return f.owner === pi && f.slot === s; });
       var fire = fires.filter(function (f) { return f.owner === pi && f.slot === s; });
@@ -290,10 +295,10 @@
         btn.push('<button class="act atk" data-act="toattack"' + (canAct && targets.length ? '' : ' disabled') + '>Attaquer' + (targets.length ? ' <b>' + targets.length + ' cible' + (targets.length > 1 ? 's' : '') + '</b>' : '') + '</button>');
         A.abilitiesOf(st, sel.uid).forEach(function (ab) {
           if (ab.key === 'janedoe') return;
-          var used = sel.usedAbil[ab.key] || 0, dis = (used >= ab.uses) || st.actionsLeft <= 0 || (ab.key === 'clonage' && sel.clone) || (A.imprisoned(st, sel) && sel.prison.full) || A.sealed(st, sel) ||
+          var used = sel.usedAbil[ab.key] || 0, blk = A.abilityBlocked(st, sel.uid, ab.key), dis = (used >= ab.uses) || !!blk || st.actionsLeft <= 0 || (ab.key === 'clonage' && sel.clone) || (A.imprisoned(st, sel) && sel.prison.full) || A.sealed(st, sel) ||
             ((ab.key === 'combo' || ab.key === 'fureur') && !(canAct && targets.length));
-          btn.push('<button class="act' + (ab.fam ? ' ab' : '') + '"' + famStyle(ab.fam) + ' data-act="ability" data-key="' + ab.key + '"' + (dis ? ' disabled' : '') + ' title="' + esc(ab.desc) + '">' +
-            esc(ab.nom) + ' <b>' + (ab.uses - used) + '/' + ab.uses + '</b></button>');
+          btn.push('<button class="act' + (ab.fam ? ' ab' : '') + '"' + famStyle(ab.fam) + ' data-act="ability" data-key="' + ab.key + '"' + (dis ? ' disabled' : '') + ' title="' + esc(blk || ab.desc) + '">' +
+            esc(ab.nom) + ' <b>' + (ab.uses - used) + '/' + ab.uses + '</b>' + (ab.key === 'controle' ? '<i class="ctrlleft">' + A.ctrlLeft(st, sel.owner) + '/' + A.CTRL_MAX + ' manip.</i>' : '') + '</button>');
         });
         btn.push('<button class="act" data-act="tomove"' + (st.actionsLeft > 0 && A.canMove(st, sel.uid) ? '' : ' disabled') + '>Déplacer</button>');
       }
@@ -431,12 +436,12 @@
     var hb = function (act, ic, label, extra) { return '<button class="ghostbtn hb' + (extra || '') + '" data-act="' + act + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></button>'; };
     var hud = '<div class="hud"><div class="turnline"><span class="turnbadge' + (mine || st.phase === 'setup' ? '' : ' opp') + '"><i class="dot"></i>' +
         (st.over ? 'Terminé' : st.phase === 'setup' ? 'Mise en place' : mine ? 'À toi' : esc(st.players[OP].nom)) + '</span>' +
-        '<span class="who">Tour <b>' + Math.ceil(st.turnNo / 2) + '</b></span></div>' +
+        '<span class="who">Tour <b>' + Math.ceil(st.turnNo / 2) + '</b></span>' + (st.mode === 'quick' ? '<span class="modetag">Rapide</span>' : '') + '</div>' +
       '<div class="coups" title="Coups restants ce tour">Coups<div class="pips">' + pipsHtml(st.actionsLeft) + '</div></div>' +
       '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + hb('journal', 'log', 'Journal', ' hb-journal') + hb('rules', 'rules', 'Règles') +
         '<button class="ghostbtn hb" data-act="go" data-s="menu" title="Menu Arena" aria-label="Menu Arena">' + icon('home') + '<span>Menu</span></button>' +
         (st.over ? '' : '<button class="ghostbtn hb danger" data-act="forfeit" title="Abandonner" aria-label="Abandonner">' + icon('flag') + '<span>Abandonner</span></button>') + '</div></div>';
-    return '<div class="game"><div class="arena" id="arena">' + hud + zone(OP, true, T) + gameStrip() + zone(ME, false, T) +
+    return '<div class="game"><div class="arena' + (st.mode === 'quick' ? ' mquick' : '') + '" id="arena" style="--cols:' + A.colsOf(st) + '">' + hud + zone(OP, true, T) + gameStrip() + zone(ME, false, T) +
       '<div class="dock">' + handStrip() + actionBar() + '</div></div>' +
       '<div class="side">' + inspector() + logPanel() + '</div></div>';
   }
@@ -893,7 +898,8 @@
   function isOwned(i, om) { if (!om) return true; var id = siteIds()[i]; return !!(id && om[id] > 0); }
   function ownedCount(om) { if (!om) return POOL.length; var n = 0; for (var i = 0; i < POOL.length; i++) if (isOwned(i, om)) n++; return n; }
 
-  var SET = Object.assign({ fx: true, speed: 'normal', fam: 'split', level: 'normal' }, load('sakuArena:settings', {}));
+  var SET = Object.assign({ fx: true, speed: 'normal', fam: 'split', level: 'normal', mode: 'classic' }, load('sakuArena:settings', {}));
+  UI.fmt = FMT[SET.mode] ? SET.mode : 'classic';
   function saveSet() { save('sakuArena:settings', SET); }
   UI.fxOn = SET.fx !== false; A.SETTINGS.famMode = 'split';
 
@@ -901,34 +907,40 @@
     'Suguru Getou', 'Ban', 'Hisoka Morow', 'Tatsumaki', 'Solf Kimblee', 'Himiko Toga', 'Keigo Takami', 'Ryomen Sukuna', 'Gokuu Son', 'Makima'];
   function uniqueByName(list) { var seen = {}; return list.filter(function (i) { var n = norm(POOL[i].name); if (seen[n]) return false; seen[n] = 1; return true; }); }
   function power(i) { var d = POOL[i]; return d.pv + d.atk * 1.2 + (A.familyOfDef(d) ? 25 : 0); }
-  function autoDeck(fromOwned) {
+  function autoDeck(fromOwned) { return autoDeckN(fromOwned, NEED()); }
+  function autoDeckN(fromOwned, N) {
     var om = fromOwned ? ownedMap() : null;
     var idx = POOL.map(function (_, i) { return i; }).filter(function (i) { return isOwned(i, om); });
     idx.sort(function (a, b) { return power(b) - power(a) + (Math.random() - 0.5) * 30; });
-    return uniqueByName(idx).slice(0, 20);
+    return uniqueByName(idx).slice(0, N);
   }
   function starterDeck() {
     var out = STARTER.map(function (n) { var t = norm(n); for (var i = 0; i < POOL.length; i++) if (norm(POOL[i].name) === t) return i; return -1; }).filter(function (i) { return i >= 0; });
     return Array.from(new Set(out)).slice(0, 20);
   }
 
-  function deckStoreKey() { return 'sakuArena:decks:' + (UI.who || 'guest'); }
+  function deckStoreKey(f) { return 'sakuArena:' + ((f || fmt()) === 'quick' ? 'qdecks:' : 'decks:') + (UI.who || 'guest'); }
   function histKey() { return 'sakuArena:hist:' + (UI.who || 'guest'); }
   function loadDecks() {
-    var d = load(deckStoreKey(), null), fresh = !d || !Array.isArray(d.decks);
-    if (fresh) d = { active: 0, decks: [] };
-    while (d.decks.length < 3) d.decks.push({ name: 'Deck ' + (d.decks.length + 1), cards: [] });
-    d.decks = d.decks.slice(0, 3);
-    d.decks.forEach(function (x, n) { x.name = String(x.name || ('Deck ' + (n + 1))).slice(0, 24); x.cards = (x.cards || []).filter(function (k) { return k in KEYIDX; }).slice(0, 20); });
-    if (!(d.active >= 0 && d.active < 3)) d.active = 0;
-    if (fresh) {
-      var om = ownedMap(), mine = om ? autoDeck(true) : [];
-      var first = mine.length === 20 ? mine : starterDeck();
-      d.decks[0].cards = first.map(function (i) { return KEY[i]; });
-    }
-    UI.decks = d; if (fresh) saveDecks();
+    UI.store = { classic: null, quick: null };
+    ['classic', 'quick'].forEach(function (f) {
+      var N = FMT[f].n, d = load(deckStoreKey(f), null), fresh = !d || !Array.isArray(d.decks);
+      if (fresh) d = { active: 0, decks: [] };
+      while (d.decks.length < 3) d.decks.push({ name: (f === 'quick' ? 'Rapide ' : 'Deck ') + (d.decks.length + 1), cards: [] });
+      d.decks = d.decks.slice(0, 3);
+      d.decks.forEach(function (x, n) { x.name = String(x.name || ((f === 'quick' ? 'Rapide ' : 'Deck ') + (n + 1))).slice(0, 24); x.cards = (x.cards || []).filter(function (k) { return k in KEYIDX; }).slice(0, N); });
+      if (!(d.active >= 0 && d.active < 3)) d.active = 0;
+      if (fresh) {
+        var first;
+        if (f === 'classic') { var om = ownedMap(), mine = om ? autoDeckN(true, 20) : []; first = mine.length === 20 ? mine : starterDeck(); }
+        else first = keysToIdx(UI.store.classic.decks[0].cards).sort(function (a, b) { return power(b) - power(a); }).slice(0, N);   // le meilleur du Deck 1
+        d.decks[0].cards = first.map(function (i) { return KEY[i]; });
+      }
+      UI.store[f] = d; if (fresh) save(deckStoreKey(f), d);
+    });
   }
   function saveDecks() { save(deckStoreKey(), UI.decks); }
+  function setFmt(f, keep) { if (!FMT[f]) return; UI.fmt = f; if (!keep) { SET.mode = f; saveSet(); } }
   function deckIdx(n) { return keysToIdx(UI.decks.decks[n].cards); }
   function setDeckIdx(n, list) { UI.decks.decks[n].cards = list.map(function (i) { return KEY[i]; }); saveDecks(); }
   function syncIdentity() {
@@ -942,7 +954,7 @@
   var LEVEL_FR = { easy: 'Facile', normal: 'Normal', hard: 'Difficile' };
   function recordResult(res) {
     var h = load(histKey(), []);
-    h.unshift({ t: Date.now(), kind: isOnline() ? 'online' : 'duel', level: UI.match && UI.match.level || null, res: res,
+    h.unshift({ t: Date.now(), kind: isOnline() ? 'online' : 'duel', mode: UI.st.mode || 'classic', level: UI.match && UI.match.level || null, res: res,
       opp: UI.st.players[OP].nom, turns: Math.ceil(UI.st.turnNo / 2), elim: UI.st.stats.eliminations[ME] });
     save(histKey(), h.slice(0, 40));
     if (isDuel()) return applyRank(res, AI_ELO[(UI.match && UI.match.level) || 'normal'], UI.match && UI.match.id);
@@ -1139,22 +1151,27 @@
   function deckSummary(n) {
     var list = deckIdx(n), om = ownedMap(), out = list.filter(function (i) { return !isOwned(i, om); }).length;
     var fams = list.filter(function (i) { return A.familyOfDef(POOL[i]); }).length;
-    return { n: list.length, out: out, fams: fams, ok: list.length === 20 };
+    return { n: list.length, out: out, fams: fams, ok: list.length === NEED() };
   }
   function deckPicker(act) {
     return '<div class="deckpick">' + UI.decks.decks.map(function (d, n) {
       var s = deckSummary(n);
-      return '<button class="dpk' + (UI.decks.active === n ? ' on' : '') + (s.ok ? '' : ' bad') + '" data-act="' + act + '" data-n="' + n + '"><b>' + esc(d.name) + '</b><span>' + s.n + '/20 cartes</span>' +
+      return '<button class="dpk' + (UI.decks.active === n ? ' on' : '') + (s.ok ? '' : ' bad') + '" data-act="' + act + '" data-n="' + n + '"><b>' + esc(d.name) + '</b><span>' + s.n + '/' + NEED() + ' cartes</span>' +
         (s.out ? '<em>' + s.out + ' hors collection</em>' : '') + '</button>';
     }).join('') + '</div>';
   }
 
+  function modeSeg(cls) {
+    return '<div class="seg modeseg' + (cls ? ' ' + cls : '') + '" role="group" aria-label="Mode de jeu">' + ['classic', 'quick'].map(function (k) {
+      return '<button data-act="fmt" data-v="' + k + '" class="' + (fmt() === k ? 'on' : '') + '" aria-pressed="' + (fmt() === k) + '">' + FMT[k].nom + '<small>' + FMT[k].n + ' cartes · ' + FMT[k].cols + ' cases</small></button>';
+    }).join('') + '</div>';
+  }
   function renderMenu() {
     var m = me(), n = UI.decks.active, act = UI.decks.decks[n], s = deckSummary(n), list = deckIdx(n);
     var h = load(histKey(), []), wins = h.filter(function (x) { return x.res === 'win'; }).length;
     var rate = h.length ? Math.round(wins / h.length * 100) + ' %' : '—', RK = rankInfo(rankLoad().pts);
     var counts = {}; list.forEach(function (i) { var r = POOL[i].rarity; counts[r] = (counts[r] || 0) + 1; });
-    var bar = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / 20 * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
+    var bar = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NEED() * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
     var shown = list.slice().sort(function (a, b) { return RARITY_ORDER.indexOf(POOL[a].rarity) - RARITY_ORDER.indexOf(POOL[b].rarity); }).slice(0, 10);
     var thumbs = shown.map(function (i) { var d = POOL[i]; return '<span class="mth r-' + d.rarity + '" title="' + esc(d.name) + '"><img src="' + esc(d.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'"></span>'; }).join('');
     for (var k = shown.length; k < 10; k++) thumbs += '<span class="mth empty"></span>';
@@ -1166,10 +1183,10 @@
       return '<button data-act="level" data-v="' + k + '" class="' + (lvk === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>';
     var tabs = '<div class="dtabs mtabs" role="group" aria-label="Deck de combat">' + UI.decks.decks.map(function (d, k) {
       var sk = deckSummary(k);
-      return '<button class="' + (k === n ? 'on' : '') + '" data-act="pickactive" data-n="' + k + '">' + esc(d.name) + ' <small' + (sk.ok ? '' : ' class="bad"') + '>' + sk.n + '/20</small></button>'; }).join('') + '</div>';
+      return '<button class="' + (k === n ? 'on' : '') + '" data-act="pickactive" data-n="' + k + '">' + esc(d.name) + ' <small' + (sk.ok ? '' : ' class="bad"') + '>' + sk.n + '/' + NEED() + '</small></button>'; }).join('') + '</div>';
     return '<div class="amenu">' +
       '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA <i class="testtag">version test</i></span><h1>Arena</h1>' +
-        '<p class="sub">1 contre 1 · 5 cases · 3 cartes en main · 2 coups par tour. Élimine toutes les cartes adverses.</p></div>' +
+        '<p class="sub">1 contre 1 · 3 cartes en main · 2 coups par tour. Élimine toutes les cartes adverses. Mode Classique (20 cartes, 5 cases) ou Rapide (14 cartes, 4 cases).</p></div>' +
         '<button class="herorank" data-act="go" data-s="ranks">' + rankLogo(RK.t, 64, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang · ' + (m.signedIn ? esc(m.name) : 'invité') + '</span><b>' + esc(RK.name) + '</b>' +
           '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi ? ' / ' + RK.hi : '') + ' · ' + h.length + ' combat' + (h.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +
       (UI.net ? '<button class="resume" data-act="go" data-s="friendly">Salon Amical en cours · ' + esc(UI.net.code) + ' — revenir</button>' : '') +
@@ -1177,22 +1194,23 @@
       '<div class="mgrid2"><div class="mcol">' +
         '<section class="mduel"><span class="bgico" aria-hidden="true">' + icon('duel') + '</span>' +
           '<div class="mtop"><span class="ti">' + icon('duel') + '</span><span class="tx"><b>Duel</b><span>Affronte l’IA avec ton deck de combat.</span></span></div>' +
+          '<div class="mrow"><span class="lbl">Mode</span>' + modeSeg() + '</div>' +
           '<div class="mrow"><span class="lbl">Difficulté</span>' + levels + '</div>' +
           '<p class="stake">' + rankLogo(RK.t, 24) + '<span>IA ' + AI_ELO[lvk] + ' Elo · Victoire <b class="up">+' + stake.win + '</b> · Défaite <b class="dn">' + stake.loss + '</b></span></p>' +
-          '<button class="primary bigplay" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Jouer <small>avec ' + esc(act.name) + '</small>' : 'Ton deck doit compter 20 cartes') + '</button></section>' +
+          '<button class="primary bigplay" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Jouer' + (fmt() === 'quick' ? ' en Rapide' : '') + ' <small>avec ' + esc(act.name) + '</small>' : 'Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes') + '</button></section>' +
         '<button class="mfriend" data-act="go" data-s="friendly"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Amical</b><span>Défie un ami en ligne avec un code de salon. Sans enjeu.</span></span><span class="cta">Créer ou rejoindre <span aria-hidden="true">→</span></span></button>' +
         '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et le calcul Elo') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
       '</div><div class="mcol">' +
-        '<section class="mdeck"><span class="kicker">Deck de combat</span>' + tabs +
+        '<section class="mdeck"><span class="kicker">Deck de combat · ' + FMT[fmt()].nom + ' (' + NEED() + ' cartes)</span>' + tabs +
           '<span class="mthumbs">' + thumbs + '</span><span class="rbar">' + bar + '</span>' +
-          '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet : ' + s.n + '/20')) + '</small>' +
+          '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet : ' + s.n + '/' + NEED())) + '</small>' +
           '<button class="cta" data-act="go" data-s="deck">Modifier mes decks <span aria-hidden="true">→</span></button></span></section>' +
       '</div></div></div>';
   }
 
   function renderDeck() {
     var n = UI.editing, deck = deckIdx(n), chosen = new Set(deck), om = ownedMap();
-    var need = 20 - deck.length, counts = {};
+    var NN = NEED(), need = NN - deck.length, counts = {};
     deck.forEach(function (i) { var r = POOL[i].rarity; counts[r] = (counts[r] || 0) + 1; });
     var deckRows = deck.map(function (i, k) {
       var d = POOL[i], f = A.familyOfDef(d), own = isOwned(i, om);
@@ -1200,8 +1218,8 @@
         '<span class="nm">' + esc(d.name) + (own ? '' : ' <small>hors collection</small>') + '</span>' + 
         '<button class="infob" data-act="sheet" data-i="' + i + '" title="Voir la fiche" aria-label="Voir la fiche de ' + esc(d.name) + '">i</button>' +
         '<button data-act="remove" data-i="' + k + '" title="Retirer">×</button></div>';
-    }).join('') || '<div class="sub" style="padding:10px 0">Aucune carte : choisis-en 20 dans la liste.</div>';
-    var barSegs = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / 20 * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
+    }).join('') || '<div class="sub" style="padding:10px 0">Aucune carte : choisis-en ' + NN + ' dans la liste.</div>';
+    var barSegs = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NN * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
     var countChips = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="color:var(--' + r + ')">' + RARITY_FR[r] + ' ' + counts[r] + '</span>'; }).join('');
     var q = UI.search.trim().toLowerCase(), mine = UI.colMode === 'mine' && om;
     var list = POOL.map(function (d, i) { return { d: d, i: i }; }).filter(function (o) {
@@ -1218,18 +1236,18 @@
     }).join('');
     var nOwned = om ? ownedCount(om) : 0;
     return head('Deck', 'Compose tes decks de combat. Ils sont enregistrés automatiquement sur cet appareil.') +
-      '<div class="builder"><aside class="panel">' +
+      '<div class="builder"><aside class="panel">' + modeSeg('fmtdeck') +
       '<div class="dtabs">' + UI.decks.decks.map(function (d, k) { return '<button class="' + (k === n ? 'on' : '') + '" data-act="editdeck" data-n="' + k + '">' + (UI.decks.active === k ? '★ ' : '') + esc(d.name) + '</button>'; }).join('') + '</div>' +
       '<label class="dname"><span>Nom</span><input id="deckname" maxlength="24" value="' + esc(UI.decks.decks[n].name) + '"></label>' +
-      '<div class="deckhead"><h2>' + deck.length + '<small>/20</small></h2>' +
+      '<div class="deckhead"><h2>' + deck.length + '<small>/' + NN + '</small></h2>' +
         (UI.decks.active === n ? '<span class="activetag">Deck de combat</span>' : '<button class="ghostbtn" data-act="setactive" data-n="' + n + '">Utiliser pour combattre</button>') + '</div>' +
       '<div class="sub">Personnages uniques · Uncommon minimum (pas de Common)</div>' +
       '<div class="rbar">' + barSegs + '</div><div class="counts">' + (countChips || '<span>vide</span>') + '</div>' +
       '<div class="decklist">' + deckRows + '</div>' +
       '<div class="dbtns"><button class="ghostbtn" data-act="autodeck">Auto (ma collection)</button><button class="ghostbtn" data-act="random">Aléatoire</button>' +
         '<button class="ghostbtn" data-act="clear">Vider</button></div>' +
-      '<div class="sticky-cta"><button class="primary" style="width:100%" data-act="go" data-s="duel" ' + (deck.length === 20 ? '' : 'disabled') + '>' +
-        (deck.length === 20 ? 'Jouer un Duel avec ce deck' : 'Encore ' + need + ' carte' + (need > 1 ? 's' : '')) + '</button></div>' +
+      '<div class="sticky-cta"><button class="primary" style="width:100%" data-act="go" data-s="duel" ' + (deck.length === NN ? '' : 'disabled') + '>' +
+        (deck.length === NN ? 'Jouer un Duel ' + FMT[fmt()].nom + ' avec ce deck' : 'Encore ' + need + ' carte' + (need > 1 ? 's' : '')) + '</button></div>' +
       '</aside><section>' +
       '<div class="colseg"><button class="' + (UI.colMode === 'mine' ? 'on' : '') + '" data-act="colmode" data-v="mine"' + (om ? '' : ' disabled') + '>Ma collection' + (om ? ' <b>' + nOwned + '</b>' : '') + '</button>' +
         '<button class="' + (UI.colMode !== 'mine' ? 'on' : '') + '" data-act="colmode" data-v="all">Toutes les cartes <b>' + POOL.length + '</b></button>' +
@@ -1252,12 +1270,12 @@
       normal: 'L’IA joue un deck mélangé de toutes les raretés.',
       hard: 'L’IA joue un deck d’Épiques, de Légendaires, de Mythiques et de Spéciales, et choisit toujours son meilleur coup.' };
     return head('Duel', 'Un combat contre l’IA. Rien n’est misé.') +
-      '<div class="setup"><section class="panel"><h2>1. Ton deck</h2>' + deckPicker('pickactive') +
+      '<div class="setup"><section class="panel"><h2>1. Mode et deck</h2>' + modeSeg() + deckPicker('pickactive') +
       '<button class="ghostbtn" data-act="go" data-s="deck">Modifier mes decks</button></section>' +
       '<section class="panel"><h2>2. Difficulté</h2><div class="seg big">' + ['easy', 'normal', 'hard'].map(function (k) {
         return '<button data-act="level" data-v="' + k + '" class="' + (lv === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>' +
       '<p class="sub">' + desc[lv] + '</p><p class="stake">' + rankLogo(rankInfo(rankLoad().pts).t, 28) + '<span>IA ' + AI_ELO[lv] + ' Elo · Victoire <b class="up">+' + eloStake(AI_ELO[lv]).win + '</b> · Défaite <b class="dn">' + eloStake(AI_ELO[lv]).loss + '</b></span></p>' +
-      '<button class="primary wide" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Lancer le duel' : 'Ton deck doit compter 20 cartes') + '</button></section></div>';
+      '<button class="primary wide" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Lancer le duel' + (fmt() === 'quick' ? ' Rapide' : '') : 'Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes') + '</button></section></div>';
   }
 
   function renderFriendly() {
@@ -1267,18 +1285,18 @@
     var s = deckSummary(UI.decks.active);
     if (!N) {
       return head('Amical', 'Combat en ligne contre un ami, sans enjeu. Chacun joue avec son propre deck.') +
-        '<div class="setup"><section class="panel"><h2>Ton deck</h2>' + deckPicker('pickactive') + '</section>' +
+        '<div class="setup"><section class="panel"><h2>Mode et deck</h2>' + modeSeg() + '<p class="sub">Le mode choisi ici est celui du salon que tu crées. En rejoignant un salon, tu prends son mode.</p>' + deckPicker('pickactive') + '</section>' +
         '<section class="panel"><h2>Créer un salon</h2><p class="sub">Tu reçois un code à 4 caractères à donner à ton ami' + (m.signedIn ? ', ou invite-le directement.' : '.') + '</p>' +
         '<button class="primary wide" data-act="netcreate"' + (s.ok ? '' : ' disabled') + '>Créer un salon</button>' +
         '<h2 style="margin-top:22px">Rejoindre</h2><div class="joinrow"><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" value="' + esc(UI.joinCode || '') + '">' +
         '<button class="primary" data-act="netjoin"' + (s.ok ? '' : ' disabled') + '>Rejoindre</button></div>' +
-        (s.ok ? '' : '<p class="sub warn">Ton deck de combat doit compter 20 cartes.</p>') +
+        (s.ok ? '' : '<p class="sub warn">Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.</p>') +
         (m.signedIn ? '' : '<p class="sub">Tu joues en invité : connecte-toi sur le site pour inviter tes amis.</p>') + '</section></div>';
     }
     var room = N.room || {}, players = room.players || {}, ids = Object.keys(players);
     var decks = (room.arena && room.arena.decks) || {};
     var seats = ids.map(function (id) {
-      var p = players[id] || {}, ready = decks[id] && decks[id].length === 20;
+      var p = players[id] || {}, ready = decks[id] && decks[id].length === NEED();
       return '<div class="pl"><span class="ava">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" onerror="this.remove()">' : '') + '<b>' + esc(String(p.name || '?').charAt(0).toUpperCase()) + '</b></span>' +
         '<span class="pn">' + esc(p.name || 'Joueur') + (id === N.pid ? ' <small>(toi)</small>' : '') + (room.host === id ? ' <small>hôte</small>' : '') + '</span>' + rankBadge(p.rank || 0, 22) +
         '<span class="pr' + (ready ? ' ok' : '') + '">' + (ready ? 'deck prêt' : 'deck…') + '</span></div>';
@@ -1289,17 +1307,20 @@
     var rankedBox = '<div class="rankedbox' + (ranked ? ' on' : '') + '"><div><b>' + (ranked ? 'Partie classée' : 'Partie amicale') + '</b><span>' +
       (ranked ? (stake ? 'Contre ' + oppRating + ' Elo : victoire <b class="up">+' + stake.win + '</b> · défaite <b class="dn">' + stake.loss + '</b>' : 'Ta cote Elo changera selon celle de ton adversaire.') : 'Ne compte pas pour le classement.') + '</span></div>' +
       (N.isHost && room.state === 'lobby' ? '<button class="ghostbtn" data-act="toggleranked">' + (ranked ? 'Rendre amicale' : 'Rendre classée') + '</button>' : '') + '</div>';
-    var canStart = N.isHost && room.state === 'lobby' && ids.length === 2 && ids.every(function (id) { return decks[id] && decks[id].length === 20; });
+    var canStart = N.isHost && room.state === 'lobby' && ids.length === 2 && ids.every(function (id) { return decks[id] && decks[id].length === NEED(); });
+    var rmode = room.arena && room.arena.mode === 'quick' ? 'quick' : 'classic';
+    var modeBox = '<div class="rankedbox modebox' + (rmode === 'quick' ? ' on' : '') + '"><div><b>Mode ' + FMT[rmode].nom + '</b><span>' + FMT[rmode].n + ' cartes par deck · ' + FMT[rmode].cols + ' cases sur le terrain</span></div>' +
+      (N.isHost && room.state === 'lobby' ? '<button class="ghostbtn" data-act="roommode">Passer en ' + (rmode === 'quick' ? 'Classique' : 'Rapide') + '</button>' : '') + '</div>';
     var resume = UI.st && isOnline() ? '<button class="primary wide" data-act="resume">' + (UI.st.over ? 'Revoir la fin de partie' : 'Reprendre la partie') + '</button>' : '';
     return head('Amical', 'Salon privé : seuls les joueurs qui ont le code peuvent entrer.') +
       '<div class="setup"><section class="panel lobby">' + resume + '<span class="kicker">Code du salon</span><div class="codebig">' + esc(N.code) + '</div>' +
       '<div class="dbtns"><button class="ghostbtn" data-act="copycode">Copier le code</button><button class="ghostbtn" data-act="copylink">Copier le lien</button>' +
       (m.signedIn && HOST && HOST.invite ? '<button class="ghostbtn" data-act="invite">Inviter un ami</button>' : '') + '</div>' +
-      '<div class="players">' + seats + '</div>' + rankedBox +
+      '<div class="players">' + seats + '</div>' + modeBox + rankedBox +
       (room.state !== 'lobby' ? '' : N.isHost ? '<button class="primary wide" data-act="netstart"' + (canStart ? '' : ' disabled') + '>' + (canStart ? 'Lancer la partie' : 'En attente du deuxième joueur') + '</button>'
         : '<p class="sub">L’hôte lance la partie dès que vous êtes deux.</p>') +
       '<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter le salon</button></section>' +
-      '<section class="panel"><h2>Ton deck</h2>' + deckPicker('pickactive') + '<p class="sub">Change de deck avant le lancement : il est envoyé au salon.</p></section></div>';
+      '<section class="panel"><h2>Ton deck ' + FMT[fmt()].nom + '</h2>' + deckPicker('pickactive') + '<p class="sub">Change de deck avant le lancement : il est envoyé au salon.</p></section></div>';
   }
 
   /* Effets des capacités de signature, par ordre alphabétique (valeurs Épique / Légendaire / Mythique / Spéciale). */
@@ -1345,7 +1366,7 @@
     var sts = Object.keys(ST_TXT).filter(function (k) { return k !== 'venom2' && k !== 'prison2'; }).map(function (k) { return '<div class="row"><b>' + ST_ICON[k] + ' ' + esc(ST_TXT[k].split(' : ')[0]) + '</b><p>' + esc(ST_TXT[k].split(' : ')[1] || '') + '</p></div>'; }).join('');
     return head('Règles', 'Tout ce qu’il faut savoir pour jouer.') +
       '<section class="panel rules"><h2>L’essentiel</h2><ul class="ess">' +
-      '<li>Chaque joueur a un deck de <b>20 cartes</b> : 5 sur le terrain face cachée, 3 en main, le reste en pioche.</li>' +
+      '<li>Chaque joueur a un deck de <b>20 cartes</b> : 5 sur le terrain face cachée, 3 en main, le reste en pioche. En mode <b>Rapide</b> : <b>14 cartes</b> et 4 cases.</li>' +
       '<li>Au début, chacun choisit les <b>2 cartes de son terrain à retourner</b> ; elles sont révélées en même temps.</li>' +
       '<li>À ton tour, tu as <b>2 coups</b> (un seul au tout premier tour pour celui qui commence) : révéler, poser, remplacer, attaquer, utiliser une capacité, déplacer ou piocher.</li>' +
       '<li><b>Remplacer</b> : une carte de ta main prend la place d’une de tes cartes visibles, qui part au fond de ta pioche.</li>' +
@@ -1364,7 +1385,7 @@
     var rows = h.slice(0, 25).map(function (x) {
       var d = new Date(x.t), when = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       var r = x.res === 'win' ? 'Victoire' : (x.res === 'draw' ? 'Nul' : 'Défaite');
-      return '<div class="hrow ' + x.res + '"><b>' + r + '</b><span>' + (x.kind === 'duel' ? 'Duel ' + (LEVEL_FR[x.level] || '') : 'Amical') + ' · contre ' + esc(x.opp || '?') + '</span><span>' + x.turns + ' tours · ' + (x.elim || 0) + ' élim.</span><small>' + when + '</small></div>';
+      return '<div class="hrow ' + x.res + '"><b>' + r + '</b><span>' + (x.kind === 'duel' ? 'Duel ' + (LEVEL_FR[x.level] || '') : 'Amical') + (x.mode === 'quick' ? ' · Rapide' : '') + ' · contre ' + esc(x.opp || '?') + '</span><span>' + x.turns + ' tours · ' + (x.elim || 0) + ' élim.</span><small>' + when + '</small></div>';
     }).join('') || '<p class="sub">Aucun combat pour l’instant.</p>';
     return head('Historique', 'Tes 40 derniers combats sur cet appareil.') +
       '<section class="panel"><div class="statline hist">' + bilan('duel') + bilan('online') + '</div>' + rows +
@@ -1410,15 +1431,15 @@
       pick = idx.filter(function (i) { return A.familyOfDef(POOL[i]); }).slice(0, 10).concat(idx);
     }
     var out = uniqueByName(pick.concat(idx));
-    return out.slice(0, 20);
+    return out.slice(0, NEED());
   }
   function startDuel() {
     var deck = deckIdx(UI.decks.active);
-    if (deck.length !== 20) { toast('Ton deck doit compter 20 cartes.', true); return; }
+    if (deck.length !== NEED()) { toast('Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
     var lv = SET.level || 'normal';
     AI.level = lv === 'easy' ? 'easy' : 'normal';
-    setSeat(0); UI.match = { kind: 'duel', level: lv, id: 'd' + Date.now().toString(36) }; UI.busy = false;
-    UI.st = A.newGame({ pool: POOL, deck0: deck, deck1: aiDeck(lv), nom0: 'Vous', nom1: 'IA ' + LEVEL_FR[lv] });
+    setSeat(0); UI.match = { kind: 'duel', level: lv, mode: fmt(), id: 'd' + Date.now().toString(36) }; UI.busy = false;
+    UI.st = A.newGame({ pool: POOL, mode: fmt(), deck0: deck, deck1: aiDeck(lv), nom0: 'Vous', nom1: 'IA ' + LEVEL_FR[lv] });
     APPLY(UI.st, { type: 'setup', player: OP, uids: AI.chooseSetup(UI.st, OP) });
     UI.st.fx.length = 0;
     enterGame();
@@ -1461,7 +1482,7 @@
   }
   function netCreate() {
     var D = db(), m = me(), deck = deckIdx(UI.decks.active);
-    if (!D) return; if (deck.length !== 20) { toast('Ton deck doit compter 20 cartes.', true); return; }
+    if (!D) return; if (deck.length !== NEED()) { toast('Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
     var tries = 0;
     (function attempt() {
       var code = ''; for (var i = 0; i < 4; i++) code += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
@@ -1470,7 +1491,7 @@
         if (snap.exists()) { if (++tries < 6) return attempt(); throw new Error('code'); }
         var p = seatPlayer(m); p.isHost = true;
         var room = { host: m.pid, game: 'arena', visibility: 'private', state: 'lobby', createdAt: Date.now(), lastActivity: Date.now(), maxPlayers: 2, chat: {},
-          players: {}, arena: { decks: {} } };
+          players: {}, arena: { decks: {}, mode: fmt() } };
         room.players[m.pid] = p; room.arena.decks[m.pid] = deck.map(function (i) { return KEY[i]; });
         return ref.set(room).then(function () {
           try { ref.onDisconnect().remove(); } catch (e) {}
@@ -1493,8 +1514,9 @@
       if (r.game !== 'arena') { toast('Ce code correspond à un autre jeu du site.', true); return; }
       var players = r.players || {}, ids = Object.keys(players), inside = !!players[m.pid];
       if (!inside && ids.length >= 2) { toast('Ce salon est complet.', true); return; }
+      setFmt(r.arena && r.arena.mode === 'quick' ? 'quick' : 'classic', true); deck = deckIdx(UI.decks.active);
       if (!inside && r.state !== 'lobby') { toast('La partie a déjà commencé.', true); return; }
-      if (!inside && deck.length !== 20) { UI.joinCode = code; go('friendly'); toast('Ton deck de combat doit compter 20 cartes.', true); return; }
+      if (!inside && deck.length !== NEED()) { UI.joinCode = code; go('friendly'); toast('Ce salon est en mode ' + FMT[fmt()].nom + ' : ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
       var up = { lastActivity: Date.now() };
       if (!inside) { up['players/' + m.pid] = seatPlayer(m); up['arena/decks/' + m.pid] = deck.map(function (i) { return KEY[i]; }); }
       else up['players/' + m.pid + '/online'] = true;
@@ -1509,14 +1531,15 @@
   function netSendDeck() {
     var N = UI.net; if (!N || !N.room || N.room.state !== 'lobby') return;
     var deck = deckIdx(UI.decks.active);
-    N.ref.child('arena/decks/' + N.pid).set(deck.length === 20 ? deck.map(function (i) { return KEY[i]; }) : null).catch(function () {});
+    N.ref.child('arena/decks/' + N.pid).set(deck.length === NEED() ? deck.map(function (i) { return KEY[i]; }) : null).catch(function () {});
   }
   function newMatch(room) {
     var N = UI.net, ids = Object.keys(room.players || {}), host = room.host, guest = ids.filter(function (id) { return id !== host; })[0];
     var decks = (room.arena && room.arena.decks) || {};
     var d0 = keysToIdx(decks[host]), d1 = keysToIdx(decks[guest]);
-    if (d0.length !== 20 || d1.length !== 20) { toast('Les deux decks doivent compter 20 cartes.', true); return; }
-    var st = A.newGame({ pool: POOL, deck0: d0, deck1: d1, nom0: (room.players[host] || {}).name || 'Hôte', nom1: (room.players[guest] || {}).name || 'Invité' });
+    var rmode = room.arena && room.arena.mode === 'quick' ? 'quick' : 'classic', rn = FMT[rmode].n;
+    if (d0.length !== rn || d1.length !== rn) { toast('Les deux decks doivent compter ' + rn + ' cartes (mode ' + FMT[rmode].nom + ').', true); return; }
+    var st = A.newGame({ pool: POOL, mode: rmode, deck0: d0, deck1: d1, nom0: (room.players[host] || {}).name || 'Hôte', nom1: (room.players[guest] || {}).name || 'Invité' });
     st.fx.length = 0;
     var ratings = {}; ratings[host] = Number((room.players[host] || {}).rank) || ELO_START; ratings[guest] = Number((room.players[guest] || {}).rank) || ELO_START;
     var match = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v: 1, st: ser(st), fx: '[]', by: N.pid, seats: [host, guest], at: Date.now(),
@@ -1542,6 +1565,8 @@
     }
     N.room = room;
     var a = room.arena || {}, m = a.match;
+    var rm = a.mode === 'quick' ? 'quick' : 'classic';
+    if (room.state === 'lobby' && UI.fmt !== rm) { setFmt(rm, true); netSendDeck(); }
     if (m && m.id !== N.matchId) {
       var seat = m.seats && m.seats[0] === N.pid ? 0 : (m.seats && m.seats[1] === N.pid ? 1 : -1);
       if (seat < 0) { toast('Tu ne fais pas partie de cette partie.', true); return; }
@@ -1665,21 +1690,26 @@
     if (act === 'resume') { if (UI.st) { UI.screen = 'game'; render(); } return; }
     /* decks */
     if (act === 'editdeck') { UI.editing = parseInt(el.dataset.n, 10); render(); return; }
+    if (act === 'fmt') {
+      if (UI.net && UI.net.room && UI.net.room.state === 'lobby' && el.dataset.v !== fmt()) { toast('Dans un salon, c’est l’hôte qui choisit le mode.', true); return; }
+      setFmt(el.dataset.v); render(); return;
+    }
+    if (act === 'roommode') { if (UI.net && UI.net.isHost && UI.net.room && UI.net.room.state === 'lobby') UI.net.ref.child('arena/mode').set(fmt() === 'quick' ? 'classic' : 'quick').catch(function () {}); return; }
     if (act === 'setactive' || act === 'pickactive') { UI.decks.active = parseInt(el.dataset.n, 10); saveDecks(); netSendDeck(); render(); return; }
     if (act === 'pick') {
       var i = parseInt(el.dataset.i, 10), deck = deckIdx(UI.editing), pos = deck.indexOf(i);
       if (pos >= 0) deck.splice(pos, 1);
-      else if (deck.length >= 20) { toast('20 cartes maximum : retire-en une d’abord.', true); return; }
+      else if (deck.length >= NEED()) { toast(NEED() + ' cartes maximum en mode ' + FMT[fmt()].nom + ' : retire-en une d’abord.', true); return; }
       else if (deck.some(function (k) { return norm(POOL[k].name) === norm(POOL[i].name); })) { toast('Ce personnage est déjà dans le deck.', true); return; }
       else deck.push(i);
       setDeckIdx(UI.editing, deck); render(); return;
     }
     if (act === 'remove') { var d2 = deckIdx(UI.editing); d2.splice(parseInt(el.dataset.i, 10), 1); setDeckIdx(UI.editing, d2); render(); return; }
     if (act === 'clear') { setDeckIdx(UI.editing, []); render(); return; }
-    if (act === 'autodeck') { var ad = autoDeck(UI.colMode === 'mine'); if (ad.length < 20) toast('Pas assez de cartes éligibles : ' + ad.length + '/20.', true); setDeckIdx(UI.editing, ad); render(); return; }
+    if (act === 'autodeck') { var ad = autoDeck(UI.colMode === 'mine'); if (ad.length < NEED()) toast('Pas assez de cartes éligibles : ' + ad.length + '/' + NEED() + '.', true); setDeckIdx(UI.editing, ad); render(); return; }
     if (act === 'random') {
       var om = UI.colMode === 'mine' ? ownedMap() : null;
-      setDeckIdx(UI.editing, uniqueByName(shuffle(POOL.map(function (_, k) { return k; }).filter(function (k) { return isOwned(k, om); }))).slice(0, 20)); render(); return;
+      setDeckIdx(UI.editing, uniqueByName(shuffle(POOL.map(function (_, k) { return k; }).filter(function (k) { return isOwned(k, om); }))).slice(0, NEED())); render(); return;
     }
     if (act === 'colmode') { UI.colMode = el.dataset.v; UI.limit = 60; render(); return; }
     if (act === 'rarity') { UI.rarity = el.dataset.r; UI.limit = 60; render(); return; }

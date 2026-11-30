@@ -391,7 +391,7 @@ body[data-screen="game"] #app{padding-bottom:0}
 .cnt{font-size:11.5px;color:var(--muted);white-space:nowrap}
 .cnt b{color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
 .cnt.spy{color:#e3d8ff}
-.board{grid-template-columns:repeat(5,var(--cw));justify-content:center;gap:clamp(6px,1vw,12px)}
+.board{grid-template-columns:repeat(var(--cols,5),var(--cw));justify-content:center;gap:clamp(6px,1vw,12px)}
 .cols{display:none}
 /* bandeau central : quoi faire maintenant */
 .strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 12px 7px 14px;border-radius:12px;border:1px solid #9fd8ff40;background:linear-gradient(90deg,#13335ad9,#0d1a2ecc);min-height:42px}
@@ -432,7 +432,8 @@ body[data-screen="game"] #app{padding-bottom:0}
 @media (max-width:1120px){
   .game{display:flex;flex-direction:column;height:auto;min-height:0;padding:8px 0 16px}
   .arena{--cw:auto;max-width:760px;width:100%;margin:0 auto}
-  .board{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .board{grid-template-columns:repeat(var(--cols,5),minmax(0,1fr))}
+  .arena.mquick .board{width:80%;margin-inline:auto}
   .hand .card,.hand .slot-empty{width:calc((min(100vw,760px) - 80px) / 5 * .8)}
   .side{height:auto;max-width:760px;width:100%;margin:0 auto}
   .side .logbox{max-height:240px}
@@ -567,3 +568,15 @@ body[data-screen="game"] #app{padding-bottom:0}
   .mcol{display:contents}
   .mduel{order:1}.mfriend{order:2}.mdeck{order:3}.mlinks{order:4}
 }
+
+/* b339 — Mode Rapide (14 cartes, 4 cases) et limite de manipulation */
+.modeseg{flex:1}
+.modeseg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px;font-size:13.5px;line-height:1.15}
+.modeseg button small{font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.modeseg button.on small{color:#bfe0ff}
+.modeseg.fmtdeck{margin-bottom:12px}
+.modebox.on{border-color:#7fd3ff88;background:linear-gradient(180deg,#123049,#0b1a2c)}
+.modebox.on>div>b{color:#9fdcff}
+.hud .modetag{flex:none;padding:3px 8px 2px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fdcff;background:#0f2a45;border:1px solid #7fd3ff66}
+.act .ctrlleft{display:block;font-style:normal;font-size:10px;font-weight:700;opacity:.8;margin-top:1px}
+@media (max-width:760px){.modeseg button{padding:8px 4px;font-size:13px}.hud .modetag{display:none}}

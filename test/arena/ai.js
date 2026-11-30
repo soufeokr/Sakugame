@@ -38,6 +38,7 @@
       A.abilitiesOf(st, uid).forEach(function (ab) {
         var used = c.usedAbil[ab.key] || 0;
         if (used >= ab.uses) return;
+        if (A.abilityBlocked(st, uid, ab.key)) return;
         if (ab.fam) { familyCandidates(st, uid, ab).forEach(function (x) { out.push(x); }); return; }
         if (ab.key === 'janedoe' || ab.key === 'ssjblue' || ab.key === 'ultra') return;
         var needsTarget = ab.cible === 'ennemi' || ab.cible === 'allie' || ab.cible === 'case';
@@ -170,7 +171,7 @@
     if (!enemyCols.length) return out;
     vis.forEach(function (x) {
       if (A.legalTargetsForAttack(st, x.u).length) return;
-      for (var s = 0; s < A.COLS; s++) {
+      for (var s = 0; s < A.colsOf(st); s++) {
         if (p.terrain[s]) continue;
         if (enemyCols.some(function (ec) { return Math.abs(ec - s) <= 1; })) {
           out.push({ type: 'moveSingle', uid: x.u, slot: s, score: 16 });
@@ -244,7 +245,7 @@
 
     var p = st.players[me];
     if (p.hand.length > 0) {
-      for (var s = 0; s < A.COLS; s++) {
+      for (var s = 0; s < A.colsOf(st); s++) {
         if (!p.terrain[s]) { cands.push({ type: 'place', handIndex: 0, slot: s, score: 10 }); break; }
       }
     }
