@@ -39,6 +39,13 @@
         var used = c.usedAbil[ab.key] || 0;
         if (used >= ab.uses) return;
         if (A.abilityBlocked(st, uid, ab.key)) return;
+        if (ab.key === 'mimetisme') {
+          if (c.copyTurn === st.turnNo) return;
+          var ct = A.abilityTargets(st, uid, ab).uids;
+          ct.sort(function (x, y) { return A.stats(st, st.cards[y]).atk - A.stats(st, st.cards[x]).atk; });
+          if (ct.length) out.push({ type: 'ability', uid: uid, key: ab.key, target: ct[0], score: 16 });
+          return;
+        }
         if (ab.fam) { familyCandidates(st, uid, ab).forEach(function (x) { out.push(x); }); return; }
         if (ab.key === 'janedoe' || ab.key === 'ssjblue' || ab.key === 'ultra') return;
         var needsTarget = ab.cible === 'ennemi' || ab.cible === 'allie' || ab.cible === 'case';
@@ -79,12 +86,12 @@
           var pairFound = foes.some(function (s, i) { return i > 0 && Math.abs(s - foes[i - 1]) === 1; });
           if (pairFound) out.push({ type: 'ability', uid: uid, key: ab.key, score: 30 });
         } else if (ab.key === 'controle') {
-          A.legalTargetsForAttack(st, uid).forEach(function (t) {
+          A.abilityTargets(st, uid, ab).uids.forEach(function (t) {
             out.push({ type: 'ability', uid: uid, key: ab.key, target: t, score: 20 });
           });
         } else if (ab.key === 'verrou') {
           A.legalTargetsForAttack(st, uid).forEach(function (t) {
-            out.push({ type: 'ability', uid: uid, key: ab.key, target: t, score: 22 });
+            out.push({ type: 'ability', uid: uid, key: ab.key, target: t, score: 40 });
           });
         } else if (needsTarget) {
           return;

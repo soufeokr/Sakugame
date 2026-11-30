@@ -36,6 +36,7 @@
   });
   POOL.forEach(function (d, i) { Object.defineProperty(d, '__i', { value: i, enumerable: false }); });
   window.__FUSION_IMG__ = 'fusion.webp';
+  function fusionImg(c) { return c && c.fusion ? (c.fusion === 'soul' ? 'fusion-soul.webp' : window.__FUSION_IMG__) : null; }
   /* Siège du joueur local : 0 (hôte / Duel) ou 1 (invité en Amical). */
   var ME = 0, OP = 1;
   function setSeat(s) { ME = s; OP = 1 - s; }
@@ -132,7 +133,7 @@
     if (ab.fam) T = A.abilityTargets(st, UI.sel.uid, ab, UI.pending.stage1 || null);
     else if (ab.cible === 'case') T = A.abilityTargets(st, UI.sel.uid, ab);
     else if (ab.cible === 'allie') { T = { kind: 'ally', uids: st.players[ME].terrain.filter(Boolean), cells: [] }; }
-    else { T = { kind: 'enemy', uids: st.players[OP].terrain.filter(function (u) { return u && st.cards[u].faceUp; }), cells: [] }; }
+    else T = A.abilityTargets(st, UI.sel.uid, ab);
     out.kind = T.kind;
     T.uids.forEach(function (u) { out.uids.add(u); });
     T.cells.forEach(function (c) { out.cells.add(c.owner + ':' + c.slot); });
@@ -193,7 +194,7 @@
       var clone = c.clone ? '<div class="clonep" title="Clone : encaisse 50 % des coups, attaque avec sa carte">✦<span> clone</span> ' + Math.max(0, c.clone.pv) + '<span> PV · ' + c.clone.atk + ' ATK</span></div>' : '';
       cells += '<div class="' + slotCls + '" data-pos="' + pos + '"' + cellAttrs + '>' + cardFace(d, {
         pv: stt.pv, atk: stt.atk, maxPv: stt.maxPv, nom: A.displayName(st, c),
-        thumb: c.fusion && window.__FUSION_IMG__ ? window.__FUSION_IMG__ : null,
+        thumb: fusionImg(c),
         selected: picked || (UI.sel && UI.sel.uid === uid), targetable: targetable, ally: targetable && !isOpp,
         selectable: selectable, dim: dim, peek: !c.faceUp, cls: picked ? ['setup-picked'] : null,
         locked: c.lockedUntil >= st.turnNo || A.paralysed(st, c), attacked: c.attacked,
@@ -220,7 +221,7 @@
       var c = st.cards[uid], d = A.def(st, c);
       var canPlace = st.phase !== 'setup' && st.turnOwner === ME && (st.refill ? true : st.actionsLeft > 0 && p.terrain.some(function (u) { return !u || st.cards[u].faceUp; }));
       html += cardFace(d, { selectable: canPlace, selected: UI.mode === 'place' && UI.sel && UI.sel.index === i, dim: !canPlace,
-        nom: A.displayName(st, c), thumb: c.fusion && window.__FUSION_IMG__ ? window.__FUSION_IMG__ : null, attrs: 'data-act="hand" data-i="' + i + '"' });
+        nom: A.displayName(st, c), thumb: fusionImg(c), attrs: 'data-act="hand" data-i="' + i + '"' });
     });
     for (var k = p.hand.length; k < 3; k++) html += '<div class="slot-empty">main</div>';
     return '<div class="handwrap"><div class="zonehead"><div class="zname">Ta main <span class="tag">poser = 1 coup</span></div></div><div class="hand">' + html + '</div></div>';
@@ -249,7 +250,7 @@
     else if (UI.mode === 'place') { cls += ' todo'; t = 'Poser une carte'; x = 'Touche une case vide, ou une de tes cartes visibles pour la remplacer (elle part au fond de ta pioche).'; }
     else if (UI.mode === 'ability' && UI.pending) {
       var T = currentTargets();
-      var quoi = T.kind === 'cell' ? 'une case adverse' : (T.kind === 'ally' ? (UI.pending.cible === 'allie-puis-ennemi' ? 'une alliée qui a déjà attaqué' : 'une alliée') : (UI.pending.stage1 ? 'la cible de son attaque' : 'une cible ennemie'));
+      var quoi = T.kind === 'any' ? 'une carte visible à copier' : T.kind === 'cell' ? 'une case adverse' : (T.kind === 'ally' ? (UI.pending.cible === 'allie-puis-ennemi' ? 'une alliée qui a déjà attaqué' : 'une alliée') : (UI.pending.stage1 ? 'la cible de son attaque' : 'une cible ennemie'));
       cls += ' todo'; t = esc(UI.pending.nom); x = 'Choisis ' + quoi + (T.uids.size + T.cells.size ? ' en surbrillance.' : ' (aucune cible possible).');
     } else if (UI.sel && UI.sel.uid && st.cards[UI.sel.uid] && st.cards[UI.sel.uid].owner === ME) {
       var sc = st.cards[UI.sel.uid];
@@ -295,10 +296,10 @@
         btn.push('<button class="act atk" data-act="toattack"' + (canAct && targets.length ? '' : ' disabled') + '>Attaquer' + (targets.length ? ' <b>' + targets.length + ' cible' + (targets.length > 1 ? 's' : '') + '</b>' : '') + '</button>');
         A.abilitiesOf(st, sel.uid).forEach(function (ab) {
           if (ab.key === 'janedoe') return;
-          var used = sel.usedAbil[ab.key] || 0, blk = A.abilityBlocked(st, sel.uid, ab.key), dis = (used >= ab.uses) || !!blk || st.actionsLeft <= 0 || (ab.key === 'clonage' && sel.clone) || (A.imprisoned(st, sel) && sel.prison.full) || A.sealed(st, sel) ||
+          var used = sel.usedAbil[ab.key] || 0, blk = A.abilityBlocked(st, sel.uid, ab.key), free = ab.key === 'mimetisme', dis = (used >= ab.uses) || !!blk || (st.actionsLeft <= 0 && !free) || (ab.key === 'clonage' && sel.clone) || (A.imprisoned(st, sel) && sel.prison.full) || A.sealed(st, sel) ||
             ((ab.key === 'combo' || ab.key === 'fureur') && !(canAct && targets.length));
           btn.push('<button class="act' + (ab.fam ? ' ab' : '') + '"' + famStyle(ab.fam) + ' data-act="ability" data-key="' + ab.key + '"' + (dis ? ' disabled' : '') + ' title="' + esc(blk || ab.desc) + '">' +
-            esc(ab.nom) + ' <b>' + (ab.uses - used) + '/' + ab.uses + '</b>' + (ab.key === 'controle' ? '<i class="ctrlleft">' + A.ctrlLeft(st, sel.owner) + '/' + A.CTRL_MAX + ' manip.</i>' : '') + '</button>');
+            esc(ab.nom) + ' <b>' + (free ? '∞' : (ab.uses - used) + '/' + ab.uses) + '</b>' + (ab.copied ? '<i class="ctrlleft">copiée de ' + esc(ab.copied) + '</i>' : '') + (free ? '<i class="ctrlleft">sans coup</i>' : '') + (ab.key === 'controle' ? '<i class="ctrlleft">' + A.ctrlLeft(st, sel.owner) + '/' + A.CTRL_MAX + ' manip.</i>' : '') + '</button>');
         });
         btn.push('<button class="act" data-act="tomove"' + (st.actionsLeft > 0 && A.canMove(st, sel.uid) ? '' : ' disabled') + '>Déplacer</button>');
       }
@@ -322,15 +323,15 @@
       return '<aside class="inspector"><span class="tag" style="color:var(--muted)">Adversaire</span><h3 style="margin-top:10px">Carte face cachée</h3>' +
         '<p class="sub">Son identité, ses stats et ses capacités restent inconnues tant qu’elle n’a pas été révélée.</p></aside>';
     }
-    var nom = A.displayName(st, c), thumb = c.fusion && window.__FUSION_IMG__ ? window.__FUSION_IMG__ : null;
+    var nom = A.displayName(st, c), thumb = fusionImg(c);
     var pct = Math.max(0, Math.min(100, Math.round(s.pv / s.maxPv * 100)));
-    var f = A.familyOfDef(d), abs = A.abilitiesFor(d), pass = A.passivesFor(d), blocks = '';
+    var f = A.familyOfDef(d), abs = A.abilitiesOf(st, c.uid), pass = A.passivesFor(d), blocks = '';
     if (pass.length) blocks += '<div class="psec">Passives</div>' + pass.map(function (p) {
       return '<div class="abil passive"><div class="t"><span>' + esc(p.nom) + '</span><em>' + (p.eff ? esc(p.eff) + ' · ' : '') + 'passif' + (A.sealed(st, c) && p.eff ? ' · suspendu' : '') + '</em></div><div class="d">' + esc(p.desc) + '</div></div>';
     }).join('');
     if (abs.length) blocks += '<div class="psec">Actives</div>' + abs.map(function (ab) {
       var used = c.usedAbil[ab.key] || 0;
-      return '<div class="abil"><div class="t"><span>' + esc(ab.nom) + '</span><em>' + (ab.eff ? esc(ab.eff) + ' · ' : '') + (ab.uses - used) + '/' + ab.uses + ' restante(s)</em></div><div class="d">' + esc(ab.desc) + '</div></div>';
+      return '<div class="abil"><div class="t"><span>' + esc(ab.nom) + '</span><em>' + (ab.eff ? esc(ab.eff) + ' · ' : '') + (ab.uses >= 99 ? 'illimitée, sans coup' : (ab.uses - used) + '/' + ab.uses + ' restante(s)') + (ab.copied ? ' · copiée de ' + esc(ab.copied) : '') + '</em></div><div class="d">' + esc(ab.desc) + '</div></div>';
     }).join('');
     if (!abs.length && !pass.length) blocks = '<p class="sub">Aucune capacité (Rare et Uncommon).</p>';
     var sts = A.statusList(st, c);
@@ -1828,7 +1829,7 @@
       var key = el.dataset.key, ab = null;
       A.abilitiesOf(UI.st, UI.sel.uid).forEach(function (a) { if (a.key === key) ab = a; });
       if (!ab) return;
-      if (ab.cible === 'ennemi' || ab.cible === 'allie' || ab.cible === 'case' || ab.cible === 'ennemi-cache' || ab.cible === 'allie-puis-ennemi') {
+      if (ab.cible === 'ennemi' || ab.cible === 'allie' || ab.cible === 'case' || ab.cible === 'ennemi-cache' || ab.cible === 'allie-puis-ennemi' || ab.cible === 'visible') {
         UI.pending = { key: key, nom: ab.nom, cible: ab.cible, stage1: null }; UI.mode = 'ability'; render();
         var T2 = currentTargets();
         if (!T2.uids.size && !T2.cells.size) toast('Aucune cible possible pour ' + ab.nom + ' pour l’instant.', true);

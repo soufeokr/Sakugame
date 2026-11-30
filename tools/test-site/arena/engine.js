@@ -76,18 +76,19 @@
     { sujet: 'Effets hybrides', texte: "Tempête de glace, Embrasement et Onde de choc touchent la cible et ses voisines visibles (gel, brûlure ou risque de paralysie). Rafale tire au hasard parmi les ennemies visibles, cible redésignée à chaque tir. Point faible dure jusqu'à la fin du prochain tour du lanceur et s'applique à toutes les sources, statuts compris. Contre-attaque répond aux coups directs (attaques et capacités ciblées), pas aux éclaboussures ni aux statuts. Fureur et Combo remplacent l'attaque du tour de la carte. Aucun effet ne dépend des PV restants de la cible : les cartes meurent en deux ou trois coups." },
     { sujet: 'Angel Devil', texte: "Soin passif de 50 % des dégâts infligés ; « Ailes démoniaques » double les dégâts de sa prochaine attaque, une fois par partie." },
     { sujet: 'Reze', texte: "Jane Doe (passif) : 80 dégâts à l'adversaire visible le plus proche à son entrée sur le terrain — révélation ou pose ; égalité de distance tranchée par la colonne la plus à gauche. « Rang » interprété comme tranche de 100 de characterRank : ATK −10 % par tranche, plancher à −10 % (sans classement connu)." },
-    { sujet: 'Sukuna', texte: "« Clivage » répartit 250 dégâts entre les cartes ennemies visibles adjacentes, 250/n arrondi au supérieur par cible ; sans cible adjacente, aucune cible. « Échange » ne se déclenche que sous 16 % de PV et seulement si Sukuna a survécu au coup, deux fois au maximum." },
-    { sujet: 'Megumi', texte: "Mahoraga se déclenche au début du tour suivant si Megumi a survécu à une attaque : il élimine le dernier attaquant. « Invocation » cumule +50 % des stats de base, quatre utilisations, jusqu'à la fin de la partie." },
+    { sujet: 'Sukuna', texte: "« Autel démoniaque » répartit 250 dégâts entre les cartes ennemies visibles adjacentes, 250/n arrondi au supérieur par cible ; sans cible adjacente, aucune cible. « Réceptacle » (Spéciale, automatique) se déclenche sous 16 % de PV si Sukuna a survécu au coup : il échange ses pourcentages de PV avec le dernier attaquant, deux fois au maximum." },
+    { sujet: 'Megumi', texte: "« Jardin des ombres » : Megumi augmente ses stats de 50 %, quatre fois au maximum, jusqu'à la fin de la partie." },
     { sujet: 'Yoru', texte: "« Manipulation » oblige deux cartes ennemies visibles adjacentes à s'attaquer mutuellement, une fois ; chaque attaque applique son ATK, sans riposte." },
-    { sujet: 'Goku', texte: "Kamehameha reste une capacité active : ATK x (0,5 + PV actuels / PV maximum) sur la cible et ses voisines visibles, arrondi au supérieur. Ultra Instinct est un PASSIF : 80 % d'esquive tant que Goku est visible, sans limite de durée ni d'utilisation." },
+    { sujet: 'Goku', texte: "Kamehameha reste une capacité active : ATK x (0,5 + PV actuels / PV maximum) sur la cible et ses voisines visibles, arrondi au supérieur. Ultra Instinct est un PASSIF : 70 % d'esquive tant que Goku est visible, sans limite de durée ni d'utilisation." },
     { sujet: 'Denji', texte: "Guérison sanguinaire (passif) : après avoir éliminé une carte adverse, Denji récupère 25 % de ses PV maximum, sans dépasser son maximum." },
     { sujet: 'Pochita', texte: "Assimilation (passif) : la carte Pochita reste Pochita tant que Denji n'est pas sur le terrain. Dès que Denji entre sur le terrain (pose, remplissage automatique ou mise en place), les deux fusionnent sur la case de Denji : la carte devient Chainsaw Man avec +60 PV et +30 ATK, et les aptitudes de Denji sont conservées. Base retenue : les stats de Pochita, auxquelles s'ajoute le bonus ; la carte Denji est absorbée sans compter comme allié mort, et la case libérée par Pochita se remplit au tour suivant." },
     { sujet: 'Itachi', texte: "Amaterasu : une utilisation, cible une case du plateau. 25 dégâts à la carte présente sur cette case à la fin de chaque tour, alliée ou adverse ; les flammes ne disparaissent jamais et se cumulent si la case est visée plusieurs fois par des Itachi différents." },
     { sujet: 'Sasuke', texte: "Dernier des Uchiha (passif) : +10 % de stats (ATK et PV maximum) par carte alliée morte depuis le début de la partie ; les PV courants ne suivent pas automatiquement la hausse." },
     { sujet: 'Hohenheim', texte: "Vengeance (passif) : même mécanique que Sasuke, à +5 % par carte alliée morte." },
-    { sujet: 'Manipulation (Makima, Lelouch…)', texte: "Makima, Lelouch et les Mythiques au pouvoir de manipulation (Haumea, Aizen, Sinbad, Johan Liebert, Light Yagami, Ayanokoji, Tobi) ont la même capacité : elle place une carte ennemie au bas de ta pioche pour la partie, une fois par carte. Chaque joueur peut manipuler au plus 2 fois par partie, tous personnages confondus. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
+    { sujet: 'Manipulation (Makima, Lelouch…)', texte: "Makima, Lelouch et les Mythiques au pouvoir de manipulation (Haumea, Aizen, Sinbad, Johan Liebert, Light Yagami, Ayanokoji, Tobi) ont la même capacité : elle place une carte ennemie au bas de ta pioche pour la partie, une fois par carte. Chaque joueur peut manipuler au plus 2 fois par partie, tous personnages confondus, et jamais une carte de rareté supérieure à celle du manipulateur. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
+    { sujet: 'Soul et Maka', texte: "Résonance des âmes (passif de Soul) : dès que Soul et Maka sont tous les deux sur le terrain, ils fusionnent sur la case de Maka. La carte « Maka & Evans » additionne les PV et l'ATK des deux, garde les PV restants de chacun et la capacité de Maka. Soul est absorbé sans compter comme allié mort ; sa case se remplit au tour suivant." },
     { sujet: 'Mode Rapide', texte: "Deck de 14 cartes, 4 cases sur le terrain, 3 cartes en main, 7 en pioche. Toutes les autres règles sont celles du mode Classique (20 cartes, 5 cases)." },
-    { sujet: 'Gogeta', texte: "« Verrouillage » reste actif : la cible et ses voisines ne peuvent pas attaquer au tour suivant ; la version Mythique ne peut pas attaquer au tour suivant. « SSJ Blue » est un PASSIF : à la révélation de Gogeta, +100 % des stats de base pendant trois tours." }
+    { sujet: 'Gogeta', texte: "« Stardust Breaker » inflige 100 % de l'ATK à une ennemie : elle et ses voisines ne peuvent pas attaquer à leur prochain tour. La version Mythique subit le contrecoup (15 % de ses PV max) et ne peut pas attaquer à son tour suivant. « SSJ Blue » est un PASSIF : à la révélation de Gogeta, +100 % des stats de base pendant trois tours." }
   ];
 
   /* ------------------------------------------------------------------ */
@@ -183,7 +184,19 @@
   function tierOfDef(d) { var t = d ? TIER[d.rarity] : null; return t == null ? -1 : t; }
   function tierC(st, c) { return Math.max(0, tierOfDef(def(st, c))); }
   /* Valeur d'un paramètre d'effet pour la rareté de la carte. */
-  function EV(st, c, key, p) { return EFFECTS[key][p][tierC(st, c)]; }
+  function EV(st, c, key, p) {
+    var o = c ? sigOv(def(st, c), key) : null;
+    if (o && o[p] != null) return o[p];
+    return EFFECTS[key][p][tierC(st, c)];
+  }
+  /* Réglages propres à une signature (3e élément de l'entrée : { uses, m, … }). */
+  function sigOv(d, key) { var l = sigOf(d); for (var i = 0; i < l.length; i++) if (l[i].key === key && l[i].ov) return l[i].ov; return null; }
+  function hasSig(st, c, key) {
+    if (!c || !c.faceUp || sealed(st, c)) return false;
+    var l = sigOf(def(st, c)); for (var i = 0; i < l.length; i++) if (l[i].key === key) return true;
+    return false;
+  }
+  var RRANK = { common: 0, uncommon: 0, rare: 1, epic: 2, legendary: 3, mythic: 4, special: 5 };
 
   /* Familles : couleur et icône des effets (badges, boutons, animations). */
   var FAMILIES = {
@@ -211,12 +224,20 @@
 
   var EFFECTS = {
     /* ---------- passives ---------- */
+    susanoo: { nom: 'Susanoo', fam: 'protection', kind: 'passive', r: [0.5, 0.5, 0.5, 0.5],
+      d: function (t) { return 'Tant qu’il est visible : −' + fv(this.r, t) + ' de dégâts pour lui-même et toutes les cartes alliées.'; } },
+    onepunch: { nom: 'Coup de poing', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
+      d: function (t) { return fv(this.p, t) + ' de chances que son attaque élimine à coup sûr la carte visée.'; } },
+    inebranlable: { nom: 'Inébranlable', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
+      d: function (t) { return fv(this.p, t) + ' de chances de ne subir aucun dégât quand une attaque ou une capacité le touche.'; } },
+    fusionsoul: { nom: 'Résonance des âmes', fam: 'copie', kind: 'passive',
+      d: function () { return 'Si Soul et Maka sont tous les deux sur le terrain, ils fusionnent sur la case de Maka : leurs stats s’additionnent et la carte garde la capacité de Maka.'; } },
     longueportee: { nom: 'Longue portée', fam: 'tireur', kind: 'passive',
       d: function (t) { return 'Attaque jusqu’à 2 colonnes d’écart' + (t === 0 ? ' ; −25 % de dégâts au-delà de la colonne voisine.' : t > 0 ? ', sans pénalité.' : ' (Épique : −25 % au-delà de la colonne voisine).'); } },
     paralysie: { nom: 'Paralysie', fam: 'electricite', kind: 'passive', hit: [0.2, 0.35, 0.45, 0.5], back: [0.4, 0.6, 0.7, 0.75],
       d: function (t) { return fv(this.hit, t) + ' de chances de paralyser la cible touchée ; ' + fv(this.back, t) + ' de paralyser une carte qui lui inflige des dégâts.'; } },
-    brulure: { nom: 'Brûlure', fam: 'feu', kind: 'passive', dmg: [8, 12, 16, 20],
-      d: function (t) { return 'La cible touchée brûle : ' + fv(this.dmg, t, nb) + ' PV par tour pendant 2 tours ; elle ne peut être ni déplacée ni remplacée.'; } },
+    brulure: { nom: 'Brûlure', fam: 'feu', kind: 'passive', dmg: [8, 12, 16, 20], tours: [2, 2, 3, 4],
+      d: function (t) { return 'La cible touchée brûle : ' + fv(this.dmg, t, nb) + ' PV par tour pendant ' + fv(this.tours, t, nb) + ' tours ; elle ne peut être ni déplacée ni remplacée.'; } },
     gel: { nom: 'Gel', fam: 'glace', kind: 'passive', pct: [0.15, 0.25, 0.3, 0.35],
       d: function (t) { return 'La cible touchée est gelée : −' + fv(this.pct, t) + ' d’ATK jusqu’à la fin de son prochain tour.'; } },
     riposte: { nom: 'Riposte', fam: 'lame', kind: 'passive', r: [0.3, 0.5, 0.6, 0.7],
@@ -309,6 +330,8 @@
       d: function (t) { return 'Une alliée visible (ou elle-même) subit ' + fv(this.r, t) + ' de dégâts en moins jusqu’à votre prochain tour.'; } },
     pression: { nom: 'Pression', fam: 'pression', kind: 'active', cible: 'auto', pct: [0.15, 0.25, 0.3, 0.35], uses: [1, 1, 2, 2],
       d: function (t) { return 'Toutes les ennemies visibles sont gelées : −' + fv(this.pct, t) + ' d’ATK jusqu’à la fin de leur prochain tour.'; } },
+    mimetisme: { nom: 'Copie', fam: 'copie', kind: 'active', cible: 'visible', portee: 'libre', uses: [99, 99, 99, 99],
+      d: function () { return 'Copie la capacité active d’une carte visible au choix (alliée ou adverse). Ne coûte aucun coup, sans limite d’utilisation ; la capacité copiée remplace la précédente.'; } },
     tempo: { nom: 'Accélération', fam: 'temps', kind: 'active', cible: 'soi', uses: [1, 1, 1, 2],
       d: function () { return 'Ne coûte pas de coup et en rapporte un de plus ce tour.'; } },
     sceau: { nom: 'Annulation', fam: 'sceau', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.4, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
@@ -343,7 +366,7 @@
   var sigCache = {};
   /* Mythiques au pouvoir de manipulation : même capacité que Makima (Contrôle), leur seule capacité.
      Clé = nom normalisé ; seule l'édition Mythique est concernée. */
-  var CTRL_DESC = 'Vole une carte ennemie et la place au bas de ta pioche pour la partie. Une fois par carte, et 2 manipulations au plus par joueur et par partie, tous personnages confondus.';
+  var CTRL_DESC = 'Vole une carte ennemie de rareté égale ou inférieure et la place au bas de ta pioche pour la partie. Une fois par carte, et 2 manipulations au plus par joueur et par partie, tous personnages confondus.';
   var CTRL_MYTHIC = {
     'haumea': 'Manipulation cérébrale',
     'sousuke aizen': 'Kyôka Suigetsu : hypnose complète',
@@ -365,7 +388,7 @@
     var out = [], raw = isNamed(d) || ctrlMythic(d) ? null : (SIG[d.name + '|' + d.series + '|' + d.rarity] || SIG[d.name]);
     if (raw) {
       var list = Array.isArray(raw[0]) ? raw : [raw];
-      list.slice(0, d.rarity === 'special' ? 2 : 1).forEach(function (x) { if (EFFECTS[x[0]]) out.push({ key: x[0], nom: x[1] }); });
+      list.slice(0, d.rarity === 'special' ? 2 : 1).forEach(function (x) { if (EFFECTS[x[0]]) out.push({ key: x[0], nom: x[1], ov: x[2] || null }); });
     }
     sigCache[ck] = out;
     return out;
@@ -373,6 +396,7 @@
   function sigPassive(d) { var l = sigOf(d); for (var i = 0; i < l.length; i++) if (EFFECTS[l[i].key].kind === 'passive') return l[i]; return null; }
   function sigEntry(d, s) {
     var E = EFFECTS[s.key], t = Math.max(0, tierOfDef(d));
+    if (s.ov) { E = Object.assign({}, E); Object.keys(s.ov).forEach(function (k) { E[k] = [s.ov[k], s.ov[k], s.ov[k], s.ov[k]]; }); }
     var o = { key: s.key, nom: s.nom, eff: E.nom, desc: E.d(t), fam: E.fam };
     if (E.kind === 'active') { o.cible = E.cible; o.portee = E.portee; o.uses = E.uses[t]; }
     return o;
@@ -427,8 +451,9 @@
       s.para = Math.max(s.para || 0, nextTurnOf(st, c.owner));
       log(st, 'status', nm + ' est paralysé : pas d’attaque à son prochain tour.');
     } else if (type === 'burn') {
-      s.burn = { dmg: Math.max(p.dmg, (s.burn && s.burn.left > 0) ? s.burn.dmg : 0), left: 2 };
-      log(st, 'status', nm + ' brûle (' + s.burn.dmg + ' PV par tour, 2 tours).');
+      var bt = p.turns || 2;
+      s.burn = { dmg: Math.max(p.dmg, (s.burn && s.burn.left > 0) ? s.burn.dmg : 0), left: Math.max(bt, (s.burn && s.burn.left > 0) ? s.burn.left : 0) };
+      log(st, 'status', nm + ' brûle (' + s.burn.dmg + ' PV par tour, ' + s.burn.left + ' tours).');
     } else if (type === 'freeze') {
       s.freeze = { pct: Math.max(p.pct, (s.freeze && s.freeze.until >= st.turnNo) ? s.freeze.pct : 0), until: nextTurnOf(st, c.owner) };
       log(st, 'status', nm + ' est gelé : −' + Math.round(s.freeze.pct * 100) + ' % d’ATK.');
@@ -496,14 +521,13 @@
     'reze': function () { return []; },
     'sukuna': function () {
       return [
-        { key: 'clivage', nom: 'Clivage', cible: 'auto-ennemis', desc: 'Répartit 250 dégâts (arrondi au supérieur) entre les cartes ennemies visibles adjacentes.', uses: 2, total: 250 },
-        { key: 'echange', nom: 'Échange', cible: 'soi', desc: 'Sous 16 % de PV : échange les pourcentages de PV avec le dernier attaquant. Deux fois au maximum, jamais après un coup létal.', uses: 2 }
+        { key: 'clivage', nom: 'Autel démoniaque', cible: 'auto-ennemis', desc: 'Répartit 250 dégâts (arrondi au supérieur) entre les cartes ennemies visibles adjacentes.', uses: 2, total: 250 }
       ];
     },
     'megumi fushiguro': function () {
       return [{
-        key: 'invocation', nom: 'Invocation', cible: 'soi',
-        desc: 'Mahoraga riposte en un coup au tour suivant si Megumi survit. Invocation : +50 % des stats de base par utilisation, quatre fois au maximum.',
+        key: 'invocation', nom: 'Jardin des ombres', cible: 'soi',
+        desc: 'Megumi augmente ses stats de 50 % (4 fois max).',
         uses: 4
       }];
     },
@@ -514,7 +538,7 @@
       }];
     },
     'goku': function () {
-      return [{ key: 'kamehameha', nom: 'Kamehameha', cible: 'ennemi', desc: 'Vise une cible et ses voisines visibles : ATK x (0,5 + PV actuels / PV max).', uses: 2 }];
+      return [{ key: 'kamehameha', nom: 'Kamehameha', cible: 'ennemi', desc: 'Une attaque qui fait plus de dégâts lorsque Son Goku possède beaucoup de points de vie.', uses: 2 }];
     },
     'makima': function () {
       return [{
@@ -530,7 +554,7 @@
       }];
     },
     'gogeta': function () {
-      return [{ key: 'verrou', nom: 'Verrouillage', cible: 'ennemi', desc: 'La cible et ses voisines ne peuvent pas attaquer au tour suivant. La version Mythique ne peut pas attaquer non plus.', uses: 2 }];
+      return [{ key: 'verrou', nom: 'Stardust Breaker', cible: 'ennemi', desc: 'Inflige 100 % de son ATK à une ennemie : elle et ses voisines ne peuvent pas attaquer à leur prochain tour. Gogeta Mythique subit le contrecoup (15 % de ses PV max) et ne peut pas attaquer à son tour suivant.', uses: 2 }];
     }
   };
 
@@ -557,11 +581,14 @@
     'hohenheim': function () {
       return [{ key: 'vengeance', nom: 'Vengeance', desc: '+5 % de stats par carte alliée morte.' }];
     },
+    'sukuna': function () {
+      return [{ key: 'echange', nom: 'Réceptacle', desc: 'Automatique : sous 16 % de PV après avoir survécu à un coup, échange ses pourcentages de PV avec le dernier attaquant. Deux fois au maximum.' }];
+    },
     'gogeta': function () {
       return [{ key: 'ssjblue', nom: 'SSJ Blue', desc: 'À sa révélation : +100 % des stats de base pendant trois tours.' }];
     },
     'goku': function () {
-      return [{ key: 'ultra', nom: 'Ultra Instinct', desc: '80 % d’esquive tant que Goku reste visible.' }];
+      return [{ key: 'ultra', nom: 'Ultra Instinct', desc: '70 % d’esquive tant que Goku reste visible.' }];
     }
   };
 
@@ -570,7 +597,7 @@
     var f = PASSIVES[canonName(def.name)];
     var list = f ? f() : [];
     /* Une seule capacité hors Spéciales : Ultra Instinct est la capacité de la Spéciale Goku. */
-    if (def.rarity !== 'special' && (canonName(def.name) === 'goku' || canonName(def.name) === 'gogeta')) list = [];   // Gogeta Mythique : Verrouillage seul
+    if (def.rarity !== 'special' && (canonName(def.name) === 'goku' || canonName(def.name) === 'gogeta' || canonName(def.name) === 'sukuna')) list = [];   // Gogeta Mythique : Verrouillage seul
     sigOf(def).forEach(function (sg) { if (EFFECTS[sg.key].kind === 'passive') list = list.concat([sigEntry(def, sg)]); });
     return list;
   }
@@ -721,14 +748,14 @@
   function dodgeOf(st, card) {
     var d = 0;
     if (card.dodgeUntil >= st.turnNo) d = card.dodge;
-    if (card.faceUp && canonName(def(st, card).name) === 'goku' && def(st, card).rarity === 'special') d = Math.max(d, 0.8);
+    if (card.faceUp && canonName(def(st, card).name) === 'goku' && def(st, card).rarity === 'special') d = Math.max(d, 0.7);
     var f = fam(st, card);
     if (f === 'vitesse') d = Math.max(d, EV(st, card, 'insaisissable', 'dd'));
     if (f === 'vol') d = Math.min(0.95, d + EV(st, card, 'defaerienne', 'dd'));
     return d;
   }
   function displayName(st, card) {
-    if (card && card.fusion) return 'Chainsaw Man';
+    if (card && card.fusion) return card.fusion === 'soul' ? 'Maka & Evans' : 'Chainsaw Man';
     return card ? def(st, card).name : '?';
   }
   function stats(st, card) {
@@ -859,7 +886,7 @@
     if (!src || !t) return;
     var f = fam(st, src);
     if (f === 'electricite') { if (st.rng() < EV(st, src, 'paralysie', 'hit')) applyStatus(st, tgtUid, 'para'); }
-    else if (f === 'feu') applyStatus(st, tgtUid, 'burn', { dmg: EV(st, src, 'brulure', 'dmg') });
+    else if (f === 'feu') applyStatus(st, tgtUid, 'burn', { dmg: EV(st, src, 'brulure', 'dmg'), turns: EFFECTS.brulure.tours[tierC(st, src)] });
     else if (f === 'glace') applyStatus(st, tgtUid, 'freeze', { pct: EV(st, src, 'gel', 'pct') });
     else if (f === 'poison') {
       var x = Math.round(stats(st, t).atk * EV(st, src, 'morsure', 'dr'));
@@ -875,6 +902,12 @@
   /* Dégâts. Renvoie le montant appliqué.
      opts.kind : 'attack' (attaque normale), 'ability' (capacité), 'effect' (statut, flammes…).
      opts.pierce : ignore tout (Tir de précision, flammes) ; opts.noReduce : ignore les réductions (Incisif). */
+  /* Susanoo (passive de Madara) : une carte visible qui protège tout son camp. */
+  function susanooOf(st, owner) {
+    var out = null;
+    st.players[owner].terrain.forEach(function (u) { if (!out && u && hasSig(st, st.cards[u], 'susanoo')) out = u; });
+    return out;
+  }
   function damage(st, targetUid, amount, sourceUid, opts) {
     opts = opts || {};
     var card = st.cards[targetUid];
@@ -894,6 +927,8 @@
         if (card.counter && card.counter.until >= st.turnNo) dmg = Math.round(dmg * (1 - card.counter.r));
         if (tf === 'rempart') dmg = Math.round(dmg * (1 - EV(st, card, 'invincible', 'r')));
         if (opts.taunt) dmg = Math.round(dmg * (1 - opts.taunt));
+        var suso = susanooOf(st, card.owner);
+        if (suso && dmg > 0) dmg = Math.round(dmg * (1 - EV(st, st.cards[suso], 'susanoo', 'r')));
         if (kind === 'ability' && tf === 'psychique') dmg = Math.round(dmg * (1 - EV(st, card, 'barriere', 'r')));
         if (kind === 'attack' && psychicAura(st, card)) dmg = Math.round(dmg * 0.9);
       }
@@ -910,8 +945,12 @@
         hitClone(st, targetUid, part);
       }
     }
+    if (dmg > 0 && !opts.sure && src && (kind === 'attack' || kind === 'ability') && src.owner !== card.owner && hasSig(st, card, 'inebranlable') && st.rng() < EV(st, card, 'inebranlable', 'p')) {
+      log(st, 'abil', d.name + ' — ' + snom(st, card, 'inebranlable') + ' : aucun dégât.');
+      dmg = 0;
+    }
     if (dmg <= 0) { fx(st, { t: 'hit', uid: targetUid, n: 0, at: at, kind: kind }); return 0; }
-    if (card.pv - dmg <= 0 && fam(st, card) === 'regeneration' && tierC(st, card) >= 1 && !card.undyingUsed && card.pv > 1) {
+    if (!opts.sure && card.pv - dmg <= 0 && fam(st, card) === 'regeneration' && tierC(st, card) >= 1 && !card.undyingUsed && card.pv > 1) {
       card.undyingUsed = true;
       dmg = card.pv - 1;
       log(st, 'abil', d.name + ' — ' + pname(st, card) + ' : survit à 1 PV.');
@@ -1181,6 +1220,13 @@
     var tSlot = slotOf(st, tUid), tOwner = t.owner;
     fx(st, { t: 'strike', from: where(st, aUid), to: where(st, tUid), fam: famAny(st, a) || '', big: mul >= 1 });
 
+    /* Coup de poing (Saitama) : chance d'éliminer la cible à coup sûr. */
+    if (hasSig(st, a, 'onepunch') && st.rng() < EV(st, a, 'onepunch', 'p')) {
+      log(st, 'attaque', aname + ' — ' + snom(st, a, 'onepunch') + ' : ' + def(st, t).name + ' est éliminée d’un seul coup.');
+      t.lastAttacker = aUid;
+      damage(st, tUid, t.pv + 9999, aUid, { kind: 'attack', primary: true, pierce: true, noReduce: true, sure: true });
+      return;
+    }
     var dodge = dodgeOf(st, t);
     if (dodge > 0 && st.rng() < dodge) {
       log(st, 'miss', def(st, t).name + ' esquive l’attaque (' + Math.round(dodge * 100) + ' %).');
@@ -1219,16 +1265,16 @@
     }
 
     // Mahoraga : si Megumi survit à une attaque, il prépare sa riposte.
-    if (st.cards[aUid] && canonName(def(st, st.cards[aUid]).name) === 'megumi fushiguro') {
+    if (false && st.cards[aUid] && canonName(def(st, st.cards[aUid]).name) === 'megumi fushiguro') {   // Mahoraga retiré (b341)
       var mg = st.cards[aUid];
       mg.mahoraga = true; mg.mahoragaTarget = tUid;
     }
-    if (st.cards[tUid] && canonName(def(st, st.cards[tUid]).name) === 'megumi fushiguro') {
+    if (false && st.cards[tUid] && canonName(def(st, st.cards[tUid]).name) === 'megumi fushiguro') {
       var mg2 = st.cards[tUid];
       mg2.mahoraga = true; mg2.mahoragaTarget = aUid;
     }
     // Sukuna « Échange » : déclenchement passif sous 16 % de PV après avoir survécu.
-    if (st.cards[tUid] && canonName(def(st, st.cards[tUid]).name) === 'sukuna') tryEchange(st, tUid);
+    if (st.cards[tUid] && canonName(def(st, st.cards[tUid]).name) === 'sukuna' && def(st, st.cards[tUid]).rarity === 'special') tryEchange(st, tUid);
   }
 
   function tryEchange(st, uid) {
@@ -1244,7 +1290,7 @@
     c.pv = Math.round(pa * s.maxPv);
     a.pv = Math.round(pc * sa.maxPv);
     c.usedAbil.echange = used + 1;
-    log(st, 'abil', 'Échange : ' + def(st, c).name + ' et ' + def(st, a).name + ' inversent leurs pourcentages de PV.');
+    log(st, 'abil', 'Réceptacle : ' + def(st, c).name + ' et ' + def(st, a).name + ' inversent leurs pourcentages de PV.');
   }
 
   function moveBlocked(st, c) {
@@ -1346,17 +1392,52 @@
   function abilityState(st, uid, key) {
     var c = st.cards[uid];
     if (!c) return null;
-    var list = abilitiesFor(def(st, c));
+    var list = cardAbilities(st, c);
     for (var i = 0; i < list.length; i++) if (list[i].key === key) return { ab: list[i], used: c.usedAbil[key] || 0 };
     return null;
   }
+  /* Capacités d'une carte en jeu : celles de sa définition + la capacité copiée (Copie). */
+  function cardAbilities(st, c) {
+    var list = abilitiesFor(def(st, c));
+    if (c.copy && c.copy.ab) list = list.concat([c.copy.ab]);
+    return list;
+  }
+  /* Capacité active copiable d'une carte (les capacités uniques et la manipulation ne se copient pas). */
+  function copyableOf(st, src, byCard) {
+    var d = def(st, src);
+    if (isNamed(d) || ctrlMythic(d)) return null;
+    var own = abilitiesFor(def(st, byCard)).map(function (x) { return x.key; });
+    var l = cardAbilities(st, src).filter(function (x) { return x.key !== 'mimetisme' && x.key !== 'controle' && own.indexOf(x.key) < 0; });
+    if (!l.length) return null;
+    var x = l[0];
+    if (x.fam && EFFECTS[x.key]) { var e = sigEntry(def(st, byCard), { key: x.key, nom: x.nom }); e.copied = d.name; return e; }
+    var g = Object.assign({}, x); g.copied = d.name; return g;
+  }
 
+  function useCopy(st, uid, targetUid) {
+    var c = st.cards[uid];
+    if (!abilityState(st, uid, 'mimetisme')) return fail('Capacité inconnue.');
+    if (sealed(st, c)) return fail('Annulation : pas de capacité ce tour.');
+    if (imprisoned(st, c) && c.prison.full) return fail('Entrave : pas de capacité ce tour.');
+    var t = targetUid != null ? st.cards[targetUid] : null;
+    if (!t || !where(st, targetUid) || !t.faceUp || targetUid === uid) return fail('Choisis une carte visible.');
+    var e = copyableOf(st, t, c);
+    if (!e) return fail('Cette carte n’a pas de capacité copiable.');
+    if (c.copy && c.copy.ab) delete c.usedAbil[c.copy.ab.key];
+    c.copy = { ab: e, from: def(st, t).name };
+    c.usedAbil[e.key] = 0; c.copyTurn = st.turnNo;
+    var nm = def(st, c).name, cn = (abilityState(st, uid, 'mimetisme') || {}).ab;
+    log(st, 'abil', nm + ' — ' + (cn ? cn.nom : 'Copie') + ' : copie « ' + e.nom + ' » de ' + def(st, t).name + ' (aucun coup dépensé).');
+    fx(st, { t: 'cast', uid: uid, at: where(st, uid), nom: e.nom, fam: 'copie' });
+    return ok('Capacité copiée.');
+  }
   function useAbility(st, uid, key, targetUid, cell, target2) {
     if (st.over) return fail('La partie est terminée.');
     var c = st.cards[uid];
     if (!c) return fail('Carte introuvable.');
     if (c.owner !== st.turnOwner) return fail('Cette carte ne vous appartient pas.');
     if (!c.faceUp) return fail('La carte doit être révélée.');
+    if (key === 'mimetisme') return useCopy(st, uid, targetUid);
     if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
     var info = abilityState(st, uid, key);
     if (!info) return fail('Capacité inconnue.');
@@ -1435,7 +1516,7 @@
         });
         if (!targets.length) return fail('Aucune carte ennemie visible adjacente.');
         var each = Math.ceil(250 / targets.length);
-        log(st, 'abil', 'Sukuna — Clivage : 250 dégâts répartis, ' + each + ' par cible (' + targets.length + ' cibles).');
+        log(st, 'abil', 'Sukuna — Autel démoniaque : 250 dégâts répartis, ' + each + ' par cible (' + targets.length + ' cibles).');
         targets.slice().forEach(function (n) { damage(st, n.uid, each, uid); });
         break;
       }
@@ -1450,7 +1531,7 @@
         c.invoked += 1; c.pvMul *= 1.5;
         var nm = baseMaxPv(st, c);
         c.pv = Math.min(nm, Math.round(c.pv * 1.5));
-        log(st, 'abil', 'Megumi — Invocation ' + c.invoked + '/4 : +50 % de stats de base.');
+        log(st, 'abil', 'Megumi — Jardin des ombres ' + c.invoked + '/4 : +50 % de stats.');
         break;
       }
       case 'manipulation': {
@@ -1485,6 +1566,7 @@
       case 'controle': {
         var tc = st.cards[targetUid];
         if (tc.owner === c.owner) return fail('La cible doit être ennemie.');
+        if ((RRANK[def(st, tc).rarity] || 0) > (RRANK[def(st, c).rarity] || 0)) return fail('Manipulation : impossible de prendre une carte de rareté supérieure à ' + name + '.');
         var tslot = slotOf(st, targetUid);
         var tp = st.players[tc.owner];
         tp.terrain[tslot] = null;
@@ -1499,13 +1581,21 @@
         break;
       }
       case 'verrou': {
-        var tv = st.cards[targetUid];
-        tv.lockedUntil = st.turnNo + 1;
-        neighborsOf(st, tv.owner, slotOf(st, targetUid)).forEach(function (n) {
-          if (n.owner === tv.owner) st.cards[n.uid].lockedUntil = st.turnNo + 1;
+        var tv = st.cards[targetUid], tvOwner = tv.owner, tvSlot = slotOf(st, targetUid);
+        var sbd = Math.round(stats(st, c).atk);
+        log(st, 'abil', 'Gogeta — Stardust Breaker : ' + sbd + ' dégâts sur ' + def(st, tv).name + ' ; elle et ses voisines ne peuvent pas attaquer à leur prochain tour.');
+        fx(st, { t: 'shot', from: where(st, uid), to: where(st, targetUid), fam: 'force' });
+        damage(st, targetUid, sbd, uid, { kind: 'ability', primary: true });
+        if (st.cards[targetUid] && where(st, targetUid)) st.cards[targetUid].lockedUntil = st.turnNo + 1;
+        neighborsOf(st, tvOwner, tvSlot).forEach(function (n) {
+          if (n.owner === tvOwner && st.cards[n.uid]) st.cards[n.uid].lockedUntil = st.turnNo + 1;
         });
-        if (def(st, c).rarity === 'mythic') c.lockedUntil = st.turnNo + 1;
-        log(st, 'abil', 'Gogeta — Verrouillage : ' + def(st, tv).name + ' et ses voisines ne peuvent pas attaquer au tour suivant.');
+        if (st.cards[uid] && def(st, c).rarity === 'mythic') {
+          c.lockedUntil = st.turnNo + 2;
+          var sbr = Math.round(stats(st, c).maxPv * 0.15);
+          log(st, 'abil', 'Contrecoup : Gogeta perd ' + sbr + ' PV et ne pourra pas attaquer à son prochain tour.');
+          damage(st, uid, sbr, null, { kind: 'effect', pierce: true });
+        }
         break;
       }
       case 'amaterasu': {
@@ -1538,6 +1628,10 @@
     if (!c || !ab) return { kind: 'none', uids: [], cells: [] };
     var me = c.owner, foe = 1 - me, mySlot = slotOf(st, uid), out = [];
     if (ab.cible === 'soi' || ab.cible === 'auto' || ab.cible === 'auto-ennemis') return { kind: 'none', uids: [], cells: [] };
+    if (ab.cible === 'visible') {
+      [me, foe].forEach(function (pi) { st.players[pi].terrain.forEach(function (u) { var x = u && st.cards[u]; if (x && u !== uid && x.faceUp && copyableOf(st, x, c)) out.push(u); }); });
+      return { kind: 'any', uids: out, cells: [] };
+    }
     if (ab.cible === 'case') {
       var cells = [];
       for (var s2 = 0; s2 < colsOf(st); s2++) {
@@ -1564,7 +1658,10 @@
       if (!u) return;
       var x = st.cards[u];
       if (!x.faceUp && ab.cible !== 'ennemi-cache') return;
-      if (!ab.fam) { out.push(u); return; }
+      if (!ab.fam) {
+        if (ab.key === 'controle' && (RRANK[def(st, x).rarity] || 0) > (RRANK[def(st, c).rarity] || 0)) return;
+        out.push(u); return;
+      }
       var dist = Math.abs(s2 - mySlot);
       var range = ab.portee === 'libre' ? 99 : (typeof ab.portee === 'number' ? ab.portee : attackRange(st, c));
       if (dist <= range) out.push(u);
@@ -1916,7 +2013,7 @@
         frAll.forEach(function (u) {
           if (!st.cards[u] || !where(st, u)) return;
           if (u !== targetUid) fx(st, { t: 'splash', at: where(st, u) });
-          applyStatus(st, u, 'burn', { dmg: frb });
+          applyStatus(st, u, 'burn', { dmg: frb, turns: EFFECTS.brulure.tours[tierC(st, c)] });
         });
         break;
       }
@@ -2029,7 +2126,7 @@
   /* Une carte qui quitte le terrain sans mourir (Projection, Contrôle) perd ses statuts et bonus. */
   function resetCard(st, c) {
     var d = def(st, c);
-    c.faceUp = false; c.bonus = 0; c.status = {}; c.prison = null; c.taunt = null; c.clone = null;
+    c.faceUp = false; c.bonus = 0; c.status = {}; c.prison = null; c.taunt = null; c.clone = null; c.copy = null;
     c.atkMul = 1; c.pvMul = 1; c.buffUntil = 0; c.attacked = false; c.ambush = false; c.awaken = 0; c.sealUntil = 0; c.mark = null; c.counter = null;
     /* Renvoyée dans la pioche, la carte ne se régénère pas : elle garde ses dégâts (bonus de PV retirés). */
     c.pv = Math.max(1, Math.min(c.pv, d.pv)); c.lockedUntil = 0;
@@ -2048,7 +2145,31 @@
     return out;
   }
 
+  /* Résonance des âmes : Soul (capacité de fusion) + Maka sur le terrain -> une carte sur la case de Maka. */
+  function checkSoulFusion(st, pi) {
+    var p = st.players[pi], soul = null, maka = null;
+    p.terrain.forEach(function (u, slot) {
+      var x = u && st.cards[u]; if (!x) return;
+      var n = normName(def(st, x).name);
+      if (!soul && sigOf(def(st, x)).some(function (sg) { return sg.key === 'fusionsoul'; })) soul = { uid: u, slot: slot };
+      else if (!maka && n === 'maka albarn' && !x.fusion) maka = { uid: u, slot: slot };
+    });
+    if (!soul || !maka) return;
+    var sc = st.cards[soul.uid], mc = st.cards[maka.uid];
+    mc.flatPv = (mc.flatPv || 0) + baseMaxPv(st, sc);   // stats de base de Soul (hors bonus de série)
+    mc.flatAtk = (mc.flatAtk || 0) + Math.round(baseAtk(st, sc));
+    mc.pv += Math.max(0, sc.pv);
+    mc.fusion = 'soul';
+    mc.faceUp = !!(mc.faceUp || sc.faceUp);
+    p.terrain[soul.slot] = null;
+    delete st.cards[soul.uid];                       // Soul est absorbé (pas compté comme mort)
+    log(st, 'abil', 'Résonance des âmes : Maka et Soul fusionnent sur la case de Maka (colonne ' + (maka.slot + 1) + ') — stats additionnées, capacité de Maka conservée.');
+    fx(st, { t: 'powerup', at: where(st, maka.uid), nom: 'Résonance des âmes' });
+    refreshBonuses(st, false);
+  }
+
   function checkFusions(st) {
+    [0, 1].forEach(function (pi) { checkSoulFusion(st, pi); });
     [0, 1].forEach(function (pi) {
       var p = st.players[pi];
       var den = findCard(st, pi, 'denji');
@@ -2347,7 +2468,7 @@
     canMove: function (st, uid) { var c = st.cards[uid]; return !!c && !moveBlocked(st, c); },
     canReveal: function (st, uid) { var c = st.cards[uid]; return !!c && !imprisoned(st, c); },
     burning: burning,
-    abilitiesOf: function (st, uid) { var c = st.cards[uid]; return c ? abilitiesFor(def(st, c)) : []; },
+    abilitiesOf: function (st, uid) { var c = st.cards[uid]; return c ? cardAbilities(st, c) : []; },
     slotOf: slotOf,
     neighborsOf: neighborsOf,
     legalTargetsForAttack: legalTargetsForAttack,

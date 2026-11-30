@@ -238,7 +238,7 @@
     /* Dragon Ball */
     'Bardock': ['tirprecision', 'Riot Javelin'],
     'Beerus': ['execution', 'Hakai'],
-    'Broly': [['eveil', 'Super Saiyan Légendaire'], ['deferlante', 'Eraser Cannon']],
+    'Broly': [['eveil', 'Super Saiyan Légendaire'], ['deferlante', 'Eraser Cannon', { m: 1.1 }]],
     'Cell': ['regen', 'Régénération de Piccolo'],
     'Freeza': ['tirprecision', 'Death Beam'],
     'Gohan Son': ['eveil', 'Forme Ultime'],
@@ -485,8 +485,8 @@
     'Toge Inumaki': ['prison', 'Paroles maudites : « Ne bouge pas »'],
     'Touji Fushiguro': ['sceau', 'Lance céleste inversée'],
     'Yuuji Itadori': ['fureur', 'Black Flash'],
-    'Yuuta Okkotsu': ['clonage', 'Rika'],
-    'Yuta Okkotsu': [['clonage', 'Reine des fléaux Rika'], ['soigneurregen', 'Énergie occulte inversée']],
+    'Yuuta Okkotsu': ['mimetisme', 'Copie'],
+    'Yuta Okkotsu': [['mimetisme', 'Copie'], ['soigneurregen', 'Énergie occulte inversée']],
     /* Kaiju No. 8 */
     'Kafka Hibino': ['eveil', 'Kaiju n°8'],
     'Kikoru Shinomiya': ['frappe', 'Hache de Kikoru'],
@@ -629,7 +629,7 @@
     'Kisame Hoshigaki': ['absorption', 'Samehada'],
     'Konan': ['deferlante', 'Shikigami no Mai'],
     'Kurama': ['bigboom', 'Bijūdama'],
-    'Madara Uchiha': [['deferlante', 'Tengai Shinsei'], ['bouclier', 'Susanoo']],
+    'Madara Uchiha': [['deferlante', 'Tengai Shinsei'], ['susanoo', 'Susanoo']],
     'Minato Namikaze': ['tempo', 'Hiraishin'],
     'Naruto Uzumaki': ['clonage', 'Kage Bunshin'],
     'Neji Hyuuga': ['combo', '64 Poings du Hakke'],
@@ -694,7 +694,7 @@
     'Yamato': ['gel', 'Okuchi no Makami'],
     'Zoro Roronoa': ['incisif', 'Santōryū'],
     /* ONE PIECE FILM RED */
-    'Uta': [['prison', 'Uta Uta no Mi'], ['deferlante', 'Tot Musica']],
+    'Uta': [['prison', 'Uta Uta no Mi'], ['deferlante', 'Tot Musica', { m: 1 }]],
     /* One Punch Man */
     'Bad': ['eveil', 'Esprit combatif'],
     'Bang': ['riposte', 'Poing de l\'eau qui coule'],
@@ -702,7 +702,7 @@
     'Garou': ['riposte', 'Poing de l\'eau qui coule'],
     'Genos': ['bigboom', 'Canon d\'incinération'],
     'Onsoku no Sonic': ['eclair', 'Images rémanentes'],
-    'Saitama': [['execution', 'Coup de poing sérieux'], ['combo', 'Coups de poing normaux consécutifs']],
+    'Saitama': [['onepunch', 'Coup de poing sérieux'], ['inebranlable', 'Corps inébranlable']],
     'Tatsumaki': ['projection', 'Télékinésie'],
     /* Overlord */
     'Albedo': ['durcuire', 'Hermes Trismegistus'],
@@ -811,9 +811,9 @@
     'Death the Kid': ['tirprecision', 'Death Cannon'],
     'Maka Albarn': ['incisif', 'Witch Hunter'],
     'Shinigami': ['frappe', 'Shinigami Chop'],
-    'Soul Eater Evans': ['riposte', 'Faux démoniaque'],
+    'Soul Eater Evans': ['fusionsoul', 'Résonance des âmes'],
     /* Spider-Verse */
-    'Miles Morales': [['decharge', 'Venom Strike'], ['embuscade', 'Camouflage']],
+    'Miles Morales': [['esquive', 'Sens d’araignée'], ['embuscade', 'Camouflage']],
     /* SPY×FAMILY */
     'Fiona Frost': ['embuscade', 'Nightfall'],
     'Loid Forger': ['strategie', 'Twilight'],
@@ -869,7 +869,7 @@
     'Mi-Ra Yu': ['incisif', 'Style de l\'épée du clair de lune'],
     'Mo-Ri Jin': ['eveil', 'Sun Wukong'],
     /* The Heroic Legend of Arslan */
-    'Daryun': [['riposte', 'Mardān des Mardāns'], ['durcuire', 'Chevalier noir']],
+    'Daryun': [['riposte', 'Marzbān des Marzbāns'], ['durcuire', 'Chevalier noir']],
     /* The Irregular at Magic High School */
     'Mayumi Saegusa': ['tirprecision', 'Tir magique'],
     'Tatsuya Shiba': ['execution', 'Décomposition'],
@@ -1219,7 +1219,7 @@
     'Ranma Saotome|Ranma1/2 (2024)|legendary': ['combo', 'Kachū Tenshin Amaguriken'],
     'Shampoo|Ranma1/2 (2024)|epic': ['metamorphose', 'Malédiction du chat'],
     'Reinhard van Astrea|Re:Zero kara Hajimeru Isekai Seikatsu|legendary': ['incisif', 'Épée du Dragon Reid'],
-    'Subaru Natsuki|Re:Zero kara Hajimeru Isekai Seikatsu|mythic': ['tempo', 'Retour par la mort'],
+    'Subaru Natsuki|Re:Zero kara Hajimeru Isekai Seikatsu|mythic': ['tempo', 'Return by Death', { uses: 3 }],
     'Jack the Ripper|Record of Ragnarok|epic': ['rafale', 'Armes divines de Londres'],
     'Keyaru|Redo of Healer|epic': ['soigneurregen', 'Héros guérisseur'],
     'Leon Kennedy|Resident Evil: Degeneration|legendary': ['tirprecision', 'Silver Ghost'],
@@ -1254,7 +1254,7 @@
     'Hobie Brown|Spider-Man: Miles Morales|legendary': ['frappe', 'Guitare de Spider-Punk'],
     'Jonathan Ohnn|Spider-Man: Miles Morales|legendary': ['projection', 'Trous de la Tache'],
     'Miguel O’Hara|Spider-Man: Miles Morales|mythic': ['incisif', 'Griffes de Spider-Man 2099'],
-    'Miles Morales|Spider-Man: Miles Morales|mythic': ['decharge', 'Venom Strike'],
+    'Miles Morales|Spider-Man: Miles Morales|mythic': ['esquive', 'Sens d’araignée'],
     'Peter B. Parker|Spider-Man: Miles Morales|epic': ['prison', 'Toiles d\'araignée'],
     'Wilson Fisk|Spider-Man: Miles Morales|epic': ['durcuire', 'Caïd'],
     'Kim Gong-Ja|SSS-Class Revival Hunter|epic': ['regen', 'Résurrection'],
