@@ -909,6 +909,7 @@
   /* ================================================================== */
   var HOST = null;
   try { if (window.parent !== window && window.parent.sakuArenaBridge) HOST = window.parent.sakuArenaBridge; } catch (e) { HOST = null; }
+  if (window.parent !== window) document.documentElement.classList.add('in-site');
   function load(k, dflt) { try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? dflt : v; } catch (e) { return dflt; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function guestId() {

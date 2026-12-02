@@ -31,6 +31,8 @@
     'or': { fr: 'ou', es: 'o' },
     'No code? Open games are waiting': { fr: 'Pas de code ? Des parties t’attendent', es: '¿Sin código? Hay partidas esperándote' },
     'Display': { fr: 'Affichage', es: 'Pantalla' },
+    'Next pack in': { fr: 'Prochain pack dans', es: 'Próximo sobre en' },
+    'All packs are ready': { fr: 'tous les packs sont prêts', es: 'todos los sobres están listos' },
     'Guest ': { fr: 'Invité', es: 'Invitado' }
   };
   function L(k) {
@@ -50,7 +52,8 @@
     { id: 'games', label: 'Play', icon: 'i-gamepad', tabs: [
       { id: 'home', label: 'Overview', go: () => window.sakuMobileGo('games') },
       { id: 'rules', label: 'Rules', go: () => window.sakuNavGo('rules') },
-      { id: 'ranking', label: 'Leaderboard', go: () => window.sakuNavGo('ranking') }
+      { id: 'ranking', label: 'Leaderboard', go: () => window.sakuNavGo('ranking') },
+      { id: 'quests', label: 'Quests', go: () => window.sakuNavGo('quests'), badgeClass: 'quest-ready-badge' }
     ] },
     { id: 'cards', label: 'Cards', icon: 'i-cards', tabs: [
       { id: 'home', label: 'Overview', go: () => window.sakuMobileGo('cards') },
@@ -61,7 +64,6 @@
     ] },
     { id: 'arena', label: 'Arena', icon: 'i-swords', tabs: [] },
     { id: 'me', label: 'Profile', icon: 'i-user', tabs: [
-      { id: 'quests', label: 'Quests', go: () => window.sakuNavGo('quests'), badgeClass: 'quest-ready-badge' },
       { id: 'showcase', label: 'My showcase', go: () => window.sakuNavGo('showcase') },
       { id: 'friends', label: 'Friends', go: () => window.sakuNavGo('friends'), badgeClass: 'saku-friend-req-badge' },
       { id: 'account', label: 'Account', go: () => window.sakuNavGo('account') },
@@ -74,7 +76,7 @@
     hostRoomScreen: ['games', 'home'], joinRoomScreen: ['games', 'home'], gamesMenuScreen: ['games', 'rules'], leaderboardScreen: ['games', 'ranking'],
     arenaScreen: ['arena', ''],
     summonScreen: ['cards', 'summon'], collectionScreen: ['cards', 'collection'], marketScreen: ['cards', 'market'], encyclopediaScreen: ['cards', 'encyclopedia'],
-    questsScreen: ['me', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
+    questsScreen: ['games', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
     sakuFriendsScreen: ['me', 'friends'], supportScreen: ['me', 'support']
   };
   const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'codenamesScreen', 'hotcoldScreen']);
@@ -103,8 +105,8 @@
     SECTIONS.forEach(s => {
       const b = el('button', { type: 'button', 'data-section': s.id }, icon(s.icon) + T(s.label));
       if (s.id === 'me') b.appendChild(el('span', { class: 'friend-badge saku-friend-req-badge', hidden: '' }));
-      // Ordinateur : l'onglet Profil ouvre ses pages (Quêtes d'abord) ; le bouton menu garde les réglages.
-      b.addEventListener('click', () => s.id === 'me' ? window.sakuNavGo('quests') : goSection(s.id));
+      // Ordinateur : l'onglet Profil ouvre ses pages (la vitrine d'abord) ; le bouton menu garde les réglages.
+      b.addEventListener('click', () => s.id === 'me' ? window.sakuNavGo('showcase') : goSection(s.id));
       nav.appendChild(b);
     });
     const brand = bar.querySelector('.desktop-brand');
@@ -181,7 +183,6 @@
       b.addEventListener('click', fn); return b;
     }
     tiles.appendChild(tile('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge', 'gold'));
-    tiles.appendChild(tile('My showcase', 'i-star', () => window.sakuNavGo('showcase'), '', 'sakura'));
     tiles.appendChild(tile('Friends', 'i-users', () => window.sakuNavGo('friends'), 'saku-friend-req-badge', 'ice'));
     tiles.appendChild(tile('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge', 'mint'));
 
@@ -233,13 +234,18 @@
     if (signed) {
       const lvl = (txt('playerPopLevel').match(/\d+/) || [''])[0], coins = txt('playerPopCoins');
       const bar = document.querySelector('#accountProgress .progress-bar span'), pc = bar ? parseFloat(bar.style.width) || 0 : 0;
-      head.className = 'sk-id';
+      head.className = 'sk-id sk-id-link';
       head.innerHTML = '<span class="sk-id-ava">' + ava + (lvl ? '<b class="sk-id-lvl">' + esc(lvl) + '</b>' : '') + '</span>' +
         '<div class="sk-id-main"><strong data-noi18n>' + esc(me.name || '') + '</strong>' +
         (coins ? '<span class="sk-id-coins"><img src="summon-machines/coin.svg" alt=""> <span data-noi18n>' + esc(coins) + '</span></span>' : '') +
-        (lvl ? '<span class="sk-id-xp" aria-hidden="true"><i style="width:' + Math.max(4, Math.min(100, pc)) + '%"></i></span>' : '') + '</div>';
+        (lvl ? '<span class="sk-id-xp" aria-hidden="true"><i style="width:' + Math.max(4, Math.min(100, pc)) + '%"></i></span>' : '') + '</div>' +
+        '<span class="sk-id-go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m8 6 4 4-4 4"/></svg></span>';
+      // Toute l'étiquette mène à la vitrine du joueur.
+      head.setAttribute('role', 'link'); head.tabIndex = 0; head.setAttribute('aria-label', (me.name || '') + ' — ' + L('My showcase'));
+      head.onclick = () => window.sakuNavGo('showcase');
+      head.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.sakuNavGo('showcase'); } };
     } else {
-      head.className = 'sk-id guest';
+      head.className = 'sk-id guest'; head.removeAttribute('role'); head.removeAttribute('tabindex'); head.removeAttribute('aria-label'); head.onclick = null; head.onkeydown = null;
       head.innerHTML = '<span class="sk-id-ava">' + icon('i-user') + '</span><div class="sk-id-main"><strong>' + T('Guest') + '</strong><small>' + T('Sign in to keep your cards and progress.') + '</small></div>' +
         '<button type="button" class="sk-id-login">' + icon('i-discord') + T('Continue with Discord') + '</button>';
       head.querySelector('button').addEventListener('click', () => { if (typeof sakuNavClose === 'function') sakuNavClose(false); if (typeof openAuthModal === 'function') openAuthModal(); });
@@ -333,6 +339,30 @@
     layout.appendChild(doors);
   }
 
+  /* ---------- Jauge de recharge des packs gratuits (bouton des packs, barre du haut) ----------
+     Un pack revient toutes les 12 minutes : la jauge se remplit jusqu'au prochain pack. Pleine et dorée quand
+     tous les packs sont là. L'infobulle donne le temps restant. */
+  const REFILL = 12 * 60 * 1000;
+  function buildDrawGauge() {
+    const btn = $('topBalDraws'); if (!btn || btn.querySelector('.sk-draw-gauge')) return;
+    btn.classList.add('sk-draw-btn');
+    btn.appendChild(el('span', { class: 'sk-draw-gauge', 'aria-hidden': 'true' }, '<i></i>'));
+    const tick = () => {
+      const st = window.sakuFreeDrawState && window.sakuFreeDrawState(), bar = btn.querySelector('.sk-draw-gauge i');
+      if (!st) { btn.classList.remove('sk-draw-full', 'sk-draw-filling'); bar.style.width = '0%'; return; }
+      const full = st.available >= st.max;
+      let pc = 100, left = 0;
+      if (!full) { left = Math.max(0, st.nextAt - Date.now()); pc = Math.max(0, Math.min(100, 100 - left / REFILL * 100)); }
+      bar.style.width = pc.toFixed(1) + '%';
+      btn.classList.toggle('sk-draw-full', full); btn.classList.toggle('sk-draw-filling', !full);
+      const val = st.available + '/' + st.max + (st.bonus ? ' +' + st.bonus : '');
+      const m = Math.floor(left / 60000), sec = Math.floor(left % 60000 / 1000);
+      const tip = L('Free packs') + ' · ' + val + (full ? ' · ' + L('All packs are ready') : ' · ' + L('Next pack in') + ' ' + m + ':' + String(sec).padStart(2, '0'));
+      if (btn.title !== tip) { btn.title = tip; btn.setAttribute('aria-label', tip); }
+    };
+    tick(); setInterval(tick, 1000);
+  }
+
   /* Fil d'Ariane « SAKUGAME / … » des pages : les onglets le remplacent. */
   function crumbs() {
     document.querySelectorAll('.screen span, .screen p, .screen small').forEach(n => {
@@ -367,7 +397,7 @@
 
   function init() {
     if (!$('bottomBar') || typeof window.sakuMobileGo !== 'function') return;
-    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); buildCardHome(); watchAvatar();
+    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); buildCardHome(); buildDrawGauge(); watchAvatar();
     crumbs();
     const tabBtn = $('sideMenuTab'); if (tabBtn) tabBtn.innerHTML = T('Profile');
 

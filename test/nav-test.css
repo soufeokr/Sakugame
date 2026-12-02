@@ -200,7 +200,7 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
 
 /* ---------- Téléphone ---------- */
 @media(max-width:900px){
- :root{--saku-bar-h:58px;--saku-sub-h:46px}
+ :root{--saku-bar-h:58px;--saku-sub-h:46px;--saku-nav-inset:calc(66px + env(safe-area-inset-bottom))}
  #sakuTopTabs{display:none}
  #bottomBar .nav-menu-toggle,#bottomBar .username-change-btn{display:none!important}
  #bottomBar .notif-button{margin-left:auto}
@@ -286,3 +286,22 @@ body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
  #homepageScreen .sk-door-coll .card-home-preview{height:120px}
  #homepageScreen .sk-door-coll .card-home-preview-card{width:72px}
 }
+
+/* Étiquette du joueur dans le menu : elle mène à la vitrine. */
+.sk-id-link{grid-template-columns:auto minmax(0,1fr) auto;cursor:pointer;transition:border-color .2s,transform .15s}
+.sk-id-link:hover{border-color:#f28ab0b3;transform:translateY(-1px)}
+.sk-id-link:focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
+.sk-id-go{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff12;color:#ffd0e2}
+.sk-id-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+/* Le menu n'a plus que 3 tuiles : Quêtes, Amis, Parrainage, sur une ligne. */
+.sk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk-tile{min-height:88px;padding:12px;gap:10px;font-size:.86rem}
+
+/* Jauge de recharge des packs gratuits */
+#topBalDraws.sk-draw-btn{position:relative;overflow:hidden}
+.sk-draw-gauge{position:absolute;left:10px;right:12px;bottom:4px;height:3px;border-radius:3px;background:#ffffff14;overflow:hidden;pointer-events:none}
+.sk-draw-gauge i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#7b8cff,#b9a7ff);box-shadow:0 0 6px #b9a7ffaa;transition:width .9s linear}
+#topBalDraws.sk-draw-full .sk-draw-gauge i{background:linear-gradient(90deg,#f2c45a,#ffe7a8);box-shadow:0 0 6px #f2c45a99}
+#topBalDraws.sk-draw-filling .sk-draw-gauge i{animation:sk-draw-glow 2.4s ease-in-out infinite}
+@keyframes sk-draw-glow{50%{filter:brightness(1.35)}}
+html.motion-reduce .sk-draw-gauge i{transition:none;animation:none!important}

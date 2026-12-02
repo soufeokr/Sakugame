@@ -855,3 +855,12 @@ body[data-screen="game"] #app{padding-bottom:0}
 .slot.filled:has(>.card.av2){background:none;border-color:transparent}
 .poolcard.chosen:has(.card.av2){outline:none}
 .poolcard.chosen .card.av2{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 9px #9fd8ffdd) drop-shadow(0 6px 9px #000a)}
+
+/* Arena ouverte dans le site (iframe) : pas de fond propre, le décor du site passe à travers ;
+   pas de fil d'Ariane (les onglets du site le remplacent) ; barre de défilement discrète. */
+html.in-site{background:transparent!important;color-scheme:dark;scrollbar-width:thin;scrollbar-color:#9fd8ff33 transparent}
+html.in-site body{background:transparent!important}
+html.in-site .ahead .kicker,html.in-site .herotx>.kicker{display:none}
+html.in-site ::-webkit-scrollbar{width:8px}
+html.in-site ::-webkit-scrollbar-thumb{background:#9fd8ff33;border-radius:8px}
+html.in-site ::-webkit-scrollbar-track{background:transparent}
