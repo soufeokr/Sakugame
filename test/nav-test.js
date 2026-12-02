@@ -25,6 +25,9 @@
     'Help the site': { fr: 'Aider le site', es: 'Ayudar al sitio' },
     'Sections': { fr: 'Espaces', es: 'Secciones' },
     'Pages': { fr: 'Pages', es: 'Páginas' },
+    'Browse public rooms': { fr: 'Parcourir les salons publics', es: 'Ver las salas públicas' },
+    'Join a game in progress, no code needed': { fr: 'Une partie ouverte, sans code', es: 'Únete a una partida abierta, sin código' },
+    'Rooms': { fr: 'Salons', es: 'Salas' },
     'Guest ': { fr: 'Invité', es: 'Invitado' }
   };
   function L(k) {
@@ -43,7 +46,7 @@
   const SECTIONS = [
     { id: 'games', label: 'Play', icon: 'i-gamepad', tabs: [
       { id: 'home', label: 'Choose a game', go: () => window.sakuMobileGo('games') },
-      { id: 'join', label: 'Join Room', go: () => window.sakuNavGo('join') },
+      { id: 'join', label: 'Rooms', go: () => window.sakuNavGo('join') },
       { id: 'rules', label: 'Rules', go: () => window.sakuNavGo('rules') },
       { id: 'ranking', label: 'Leaderboard', go: () => window.sakuNavGo('ranking') }
     ] },
@@ -259,6 +262,12 @@
       if (typeof joinRoomByCode === 'function') joinRoomByCode(code);
     });
     side.appendChild(form);
+    // Parcourir les salons publics : séparé du code, pour qu'on comprenne qu'on peut rejoindre sans invitation.
+    const browse = el('button', { type: 'button', class: 'sk-browse' },
+      '<span class="sk-browse-ic">' + icon('i-users') + '</span><span class="sk-browse-txt">' + T('Browse public rooms') + '<small>' + T('Join a game in progress, no code needed') + '</small></span><span class="sk-browse-live" id="sakuBrowseCount" hidden></span>' +
+      '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>');
+    browse.addEventListener('click', () => window.sakuNavGo('join'));
+    side.appendChild(browse);
     if (quests) side.appendChild(quests);
     play.appendChild(main); play.appendChild(side);
     shell.appendChild(play);
