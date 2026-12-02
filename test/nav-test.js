@@ -21,6 +21,8 @@
     'Guest': { fr: 'Invité', es: 'Invitado' },
     'Sign in to keep your cards and progress.': { fr: 'Connecte-toi pour garder tes cartes et ta progression.', es: 'Inicia sesión para guardar tus cartas y tu progreso.' },
     'Profile': { fr: 'Profil', es: 'Perfil' },
+    'Our server': { fr: 'Le serveur', es: 'El servidor' },
+    'Help the site': { fr: 'Aider le site', es: 'Ayudar al sitio' },
     'Sections': { fr: 'Espaces', es: 'Secciones' },
     'Pages': { fr: 'Pages', es: 'Páginas' }
   };
@@ -189,7 +191,17 @@
     oldSections.forEach(s => keep.appendChild(s));
     view.prepend(head);
     head.after(list);
-    if (donate) { donate.classList.add('saku-donate-small'); view.appendChild(donate); }
+    // Bas du menu : « Soutenir » et le serveur Discord côte à côte, une moitié chacun.
+    const foot = el('div', { class: 'saku-drawer-foot' });
+    if (donate) {
+      donate.classList.add('saku-donate-small');
+      const sub = donate.querySelector('.side-nav-donate-text small'); if (sub) sub.innerHTML = T('Help the site');
+      const ttl = donate.querySelector('.side-nav-donate-text b'); if (ttl) ttl.innerHTML = T('Back Sakugame');
+      foot.appendChild(donate);
+    }
+    foot.appendChild(el('a', { class: 'side-nav-donate saku-discord-link', href: 'https://discord.gg/Uh26KzWMzm', target: '_blank', rel: 'noopener' },
+      icon('i-discord') + '<span class="side-nav-donate-text"><b data-noi18n>Discord</b><small>' + T('Our server') + '</small></span>'));
+    view.appendChild(foot);
     view.appendChild(keep);
   }
   function refreshProfileHead() {

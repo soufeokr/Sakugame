@@ -54,7 +54,16 @@ body:not(.saku-in-room) .screen .page-back{display:none!important}
 .saku-profile-group{padding-top:6px}.saku-profile-group+.saku-profile-group{padding-top:16px}
 #sideMenuView{display:flex;flex-direction:column;min-height:calc(100% - 90px)}
 .saku-profile-group .nav-setting-row{margin:0}
-.side-nav-donate.saku-donate-small{margin-top:auto}
+.saku-drawer-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:16px}
+.saku-drawer-foot .side-nav-donate{margin:0;gap:10px;padding:11px 12px;min-width:0}
+.saku-drawer-foot .side-nav-arrow{display:none}
+.saku-drawer-foot .side-nav-donate-text b{font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saku-drawer-foot .side-nav-donate-text small{font-size:.66rem;line-height:1.25}
+.saku-discord-link{border-color:#8891f76b;background:linear-gradient(120deg,#5865f238,#3c45b324);box-shadow:0 8px 22px -14px #5865f2e6}
+.saku-discord-link .ic{color:#a5acff;filter:drop-shadow(0 0 6px #5865f2b3)}
+.saku-discord-link .side-nav-donate-text small{color:#c9cdff}
+.saku-discord-link:hover{border-color:#a5acffbf;background:linear-gradient(120deg,#5865f252,#3c45b336)}
+.saku-discord-link:focus-visible{outline-color:#a5acff}
 
 /* ---------- Téléphone ---------- */
 @media(max-width:900px){
@@ -78,3 +87,4 @@ body:not(.saku-in-room) .screen .page-back{display:none!important}
 }
 /* Le bouton Profil (ordinateur) s'allume quand on est dans une page du profil. */
 body[data-saku-section="me"]:not(.saku-in-room) #bottomBar .nav-menu-toggle{border-color:#9fd8ff;box-shadow:0 0 0 1px #9fd8ff66,0 0 14px #9fd8ff44}
+body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
