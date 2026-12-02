@@ -1313,10 +1313,12 @@
             (F.team ? '<button class="ghostbtn wide2" data-act="partycreate" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>Jouer avec un ami dans ton équipe</button>' : '') + '</section>' +
             '<section class="mplay mcasual"><div class="mtop"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Partie libre</b><span>Ne compte pas pour le classement.</span></span></div>' +
             '<div class="casualgrid">' +
-              '<div class="chalf"><button class="primary bigplay casual" data-act="casualgo" data-v="train"' + (cok ? '' : ' disabled') + '>' + (cok ? 'Entraînement <small>contre l’IA · ' + FMT[cf].nom + '</small>' : 'Deck ' + FMT[cf].nom + ' incomplet') + '</button>' +
+              '<div class="chalf"><span class="kicker">Contre l’IA</span>' +
+                '<button class="primary bigplay casual" data-act="casualgo" data-v="train"' + (cok ? '' : ' disabled') + '>' + (cok ? 'Entraînement <small>' + FMT[cf].nom + ' · ' + esc(deckName(cf)) + '</small>' : 'Deck ' + FMT[cf].nom + ' incomplet') + '</button>' +
                 '<label class="msel"><span>Difficulté</span><select id="casualmode" aria-label="Difficulté de l’entraînement">' + copts + '</select></label></div>' +
-              '<div class="chalf"><button class="primary bigplay casual friend" data-act="casualgo" data-v="friendly">Amical <small>avec un code de salon</small></button>' +
-                '<p class="mhint">Crée un salon et donne le code à un ami, ou rejoins le sien.</p></div>' +
+              '<div class="chalf"><span class="kicker">Entre amis</span>' +
+                '<button class="primary bigplay casual friend" data-act="casualgo" data-v="friendly">Amical <small>avec un code de salon</small></button>' +
+                '<p class="mhint">Crée un salon et donne le code à ton ami, ou rejoins le sien.</p></div>' +
             '</div></section>';
         })() +
         '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
