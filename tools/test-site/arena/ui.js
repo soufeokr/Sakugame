@@ -1254,7 +1254,7 @@
   function duelFmt() { return SET.duelMode === 'quick' || SET.duelMode == null && FMT[rankedFmt()].base === 'quick' ? 'quick' : 'classic'; }
   function teamFmt() { return SET.teamMode === 'teamq' ? 'teamq' : 'team'; }
   function rankedFmt() { return FMT[SET.rankedMode] ? SET.rankedMode : 'classic'; }
-  function casualPick() { return ['easy', 'normal', 'hard', 'friendly'].indexOf(SET.casual) >= 0 ? SET.casual : (SET.level || 'normal'); }
+  function casualPick() { return ['easy', 'normal', 'hard'].indexOf(SET.level) >= 0 ? SET.level : 'normal'; }
   function deckOk(f) { var d = UI.store && UI.store[f]; if (!d) return false; return keysToIdx(d.decks[d.active].cards).length === FMT[f].n; }
   function deckName(f) { var d = UI.store && UI.store[f]; return d ? d.decks[d.active].name : ''; }
   function canOnline() { var m = me(); return !!(m.signedIn && HOST && HOST.rpc && db()); }
@@ -1299,20 +1299,25 @@
         (function () {
           var rf = rankedFmt(), F = FMT[rf], ok = deckOk(rf), cp = casualPick();
           var opts = ['classic', 'quick', 'team', 'teamq'].map(function (k) { return '<option value="' + k + '"' + (k === rf ? ' selected' : '') + '>' + FMT[k].nom + '</option>'; }).join('');
-          var copts = [['easy', 'Entraînement · Facile'], ['normal', 'Entraînement · Normal'], ['hard', 'Entraînement · Difficile'], ['friendly', 'Amical avec un code']].map(function (o) {
+          var copts = [['easy', 'Facile'], ['normal', 'Normal'], ['hard', 'Difficile']].map(function (o) {
             return '<option value="' + o[0] + '"' + (o[0] === cp ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
           var hint = F.team ? 'Chacun apporte ' + F.n + ' cartes au deck de l’équipe et joue un des deux coups à chaque tour.' : F.n + ' cartes · ' + F.cols + ' cases, contre un joueur de cote proche.';
           var label = !online ? 'Connecte-toi pour jouer' : !ok ? 'Deck ' + F.nom + ' incomplet' : 'Jouer';
-          var cf = cp === 'friendly' ? null : duelFmt(), cok = cp === 'friendly' || deckOk(cf);
+          if (cp === 'friendly') cp = SET.level || 'normal';
+          var cf = duelFmt(), cok = deckOk(cf);
           return '<section class="mplay"><span class="bgico" aria-hidden="true">' + icon('duel') + '</span>' +
             '<div class="mtop"><span class="ti">' + icon('duel') + '</span><span class="tx"><b>Partie classée</b><span>En ligne, contre des joueurs de ton niveau. Ta cote Elo change à la fin.</span></span></div>' +
             '<div class="playrow"><button class="primary bigplay" data-act="mmstart" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>' + label + (online && ok ? ' <small>classé · ' + esc(deckName(rf)) + '</small>' : '') + '</button>' +
             '<label class="msel"><span>Mode</span><select id="rankmode" aria-label="Mode de la partie classée">' + opts + '</select></label></div>' +
             '<p class="mhint">' + hint + (ok ? '' : ' Ton deck ' + F.nom + ' doit compter ' + F.n + ' cartes.') + '</p>' +
             (F.team ? '<button class="ghostbtn wide2" data-act="partycreate" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>Jouer avec un ami dans ton équipe</button>' : '') + '</section>' +
-            '<section class="mplay mcasual"><div class="mtop"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Partie libre</b><span>Entraînement contre l’IA ou Amical avec un code. Ne compte pas pour le classement.</span></span></div>' +
-            '<div class="playrow"><button class="primary bigplay casual" data-act="casualgo"' + (cok ? '' : ' disabled') + '>' + (cp === 'friendly' ? 'Ouvrir l’Amical' : cok ? 'S’entraîner <small>' + FMT[cf].nom + ' · ' + esc(deckName(cf)) + '</small>' : 'Deck ' + FMT[cf].nom + ' incomplet') + '</button>' +
-            '<label class="msel"><span>Type</span><select id="casualmode" aria-label="Type de partie libre">' + copts + '</select></label></div></section>';
+            '<section class="mplay mcasual"><div class="mtop"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Partie libre</b><span>Ne compte pas pour le classement.</span></span></div>' +
+            '<div class="casualgrid">' +
+              '<div class="chalf"><button class="primary bigplay casual" data-act="casualgo" data-v="train"' + (cok ? '' : ' disabled') + '>' + (cok ? 'Entraînement <small>contre l’IA · ' + FMT[cf].nom + '</small>' : 'Deck ' + FMT[cf].nom + ' incomplet') + '</button>' +
+                '<label class="msel"><span>Difficulté</span><select id="casualmode" aria-label="Difficulté de l’entraînement">' + copts + '</select></label></div>' +
+              '<div class="chalf"><button class="primary bigplay casual friend" data-act="casualgo" data-v="friendly">Amical <small>avec un code de salon</small></button>' +
+                '<p class="mhint">Crée un salon et donne le code à un ami, ou rejoins le sien.</p></div>' +
+            '</div></section>';
         })() +
         '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
       '</div><div class="mcol">' +
@@ -2043,7 +2048,7 @@
     if (act === 'mmfmt') { if (el.dataset.g === 'team') SET.teamMode = el.dataset.v; else SET.duelMode = el.dataset.v; saveSet(); setFmt(el.dataset.v, true); render(); return; }
     if (act === 'mmstart') { if (UI.net) { toast('Quitte d’abord ton salon.', true); return; } mmStart(el.dataset.v); return; }
     if (act === 'mmcancel') { mmCancel(); return; }
-    if (act === 'casualgo') { if (casualPick() === 'friendly') { go('friendly'); return; } SET.level = casualPick(); startDuel(); return; }
+    if (act === 'casualgo') { if (el.dataset.v === 'friendly') { go('friendly'); return; } SET.level = SET.level || 'normal'; startDuel(); return; }
     if (act === 'mmabort') { if (UI.net) netLeave(); mmClear(); go('menu'); return; }
     if (act === 'mmagain') { var lastF = fmt(); removeModal('endmodal'); if (UI.net) netLeave(); UI.st = null; UI.match = null; mmStart(lastF); return; }
     if (act === 'partycreate') { if (UI.mm) { toast('Annule d’abord ta recherche.', true); return; } netCreate(el.dataset.v === 'teamq' ? 'teamq' : 'team'); return; }
@@ -2178,7 +2183,7 @@
   document.addEventListener('change', function (e) {
     if (e.target.id === 'series') { UI.series = e.target.value; UI.limit = 60; render(); }
     if (e.target.id === 'rankmode' && FMT[e.target.value]) { SET.rankedMode = e.target.value; SET.duelMode = FMT[e.target.value].base; saveSet(); setFmt(e.target.value, true); render(); }
-    if (e.target.id === 'casualmode') { SET.casual = e.target.value; if (e.target.value !== 'friendly') SET.level = e.target.value; saveSet(); render(); }
+    if (e.target.id === 'casualmode') { SET.level = e.target.value; saveSet(); render(); }
     if (e.target.id === 'deckname') { UI.decks.decks[UI.editing].name = (e.target.value.trim() || ('Deck ' + (UI.editing + 1))).slice(0, 24); saveDecks(); render(); }
   });
   document.addEventListener('keydown', function (e) {
