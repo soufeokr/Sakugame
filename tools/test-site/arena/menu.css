@@ -832,3 +832,26 @@ body[data-screen="game"] #app{padding-bottom:0}
 .acard.ed-hoshi .anum .ano::before{background:linear-gradient(180deg,#2a060d,#150206)}
 .acard.ed .anum{position:relative;z-index:3}
 .acard.ed-strongest:not(.mini) .agem{letter-spacing:.08em;padding:0 3cqw .4cqw;min-width:36cqw}
+
+/* ---------- Cartes Arena au design des cartes Sakugame (card-v2.js) ----------
+   La carte est un SVG (cadre, photo, étoiles, nom, plaque PV | ATK | rareté). Les états passent par des
+   halos qui suivent la forme de la carte (filter: drop-shadow) : aucun rectangle arrondi autour. */
+.acard.av2{filter:drop-shadow(0 6px 9px #000a);box-shadow:none!important;border-radius:0}
+.acard.av2>svg.card-v2{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.acard.av2.targetable::before{display:none}
+.acard.av2.targetable{filter:drop-shadow(0 0 1.5px #ff6f8f) drop-shadow(0 0 9px #ff6f8fcc);animation:av2glow 1.2s ease-in-out infinite}
+.acard.av2.targetable.ally{filter:drop-shadow(0 0 1.5px #5fe0b0) drop-shadow(0 0 9px #5fe0b0cc)}
+@keyframes av2glow{50%{opacity:.82}}
+.acard.av2.selected{transform:translateY(-5px);filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 10px #9fd8ffdd) drop-shadow(0 7px 10px #000a)}
+.acard.av2.setup-picked{filter:drop-shadow(0 0 1.5px #fff6d6) drop-shadow(0 0 11px #ffd47acc)}
+.slot.filled.case-targetable .card.av2{box-shadow:none;filter:drop-shadow(0 0 1.5px #ff8a3d) drop-shadow(0 0 10px #ff8a3dcc)}
+.acard.av2.dim{opacity:.42;filter:saturate(.5) drop-shadow(0 6px 9px #000a)}
+.acard.av2.locked>svg{filter:saturate(.35) brightness(.85)}
+.acard.av2.attacked>svg{filter:brightness(.78)}
+.acard.av2 .amark{top:6cqw;right:7.5cqw}
+.acard.av2 .status{top:7.5cqw;left:6.5cqw}
+.acard.av2.peek::after{top:8cqw;right:7cqw;bottom:auto}
+/* une case occupée par une carte v2 n'affiche plus son fond ni son cadre arrondi aux coins coupés de la carte */
+.slot.filled:has(>.card.av2){background:none;border-color:transparent}
+.poolcard.chosen:has(.card.av2){outline:none}
+.poolcard.chosen .card.av2{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 9px #9fd8ffdd) drop-shadow(0 6px 9px #000a)}

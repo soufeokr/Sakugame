@@ -95,6 +95,7 @@
   };
   function cardFace(def, opts) {
     opts = opts || {};
+    if (window.sakuCardV2 && !opts.classic) return cardFaceV2(def, opts);
     var cls = ['card', 'acard', 'r-' + def.rarity];
     if (opts.classic) cls.push('classic');
     if (opts.classic && opts.mini) cls.push('mini');
@@ -125,6 +126,33 @@
       (ed ? EDITIONS[ed].deco : '') +
       '</div></div>' +
       '<span class="agem">' + (ed && !opts.mini ? EDITIONS[ed].tag : opts.classic && opts.mini ? (ed ? EDITIONS[ed].let : ({ common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', special: 'S' }[def.rarity] || '')) : opts.classic ? 'SG·' + ({ common: 'COMMUNE', uncommon: 'PEU COMMUNE', rare: 'RARE', epic: 'ÉPIQUE', legendary: 'LÉGENDAIRE', mythic: 'MYTHIQUE', special: 'SPÉCIALE' }[def.rarity] || '') : (RGEM[def.rarity] || '')) + '</span>' + (opts.classic ? '' : abilityMark(def)) + status + '</div>';
+  }
+  /* Carte Arena = carte Sakugame (cadre, photo, barre d'étoiles, nom) + plaque de combat PV | ATK | rareté
+     à la place de la plaque numéro / rareté, et une jauge de PV au bas de la photo. Les états (sélection,
+     cible, statuts, capacité) restent des calques HTML par-dessus. */
+  function cardFaceV2(def, opts) {
+    var cls = ['card', 'acard', 'av2', 'r-' + def.rarity];
+    ['selected', 'targetable', 'selectable', 'dim', 'locked', 'attacked', 'peek', 'big'].forEach(function (k) { if (opts[k]) cls.push(k); });
+    if (opts.ally) cls.push('ally');
+    if (opts.cls) Array.prototype.push.apply(cls, opts.cls);
+    var pv = opts.pv != null ? opts.pv : def.pv, atk = opts.atk != null ? opts.atk : def.atk;
+    var maxPv = Math.max(1, opts.maxPv || Math.max(def.pv, pv));
+    var battle = opts.pv != null || opts.maxPv != null;
+    var nom = opts.nom || def.name;
+    var svg = window.sakuCardV2({
+      rarity: def.rarity === 'special' || /^(common|uncommon|rare|epic|legendary|mythic)$/.test(def.rarity) ? def.rarity : 'common',
+      name: String(nom || '?').toUpperCase(), series: String(def.series || '').toUpperCase(),
+      url: opts.thumb || def.thumb || '', initial: String(nom || '?').charAt(0).toUpperCase(),
+      level: opts.level || 0, label: nom + ' — ' + def.series,
+      arena: { pv: pv, atk: atk, hp: battle ? pv / maxPv : null,
+        pvState: pv > def.pv ? 'up' : '', atkState: atk > def.atk ? 'up' : (opts.atkDown ? 'down' : '') }
+    });
+    var status = (opts.status || []).length ? '<div class="status">' + opts.status.map(function (k) {
+      return '<span class="st-' + k + '" title="' + esc(ST_TXT[k] || k) + '">' + ST_ICON[k] + '</span>';
+    }).join('') + '</div>' : '';
+    var techs = A.passivesFor(def).concat(A.abilitiesFor(def)).map(function (x) { return x.nom; }).join(' · ');
+    return '<div class="' + cls.join(' ') + '" ' + (opts.attrs || '') + ' title="' + esc(nom + ' — ' + def.series + (techs ? ' — ' + techs : '')) + '">' +
+      svg + abilityMark(def) + status + '</div>';
   }
   var BACK_ART = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="abk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#5a8fd6"/></linearGradient></defs>' +
     '<path d="M50 8 84 22v26c0 21-14 35-34 44C30 83 16 69 16 48V22z" fill="none" stroke="url(#abk)" stroke-width="2.6"/>' +

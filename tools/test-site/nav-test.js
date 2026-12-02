@@ -28,6 +28,9 @@
     'Browse public rooms': { fr: 'Parcourir les salons publics', es: 'Ver las salas públicas' },
     'Join a game in progress, no code needed': { fr: 'Une partie ouverte, sans code', es: 'Únete a una partida abierta, sin código' },
     'Rooms': { fr: 'Salons', es: 'Salas' },
+    'or': { fr: 'ou', es: 'o' },
+    'No code? Open games are waiting': { fr: 'Pas de code ? Des parties t’attendent', es: '¿Sin código? Hay partidas esperándote' },
+    'Display': { fr: 'Affichage', es: 'Pantalla' },
     'Guest ': { fr: 'Invité', es: 'Invitado' }
   };
   function L(k) {
@@ -45,8 +48,7 @@
   /* ---------- Plan du site ---------- */
   const SECTIONS = [
     { id: 'games', label: 'Play', icon: 'i-gamepad', tabs: [
-      { id: 'home', label: 'Choose a game', go: () => window.sakuMobileGo('games') },
-      { id: 'join', label: 'Rooms', go: () => window.sakuNavGo('join') },
+      { id: 'home', label: 'Overview', go: () => window.sakuMobileGo('games') },
       { id: 'rules', label: 'Rules', go: () => window.sakuNavGo('rules') },
       { id: 'ranking', label: 'Leaderboard', go: () => window.sakuNavGo('ranking') }
     ] },
@@ -61,19 +63,19 @@
     { id: 'me', label: 'Profile', icon: 'i-user', tabs: [
       { id: 'quests', label: 'Quests', go: () => window.sakuNavGo('quests'), badgeClass: 'quest-ready-badge' },
       { id: 'showcase', label: 'My showcase', go: () => window.sakuNavGo('showcase') },
+      { id: 'friends', label: 'Friends', go: () => window.sakuNavGo('friends'), badgeClass: 'saku-friend-req-badge' },
       { id: 'account', label: 'Account', go: () => window.sakuNavGo('account') },
       { id: 'referral', label: 'Referral', go: () => window.sakuNavGo('referral'), badgeClass: 'ref-ready-badge' },
-      { id: 'settings', label: 'Settings', go: () => window.sakuNavGo('settings') },
       { id: 'support', label: 'Help', go: () => window.sakuNavGo('support') }
     ] }
   ];
   /* Écran affiché → [espace, onglet]. Les écrans de partie masquent la rangée d'onglets. */
   const SCREEN = {
-    hostRoomScreen: ['games', 'home'], joinRoomScreen: ['games', 'join'], gamesMenuScreen: ['games', 'rules'], leaderboardScreen: ['games', 'ranking'],
+    hostRoomScreen: ['games', 'home'], joinRoomScreen: ['games', 'home'], gamesMenuScreen: ['games', 'rules'], leaderboardScreen: ['games', 'ranking'],
     arenaScreen: ['arena', ''],
     summonScreen: ['cards', 'summon'], collectionScreen: ['cards', 'collection'], marketScreen: ['cards', 'market'], encyclopediaScreen: ['cards', 'encyclopedia'],
     questsScreen: ['me', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
-    preferencesScreen: ['me', 'settings'], supportScreen: ['me', 'support']
+    sakuFriendsScreen: ['me', 'friends'], supportScreen: ['me', 'support']
   };
   const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'codenamesScreen', 'hotcoldScreen']);
 
@@ -178,20 +180,35 @@
     }
     tiles.appendChild(tile('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge', 'gold'));
     tiles.appendChild(tile('My showcase', 'i-star', () => window.sakuNavGo('showcase'), '', 'sakura'));
-    tiles.appendChild(tile('Friends', 'i-users', () => { if (window.sakuSocialTab) window.sakuSocialTab('friends'); }, '', 'ice'));
+    tiles.appendChild(tile('Friends', 'i-users', () => window.sakuNavGo('friends'), 'saku-friend-req-badge', 'ice'));
     tiles.appendChild(tile('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge', 'mint'));
 
     const list = el('div', { class: 'sk-list' });
     const arrow = '<svg class="sk-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 6 4 4-4 4"/></svg>';
     function row(label, ic, fn) { const b = el('button', { type: 'button', class: 'sk-row' }, icon(ic) + T(label) + arrow); b.addEventListener('click', fn); return b; }
     list.appendChild(row('Account', 'i-user', () => window.sakuNavGo('account')));
-    list.appendChild(row('Settings', 'i-gear', () => window.sakuNavGo('settings')));
     list.appendChild(row('Help', 'i-help', () => window.sakuNavGo('support')));
-    if (langRow) { langRow.classList.add('sk-lang'); list.appendChild(langRow); }
+
+    /* Réglages directement dans le menu (plus de page Paramètres) : langue, graphisme, animations. */
+    const prefs = el('section', { class: 'sk-prefs', 'aria-labelledby': 'skPrefsTitle' }, '<h3 id="skPrefsTitle">' + T('Display') + '</h3>');
+    if (langRow) { langRow.classList.add('sk-lang'); prefs.appendChild(langRow); }
+    function seg(label, ic, attr, opts, set) {
+      const box = el('div', { class: 'sk-pref' }, '<span class="sk-pref-label">' + icon(ic) + T(label) + '</span>');
+      const g = el('div', { class: 'sk-seg', role: 'group', 'data-k-label': label, 'aria-label': L(label) });
+      opts.forEach(o => {
+        const b = el('button', { type: 'button', ['data-pref-' + attr]: o[0], 'aria-pressed': 'false' }, T(o[1]));
+        b.addEventListener('click', () => { set(o[0]); if (typeof sakuPreferencesSync === 'function') sakuPreferencesSync(); });
+        g.appendChild(b);
+      });
+      box.appendChild(g); return box;
+    }
+    prefs.appendChild(seg('Graphics', 'i-sparkle', 'gfx', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']], v => { if (typeof sakuSetGfx === 'function') sakuSetGfx(v); }));
+    prefs.appendChild(seg('Animations', 'i-layers', 'motion', [['on', 'Always on'], ['auto', 'Device setting'], ['reduce', 'Reduced']], v => { if (typeof sakuSetMotion === 'function') sakuSetMotion(v); }));
 
     const keep = el('div', { class: 'saku-nav-legacy', hidden: '' });
     oldSections.forEach(x => keep.appendChild(x));
-    view.prepend(head); head.after(tiles); tiles.after(list);
+    view.prepend(head); head.after(tiles); tiles.after(prefs); prefs.after(list);
+    if (typeof sakuPreferencesSync === 'function') sakuPreferencesSync();
     const foot = el('div', { class: 'saku-drawer-foot' });
     if (donate) {
       donate.classList.add('saku-donate-small');
@@ -250,7 +267,8 @@
       '<div class="sk-ticket-head"><span class="sk-ticket-ic">' + icon('i-door') + '</span><div><h2>' + T('Join Room') + '</h2><p>' + T('Got a code? Join your friends') + '</p></div></div>' +
       '<label class="sk-code"><input id="sakuHomeJoinCode" maxlength="4" data-k-label="Room code" aria-label="' + L('Room code') + '" spellcheck="false" autocapitalize="characters" autocomplete="off">' +
       '<span class="sk-cells" aria-hidden="true"><i></i><i></i><i></i><i></i></span></label>' +
-      '<button type="submit" class="sk-ticket-go">' + T('Join') + '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></button>');
+      '<button type="submit" class="sk-ticket-go">' + T('Join') + '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></button>' +
+      '<div class="sk-or" aria-hidden="true"><span>' + T('or') + '</span></div>');
     const input = form.querySelector('input'), cells = form.querySelectorAll('.sk-cells i');
     const paintCells = () => { const v = input.value; cells.forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('on', document.activeElement === input && i === Math.min(v.length, 3)); }); form.classList.toggle('full', v.length === 4); };
     input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); paintCells(); });
@@ -261,13 +279,14 @@
       if (code.length !== 4) { const i = $('joinRoomInput'); if (i) i.value = code; window.sakuNavGo('join'); return; }
       if (typeof joinRoomByCode === 'function') joinRoomByCode(code);
     });
-    side.appendChild(form);
-    // Parcourir les salons publics : séparé du code, pour qu'on comprenne qu'on peut rejoindre sans invitation.
+    // Parcourir les salons publics : dans le même ticket que le code, en bouton plein bien visible,
+    // pour qu'on comprenne qu'on peut rejoindre une partie sans invitation.
     const browse = el('button', { type: 'button', class: 'sk-browse' },
-      '<span class="sk-browse-ic">' + icon('i-users') + '</span><span class="sk-browse-txt">' + T('Browse public rooms') + '<small>' + T('Join a game in progress, no code needed') + '</small></span><span class="sk-browse-live" id="sakuBrowseCount" hidden></span>' +
+      '<span class="sk-browse-ic">' + icon('i-users') + '</span><span class="sk-browse-txt">' + T('Browse public rooms') + '<small>' + T('No code? Open games are waiting') + '</small></span><span class="sk-browse-live" id="sakuBrowseCount" hidden></span>' +
       '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>');
     browse.addEventListener('click', () => window.sakuNavGo('join'));
-    side.appendChild(browse);
+    form.appendChild(browse);
+    side.appendChild(form);
     if (quests) side.appendChild(quests);
     play.appendChild(main); play.appendChild(side);
     shell.appendChild(play);
@@ -356,6 +375,19 @@
     window.showCardHome = function () { window.sakuMobileGo('cards'); };
     window.goHome = function () { window.sakuMobileGo('games'); };
     window.sakuMobileBrandHome = function () { window.sakuMobileGo('games'); };
+    /* Plus de page Paramètres : les réglages sont dans le menu. Les amis ont leur page. */
+    const navGo = window.sakuNavGo;
+    window.sakuNavGo = function (dest) {
+      if (dest === 'settings') { openProfile(); return; }
+      if (dest === 'friends') { if (typeof sakuNavClose === 'function') sakuNavClose(false); if (window.sakuFriendsPage) window.sakuFriendsPage.open(); return; }
+      return navGo.apply(this, arguments);
+    };
+    window.showPreferencesPage = openProfile;
+    const socialTab = window.sakuSocialTab;
+    if (typeof socialTab === 'function') window.sakuSocialTab = function (which) {
+      if (which === 'friends') { window.sakuNavGo('friends'); return; }
+      return socialTab.apply(this, arguments);
+    };
     const navOpen = window.sakuNavOpen;
     if (typeof navOpen === 'function') window.sakuNavOpen = function () { const r = navOpen.apply(this, arguments); refreshProfileHead(); return r; };
     document.addEventListener('saku-screen-show', e => { fromScreen(e.detail); setTimeout(crumbs, 300); });

@@ -91,7 +91,7 @@ function frame(u,t){
 }
 
 /* Photo (pleine, fondu sombre en bas). */
-function photo(u,t,box,url,mini,bottom){
+function photo(u,t,box,url,mini,bottom,initial){
   var d='',b='',px,py,pw,ph,clip;
   if(t.ed==='hoshi'){px=box.x+16.6;py=box.y+9.4;pw=box.w-33.2;}
   else if(t.ed==='strongest'){px=box.x+10.9;py=box.y+10.9;pw=box.w-21.8;}
@@ -103,6 +103,7 @@ function photo(u,t,box,url,mini,bottom){
   d+=lg('pf'+u,0,0,0,1,[['#000000',0],['#000000',t.ed==='hoshi'?.66:.62],[t.fade,1]]).replace(/stop-color="#000000"/g,'stop-color="#000000" stop-opacity="0"');
   var attr=mini?'data-saku-src':'href';
   b+='<g clip-path="url(#pc'+u+')"><rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="'+mix(t.f1,'#0a1628',.32)+'"/>'+
+    (initial?'<text x="'+(px+pw/2)+'" y="'+(py+ph*.5)+'" dy=".35em" text-anchor="middle" fill="'+mix(t.f1,'#ffffff',.55)+'" fill-opacity=".45" style="font-family:Outfit,system-ui,sans-serif;font-weight:900;font-size:'+(pw*.42).toFixed(0)+'px">'+esc(initial)+'</text>':'')+
     (url?'<image '+attr+'="'+esc(url)+'" x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" preserveAspectRatio="xMidYMid slice"/>':'')+
     '<rect x="'+px+'" y="'+py+'" width="'+pw+'" height="'+ph+'" fill="url(#pf'+u+')"/></g>';
   if(t.ed==='hoshi')b+='<rect x="'+(px-1.6)+'" y="'+(py-1.6)+'" width="'+(pw+3.2)+'" height="'+(ph+1.6)+'" fill="none" stroke="#22050c" stroke-width="2"/><rect x="'+(px-.6)+'" y="'+(py-.6)+'" width="'+(pw+1.2)+'" height="'+(ph+.6)+'" fill="none" stroke="#e8c469" stroke-width="1.3"/>';
@@ -156,8 +157,8 @@ function sepBar(u,t,box,y,level,mini){
 }
 
 /* Nom + série. */
-function names(t,name,series,y1,mini){
-  var fam=t.nameFont,max=mini?232:212,size=mini?27.6:21.8,b='';
+function names(t,name,series,y1,mini,sz){
+  var fam=t.nameFont,max=sz?sz.max:mini?232:212,size=sz?sz.name:mini?27.6:21.8,b='';
   var f=fitText(name,max,size,mini?13:12,t.nameWeight,fam,t.nameSpacing),lines=[name],ny=y1;
   if(!f.fits&&name.indexOf(' ')>0){lines=splitTwo(name);var g1=fitText(lines[0],max,size*.82,12,t.nameWeight,fam,t.nameSpacing),g2=fitText(lines[1],max,size*.82,12,t.nameWeight,fam,t.nameSpacing);f={size:Math.min(g1.size,g2.size)};}
   var style='font-family:'+fam.replace(/"/g,"'")+';font-weight:'+t.nameWeight+';letter-spacing:'+(t.nameSpacing*f.size).toFixed(2)+'px';
@@ -165,8 +166,8 @@ function names(t,name,series,y1,mini){
     b+='<text x="130" y="'+(ny-f.size*.95)+'" text-anchor="middle" class="cname v2" fill="'+t.name+'" style="fill:'+t.name+';font-size:'+f.size+'px;'+style+'">'+esc(lines[0])+'</text>';
     b+='<text x="130" y="'+ny+'" text-anchor="middle" class="cname v2" fill="'+t.name+'" style="fill:'+t.name+';font-size:'+f.size+'px;'+style+'">'+esc(lines[1])+'</text>';
   }else b+='<text x="130" y="'+ny+'" text-anchor="middle" class="cname v2" fill="'+t.name+'" style="fill:'+t.name+';font-size:'+f.size+'px;'+style+'">'+esc(name)+'</text>';
-  var ss=mini?19.2:11.4,sf=fitText(series,max,ss,mini?11:7,700,"'Outfit',sans-serif",t.seriesSpacing);
-  var sy=y1+(mini?22:16),stext=series;
+  var ss=sz?sz.series:mini?19.2:11.4,sf=fitText(series,max,ss,mini?11:7,700,"'Outfit',sans-serif",t.seriesSpacing);
+  var sy=y1+(sz?sz.gap:mini?22:16),stext=series;
   if(!sf.fits){while(stext.length>3&&measure(stext+'…','700 '+sf.size+"px 'Outfit',sans-serif")+stext.length*sf.size*t.seriesSpacing>max)stext=stext.slice(0,-1);stext=stext.replace(/\s+$/,'')+'…';}
   b+='<text x="130" y="'+sy+'" text-anchor="middle" class="cseries v2" fill="'+t.series+'" style="fill:'+t.series+';font-size:'+sf.size+'px;font-weight:700;letter-spacing:'+(t.seriesSpacing*sf.size).toFixed(2)+'px">'+esc(stext)+'</text>';
   return b;
@@ -194,6 +195,38 @@ function plate(u,t,box,number){
   return {d:d,b:b};
 }
 
+/* Plaque de combat (Arena) : PV | ATK | rareté, même forme que la plaque numéro / rareté. */
+var HEART='M8 14.2 2.6 9.1A3.4 3.4 0 0 1 8 4.6a3.4 3.4 0 0 1 5.4 4.5z',SWORD='M13.6 1.6 7.4 7.8l-1.2-.4-.9.9 1.1 1.1-3.1 3.1.8.8 3.1-3.1 1.1 1.1.9-.9-.4-1.2 6.2-6.2V1.6z';
+function statPlate(u,t,box,a){
+  var x1=box.x+11,x2=box.x+box.w-11,y2=box.y+box.h-9.5,h=46,y1=y2-h,w=x2-x1,lw=w*.22,c=7,sl=11,ov=7;
+  var ax2=x1+(w-lw)+ov,lx1=ax2-ov,d='',b='';
+  var ano=[[x1+c,y1],[ax2,y1],[ax2-sl,y2],[x1+c,y2],[x1,y2-c],[x1,y1+c]];
+  var lt=[[lx1+sl,y1],[x2-c,y1],[x2,y1+c],[x2,y2-c],[x2-c,y2],[lx1,y2]];
+  d+=lg('pa'+u,0,0,0,1,t.ano);d+=t.aletHoriz?lg('pl'+u,0,0,1,0,t.alet):lg('pl'+u,0,0,0,1,t.alet);
+  if(t.anoBorder){d+=lg('pb'+u,0,0,1,0,t.anoBorder);var k=1.3,inner=[[x1+c,y1+k],[ax2-k*1.4,y1+k],[ax2-sl-k*.4,y2-k],[x1+c,y2-k],[x1+k,y2-c],[x1+k,y1+c]];
+    b+='<polygon points="'+pts(ano)+'" fill="url(#pb'+u+')"/><polygon points="'+pts(inner)+'" fill="url(#pa'+u+')"/>';}
+  else b+='<polygon points="'+pts(ano)+'" fill="url(#pa'+u+')"/>';
+  b+='<polygon points="'+pts(lt)+'" fill="url(#pl'+u+')"/>';
+  var mid=(x1+ax2-sl)/2,cy=y1+h/2;
+  b+='<path d="M'+(mid+5.5)+' '+(y1+8)+' L'+(mid-5.5)+' '+(y2-8)+'" stroke="'+t.anoText+'" stroke-opacity=".35" stroke-width="1.6" stroke-linecap="round"/>';
+  function stat(cx,val,icon,icol,state){
+    var txt=String(val),fam="'Outfit',system-ui,sans-serif",room=(mid-x1)-22,fs=30,tw,iw,gap;
+    for(;fs>14;fs-=.5){tw=measure(txt,'900 '+fs+'px '+fam);iw=fs*.72;gap=fs*.16;if(iw+gap+tw<=room)break;}
+    var sx=cx-(iw+gap+tw)/2;
+    var col=state==='up'?'#9fe2ff':state==='down'?'#ff9fae':t.anoText;
+    return '<path transform="translate('+sx.toFixed(1)+' '+(cy-iw/2).toFixed(1)+') scale('+(iw/16).toFixed(3)+')" d="'+icon+'" fill="'+icol+'"/>'+
+      '<text x="'+(sx+iw+gap).toFixed(1)+'" y="'+cy+'" dy=".36em" fill="'+col+'" style="font-family:'+fam.replace(/"/g,"'")+';font-weight:900;font-size:'+fs+'px;font-variant-numeric:tabular-nums">'+esc(txt)+'</text>';}
+  b+=stat((x1+mid)/2+2,a.pv,HEART,'#4fe3a0',a.pvState)+stat((mid+ax2-sl)/2+1,a.atk,SWORD,'#ff6b7f',a.atkState);
+  b+='<text x="'+((lx1+sl/2+x2)/2).toFixed(1)+'" y="'+cy+'" dy=".36em" text-anchor="middle" fill="'+t.aletText+'" style="font-family:'+t.letFont.replace(/"/g,"'")+';font-weight:900;font-size:'+(t.ed?27:30)+'px">'+esc(t.letter)+'</text>';
+  return {d:d,b:b};
+}
+/* Jauge de PV (Arena), au bas de la photo. */
+function hpBar(box,y,pct){
+  var x=box.x+15,w=box.w-30,f=Math.max(0,Math.min(1,pct)),col=f<=.3?['#d8344f','#ff8f8a']:f<=.6?['#e0a52a','#ffd47a']:['#2fc584','#9af5d0'];
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="5" fill="#05080f" fill-opacity=".8"/>'+
+    '<rect x="'+x+'" y="'+y+'" width="'+(w*f).toFixed(1)+'" height="5" fill="'+col[1]+'"/><rect x="'+x+'" y="'+(y+2.5)+'" width="'+(w*f).toFixed(1)+'" height="2.5" fill="'+col[0]+'"/>';
+}
+
 /* Languette du haut (miniatures : rareté ; éditions : nom de l'édition). */
 function tab(u,t,text,mini){
   var big=!mini,w=big?(t.ed==='strongest'?118:78):57,h=big?21:31.2,x=W/2-w/2,d='',b='';
@@ -209,15 +242,16 @@ function render(o){
   var u='v2c'+(++serial),t=theme(o.rarity,o.ed),mini=!!o.mini,parts=[],defs='';
   function add(p){if(!p)return;defs+=p.d||'';parts.push(p.b||'');}
   var fr=frame(u,t),box={x:fr.x,y:fr.y,w:fr.w,h:fr.h};add(fr);
-  var sepY=mini?287:267;
+  var arena=o.arena||null,sepY=arena?238:mini?287:267;
   var cl=t.ed==='strongest'?clouds(u,box,mini):null;
   if(cl&&cl.back)parts.push(cl.back);
   if(t.ed==='hoshi')add(reel(u,box,sepY));
-  add(photo(u,t,box,o.url,mini,sepY));
+  add(photo(u,t,box,o.url,mini,sepY,o.initial));
+  if(arena&&arena.hp!=null)parts.push(hpBar(box,sepY-12,arena.hp));
   if(cl)parts.push(cl.front);
   add(sepBar(u,t,box,sepY,o.level,mini));
-  parts.push(names(t,o.name,o.series,mini?321:294,mini));
-  if(!mini)add(plate(u,t,box,o.number));
+  parts.push(arena?names(t,o.name,o.series,270,false,{max:214,name:25,series:13,gap:18}):names(t,o.name,o.series,mini?321:294,mini));
+  if(arena)add(statPlate(u,t,box,arena));else if(!mini)add(plate(u,t,box,o.number));
   if(mini)add(tab(u,t,t.letter,true));else if(t.tag)add(tab(u,t,t.tag,false));
   return '<svg class="card-svg card-v2 r-'+esc(o.rarity)+(t.ed?' sp-card ed-'+t.ed:'')+'" data-v2="1" viewBox="0 0 260 372" width="260" height="372" role="img" aria-label="'+esc(o.label)+'"><defs>'+defs+'</defs>'+parts.join('')+'</svg>';
 }
@@ -225,6 +259,13 @@ function render(o){
 var index=null;
 function refs(){if(index||typeof ENCYCLOPEDIA==='undefined'||!ENCYCLOPEDIA||!ENCYCLOPEDIA.list)return index;
   index={};ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if(c.edition!=='strongest'&&c.edition!=='hoshi')index[String(c.i)]={card:c,series:block.label||''};});});return index;}
+/* Fiches d'info : pas de fond, d'arrondi ni d'ombre rectangulaire derrière une carte v2 (l'ombre suit la forme). */
+(function(){if(typeof document==='undefined'||document.getElementById('sakuCardV2Css'))return;var st=document.createElement('style');st.id='sakuCardV2Css';
+  st.textContent='svg.card-v2{box-shadow:none!important}.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2),.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2) :is(.strongest-art,.basic-card-art,.ac-face,.ac-card){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}'+
+  '.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2){overflow:visible!important}'+
+  ':is(.enc-detail-card,.ac-detail-card):has(svg.card-v2) .detail-star-mark{display:none!important}'+
+  '.card-detail-visual svg.card-v2{border-radius:0!important;overflow:visible!important;filter:drop-shadow(0 18px 20px rgba(3,9,22,.55))}';
+  (document.head||document.documentElement).appendChild(st);})();
 window.sakuCardV2=render;
 window.sakuBasicCard=function(card,mini,settings){
   settings=settings||{};

@@ -74,7 +74,9 @@ function finish(level,v2){
     // Brillante : la carte semble glissée sous un blister en plastique. Un film légèrement voilé, un bord de
     // protection aux coins arrondis avec sa soudure en haut, quelques plis du plastique, et de larges reflets
     // doux et courbes qui glissent dessus (ils suivent l'inclinaison).
-    var SL='M10 0 H250 Q260 0 260 10 V362 Q260 372 250 372 H10 Q0 372 0 362 V10 Q0 0 10 0 Z';
+    // Cartes v2 : le blister épouse les coins coupés de la carte (rien ne dépasse du contour).
+    var SL=v2&&window.SAKU_CARD_OUTLINE?window.SAKU_CARD_OUTLINE:'M10 0 H250 Q260 0 260 10 V362 Q260 372 250 372 H10 Q0 372 0 362 V10 Q0 0 10 0 Z';
+    var SLIN=v2?'M21.8 2.5 H238.2 L257.5 21.8 V350.2 L238.2 369.5 H21.8 L2.5 350.2 V21.8 Z':'M12 2.5 H248 Q257.5 2.5 257.5 12 V360 Q257.5 369.5 248 369.5 H12 Q2.5 369.5 2.5 360 V12 Q2.5 2.5 12 2.5 Z';
     d+='<clipPath id="fsl'+u+'"><path d="'+SL+'"/></clipPath>'+
       '<linearGradient id="fpl'+u+'" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="#fff" stop-opacity=".14"/><stop offset=".5" stop-color="#fff" stop-opacity=".62"/><stop offset=".64" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'+
       '<linearGradient id="fhz'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".5" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".08"/></linearGradient>'+
@@ -101,8 +103,8 @@ function finish(level,v2){
           '<path d="M'+SL.slice(1)+'" stroke-opacity=".55" stroke-width="2"/></g>'+
       '</g>'+
       // bord du blister (plastique transparent, coins arrondis) par-dessus les coins coupés de la carte
-      '<path d="'+SL+'" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.4" pointer-events="none"/>'+
-      '<path d="M12 2.5 H248 Q257.5 2.5 257.5 12 V360 Q257.5 369.5 248 369.5 H12 Q2.5 369.5 2.5 360 V12 Q2.5 2.5 12 2.5 Z" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8" pointer-events="none"/>';
+      '<path d="'+SL+'" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="'+(v2?2.8:1.4)+'"'+(v2?' clip-path="url(#fsl'+u+')"':'')+' pointer-events="none"/>'+
+      '<path d="'+SLIN+'" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width=".8" pointer-events="none"/>';
   }else if(level===2){
     // Prismatique (cristal) : la lumière traverse des facettes taillées ; leurs arêtes se teintent de reflets
     // de prisme, des facettes isolées scintillent et des éclats de diamant apparaissent.
