@@ -864,3 +864,48 @@ html.in-site .ahead .kicker,html.in-site .herotx>.kicker{display:none}
 html.in-site ::-webkit-scrollbar{width:8px}
 html.in-site ::-webkit-scrollbar-thumb{background:#9fd8ff33;border-radius:8px}
 html.in-site ::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Rangs : la hiérarchie du studio d'animation ---------- */
+.rk-one{grid-template-columns:1fr}
+.rkme{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:30px;margin:0 0 18px;padding:28px 34px;border-radius:24px;border:1px solid color-mix(in srgb,var(--rk) 45%,transparent);
+  background:radial-gradient(60% 120% at 12% 50%,color-mix(in srgb,var(--rk) 26%,transparent),transparent 70%),linear-gradient(150deg,#13213f,#0a1329 70%);overflow:hidden}
+.rkme-logo{position:relative;display:grid;place-items:center}
+.rkme-logo::before{content:'';position:absolute;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--rk) 40%,transparent),transparent 68%)}
+.rkme-logo .rlogo{position:relative}
+.rkme-jp{display:block;color:var(--rkl);font:900 .95rem/1 'Noto Serif CJK JP','Noto Serif JP','Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:.3em;opacity:.85}
+.rkme h2{margin:8px 0 2px;color:#fff;font:900 clamp(2rem,4vw,2.9rem)/1 Outfit,system-ui,sans-serif;letter-spacing:-.03em}
+.rkme-role{margin:0;color:#c4d4e4;font-size:1rem}
+.rkme-elo{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:16px 0 10px}
+.rkme-elo b{color:#fff;font:900 1.6rem/1 Outfit,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.rkme-elo span{color:var(--rkl);font-weight:800;font-size:.85rem}
+.rkme-elo small{margin-left:14px;color:#8ea6bd;font-size:.8rem}
+.rkme-bar{height:10px;border-radius:10px;background:#ffffff12;overflow:hidden;max-width:520px}
+.rkme-bar i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,var(--rkd),var(--rk) 55%,var(--rkl));box-shadow:0 0 12px color-mix(in srgb,var(--rk) 60%,transparent)}
+.rkme-next{margin:9px 0 0;color:#a9bfd3;font-size:.88rem}.rkme-next b{color:#fff}
+
+.rkladder{margin-bottom:18px}
+.rksteps{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:18px 0 4px;padding:0;list-style:none}
+.rksteps::before{content:'';position:absolute;left:7%;right:7%;top:37px;height:3px;border-radius:3px;background:linear-gradient(90deg,#a29c90,#4f8bff,#ee4a52,#22c3a0,#f0a12e,#9b6bff,#f2c45a);opacity:.45}
+.rkstep{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px 12px;border-radius:16px;text-align:center}
+.rkstep .rlogo{position:relative;margin-bottom:6px}
+.rkstep b{color:#fff;font:900 1rem/1.1 Outfit,system-ui,sans-serif}
+.rkstep-role{color:#a9bfd3;font-size:.76rem;line-height:1.25}
+.rkstep-elo{color:#6f88a1;font-size:.7rem;line-height:1.3}
+.rkstep.cur{background:linear-gradient(180deg,color-mix(in srgb,var(--rk) 22%,transparent),transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rk) 55%,transparent)}
+.rkstep.cur b{color:var(--rk)}
+.rkstep em{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:99px;background:var(--rk);color:#08101f;font:900 .64rem/1.2 Outfit,system-ui,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase}
+.rkstep.locked .rlogo{filter:saturate(.25) brightness(.7)}
+.rkstep.locked b{color:#9bb3c8}
+@media(max-width:760px){
+  .rkme{grid-template-columns:1fr;justify-items:center;text-align:center;gap:14px;padding:22px 18px}
+  .rkme-logo .rlogo{width:120px;height:120px}
+  .rkme-elo{justify-content:center}.rkme-elo small{margin-left:0;width:100%}
+  .rkme-bar{margin:0 auto}
+  .rksteps{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;padding:10px 2px 6px;margin:8px -4px 0}
+  .rksteps::before{left:20px;right:auto;width:calc(7 * 112px);top:47px}
+  .rkstep{flex:0 0 112px;scroll-snap-align:start}
+}
+.herorank{border-color:color-mix(in srgb,var(--rk,#9fd8ff) 40%,transparent);background:radial-gradient(70% 140% at 0% 50%,color-mix(in srgb,var(--rk,#9fd8ff) 18%,transparent),transparent 70%),#0a1628cc}
+.herorank:hover{border-color:var(--rk,#9fd8ff)}
+.herorank .hrk b{color:#fff}
+.herorank .rbar2 i{background:linear-gradient(90deg,var(--rk,#9fd8ff),var(--rkl,#cfeaff))}
