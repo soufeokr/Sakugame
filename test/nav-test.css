@@ -33,50 +33,130 @@ body.mobile-cards-home #homepageScreen .card-home{margin-top:0}
 body:not(.saku-in-room) .screen .page-back{display:none!important}
 #homepageScreen .dashboard-join{display:none}
 
-/* ---------- Accueil « Jouer » ---------- */
-/* Le titre « Jeux » et le fil d'Ariane font doublon avec les onglets : le choix du jeu ouvre directement le bloc. */
-#homepageScreen .dashboard-header{display:none}
-#homepageScreen .home-shell{grid-template-columns:minmax(0,1.7fr) minmax(300px,.8fr);align-items:stretch}
-#homepageScreen .game-dashboard{display:flex;flex-direction:column}
-#homepageScreen .game-dashboard-layout{flex:1;align-items:stretch}
-#homepageScreen .game-picker-label{margin:0 0 12px;color:#e8f4ff;font:800 1.05rem/1.2 Outfit,system-ui,sans-serif;letter-spacing:0;text-transform:none}
-#homepageScreen .game-picker-grid button{min-height:52px}
-.saku-home-side{display:flex;flex-direction:column;gap:16px;min-width:0}
-.saku-home-side .home-quest-board{flex:1;margin:0}
-.saku-home-join{display:flex;flex-direction:column;gap:14px;padding:20px;border:1px solid #9ec3e233;border-radius:18px;background:linear-gradient(145deg,#172c48ed,#101c33f2);box-shadow:0 16px 38px #060e1d4d}
-.saku-home-join h2{margin:0;color:#fff;font:800 1.05rem/1.2 Outfit,system-ui,sans-serif}
-.saku-home-join label{display:block;margin-top:4px;color:#9bb3c8;font:600 .8rem/1.3 Outfit,system-ui,sans-serif}
-.saku-home-join-field{display:flex;border:1px solid #98c6e655;border-radius:12px;background:#08142a;overflow:hidden}
-.saku-home-join input{flex:1;min-width:0;width:auto;padding:12px 14px;border:0;background:none;color:#fff;font:800 1.1rem/1 Outfit,system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase;outline:0}
-.saku-home-join input::placeholder{color:#5d7891}
-.saku-home-join button{flex:none;padding:0 18px;border:0;border-left:1px solid #98c6e655;border-radius:0;background:#bfe6ff;color:#06182b;font:800 .9rem/1 Outfit,system-ui,sans-serif;cursor:pointer;box-shadow:none}
-.saku-home-join button:hover{background:#d9f0ff}
 
-/* ---------- Accueil « Cartes » ---------- */
+/* ================= Accueil « Jouer » : l'affiche ================= */
+body:not(.mobile-cards-home) #homepageScreen .home-shell{display:block!important;width:min(1320px,100%)}
+#homepageScreen .home-shell>.game-dashboard[hidden]{display:none}
+.sk-play{--tone:#4fa8ff;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:18px;align-items:start}
+.sk-play-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sk-play-side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* L'affiche : le jeu choisi en grand, son icône géante en filigrane, sa couleur partout. */
+#homepageScreen .sk-stage{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:26px;row-gap:22px;align-items:center;min-height:250px;padding:34px 36px;border:1px solid color-mix(in srgb,var(--tone) 45%,transparent);border-radius:24px;
+  background:radial-gradient(90% 120% at 100% 0%,color-mix(in srgb,var(--tone) 34%,transparent),transparent 60%),linear-gradient(150deg,#13213f,#0a1329 70%);box-shadow:0 30px 60px -30px color-mix(in srgb,var(--tone) 60%,#000);transition:border-color .35s,box-shadow .35s}
+.sk-stage-mark{position:absolute;right:-60px;bottom:-90px;z-index:-1;width:380px;height:380px;opacity:.16;transform:rotate(-12deg);filter:saturate(1.2)}
+.sk-stage-mark svg{width:100%;height:100%}
+#homepageScreen .sk-stage .game-selected-top{position:static;grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:12px}
+#homepageScreen .sk-stage .game-selected-icon{width:104px;height:104px;border-radius:28px;display:grid;place-items:center;background:#ffffff0d;border:1px solid #ffffff1f;box-shadow:0 18px 40px -16px color-mix(in srgb,var(--tone) 80%,#000)}
+#homepageScreen .sk-stage .game-selected-icon .ic{width:72px!important;height:72px!important}
+#homepageScreen .sk-stage .game-selected-icon[class]{width:104px;height:104px;border-radius:28px;background:#ffffff0d;border:1px solid #ffffff1f;filter:none}
+#homepageScreen .sk-stage .game-selected-players{position:static;padding:6px 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);background:color-mix(in srgb,var(--tone) 14%,transparent);color:#eaf4ff;font:700 .78rem/1 Outfit,system-ui,sans-serif;white-space:nowrap}
+#homepageScreen .sk-stage .game-selected-label{display:none}
+#homepageScreen .sk-stage>div:not([class]){grid-column:2;grid-row:1;min-width:0}
+#homepageScreen .sk-stage h2{margin:0;color:#fff;font:900 clamp(2.1rem,4.4vw,3.6rem)/.95 Outfit,system-ui,sans-serif;letter-spacing:-.04em}
+#homepageScreen .sk-stage p{max-width:46ch;margin:12px 0 0;color:#c4d4e4;font-size:1rem;line-height:1.5}
+#homepageScreen .sk-stage .game-selected-actions{grid-column:2;display:flex;flex-wrap:wrap;gap:10px;margin:0}
+#homepageScreen .sk-stage .dashboard-create{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:0 24px;border:0;border-radius:14px;background:var(--tone);color:#06101f;font:800 1rem/1 Outfit,system-ui,sans-serif;box-shadow:0 12px 26px -10px var(--tone);transition:background .3s,transform .15s}
+#homepageScreen .sk-stage .dashboard-create:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--tone) 80%,#fff)}
+#homepageScreen .sk-stage .dashboard-rules{min-height:50px;padding:0 20px;border-radius:14px;border:1px solid #ffffff2e;background:#ffffff08;color:#eaf4ff;font:700 .95rem/1 Outfit,system-ui,sans-serif}
+#homepageScreen .sk-stage.sk-swap h2,#homepageScreen .sk-stage.sk-swap .game-selected-icon{animation:sk-swap .32s ease-out}
+@keyframes sk-swap{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+html.motion-reduce #homepageScreen .sk-stage.sk-swap *{animation:none!important}
+
+/* La rangée des jeux : 8 tuiles, la sélection prend la couleur du jeu. */
+#homepageScreen .sk-rail{margin:0}
+#homepageScreen .sk-rail .game-picker-label{display:none}
+#homepageScreen .sk-rail .game-picker-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+#homepageScreen .sk-rail .game-picker-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:104px;padding:14px 6px 12px;border:1px solid #9ec3e226;border-radius:16px;background:#0e1a33;color:#b9cbdc;font:700 .76rem/1.15 Outfit,system-ui,sans-serif;text-align:center;box-shadow:none;transition:border-color .2s,background .2s,color .2s,transform .15s}
+#homepageScreen .sk-rail .game-picker-grid button .ic{width:38px;height:38px;margin:0}
+#homepageScreen .sk-rail .game-picker-grid button:hover{color:#fff;border-color:#9ec3e255;transform:translateY(-2px)}
+#homepageScreen .sk-rail .game-picker-grid button[aria-pressed="true"]{color:#fff;border-color:var(--tone);background:color-mix(in srgb,var(--tone) 16%,#0e1a33);box-shadow:inset 0 -3px 0 var(--tone)}
+#homepageScreen .sk-rail .game-picker-grid button::before{display:none}
+
+/* Le ticket « Rejoindre un salon » : 4 cases pour le code. */
+.sk-ticket{position:relative;display:flex;flex-direction:column;gap:16px;padding:22px;border-radius:20px;border:1px solid #9fd8ff3d;background:linear-gradient(160deg,#16294a,#0c1730);overflow:hidden}
+.sk-ticket::before,.sk-ticket::after{content:'';position:absolute;top:70px;width:22px;height:22px;border-radius:50%;background:#0a1228;border:1px solid #9fd8ff3d}
+.sk-ticket::before{left:-12px}.sk-ticket::after{right:-12px}
+.sk-ticket-head{display:flex;align-items:center;gap:12px;padding-bottom:16px;border-bottom:1px dashed #9fd8ff3d}
+.sk-ticket-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#9fd8ff1a;color:#bfe6ff}.sk-ticket-ic .ic{width:22px;height:22px}
+.sk-ticket h2{margin:0;color:#fff;font:800 1.08rem/1.2 Outfit,system-ui,sans-serif}
+.sk-ticket p{margin:3px 0 0;color:#9bb3c8;font-size:.8rem}
+.sk-code{position:relative;display:block;cursor:text}
+.sk-code input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;font-size:16px;cursor:text}
+.sk-cells{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sk-cells i{display:grid;place-items:center;height:58px;border-radius:12px;border:1px solid #98c6e640;background:#07112a;color:#fff;font:900 1.6rem/1 Outfit,system-ui,sans-serif;font-style:normal;transition:border-color .15s,box-shadow .15s}
+.sk-cells i.on{border-color:#9fd8ff;box-shadow:0 0 0 3px #9fd8ff2e}
+.sk-cells i:empty::after{content:'';width:12px;height:2px;border-radius:2px;background:#3d5674}
+.sk-code:focus-within .sk-cells{outline:2px solid #a5ddff;outline-offset:4px;border-radius:12px}
+.sk-ticket-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:0;border-radius:12px;background:#22385c;color:#9bb3c8;font:800 .95rem/1 Outfit,system-ui,sans-serif;transition:background .2s,color .2s}
+.sk-ticket.full .sk-ticket-go{background:#bfe6ff;color:#06182b}
+.sk-play-side .home-quest-board{margin:0!important;padding:20px!important}
+.sk-play-side .home-quest-clip{display:none}
+.sk-play-side .home-quest-head{flex-direction:column;align-items:flex-start;gap:12px}
+.sk-play-side .home-quest-head .dashboard-kicker{display:none}
+
+/* ================= Accueil « Cartes » : le grimoire ================= */
+#homepageScreen .card-home{width:min(1320px,100%)}
 #homepageScreen .card-home-head{display:none}
-#homepageScreen .card-home-redesign{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
-#homepageScreen .card-home-right{grid-template-rows:minmax(0,1fr) auto}
-#homepageScreen .card-home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
-#homepageScreen .card-home-shortcuts button{display:grid;grid-template-columns:30px minmax(0,1fr) 18px;grid-template-rows:auto auto;align-items:center;column-gap:12px;row-gap:3px;padding:16px}
-#homepageScreen .card-home-shortcuts .ic{grid-row:1/3}
-#homepageScreen .card-home-shortcuts strong{font-size:.92rem}
-#homepageScreen .card-home-shortcuts button>span{position:static;grid-row:1/3;grid-column:3}
-.saku-pack-link{cursor:pointer;transition:border-color .2s}
+#homepageScreen .sk-cards{display:grid;grid-template-columns:1fr;grid-template-rows:none;gap:14px}
+#homepageScreen .sk-cards>.card-home-right[hidden]{display:none!important}
+#homepageScreen .sk-portal{min-height:330px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-radius:24px;cursor:pointer;transition:border-color .2s}
+#homepageScreen .sk-portal .card-home-summon-copy{padding:40px 0 40px 44px}
+#homepageScreen .sk-portal .card-home-kicker{display:none}
+#homepageScreen .sk-portal h2{font-size:clamp(2.2rem,4.4vw,3.6rem);margin:0 0 12px}
+#homepageScreen .sk-portal p{max-width:36ch;font-size:.95rem}
+#homepageScreen .sk-portal .card-home-summon-cta{min-height:50px;padding:0 22px;font-size:.95rem;border-radius:14px}
+#homepageScreen .sk-portal .card-home-portal img{max-height:300px}
 .saku-pack-link:hover{border-color:#d7c3ff99}
-.saku-pack-arrow{position:absolute;top:18px;right:18px;z-index:3;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff14;border:1px solid #e2d4ff47;color:#e9dfff;transition:transform .2s,background .2s}
-.saku-pack-arrow svg{width:16px;height:16px}
+.saku-pack-arrow{position:absolute;top:20px;right:20px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff14;border:1px solid #e2d4ff47;color:#e9dfff;transition:transform .2s,background .2s}
+.saku-pack-arrow svg{width:18px;height:18px}
 .saku-pack-link:hover .saku-pack-arrow{transform:translate(2px,-2px);background:#ffffff24}
 html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
+.sk-doors{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
+#homepageScreen .sk-door{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-height:178px;padding:22px;border:1px solid #a3b7d238;border-radius:20px;background:linear-gradient(160deg,#1c2848,#111a33);color:#f2f0ff;text-align:left;font-family:inherit;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .15s}
+#homepageScreen .sk-door:hover{border-color:#c1aff5;transform:translateY(-2px)}
+#homepageScreen .sk-door>.ic{position:absolute;top:20px;left:22px;width:30px;height:30px;color:#bba9e9}
+#homepageScreen .sk-door strong{font-size:1.15rem}
+#homepageScreen .sk-door small{font-size:.8rem;color:#adc0d3}
+#homepageScreen .sk-door>span[aria-hidden]{position:absolute;top:20px;right:20px;color:#c5b2ef}
+#homepageScreen .sk-door-coll{flex-direction:row;align-items:flex-end;justify-content:space-between;background:radial-gradient(80% 100% at 100% 100%,#7a5cff38,transparent 70%),linear-gradient(160deg,#252d4f,#161f3c)}
+#homepageScreen .sk-door-coll .card-home-symbol{position:absolute;top:20px;left:22px}
+#homepageScreen .sk-door-coll .card-home-collection-text{max-width:55%;gap:6px;padding-top:56px}
+#homepageScreen .sk-door-coll .card-home-kicker{display:none}
+#homepageScreen .sk-door-coll .card-home-collection-text b{font-size:2.2rem;line-height:1}
+#homepageScreen .sk-door-coll .card-home-link-arrow{position:absolute;top:20px;right:20px;margin:0}
+#homepageScreen .sk-door-coll .card-home-preview{position:relative;display:flex;align-items:flex-end;width:44%;height:140px;margin:0 -6px -34px 0}
+#homepageScreen .sk-door-coll .card-home-preview-card{width:86px;transform:rotate(-8deg) translateY(6px);filter:drop-shadow(0 10px 18px #0009)}
+#homepageScreen .sk-door-coll .card-home-preview-card+.card-home-preview-card{margin-left:-30px;transform:rotate(7deg) translateY(-6px)}
 
-/* ---------- Tiroir « Profil » ---------- */
-.saku-profile-head{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin:4px 0 14px;padding:14px;border:1px solid #9fd8ff2e;border-radius:14px;background:linear-gradient(160deg,#132744,#0b1830)}
-.saku-profile-ava{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1d3a5e;overflow:hidden;color:#bfe6ff}
-.saku-profile-ava img{width:100%;height:100%;object-fit:cover}.saku-profile-ava .ic{width:22px;height:22px}
-.saku-profile-head strong{display:block;color:#fff;font:800 1.05rem/1.2 Outfit,system-ui,sans-serif}
-.saku-profile-head small{display:flex;align-items:center;gap:4px;margin-top:3px;color:#9bb3c8;font-size:.78rem;line-height:1.35}
-.saku-profile-head small img{width:14px;height:14px}
-.saku-profile-login{grid-column:1/-1;justify-content:center;width:100%;margin:2px 0 0}
-.saku-profile-group{padding-top:6px}.saku-profile-group+.saku-profile-group{padding-top:16px}
+/* ================= Tiroir « Profil » : carte de joueur ================= */
+.sk-id{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:2px 0 14px;padding:18px;border-radius:20px;border:1px solid #f28ab04d;
+  background:radial-gradient(120% 140% at 100% 0%,#f28ab030,transparent 55%),linear-gradient(160deg,#1a2a4a,#0c1730);overflow:hidden}
+.sk-id::after{content:'';position:absolute;right:-26px;top:-26px;width:110px;height:110px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='%23f28ab0' fill-opacity='.18'%3E%3Cellipse cx='50' cy='24' rx='13' ry='24'/%3E%3Cellipse cx='50' cy='24' rx='13' ry='24' transform='rotate(72 50 50)'/%3E%3Cellipse cx='50' cy='24' rx='13' ry='24' transform='rotate(144 50 50)'/%3E%3Cellipse cx='50' cy='24' rx='13' ry='24' transform='rotate(216 50 50)'/%3E%3Cellipse cx='50' cy='24' rx='13' ry='24' transform='rotate(288 50 50)'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;pointer-events:none}
+.sk-id-ava{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#1d3a5e;color:#bfe6ff;box-shadow:0 0 0 3px #0c1730,0 0 0 5px #f28ab099}
+.sk-id-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover}.sk-id-ava .ic{width:28px;height:28px}
+.sk-id-lvl{position:absolute;right:-6px;bottom:-4px;min-width:24px;height:24px;display:grid;place-items:center;padding:0 6px;border-radius:999px;background:#f28ab0;color:#2a0614;font:900 .75rem/1 Outfit,system-ui,sans-serif;box-shadow:0 0 0 3px #0c1730}
+.sk-id-main{display:flex;flex-direction:column;gap:6px;min-width:0}
+.sk-id-main strong{color:#fff;font:900 1.25rem/1.1 Outfit,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-id-main small{color:#c0cfdd;font-size:.8rem;line-height:1.4}
+.sk-id-coins{display:inline-flex;align-items:center;gap:5px;color:#ffe2a3;font:800 .9rem/1 Outfit,system-ui,sans-serif}.sk-id-coins img{width:16px;height:16px}
+.sk-id-xp{display:block;height:6px;border-radius:6px;background:#ffffff14;overflow:hidden}.sk-id-xp i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#f28ab0,#ffc8dc)}
+.sk-id-login{grid-column:1/-1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;border:0;border-radius:12px;background:#5865f2;color:#fff;font:800 .92rem/1 Outfit,system-ui,sans-serif;cursor:pointer}
+.sk-id-login .ic{width:20px;height:20px}
+.sk-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.sk-tile{--t:#9fd8ff;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-height:96px;padding:16px;border:1px solid color-mix(in srgb,var(--t) 28%,transparent);border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--t) 12%,#101c35),#0d172d);color:#fff;font:800 .95rem/1.15 Outfit,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:none;transition:border-color .2s,transform .15s}
+.sk-tile[data-tone=gold]{--t:#f2c45a}.sk-tile[data-tone=sakura]{--t:#f28ab0}.sk-tile[data-tone=ice]{--t:#7cc8ff}.sk-tile[data-tone=mint]{--t:#5fd6a8}
+.sk-tile:hover{border-color:var(--t);transform:translateY(-1px)}
+.sk-tile:focus-visible,.sk-row:focus-visible,.sk-id-login:focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
+.sk-tile-ic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,var(--t) 20%,transparent);color:var(--t)}.sk-tile-ic .ic{width:21px;height:21px}
+.sk-tile .friend-badge{position:absolute;top:12px;right:12px;margin:0}
+.sk-list{display:flex;flex-direction:column;border:1px solid #9fd8ff1f;border-radius:16px;background:#0b1529;overflow:hidden}
+.sk-row{display:flex;align-items:center;gap:13px;min-height:52px;padding:0 16px;border:0;border-bottom:1px solid #9fd8ff14;border-radius:0;background:none;color:#dce9f5;font:700 .92rem/1 Outfit,system-ui,sans-serif;text-align:left;cursor:pointer;box-shadow:none}
+.sk-row:hover{background:#9fd8ff0d;color:#fff}
+.sk-row .ic{width:19px;height:19px;color:#8fb4d2}
+.sk-chev{margin-left:auto;width:16px;height:16px;fill:none;stroke:#6f8aa3;stroke-width:2}
+.sk-list .sk-lang{margin:0;padding:10px 16px;border:0}
+
 #sideMenuView{display:flex;flex-direction:column;min-height:calc(100% - 90px)}
 .saku-profile-group .nav-setting-row{margin:0}
 .saku-drawer-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:16px}
@@ -89,6 +169,7 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
 .saku-discord-link .side-nav-donate-text small{color:#c9cdff}
 .saku-discord-link:hover{border-color:#a5acffbf;background:linear-gradient(120deg,#5865f252,#3c45b336)}
 .saku-discord-link:focus-visible{outline-color:#a5acff}
+
 
 /* ---------- Téléphone ---------- */
 @media(max-width:900px){
@@ -106,33 +187,6 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
  .saku-subrow button{height:32px;padding:0 13px;font-size:.8rem}
  #mobilePrimaryNav button{position:relative}
  #mobilePrimaryNav button .friend-badge{position:absolute;top:5px;left:calc(50% + 6px);margin:0}
- /* Accueil Jouer : rejoindre, puis les jeux, puis les missions. */
- #homepageScreen .home-shell{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}
- #homepageScreen .home-shell>*{min-width:0}
- .saku-home-join-head label{flex:1 1 auto}
- .saku-home-side{display:contents}
- .saku-home-join{order:-1;padding:15px;gap:10px}
- .saku-home-join-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
- .saku-home-join label{margin:0}
- #homepageScreen .home-quest-board{order:2}
- #homepageScreen .game-dashboard{padding:15px}
- #homepageScreen .game-picker-grid button{min-height:48px}
- /* Accueil Cartes : bloc des portails plus compact, raccourcis côte à côte. */
- #homepageScreen .card-home{margin-top:14px}
- #homepageScreen .card-home-redesign{grid-template-columns:1fr;gap:12px}
- #homepageScreen .card-home-summon{min-height:0;grid-template-columns:1fr 40%}
- #homepageScreen .card-home-summon-copy{padding:20px 0 20px 18px}
- #homepageScreen .card-home-summon-copy h2{font-size:1.55rem;margin:0 0 8px}
- #homepageScreen .card-home-summon-copy small{display:none}
- #homepageScreen .card-home-summon-cta{margin-top:14px;padding:11px 14px}
- #homepageScreen .card-home-portal img{max-height:190px}
- #homepageScreen .card-home-right{grid-template-rows:auto auto;gap:12px}
- #homepageScreen .card-home-collection{min-height:0;padding:16px}
- #homepageScreen .card-home-shortcuts{gap:10px}
- #homepageScreen .card-home-shortcuts button{grid-template-columns:26px minmax(0,1fr);padding:13px}
- #homepageScreen .card-home-shortcuts button>span{display:none}
- #homepageScreen .card-home-shortcuts small{font-size:.66rem}
- .saku-pack-arrow{top:12px;right:12px;width:30px;height:30px}
  /* Notifications : la cloche en haut à droite et le panneau sous la barre. */
  #bottomBar .notif-button:not([hidden]){display:inline-flex!important}
  .notif-panel:not([hidden]){display:flex!important;top:64px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 64px - 96px)}
@@ -140,3 +194,65 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
 /* Le bouton Profil (ordinateur) s'allume quand on est dans une page du profil. */
 body[data-saku-section="me"]:not(.saku-in-room) #bottomBar .nav-menu-toggle{border-color:#9fd8ff;box-shadow:0 0 0 1px #9fd8ff66,0 0 14px #9fd8ff44}
 body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
+
+@media(max-width:1100px){
+ .sk-play{grid-template-columns:1fr}
+ .sk-play-side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+ #homepageScreen .sk-rail .game-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:900px){
+ /* Jouer : le ticket d'abord, puis l'affiche et les jeux, puis les missions. */
+ #homepageScreen .home-shell{margin-top:12px}
+ .sk-play{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ .sk-play-main,.sk-play-side{display:contents}
+ .sk-ticket{order:1;padding:16px;gap:12px}
+ .sk-ticket::before,.sk-ticket::after{display:none}
+ .sk-ticket-head{padding-bottom:0;border:0}
+ .sk-ticket-ic{display:none}
+ .sk-ticket-head p{display:none}
+ .sk-ticket{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:10px}
+ .sk-ticket-head{grid-column:1/-1}
+ .sk-cells{gap:6px}.sk-cells i{height:50px;font-size:1.35rem}
+ .sk-ticket-go{min-height:50px;padding:0 16px}
+ #homepageScreen .sk-stage{order:2;grid-template-columns:minmax(0,1fr);row-gap:14px;min-height:0;padding:20px;border-radius:20px}
+ #homepageScreen .sk-stage .game-selected-top{grid-row:auto;grid-column:1;flex-direction:row;justify-content:space-between;align-items:center;gap:8px}
+ #homepageScreen .sk-stage>div:not([class]){grid-column:1;grid-row:auto}
+ #homepageScreen .sk-stage .game-selected-icon{width:72px;height:72px;border-radius:20px}
+ #homepageScreen .sk-stage .game-selected-icon .ic{width:46px!important;height:46px!important}
+ #homepageScreen .sk-stage .game-selected-icon[class]{width:64px;height:64px;border-radius:18px}
+ #homepageScreen .sk-stage{padding-top:20px!important}
+ #homepageScreen .sk-stage h2{font-size:1.9rem}
+ #homepageScreen .sk-stage p{margin-top:8px;font-size:.88rem}
+ #homepageScreen .sk-stage .game-selected-actions{grid-column:1/-1}
+ #homepageScreen .sk-stage .dashboard-create{flex:1;justify-content:center;min-height:48px;padding:0 14px;white-space:nowrap;font-size:.92rem}
+ #homepageScreen .sk-stage .dashboard-rules{padding:0 14px;white-space:nowrap;font-size:.88rem}
+ #homepageScreen .sk-stage .dashboard-rules{min-height:48px}
+ .sk-stage-mark{width:240px;height:240px;right:-50px;bottom:-60px}
+ #homepageScreen .sk-rail{order:3}
+ #homepageScreen .sk-rail .game-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ #homepageScreen .sk-rail .game-picker-grid button{min-height:82px;padding:10px 4px;font-size:.66rem;gap:7px;border-radius:14px}
+ #homepageScreen .sk-rail .game-picker-grid button .ic{width:30px;height:30px}
+ .sk-play-side .home-quest-board{order:4}
+ /* Cartes */
+ #homepageScreen .card-home{margin-top:12px}
+ #homepageScreen .sk-portal{min-height:0;grid-template-columns:1fr 40%;border-radius:20px}
+ #homepageScreen .sk-portal .card-home-summon-copy{padding:22px 0 22px 20px}
+ #homepageScreen .sk-portal h2{font-size:1.7rem;margin:0 0 8px}
+ #homepageScreen .sk-portal p{font-size:.82rem}
+ #homepageScreen .sk-portal small{display:none}
+ #homepageScreen .sk-portal .card-home-summon-cta{margin-top:14px;min-height:44px;padding:0 14px;font-size:.84rem}
+ #homepageScreen .sk-portal .card-home-portal img{max-height:200px}
+ .saku-pack-arrow{top:12px;right:12px;width:32px;height:32px}
+ .sk-doors{grid-template-columns:1fr 1fr;gap:10px}
+ #homepageScreen .sk-door{min-height:118px;padding:16px;border-radius:16px}
+ #homepageScreen .sk-door>.ic,#homepageScreen .sk-door-coll .card-home-symbol{top:14px;left:16px}
+ #homepageScreen .sk-door>.ic{width:24px;height:24px}
+ #homepageScreen .sk-door>span[aria-hidden],#homepageScreen .sk-door-coll .card-home-link-arrow{top:14px;right:14px}
+ #homepageScreen .sk-door strong{font-size:.98rem}
+ #homepageScreen .sk-door small{font-size:.7rem}
+ #homepageScreen .sk-door-coll{grid-column:1/-1;min-height:150px}
+ #homepageScreen .sk-door-coll .card-home-collection-text{padding-top:44px}
+ #homepageScreen .sk-door-coll .card-home-symbol{width:40px;height:40px}
+ #homepageScreen .sk-door-coll .card-home-preview{height:120px}
+ #homepageScreen .sk-door-coll .card-home-preview-card{width:72px}
+}

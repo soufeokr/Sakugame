@@ -24,7 +24,8 @@
     'Our server': { fr: 'Le serveur', es: 'El servidor' },
     'Help the site': { fr: 'Aider le site', es: 'Ayudar al sitio' },
     'Sections': { fr: 'Espaces', es: 'Secciones' },
-    'Pages': { fr: 'Pages', es: 'Páginas' }
+    'Pages': { fr: 'Pages', es: 'Páginas' },
+    'Guest ': { fr: 'Invité', es: 'Invitado' }
   };
   function L(k) {
     let lang = 'en'; try { lang = (window.SAKU_I18N && SAKU_I18N.lang) || 'en'; } catch (e) {}
@@ -164,34 +165,30 @@
     const donate = view.querySelector('.side-nav-donate');
     const langRow = $('navLanguagePicker') && $('navLanguagePicker').closest('.nav-setting-row');
 
-    const head = el('section', { id: 'sakuProfileHead', class: 'saku-profile-head' });
-    const list = el('div', { class: 'saku-profile-list' });
-    const arrow = '<svg class="side-nav-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 6 4 4-4 4"/></svg>';
-    function item(label, ic, fn, badgeClass) {
-      const b = el('button', { type: 'button' }, icon(ic) + T(label) + (badgeClass ? '<span class="friend-badge ' + badgeClass + '" hidden></span>' : '') + arrow);
-      b.addEventListener('click', fn);
-      return b;
+    /* Carte de joueur, puis 4 grandes tuiles (ce qu'on ouvre souvent), puis les réglages en liste. */
+    const head = el('section', { id: 'sakuProfileHead', class: 'sk-id' });
+    const tiles = el('div', { class: 'sk-tiles' });
+    function tile(label, ic, fn, badgeClass, tone) {
+      const b = el('button', { type: 'button', class: 'sk-tile', 'data-tone': tone },
+        '<span class="sk-tile-ic">' + icon(ic) + '</span>' + T(label) + (badgeClass ? '<span class="friend-badge ' + badgeClass + '" hidden></span>' : ''));
+      b.addEventListener('click', fn); return b;
     }
-    const group = (title, items) => { const g = el('div', { class: 'side-nav-section saku-profile-group' }); if (title) g.appendChild(el('h3', {}, T(title))); items.forEach(i => g.appendChild(i)); return g; };
-    list.appendChild(group('', [
-      item('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge'),
-      item('My showcase', 'i-user', () => window.sakuNavGo('showcase')),
-      item('Friends', 'i-users', () => { if (window.sakuSocialTab) window.sakuSocialTab('friends'); }),
-      item('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge')
-    ]));
-    const settings = group('Settings', [
-      item('Account', 'i-user', () => window.sakuNavGo('account')),
-      item('Settings', 'i-gear', () => window.sakuNavGo('settings')),
-      item('Help', 'i-chat', () => window.sakuNavGo('support'))
-    ]);
-    if (langRow) settings.insertBefore(langRow, settings.children[1]);
-    list.appendChild(settings);
+    tiles.appendChild(tile('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge', 'gold'));
+    tiles.appendChild(tile('My showcase', 'i-star', () => window.sakuNavGo('showcase'), '', 'sakura'));
+    tiles.appendChild(tile('Friends', 'i-users', () => { if (window.sakuSocialTab) window.sakuSocialTab('friends'); }, '', 'ice'));
+    tiles.appendChild(tile('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge', 'mint'));
+
+    const list = el('div', { class: 'sk-list' });
+    const arrow = '<svg class="sk-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 6 4 4-4 4"/></svg>';
+    function row(label, ic, fn) { const b = el('button', { type: 'button', class: 'sk-row' }, icon(ic) + T(label) + arrow); b.addEventListener('click', fn); return b; }
+    list.appendChild(row('Account', 'i-user', () => window.sakuNavGo('account')));
+    list.appendChild(row('Settings', 'i-gear', () => window.sakuNavGo('settings')));
+    list.appendChild(row('Help', 'i-help', () => window.sakuNavGo('support')));
+    if (langRow) { langRow.classList.add('sk-lang'); list.appendChild(langRow); }
 
     const keep = el('div', { class: 'saku-nav-legacy', hidden: '' });
-    oldSections.forEach(s => keep.appendChild(s));
-    view.prepend(head);
-    head.after(list);
-    // Bas du menu : « Soutenir » et le serveur Discord côte à côte, une moitié chacun.
+    oldSections.forEach(x => keep.appendChild(x));
+    view.prepend(head); head.after(tiles); tiles.after(list);
     const foot = el('div', { class: 'saku-drawer-foot' });
     if (donate) {
       donate.classList.add('saku-donate-small');
@@ -208,45 +205,83 @@
     const head = $('sakuProfileHead'); if (!head) return;
     let me = null; try { me = window.sakuArenaBridge && window.sakuArenaBridge.me(); } catch (e) {}
     const signed = !!(me && me.signedIn);
-    const name = (me && me.name) || '';
-    const lvl = ($('playerPopLevel') && $('playerPopLevel').textContent.trim()) || '';
-    const coins = ($('playerPopCoins') && $('playerPopCoins').textContent.trim()) || '';
-    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const txt = id => { const n = $(id); const v = n && n.textContent.trim(); return v && v !== '—' ? v : ''; };
     const ava = me && me.avatar ? '<img src="' + esc(me.avatar) + '" alt="">' : icon('i-user');
     if (signed) {
-      head.innerHTML = '<span class="saku-profile-ava">' + ava + '</span><div><strong data-noi18n>' + esc(name) + '</strong><small>' +
-        [lvl && lvl !== '—' ? esc(lvl) : '', coins && coins !== '—' ? '<img src="summon-machines/coin.svg" alt=""> ' + esc(coins) : ''].filter(Boolean).join(' · ') + '</small></div>';
+      const lvl = (txt('playerPopLevel').match(/\d+/) || [''])[0], coins = txt('playerPopCoins');
+      const bar = document.querySelector('#accountProgress .progress-bar span'), pc = bar ? parseFloat(bar.style.width) || 0 : 0;
+      head.className = 'sk-id';
+      head.innerHTML = '<span class="sk-id-ava">' + ava + (lvl ? '<b class="sk-id-lvl">' + esc(lvl) + '</b>' : '') + '</span>' +
+        '<div class="sk-id-main"><strong data-noi18n>' + esc(me.name || '') + '</strong>' +
+        (coins ? '<span class="sk-id-coins"><img src="summon-machines/coin.svg" alt=""> <span data-noi18n>' + esc(coins) + '</span></span>' : '') +
+        (lvl ? '<span class="sk-id-xp" aria-hidden="true"><i style="width:' + Math.max(4, Math.min(100, pc)) + '%"></i></span>' : '') + '</div>';
     } else {
-      head.innerHTML = '<span class="saku-profile-ava">' + icon('i-user') + '</span><div><strong>' + T('Guest') + '</strong><small>' + T('Sign in to keep your cards and progress.') + '</small></div>' +
-        '<button type="button" class="hub-primary hub-discord saku-profile-login">' + icon('i-discord') + T('Continue with Discord') + '</button>';
+      head.className = 'sk-id guest';
+      head.innerHTML = '<span class="sk-id-ava">' + icon('i-user') + '</span><div class="sk-id-main"><strong>' + T('Guest') + '</strong><small>' + T('Sign in to keep your cards and progress.') + '</small></div>' +
+        '<button type="button" class="sk-id-login">' + icon('i-discord') + T('Continue with Discord') + '</button>';
       head.querySelector('button').addEventListener('click', () => { if (typeof sakuNavClose === 'function') sakuNavClose(false); if (typeof openAuthModal === 'function') openAuthModal(); });
     }
   }
 
-  /* ---------- Accueil « Jouer » ----------
-     Colonne de gauche : choix du jeu + jeu choisi. Colonne de droite : « Rejoindre un salon » (code) puis le tableau de missions.
-     Sur téléphone : rejoindre en premier, puis les jeux, puis les missions. */
+  /* ---------- Accueil « Jouer » : l'affiche ----------
+     Une grande affiche montre le jeu choisi (son icône en géant, sa couleur), la rangée des 8 jeux juste dessous.
+     À droite : le ticket « Rejoindre un salon » (4 cases pour le code) et le tableau de missions. */
+  const GAME_TONE = { guesswho: '#4fa8ff', undercover: '#9277f2', battle: '#f2b33b', race: '#f06a4a', blur: '#3fc7a0', hotcold: '#e85b86', codenames: '#d46bdc', snapshot: '#86c94f' };
   function buildHomeJoin() {
     const shell = document.querySelector('#homepageScreen .home-shell'); if (!shell || $('sakuHomeJoin')) return;
-    const quests = shell.querySelector('.home-quest-board');
-    const side = el('div', { class: 'saku-home-side' });
-    const form = el('form', { id: 'sakuHomeJoin', class: 'saku-home-join', autocomplete: 'off' },
-      '<div class="saku-home-join-head"><h2>' + T('Join Room') + '</h2><label for="sakuHomeJoinCode">' + T('Got a code? Join your friends') + '</label></div>' +
-      '<div class="saku-home-join-field"><input id="sakuHomeJoinCode" maxlength="4" placeholder="ABCD" data-k-label="Room code" aria-label="' + L('Room code') + '" spellcheck="false" inputmode="text" autocapitalize="characters"><button type="submit">' + T('Join') + '</button></div>');
+    const dash = shell.querySelector('.game-dashboard'), stage = shell.querySelector('.game-selected'),
+      picker = shell.querySelector('.game-picker'), quests = shell.querySelector('.home-quest-board');
+    if (!stage || !picker) return;
+    const play = el('div', { class: 'sk-play' });
+    const main = el('section', { class: 'sk-play-main', 'aria-labelledby': 'homeGameName' });
+    const side = el('div', { class: 'sk-play-side' });
+
+    stage.classList.add('sk-stage');
+    const mark = el('span', { class: 'sk-stage-mark', 'aria-hidden': 'true' }, '<svg><use id="sakuStageMark" href="#i-game-guesswho"/></svg>');
+    stage.prepend(mark);
+    picker.classList.add('sk-rail');
+    main.appendChild(stage); main.appendChild(picker);
+
+    const form = el('form', { id: 'sakuHomeJoin', class: 'sk-ticket', autocomplete: 'off' },
+      '<div class="sk-ticket-head"><span class="sk-ticket-ic">' + icon('i-door') + '</span><div><h2>' + T('Join Room') + '</h2><p>' + T('Got a code? Join your friends') + '</p></div></div>' +
+      '<label class="sk-code"><input id="sakuHomeJoinCode" maxlength="4" data-k-label="Room code" aria-label="' + L('Room code') + '" spellcheck="false" autocapitalize="characters" autocomplete="off">' +
+      '<span class="sk-cells" aria-hidden="true"><i></i><i></i><i></i><i></i></span></label>' +
+      '<button type="submit" class="sk-ticket-go">' + T('Join') + '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg></button>');
+    const input = form.querySelector('input'), cells = form.querySelectorAll('.sk-cells i');
+    const paintCells = () => { const v = input.value; cells.forEach((c, i) => { c.textContent = v[i] || ''; c.classList.toggle('on', document.activeElement === input && i === Math.min(v.length, 3)); }); form.classList.toggle('full', v.length === 4); };
+    input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); paintCells(); });
+    ['focus', 'blur', 'keyup', 'click'].forEach(ev => input.addEventListener(ev, paintCells));
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const code = form.querySelector('input').value.trim().toUpperCase();
+      const code = input.value.trim().toUpperCase();
       if (code.length !== 4) { const i = $('joinRoomInput'); if (i) i.value = code; window.sakuNavGo('join'); return; }
       if (typeof joinRoomByCode === 'function') joinRoomByCode(code);
     });
-    form.querySelector('input').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
     side.appendChild(form);
     if (quests) side.appendChild(quests);
-    shell.appendChild(side);
+    play.appendChild(main); play.appendChild(side);
+    shell.appendChild(play);
+    if (dash) dash.hidden = true;
+
+    const select = window.sakuHomeGameSelect;
+    if (typeof select === 'function') {
+      window.sakuHomeGameSelect = function (key) {
+        const r = select.apply(this, arguments);
+        const tone = GAME_TONE[key] || '#9fd8ff';
+        play.style.setProperty('--tone', tone);
+        const m = $('sakuStageMark'); if (m) m.setAttribute('href', '#i-game-' + key);
+        stage.classList.remove('sk-swap'); void stage.offsetWidth; stage.classList.add('sk-swap');
+        return r;
+      };
+      const cur = document.querySelector('[data-home-game][aria-pressed="true"]');
+      window.sakuHomeGameSelect(cur ? cur.dataset.homeGame : 'guesswho');
+    }
   }
 
-  /* ---------- Accueil « Cartes » ----------
-     Plus de raccourcis Vitrine (dans Profil) ni Arena (onglet à part) ; tout le bloc des portails est cliquable, avec une flèche. */
+  /* ---------- Accueil « Cartes » : le grimoire ----------
+     En haut, le portail en grand (tout le bloc est cliquable, avec une flèche).
+     En dessous, trois portes : Mes cartes (avec deux cartes en éventail), Marché, Encyclopédie. */
   function buildCardHome() {
     const home = document.querySelector('#homepageScreen .card-home'); if (!home || home.dataset.simple) return;
     home.dataset.simple = '1';
@@ -254,12 +289,18 @@
       const on = b.getAttribute('onclick') || '';
       if (/showShowcase|sakuArenaBridge|sakuNavGo\('(arena|showcase)'\)/.test(on)) b.remove();
     });
-    const summon = home.querySelector('.card-home-summon');
-    if (summon) {
-      summon.classList.add('saku-pack-link');
-      summon.appendChild(el('span', { class: 'saku-pack-arrow', 'aria-hidden': 'true' }, '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>'));
-      summon.addEventListener('click', e => { if (e.target.closest('button')) return; window.sakuNavGo('summon'); });
-    }
+    const layout = home.querySelector('.card-home-layout'), summon = home.querySelector('.card-home-summon'),
+      coll = home.querySelector('.card-home-collection'), shortcuts = home.querySelector('.card-home-shortcuts');
+    if (!layout || !summon) return;
+    layout.classList.add('sk-cards');
+    summon.classList.add('saku-pack-link', 'sk-portal');
+    summon.appendChild(el('span', { class: 'saku-pack-arrow', 'aria-hidden': 'true' }, '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>'));
+    summon.addEventListener('click', e => { if (e.target.closest('button')) return; window.sakuNavGo('summon'); });
+    const doors = el('div', { class: 'sk-doors' });
+    if (coll) { coll.classList.add('sk-door', 'sk-door-coll'); doors.appendChild(coll); }
+    if (shortcuts) Array.from(shortcuts.querySelectorAll('button')).forEach(b => { b.classList.add('sk-door'); doors.appendChild(b); });
+    const right = home.querySelector('.card-home-right'); if (right) right.hidden = true;
+    layout.appendChild(doors);
   }
 
   /* Fil d'Ariane « SAKUGAME / … » des pages : les onglets le remplacent. */
