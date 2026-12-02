@@ -127,11 +127,31 @@
     const nav = $('mobilePrimaryNav'); if (!nav) return;
     nav.innerHTML = '';
     SECTIONS.forEach(s => {
-      const b = el('button', { type: 'button', 'data-mobile-destination': s.id, 'data-section': s.id }, icon(s.icon) + T(s.label));
+      const pic = s.id === 'me' ? '<span class="saku-nav-ava" id="sakuNavAva">' + icon('i-user') + '</span>' : icon(s.icon);
+      const b = el('button', { type: 'button', 'data-mobile-destination': s.id, 'data-section': s.id }, pic + T(s.label));
       if (s.id === 'me') b.appendChild(el('span', { class: 'friend-badge quest-ready-badge', hidden: '' }));
       b.addEventListener('click', () => goSection(s.id));
       nav.appendChild(b);
     });
+  }
+
+  /* Photo du joueur dans l'onglet Profil (téléphone) : la même que celle du bouton du compte, mise à jour avec lui. */
+  function syncNavAvatar() {
+    const box = $('sakuNavAva'); if (!box) return;
+    const img = document.querySelector('#usernameBtn .ava img');
+    const src = img && img.getAttribute('src');
+    if (src) {
+      if (!box.querySelector('img') || box.querySelector('img').getAttribute('src') !== src) {
+        const im = document.createElement('img'); im.alt = ''; im.src = src;
+        im.onerror = () => { box.innerHTML = icon('i-user'); box.classList.remove('has-pic'); };
+        box.innerHTML = ''; box.appendChild(im);
+      }
+      box.classList.add('has-pic');
+    } else if (box.classList.contains('has-pic') || !box.firstChild) { box.innerHTML = icon('i-user'); box.classList.remove('has-pic'); }
+  }
+  function watchAvatar() {
+    const btn = $('usernameBtn'); syncNavAvatar();
+    if (btn && window.MutationObserver) new MutationObserver(syncNavAvatar).observe(btn, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
   }
 
   /* ---------- Tiroir « Profil » ---------- */
@@ -240,7 +260,7 @@
 
   function init() {
     if (!$('bottomBar') || typeof window.sakuMobileGo !== 'function') return;
-    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin();
+    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); watchAvatar();
     crumbs();
     const tabBtn = $('sideMenuTab'); if (tabBtn) tabBtn.innerHTML = T('Profile');
 

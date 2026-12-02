@@ -60,7 +60,13 @@ body:not(.saku-in-room) .screen .page-back{display:none!important}
 @media(max-width:900px){
  :root{--saku-bar-h:58px;--saku-sub-h:46px}
  #sakuTopTabs{display:none}
- #bottomBar .nav-menu-toggle{display:none!important}
+ #bottomBar .nav-menu-toggle,#bottomBar .username-change-btn{display:none!important}
+ #bottomBar .notif-button{margin-left:auto}
+ .saku-nav-ava{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;color:inherit}
+ .saku-nav-ava .ic{width:22px;height:22px}
+ .saku-nav-ava.has-pic{box-shadow:0 0 0 1.5px #6f8aa3}
+ .saku-nav-ava img{width:100%;height:100%;object-fit:cover;display:block}
+ #mobilePrimaryNav button[aria-current="page"] .saku-nav-ava.has-pic{box-shadow:0 0 0 2px #9fd8ff,0 0 10px #9fd8ff66}
  body.saku-has-subtabs{padding-top:calc(68px + var(--saku-sub-h))!important}
  .saku-subrow{padding:0 10px;gap:2px}
  .saku-subrow button{height:32px;padding:0 13px;font-size:.8rem}
