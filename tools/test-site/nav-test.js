@@ -46,7 +46,6 @@
       { id: 'rules', label: 'Rules', go: () => window.sakuNavGo('rules') },
       { id: 'ranking', label: 'Leaderboard', go: () => window.sakuNavGo('ranking') }
     ] },
-    { id: 'arena', label: 'Arena', icon: 'i-swords', tabs: [] },
     { id: 'cards', label: 'Cards', icon: 'i-cards', tabs: [
       { id: 'home', label: 'Overview', go: () => window.sakuMobileGo('cards') },
       { id: 'summon', label: 'Summon', go: () => window.sakuNavGo('summon') },
@@ -54,6 +53,7 @@
       { id: 'market', label: 'Market', go: () => window.sakuNavGo('market'), badge: 'tradeNavBadge' },
       { id: 'encyclopedia', label: 'Encyclopedia', go: () => window.sakuNavGo('encyclopedia') }
     ] },
+    { id: 'arena', label: 'Arena', icon: 'i-swords', tabs: [] },
     { id: 'me', label: 'Profile', icon: 'i-user', tabs: [
       { id: 'quests', label: 'Quests', go: () => window.sakuNavGo('quests'), badgeClass: 'quest-ready-badge' },
       { id: 'showcase', label: 'My showcase', go: () => window.sakuNavGo('showcase') },
@@ -223,11 +223,16 @@
     }
   }
 
-  /* ---------- Accueil « Jouer » : rejoindre avec un code sans changer de page ---------- */
+  /* ---------- Accueil « Jouer » ----------
+     Colonne de gauche : choix du jeu + jeu choisi. Colonne de droite : « Rejoindre un salon » (code) puis le tableau de missions.
+     Sur téléphone : rejoindre en premier, puis les jeux, puis les missions. */
   function buildHomeJoin() {
-    const head = document.querySelector('#homepageScreen .dashboard-header'); if (!head || $('sakuHomeJoin')) return;
+    const shell = document.querySelector('#homepageScreen .home-shell'); if (!shell || $('sakuHomeJoin')) return;
+    const quests = shell.querySelector('.home-quest-board');
+    const side = el('div', { class: 'saku-home-side' });
     const form = el('form', { id: 'sakuHomeJoin', class: 'saku-home-join', autocomplete: 'off' },
-      '<label for="sakuHomeJoinCode">' + T('Got a code? Join your friends') + '</label><div><input id="sakuHomeJoinCode" maxlength="4" placeholder="ABCD" data-k-label="Room code" aria-label="' + L('Room code') + '" spellcheck="false"><button type="submit">' + T('Join') + '</button></div>');
+      '<div class="saku-home-join-head"><h2>' + T('Join Room') + '</h2><label for="sakuHomeJoinCode">' + T('Got a code? Join your friends') + '</label></div>' +
+      '<div class="saku-home-join-field"><input id="sakuHomeJoinCode" maxlength="4" placeholder="ABCD" data-k-label="Room code" aria-label="' + L('Room code') + '" spellcheck="false" inputmode="text" autocapitalize="characters"><button type="submit">' + T('Join') + '</button></div>');
     form.addEventListener('submit', e => {
       e.preventDefault();
       const code = form.querySelector('input').value.trim().toUpperCase();
@@ -235,7 +240,26 @@
       if (typeof joinRoomByCode === 'function') joinRoomByCode(code);
     });
     form.querySelector('input').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
-    head.appendChild(form);
+    side.appendChild(form);
+    if (quests) side.appendChild(quests);
+    shell.appendChild(side);
+  }
+
+  /* ---------- Accueil « Cartes » ----------
+     Plus de raccourcis Vitrine (dans Profil) ni Arena (onglet à part) ; tout le bloc des portails est cliquable, avec une flèche. */
+  function buildCardHome() {
+    const home = document.querySelector('#homepageScreen .card-home'); if (!home || home.dataset.simple) return;
+    home.dataset.simple = '1';
+    home.querySelectorAll('.card-home-shortcuts button').forEach(b => {
+      const on = b.getAttribute('onclick') || '';
+      if (/showShowcase|sakuArenaBridge|sakuNavGo\('(arena|showcase)'\)/.test(on)) b.remove();
+    });
+    const summon = home.querySelector('.card-home-summon');
+    if (summon) {
+      summon.classList.add('saku-pack-link');
+      summon.appendChild(el('span', { class: 'saku-pack-arrow', 'aria-hidden': 'true' }, '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M8 6h10v10"/></svg>'));
+      summon.addEventListener('click', e => { if (e.target.closest('button')) return; window.sakuNavGo('summon'); });
+    }
   }
 
   /* Fil d'Ariane « SAKUGAME / … » des pages : les onglets le remplacent. */
@@ -272,7 +296,7 @@
 
   function init() {
     if (!$('bottomBar') || typeof window.sakuMobileGo !== 'function') return;
-    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); watchAvatar();
+    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); buildCardHome(); watchAvatar();
     crumbs();
     const tabBtn = $('sideMenuTab'); if (tabBtn) tabBtn.innerHTML = T('Profile');
 
