@@ -100,15 +100,17 @@
   function buildTopTabs() {
     const bar = $('bottomBar'); if (!bar || $('sakuTopTabs')) return;
     const nav = el('nav', { id: 'sakuTopTabs', 'data-k-label': 'Sections', 'aria-label': L('Sections') });
-    SECTIONS.filter(s => s.id !== 'me').forEach(s => {
+    SECTIONS.forEach(s => {
       const b = el('button', { type: 'button', 'data-section': s.id }, icon(s.icon) + T(s.label));
-      b.addEventListener('click', () => goSection(s.id));
+      if (s.id === 'me') b.appendChild(el('span', { class: 'friend-badge saku-friend-req-badge', hidden: '' }));
+      // Ordinateur : l'onglet Profil ouvre ses pages (Quêtes d'abord) ; le bouton menu garde les réglages.
+      b.addEventListener('click', () => s.id === 'me' ? window.sakuNavGo('quests') : goSection(s.id));
       nav.appendChild(b);
     });
     const brand = bar.querySelector('.desktop-brand');
     brand.after(nav);
     const menu = $('navMenuToggle');
-    if (menu) { menu.dataset.kLabel = 'Profile'; menu.setAttribute('aria-label', L('Profile')); }
+    if (menu) { menu.dataset.kLabel = 'Menu'; menu.setAttribute('aria-label', L('Menu')); }
   }
 
   /* ---------- Rangée d'onglets de l'espace ---------- */

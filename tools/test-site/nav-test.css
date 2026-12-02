@@ -219,7 +219,7 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
  .notif-panel:not([hidden]){display:flex!important;top:64px;left:10px;right:10px;width:auto;max-height:calc(100dvh - 64px - 96px)}
 }
 /* Le bouton Profil (ordinateur) s'allume quand on est dans une page du profil. */
-body[data-saku-section="me"]:not(.saku-in-room) #bottomBar .nav-menu-toggle{border-color:#9fd8ff;box-shadow:0 0 0 1px #9fd8ff66,0 0 14px #9fd8ff44}
+#sakuTopTabs .friend-badge{position:static;margin:0 0 0 -2px}
 body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
 
 @media(max-width:1100px){
