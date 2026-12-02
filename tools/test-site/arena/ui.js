@@ -883,7 +883,7 @@
       '<p class="sub">' + esc(UI.st.over.reason) + '</p><div class="statline">' +
       '<div><span>Dégâts infligés</span><b>' + UI.st.stats.degats[OP] + '</b></div><div><span>Dégâts subis</span><b>' + UI.st.stats.degats[ME] + '</b></div>' +
       '<div><span>Éliminations</span><b>' + UI.st.stats.eliminations[ME] + '</b></div><div><span>Tours</span><b>' + Math.ceil(UI.st.turnNo / 2) + '</b></div></div>' +
-      (rk ? '<div class="rankgain' + (rk.up ? ' promo' : '') + '">' + rankLogo(rk.after.t, 62, '', divPips(rk.after)) + '<div><span>' + (rk.up && rk.after.t > rk.before.t ? 'Nouveau rang !' : rk.up ? 'Division supérieure !' : 'Rang') + '</span>' +
+      (rk ? '<div class="rankgain' + (rk.up ? ' promo' : '') + '">' + rankLogo(rk.after.t, 62, '', divPips(rk.after)) + '<div><span>' + (rk.up && rk.after.t > rk.before.t ? 'Nouveau rang !' : rk.up ? 'Niveau supérieur !' : 'Rang') + '</span>' +
         '<b>' + esc(rk.after.name) + '</b><div class="rbar2"><i style="width:' + rk.after.pct + '%"></i></div><small>' + rk.after.pts + ' Elo' + (rk.after.hi ? ' / ' + rk.after.hi : '') + ' · adversaire ' + rk.opp + '</small></div>' +
         '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo' + (rk.bonus ? ' <small>dont +' + rk.bonus + ' série de ' + rk.streak + '</small>' : '') + '</em></div>' : '') +
       '<div class="endbtns">' + btns + '</div></div>';
@@ -1021,17 +1021,16 @@
   /* ================================================================== */
   /* Rangs Arena : cote Elo (départ 1000), 7 paliers.                    */
   /* ================================================================== */
-  /* Rangs = la hiérarchie d'un studio d'animation, du dessin d'intervalles jusqu'aux « dieux du sakuga ».
-     Mêmes seuils Elo que les anciens rangs ; chaque rang a son kanji (jp), son nom complet en japonais (full),
-     son métier (role) et sa palette : clair (l), principal (m), sombre (d), fond (f), accent (a). */
+  /* Rangs classiques, du Bronze à la Légende (mêmes seuils Elo qu'avant). Palette de chaque rang :
+     clair (l), principal (m), sombre (d), fond (f), accent (a). role = la description de son emblème. */
   var TIERS = [
-    { key: 'doga',     nom: 'Dōga',     jp: '動', full: '動画', role: 'Intervalliste',        min: 600,  div: 3, l: '#ece7dc', m: '#a29c90', d: '#3f3d3a', f: '#16171b' },
-    { key: 'genga',    nom: 'Genga',    jp: '原', full: '原画', role: 'Animateur clé',        min: 900,  div: 3, l: '#c4dcff', m: '#4f8bff', d: '#173a80', f: '#0a1531' },
-    { key: 'sakkan',   nom: 'Sakkan',   jp: '作', full: '作画監督', role: 'Chef d’animation',     min: 1200, div: 3, l: '#ffc9c6', m: '#ee4a52', d: '#6e1219', f: '#1f0a10' },
-    { key: 'enshutsu', nom: 'Enshutsu', jp: '演', full: '演出', role: 'Metteur en scène',     min: 1500, div: 3, l: '#bff7e8', m: '#22c3a0', d: '#0b5546', f: '#061a16' },
-    { key: 'kantoku',  nom: 'Kantoku',  jp: '監', full: '監督', role: 'Réalisateur',          min: 1800, div: 3, l: '#ffe6b0', m: '#f0a12e', d: '#6d3f07', f: '#1c1206' },
-    { key: 'shisho',   nom: 'Shishō',   jp: '師', full: '師匠', role: 'Maître',               min: 2100, div: 1, l: '#e7d9ff', m: '#9b6bff', d: '#3a1c7d', f: '#120a26' },
-    { key: 'kami',     nom: 'Kami',     jp: '神', full: '作画の神', role: 'Légende du sakuga',    min: 2400, div: 1, l: '#fff7de', m: '#f2c45a', d: '#6b4a12', f: '#170f05', a: '#ff8fc0' }
+    { key: 'bronze', role: 'Pierre ronde, taille brillant',  nom: 'Bronze',  min: 600,  div: 3, l: '#f3c9a0', m: '#b8743a', d: '#4a2710', f: '#1c0f07' },
+    { key: 'argent', role: 'Octogone taillé à degrés',  nom: 'Argent',  min: 900,  div: 3, l: '#ffffff', m: '#b8c4d2', d: '#4a5666', f: '#151b24' },
+    { key: 'or', role: 'Taille princesse',      nom: 'Or',      min: 1200, div: 3, l: '#fff2b8', m: '#e6b53a', d: '#6b480c', f: '#1e1404' },
+    { key: 'platine', role: 'Hexagone facetté', nom: 'Platine', min: 1500, div: 3, l: '#eafffb', m: '#86d6cc', d: '#255a5e', f: '#0a1a1c' },
+    { key: 'diamant', role: 'Étoile à huit branches', nom: 'Diamant', min: 1800, div: 3, l: '#eaf8ff', m: '#5cc6ff', d: '#123f73', f: '#06142a' },
+    { key: 'maitre', role: 'Taille rose, cadre d’or',  nom: 'Maître',  min: 2100, div: 3, l: '#e8d9ff', m: '#9a6cff', d: '#2a1458', f: '#0f0820', a: '#f2c45a' },
+    { key: 'legende', role: 'Fleur de Sakugame, couronne de flammes', nom: 'Légende', min: 2400, div: 1, l: '#fff3c4', m: '#ffad2e', d: '#7a2508', f: '#1a0804', a: '#ff4f5e' }
   ];
 
   var ROMAN = ['I', 'II', 'III'];
@@ -1074,82 +1073,90 @@
     return { t: t, tier: T, div: divLabel, name: T.nom + (divLabel ? ' ' + divLabel : ''), lo: lo, hi: next || T.div > 1 ? hi : null,
       pct: hi ? Math.max(0, Math.min(100, Math.round((pts - lo) / (hi - lo) * 100))) : 100, pts: raw };
   }
-  /* Emblèmes de rang. Un seul langage pour les sept : un cadre en métal de la couleur du rang, un champ
-     sombre, le kanji du métier au centre et, en haut, la barre à trois chevilles sur laquelle on pose le
-     papier d'animation. Le cadre se complique d'un rang à l'autre :
-     Dōga      feuille ronde                  Genga     feuille carrée, trait de crayon bleu
-     Sakkan    octogone, retouches au crayon rouge     Enshutsu  hexagone, bandes de pellicule
-     Kantoku   écusson coiffé d'un clap       Shishō    étoile à huit branches (kamon)
-     Kami      soleil levant, cinq pétales de sakura
-     Les divisions (III = 1, II = 2, I = 3) sont de petites images de pellicule sous l'emblème. */
+  /* Emblèmes de rang : une plaque hexagonale dans le métal du rang, une couronne d'éclats qui s'allonge avec
+     le niveau, et au centre une pierre taillée différente à chaque rang : Bronze ronde (brillant) · Argent
+     octogone à degrés · Or princesse · Platine hexagone · Diamant étoile à huit branches · Maître taille rose ·
+     Légende la fleur du médaillon Sakugame. Le niveau (III, II, I) est écrit sur une banderole sous la plaque. */
   var RSEQ = 0;
-  function rankLogo(t, size, extraCls, pips) {
-    var T = TIERS[t], u = 'rk' + (++RSEQ), CX = 60, CY = 62;
+  var RK_PETAL = 'M-0.3,0 -0.4,-0.3 -0.6,-0.6 -0.8,-0.8 -1.1,-1.1 -1.2,-1.4 -1.3,-1.8 -1.5,-2.1 -1.7,-2.4 -2,-2.6 -2.4,-2.9 -2.8,-3.1 -3.1,-3.4 -3.3,-3.7 -3.4,-4 -3.5,-4.3 -3.6,-4.6 -3.8,-4.9 -4.1,-5.2 -4.4,-5.5 -4.8,-5.8 -5.1,-6 -5.4,-6.3 -5.6,-6.6 -5.8,-6.9 -5.8,-7.2 -5.9,-7.5 -6,-7.8 -6.1,-8.1 -6.3,-8.4 -6.5,-8.7 -6.7,-9 -6.9,-9.3 -7.1,-9.6 -7.2,-9.8 -7.3,-10.1 -7.4,-10.4 -7.4,-10.8 -7.3,-11.1 -7.3,-11.4 -7.3,-11.8 -7.2,-12.1 -7.1,-12.4 -7.1,-12.7 -7,-13.1 -7,-13.4 -7,-13.7 -6.8,-14 -6.7,-14.4 -6.4,-14.7 -6.1,-15.1 -5.7,-15.5 -5.3,-15.9 -5,-16.2 -4.7,-16.6 -4.5,-16.9 -4.4,-17.3C0.7,-13.8 0.7,-13.8 4.4,-18.7L4.4,-18.4 4.5,-18.1 4.7,-17.8 4.9,-17.6 5.2,-17.3 5.5,-17 5.7,-16.8 5.9,-16.5 6,-16.2 6.1,-15.9 6,-15.6 6,-15.2 6,-14.9 6,-14.6 6,-14.3 6,-14 6,-13.7 6,-13.3 6,-13 6,-12.7 5.9,-12.4 5.8,-12 5.6,-11.7 5.4,-11.3 5.2,-11 5,-10.6 4.8,-10.2 4.6,-9.9 4.5,-9.5 4.4,-9.2 4.3,-8.9 4.3,-8.6 4.2,-8.2 4,-7.8 3.7,-7.5 3.4,-7.1 3.1,-6.7 2.8,-6.4 2.6,-6 2.4,-5.6 2.3,-5.3 2.2,-5 2.2,-4.6 2.1,-4.3 1.8,-3.9 1.5,-3.5 1.2,-3.2 1,-2.8 0.8,-2.4 0.7,-2.1 0.7,-1.8 0.7,-1.4 0.5,-1.1 0.4,-0.7 0.3,-0.4 0.3,0Z', RK_VEIN = 'M0,0 -0.1,-0.3 -0.1,-0.6 -0.1,-1 -0.2,-1.3 -0.2,-1.6 -0.3,-1.9 -0.3,-2.2 -0.4,-2.6 -0.4,-2.9 -0.4,-3.2 -0.5,-3.5 -0.5,-3.9 -0.5,-4.2 -0.6,-4.5 -0.6,-4.8 -0.6,-5.1 -0.6,-5.5 -0.7,-5.8 -0.7,-6.1 -0.7,-6.4 -0.7,-6.8 -0.7,-7.1 -0.7,-7.4 -0.7,-7.7 -0.7,-8 -0.8,-8.4 -0.8,-8.7 -0.8,-9 -0.8,-9.3 -0.8,-9.6 -0.7,-10 -0.7,-10.3 -0.7,-10.6 -0.7,-10.9 -0.7,-11.2 -0.7,-11.6 -0.7,-11.9 -0.7,-12.2 -0.6,-12.5 -0.6,-12.9 -0.6,-13.2 -0.6,-13.5 -0.5,-13.8 -0.5,-14.1 -0.5,-14.5 -0.4,-14.8 -0.4,-15.1 -0.4,-15.4 -0.3,-15.8 -0.3,-16.1 -0.2,-16.4 -0.2,-16.7 -0.1,-17 -0.1,-17.4 -0.1,-17.7 0,-18';
+  function rankLogo(t, size, extraCls, lv) {
+    var T = TIERS[t], u = 'rk' + (++RSEQ);
     function P(n) { return (Math.round(n * 100) / 100).toString(); }
-    function poly(n, r, rot, cx, cy, ry) { var o = []; for (var i = 0; i < n; i++) { var a = ((rot || 0) + i * 360 / n - 90) * Math.PI / 180; o.push([(cx == null ? CX : cx) + Math.cos(a) * r, (cy == null ? CY : cy) + Math.sin(a) * (ry || r)]); } return o; }
-    function d(ps) { return 'M' + ps.map(function (q) { return P(q[0]) + ' ' + P(q[1]); }).join('L') + 'Z'; }
-    function rrect(x, y, w, h, r) { return 'M' + (x + r) + ' ' + y + 'H' + (x + w - r) + 'Q' + (x + w) + ' ' + y + ' ' + (x + w) + ' ' + (y + r) + 'V' + (y + h - r) + 'Q' + (x + w) + ' ' + (y + h) + ' ' + (x + w - r) + ' ' + (y + h) + 'H' + (x + r) + 'Q' + x + ' ' + (y + h) + ' ' + x + ' ' + (y + h - r) + 'V' + (y + r) + 'Q' + x + ' ' + y + ' ' + (x + r) + ' ' + y + 'Z'; }
-    var defs = '<linearGradient id="fr' + u + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + T.l + '"/><stop offset=".45" stop-color="' + T.m + '"/><stop offset="1" stop-color="' + T.d + '"/></linearGradient>' +
-      '<radialGradient id="fd' + u + '" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="' + T.d + '"/><stop offset=".7" stop-color="' + T.f + '"/></radialGradient>' +
-      '<linearGradient id="kj' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="' + T.l + '"/><stop offset="1" stop-color="' + T.m + '"/></linearGradient>';
-    var FR = 'url(#fr' + u + ')', FD = 'url(#fd' + u + ')';
-    function frame(path, inset) {   // contour métallique + champ sombre
-      return '<path d="' + path + '" fill="' + FR + '"/>' + '<path d="' + inset + '" fill="' + FD + '" stroke="' + T.d + '" stroke-width="1.2"/>';
+    function poly(n, r, rot, cx, cy) { var o = []; for (var i = 0; i < n; i++) { var a = ((rot || 0) + i * 360 / n - 90) * Math.PI / 180; o.push([(cx == null ? 60 : cx) + Math.cos(a) * r, (cy == null ? 60 : cy) + Math.sin(a) * r]); } return o; }
+    function D(ps) { return 'M' + ps.map(function (q) { return P(q[0]) + ' ' + P(q[1]); }).join('L') + 'Z'; }
+    function hx(c) { return [1, 3, 5].map(function (i) { return parseInt(c.substr(i, 2), 16); }); }
+    function mix(a, b, k) { var A = hx(a), B = hx(b); return '#' + A.map(function (v, i) { var x = Math.round(v + (B[i] - v) * k); return (x < 16 ? '0' : '') + x.toString(16); }).join(''); }
+    function shade(v) { var st = [T.f, T.d, T.m, T.l, '#ffffff']; v = Math.max(0, Math.min(.999, v)) * 4; var i = Math.floor(v); return mix(st[i], st[i + 1], v - i); }
+    /* facettes éclairées d'en haut à gauche selon leur orientation */
+    function facets(polys, cx, cy, alt) {
+      var o = '';
+      polys.forEach(function (p, i) {
+        var x = 0, y = 0; p.forEach(function (q) { x += q[0]; y += q[1]; }); x = x / p.length - cx; y = y / p.length - cy;
+        var d = (x * -.55 + y * -.83) / (Math.hypot(x, y) || 1);
+        o += '<path d="' + D(p) + '" fill="' + shade(.5 + .36 * d * (p.ring % 2 ? -.7 : 1) + (alt && i % 2 ? -.12 : 0) + (p.lift || 0)) + '"/>';
+      });
+      return o + polys.map(function (p) { return '<path d="' + D(p) + '" fill="none" stroke="' + T.l + '" stroke-opacity=".45" stroke-width=".55" stroke-linejoin="round"/>'; }).join('');
     }
-    // Barre de chevilles (le papier d'animation se pose sur trois chevilles) : signature commune à tous les rangs.
-    function pegs(y, w) {
-      w = w || 40; var x = CX - w / 2;
-      return '<path d="' + rrect(x, y, w, 10, 5) + '" fill="' + FR + '" stroke="' + T.d + '" stroke-width="1"/>' +
-        '<circle cx="' + (CX - w * .3) + '" cy="' + (y + 5) + '" r="2.1" fill="' + T.f + '"/><path d="' + rrect(CX - 5.5, y + 2.9, 11, 4.2, 2.1) + '" fill="' + T.f + '"/><circle cx="' + (CX + w * .3) + '" cy="' + (y + 5) + '" r="2.1" fill="' + T.f + '"/>';
+    function ringCut(outer, scales, alt, tableLift) {
+      var rings = scales.map(function (k) { return outer.map(function (q) { return [60 + (q[0] - 60) * k, 60 + (q[1] - 60) * k]; }); }), polys = [], n = outer.length;
+      for (var r = 0; r < rings.length - 1; r++) for (var i = 0; i < n; i++) { var p = [rings[r][i], rings[r][(i + 1) % n], rings[r + 1][(i + 1) % n], rings[r + 1][i]]; p.ring = r; polys.push(p); }
+      var tb = rings[rings.length - 1]; tb.ring = 0; tb.lift = tableLift; polys.push(tb);
+      return facets(polys, 60, 60, alt);
     }
-    function kanji(fs, dy) {
-      var two = T.jp.length > 1;
-      return '<text x="' + CX + '" y="' + (CY + (dy || 0)) + '" dy=".36em" text-anchor="middle" fill="url(#kj' + u + ')" stroke="' + T.f + '" stroke-width="1.2" paint-order="stroke" ' +
-        'style="font-family:\'Noto Serif CJK JP\',\'Noto Serif JP\',\'Yu Mincho\',\'Hiragino Mincho ProN\',serif;font-weight:900;font-size:' + fs + 'px;letter-spacing:' + (two ? -1 : 0) + 'px">' + T.jp + '</text>';
+    function starPts(n, r1, r2) { var o = []; for (var i = 0; i < n * 2; i++) { var a = (i * 180 / n - 90) * Math.PI / 180, r = i % 2 ? r2 : r1; o.push([60 + Math.cos(a) * r, 60 + Math.sin(a) * r]); } return o; }
+    var M = 'url(#m' + u + ')', b = '';
+    var defs = '<linearGradient id="m' + u + '" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="' + T.l + '"/><stop offset=".45" stop-color="' + T.m + '"/><stop offset="1" stop-color="' + T.d + '"/></linearGradient>' +
+      '<radialGradient id="p' + u + '" cx=".38" cy=".28" r=".95"><stop offset="0" stop-color="' + T.m + '"/><stop offset=".5" stop-color="' + T.d + '"/><stop offset="1" stop-color="' + T.f + '"/></radialGradient>' +
+      '<linearGradient id="h' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<radialGradient id="g' + u + '"><stop offset="0" stop-color="' + T.m + '" stop-opacity=".75"/><stop offset="1" stop-color="' + T.m + '" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="s' + u + '" x1=".2" y1="0" x2=".6" y2=".7"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="f' + u + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6dc"/><stop offset=".5" stop-color="' + T.m + '"/><stop offset="1" stop-color="' + (T.a || T.d) + '"/></linearGradient>';
+    var div = T.div > 1 ? Math.max(1, Math.min(3, lv || 3)) : 3, sc = [0, .78, .89, 1][div];
+    // couronne : flammes (Légende), éclats, cadre extérieur dès le Diamant
+    if (t === 6) for (var f = 0; f < 16; f++) { var lg = f % 2 === 0, r2 = lg ? 58 : 51;
+      b += '<path transform="rotate(' + (f * 22.5) + ' 60 60)" d="M60 ' + (60 - r2) + 'C64.5 21 64 28 60 32C56 28 55.5 21 60 ' + (60 - r2) + 'Z" fill="' + (lg ? T.a : T.m) + '"/>'; }
+    var ns = [6, 6, 8, 12, 12, 12, 12][t], maxR = [44, 49, 52, 55, 56, 56, 56][t];
+    for (var i = 0; i < ns; i++) { var lg2 = i % 2 === 0 || ns === 6, r1 = 34, re = lg2 ? maxR : 46; re = r1 + (re - r1) * sc;
+      b += '<path transform="rotate(' + (i * 360 / ns + (ns === 6 ? 30 : 0)) + ' 60 60)" d="M56 ' + (60 - r1) + 'L60 ' + P(60 - re) + 'L64 ' + (60 - r1) + 'Z" fill="' + (t === 5 && lg2 ? T.a : lg2 ? T.l : T.m) + '" stroke="' + T.d + '" stroke-width=".8" stroke-linejoin="round"/>'; }
+    if (t >= 4) b += '<path d="' + D(poly(6, 44, 0)) + '" fill="none" stroke="' + (T.a || T.m) + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    var plate = D(poly(6, 39, 0));
+    b += '<path d="' + plate + '" fill="' + M + '" stroke="' + T.d + '" stroke-width="1.4" stroke-linejoin="round"/><path d="' + D(poly(6, 33, 0)) + '" fill="url(#p' + u + ')"/>';
+    b += '<circle cx="60" cy="60" r="' + (t === 6 ? 27 : 25) + '" fill="url(#g' + u + ')"/>';
+    if (t === 6) {   // la fleur du médaillon, aux couleurs de la Légende
+      var fl = '';
+      for (var q = 0; q < 5; q++) fl += '<g transform="rotate(' + (q * 72 + 36) + ') scale(.62)"><path d="' + RK_PETAL + '" fill="' + T.m + '" opacity=".95"/></g>';
+      for (q = 0; q < 5; q++) fl += '<g transform="rotate(' + (q * 72) + ')"><path d="' + RK_PETAL + '" fill="url(#f' + u + ')" stroke="' + T.d + '" stroke-width=".58" stroke-linejoin="bevel"/><path d="' + RK_VEIN + '" fill="none" stroke="' + T.d + '" stroke-width=".3" opacity=".3"/></g>';
+      fl += '<g stroke="#fff6dc" stroke-width=".5" stroke-linecap="round">' + [0, 72, 144, 216, 288].map(function (an) { return '<path transform="rotate(' + an + ')" d="M0 -2.2V-5"/>'; }).join('') + '</g><g fill="#fff6dc"><circle r="2.2"/>' +
+        [0, 72, 144, 216, 288].map(function (an) { return '<circle transform="rotate(' + an + ')" cy="-5" r="1"/>'; }).join('') + '</g>';
+      b += '<g transform="translate(60 60) scale(1.3)" style="filter:drop-shadow(0 .8px 0 ' + T.f + ')">' + fl + '</g>';
+    } else {
+      var out, st;
+      if (t === 0) { out = poly(16, 20, 11.25); st = ringCut(out, [1, .7, .42], true, .12); }                 // brillant rond
+      else if (t === 1) { out = poly(8, 20, 22.5); st = ringCut(out, [1, .74, .5], false, .32); }             // octogone à degrés
+      else if (t === 2) { out = [[60, 38], [71, 49], [82, 60], [71, 71], [60, 82], [49, 71], [38, 60], [49, 49]]; st = ringCut(out, [1, .62, .3], true, .32); }   // princesse
+      else if (t === 3) { out = poly(12, 21, 0).map(function (p, i) { return i % 2 ? [60 + (p[0] - 60) * .87, 60 + (p[1] - 60) * .87] : p; }); st = ringCut(out, [1, .66, .36], true, .05); }   // hexagone
+      else if (t === 4) { out = starPts(8, 23, 15); st = ringCut(out, [1, .62, .3], true, .25); }             // étoile
+      else {                                                                                                  // taille rose
+        var o12 = poly(12, 21, 0), i12 = poly(12, 12, 15), fs = [];
+        for (var j = 0; j < 12; j++) { var f1 = [o12[j], o12[(j + 1) % 12], i12[j]], f2 = [i12[j], o12[(j + 1) % 12], i12[(j + 1) % 12]], f3 = [i12[j], i12[(j + 1) % 12], [60, 60]];
+          f1.ring = 0; f2.ring = 1; f3.ring = 0; f3.lift = .15; fs.push(f1, f2, f3); }
+        out = o12; st = facets(fs, 60, 60, true);
+      }
+      b += '<path d="' + D(out) + '" fill="none" stroke="' + T.f + '" stroke-width="5.4" stroke-linejoin="round"/><path d="' + D(out) + '" fill="none" stroke="' + M + '" stroke-width="3.2" stroke-linejoin="round"/>' +
+        st + '<path d="' + D(out) + '" fill="url(#s' + u + ')" opacity=".55"/><path d="' + D(out) + '" fill="none" stroke="' + T.f + '" stroke-width="1" stroke-linejoin="round"/>';
     }
-    function shine(path) { return '<path d="' + path + '" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>'; }
-    var b = '';
-    if (t === 0) {          // Dōga : la feuille ronde, un simple trait
-      b += pegs(13) + frame(d(poly(48, 41)), d(poly(48, 35)));
-      b += '<circle cx="60" cy="62" r="29" fill="none" stroke="' + T.l + '" stroke-opacity=".18" stroke-dasharray="2 3"/>' + kanji(38);
-    } else if (t === 1) {   // Genga : la feuille carrée, trait de crayon bleu
-      b += pegs(12) + frame(rrect(19, 21, 82, 82, 20), rrect(25, 27, 70, 70, 15));
-      b += '<path d="M33 88c14-6 36-7 54-2" fill="none" stroke="' + T.m + '" stroke-width="3" stroke-linecap="round" opacity=".75"/>' + kanji(40, -3);
-    } else if (t === 2) {   // Sakkan : octogone, la retouche au crayon rouge
-      b += pegs(11) + frame(d(poly(8, 45, 22.5)), d(poly(8, 38.5, 22.5)));
-      b += '<path d="M78 34c6 4 9 9 10 15" fill="none" stroke="' + T.m + '" stroke-width="3.4" stroke-linecap="round"/><path d="M29 86l5 5 9-11" fill="none" stroke="' + T.m + '" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>';
-      b += kanji(40);
-    } else if (t === 3) {   // Enshutsu : hexagone, bandes de pellicule
-      var hx = poly(6, 47, 0), hi = poly(6, 40, 0);
-      b += frame(d(hx), d(hi)) + pegs(9, 34);
-      var holes = ''; for (var i = 0; i < 4; i++) { holes += '<rect x="28" y="' + (47 + i * 8) + '" width="4" height="4.6" rx="1" fill="' + T.l + '" opacity=".55"/><rect x="88" y="' + (47 + i * 8) + '" width="4" height="4.6" rx="1" fill="' + T.l + '" opacity=".55"/>'; }
-      b += holes + '<path d="' + d(poly(6, 33, 0)) + '" fill="none" stroke="' + T.l + '" stroke-opacity=".3"/>' + kanji(38);
-    } else if (t === 4) {   // Kantoku : écusson, bande de clap
-      var sh = 'M18 24H102V60C102 86 84 104 60 115C36 104 18 86 18 60Z', si = 'M24 40H96V60C96 82 81 97 60 107C39 97 24 82 24 60Z';
-      b += '<path d="' + sh + '" fill="' + FR + '"/><path d="' + si + '" fill="' + FD + '" stroke="' + T.d + '" stroke-width="1.2"/>';
-      var cl = '<clipPath id="cl' + u + '"><rect x="24" y="27" width="72" height="10" rx="2"/></clipPath>'; defs += cl;
-      var st = ''; for (var k = 0; k < 9; k++) st += '<path d="M' + (20 + k * 10) + ' 37L' + (27 + k * 10) + ' 27H' + (32 + k * 10) + 'L' + (25 + k * 10) + ' 37Z" fill="' + T.f + '"/>';
-      b += '<rect x="24" y="27" width="72" height="10" rx="2" fill="' + T.l + '"/><g clip-path="url(#cl' + u + ')">' + st + '</g>' + pegs(9, 34) + kanji(38, 7);
-    } else if (t === 5) {   // Shishō : étoile à huit branches (kamon), anneau de points
-      var star = []; for (var j = 0; j < 16; j++) { var a = (j * 22.5 - 90) * Math.PI / 180, r = j % 2 ? 37 : 52; star.push([CX + Math.cos(a) * r, CY + Math.sin(a) * r]); }
-      b += '<path d="' + d(star) + '" fill="' + FR + '" stroke="' + T.d + '" stroke-width="1.2" stroke-linejoin="round"/>';
-      b += '<circle cx="60" cy="62" r="34" fill="' + FD + '" stroke="' + T.l + '" stroke-width="2.4"/>';
-      poly(16, 29.5, 0).forEach(function (q) { b += '<circle cx="' + P(q[0]) + '" cy="' + P(q[1]) + '" r="1.3" fill="' + T.l + '" opacity=".6"/>'; });
-      b += kanji(38);
-    } else {                // Kami : soleil levant, pétales de sakura, couronne
-      var rays = ''; for (var m = 0; m < 24; m++) { var aa = (m * 15 - 90) * Math.PI / 180, r1 = 36, r2 = m % 2 ? 50 : 57, w = m % 2 ? 2.2 : 3.6;
-        var p1 = [CX + Math.cos(aa - w / 100) * r1, CY + Math.sin(aa - w / 100) * r1], p2 = [CX + Math.cos(aa) * r2, CY + Math.sin(aa) * r2], p3 = [CX + Math.cos(aa + w / 100) * r1, CY + Math.sin(aa + w / 100) * r1];
-        rays += '<path d="' + d([p1, p2, p3]) + '" fill="' + (m % 2 ? T.m : T.l) + '" opacity="' + (m % 2 ? .7 : 1) + '"/>'; }
-      b += rays;
-      var petal = 'M0 -13C6 -13 9 -6 7 0C5 5 2 7 0 9C-2 7 -5 5 -7 0C-9 -6 -6 -13 0 -13Z M0 -13L-2 -9 0 -10 2 -9Z';
-      for (var n = 0; n < 5; n++) { var ang = n * 72; b += '<g transform="translate(60 62) rotate(' + (ang + 36) + ') translate(0 -42)"><path d="' + petal + '" fill="' + T.a + '" stroke="#7a2345" stroke-width="1" stroke-linejoin="round"/></g>'; }
-      b += '<circle cx="60" cy="62" r="34" fill="' + FR + '"/><circle cx="60" cy="62" r="29" fill="' + FD + '" stroke="' + T.d + '" stroke-width="1.2"/>';
-      b += '<circle cx="60" cy="62" r="24.5" fill="none" stroke="' + T.l + '" stroke-opacity=".35"/>' + pegs(5, 30) + kanji(34, 1);
+    // étincelle
+    if (t >= 2) { var x0 = 72, y0 = 46, r0 = t >= 4 ? 5 : 4.2, k0 = r0 * .18;
+      b += '<path d="M' + x0 + ' ' + P(y0 - r0) + 'Q' + P(x0 + k0) + ' ' + P(y0 - k0) + ' ' + P(x0 + r0) + ' ' + y0 + 'Q' + P(x0 + k0) + ' ' + P(y0 + k0) + ' ' + x0 + ' ' + P(y0 + r0) + 'Q' + P(x0 - k0) + ' ' + P(y0 + k0) + ' ' + P(x0 - r0) + ' ' + y0 + 'Q' + P(x0 - k0) + ' ' + P(y0 - k0) + ' ' + x0 + ' ' + P(y0 - r0) + 'Z" fill="#fff"/>'; }
+    b += '<path d="' + plate + '" fill="url(#h' + u + ')" opacity=".3"/>';
+    // banderole du niveau
+    if (lv && T.div > 1) {
+      b += '<path d="M20 101H32V120H20L25 110.5Z" fill="' + T.d + '" stroke="' + T.f + '" stroke-width="1.1" stroke-linejoin="round"/><path d="M100 101H88V120H100L95 110.5Z" fill="' + T.d + '" stroke="' + T.f + '" stroke-width="1.1" stroke-linejoin="round"/>' +
+        '<path d="M28 97H92V116H28Z" fill="' + M + '" stroke="' + T.f + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M28 97H92V103H28Z" fill="#fff" opacity=".25"/>' +
+        '<text x="60" y="106.5" dy=".36em" text-anchor="middle" fill="' + T.f + '" style="font:900 16px Outfit,system-ui,sans-serif;letter-spacing:1px">' + ['', 'III', 'II', 'I'][div] + '</text>';
     }
-    var ph = '';
-    if (pips) for (var q = 0; q < pips; q++) { var px = 60 + (q - (pips - 1) / 2) * 13; ph += '<rect x="' + P(px - 5) + '" y="116" width="10" height="7" rx="1.8" fill="' + T.m + '" stroke="' + T.d + '" stroke-width="1"/><rect x="' + P(px - 3) + '" y="118" width="6" height="3" rx=".8" fill="' + T.f + '"/>'; }
-    return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 126" width="' + size + '" height="' + size + '" role="img" aria-label="Rang ' + T.nom + '"><defs>' + defs + '</defs>' +
-      '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 50).toFixed(1) + 'px 0 #0009)">' + b + '</g>' + ph + '</svg>';
+    return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 124" width="' + size + '" height="' + size + '" role="img" aria-label="Rang ' + T.nom + (lv && T.div > 1 ? ' ' + ['', 'III', 'II', 'I'][div] : '') + '"><defs>' + defs + '</defs>' +
+      '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 50).toFixed(1) + 'px 0 #0009)">' + b + '</g></svg>';
   }
   function divPips(R) { return R.tier.div > 1 ? R.tier.div - ROMAN.indexOf(R.div) : 0; }
   function rankBadge(pts, size) { var R = rankInfo(pts || 0); return '<span class="rbadge" title="' + esc(R.name) + ' · ' + R.pts + ' Elo">' + rankLogo(R.t, size || 22) + '<b>' + esc(R.name) + '</b></span>'; }
@@ -1174,11 +1181,11 @@
     var nextName = me0.hi == null ? '' : (me0.tier.div > 1 && me0.div !== 'I' ? T0.nom + ' ' + ROMAN[ROMAN.indexOf(me0.div) - 1] : (nextT ? nextT.nom + (nextT.div > 1 ? ' III' : '') : ''));
     var cur = '<section class="rkme" style="--rk:' + T0.m + ';--rkl:' + T0.l + ';--rkd:' + T0.d + '">' +
       '<div class="rkme-logo">' + rankLogo(me0.t, 150, '', divPips(me0)) + '</div>' +
-      '<div class="rkme-tx"><span class="rkme-jp" lang="ja">' + esc(T0.full) + '</span><h2>' + esc(me0.name) + '</h2><p class="rkme-role">' + esc(T0.role) + '</p>' +
+      '<div class="rkme-tx"><span class="rkme-kick">Ton rang</span><h2>' + esc(me0.name) + '</h2><p class="rkme-role">' + esc(T0.role) + '</p>' +
         '<div class="rkme-elo"><b>' + rr.pts + '</b><span>Elo</span><small>Meilleure cote : ' + (rr.best || rr.pts) + '</small></div>' +
         (me0.hi != null ? '<div class="rkme-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + me0.pct + '"><i style="width:' + Math.max(3, me0.pct) + '%"></i></div>' +
           '<p class="rkme-next">Encore <b>' + toNext + ' Elo</b> pour passer ' + esc(nextName) + '</p>'
-          : '<p class="rkme-next">Tu es au sommet : il n’y a pas plus haut que Kami.</p>') +
+          : '<p class="rkme-next">Tu es au sommet : il n’y a pas plus haut que Légende.</p>') +
       '</div></section>';
     /* L'échelle : les sept métiers, du premier dessin au sommet. */
     var steps = TIERS.map(function (T, t) {
@@ -1187,7 +1194,7 @@
         '<b>' + esc(T.nom) + '</b><span class="rkstep-role">' + esc(T.role) + '</span><span class="rkstep-elo">' + range + ' Elo' + (T.div > 1 ? ' · III, II, I' : '') + '</span>' +
         (t === me0.t ? '<em>Toi</em>' : '') + '</li>';
     }).join('');
-    var ladder = '<section class="panel rkladder"><h2>L’échelle du studio</h2><p class="sub">Du premier dessin d’intervalle jusqu’aux légendes du sakuga. Les cinq premiers rangs ont trois divisions (III, II puis I) de 100 Elo chacune.</p><ol class="rksteps">' + steps + '</ol></section>';
+    var ladder = '<section class="panel rkladder"><h2>Les sept rangs</h2><p class="sub">Chaque rang a sa pierre. Du Bronze au Maître, trois niveaux (III, II puis I) de 100 Elo chacun, écrits sur la banderole ; la Légende n’en a qu’un.</p><ol class="rksteps">' + steps + '</ol></section>';
     var diffs = [-300, -100, 0, 100, 300];
     var table = diffs.map(function (d) {
       var w = rankPoints(rr.pts, rr.pts + d, 1, 0).delta, l = rankPoints(rr.pts, rr.pts + d, 0).delta;
@@ -1200,7 +1207,7 @@
         '<div class="rkgain"><div class="h"><span>Adversaire</span><b>Victoire</b><b>Défaite</b></div>' + table + '</div>' +
         '<h2 style="margin-top:20px">Duel contre l’IA</h2><div class="rkgain"><div class="h"><span>Niveau</span><b>Victoire</b><b>Défaite</b></div>' + ai + '</div>' +
       '<ul class="ess" style="margin-top:14px"><li>Victoire : selon l’écart d’Elo et le multiplicateur de ton rang, entre 10 et 250 points. Un match à cote égale rapporte 25 × le multiplicateur ; battre plus fort rapporte beaucoup, battre plus faible rapporte peu.</li>' +
-      '<li>Défaite : même calcul avec le multiplicateur de perte de ton rang. Il est faible en Dōga et rejoint celui des gains en Kami.</li>' +
+      '<li>Défaite : même calcul avec le multiplicateur de perte de ton rang. Il est faible en Bronze et rejoint celui des gains en Légende.</li>' +
       '<li>Série de victoires : à partir de la 3e victoire d’affilée, +5 points par victoire en plus (jusqu’à +25). ' + (rr.streak ? 'Ta série actuelle : ' + rr.streak + ' victoire' + (rr.streak > 1 ? 's' : '') + '.' : 'Pas de série en cours.') + '</li>' +
       '<li>Gains et pertes par rang — ' + TIERS.map(function (T, i) { return T.nom + ' ×' + String(MULT_GAIN[i]).replace('.', ',') + ' / ×' + String(MULT_LOSS[i]).replace('.', ','); }).join(' · ') + '.</li>' +
       '<li>Départ à 1000 Elo. Une égalité ne change pas la cote.</li>' +

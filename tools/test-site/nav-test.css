@@ -305,3 +305,25 @@ body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
 #topBalDraws.sk-draw-filling .sk-draw-gauge i{animation:sk-draw-glow 2.4s ease-in-out infinite}
 @keyframes sk-draw-glow{50%{filter:brightness(1.35)}}
 html.motion-reduce .sk-draw-gauge i{transition:none;animation:none!important}
+
+/* ---------- Tutoriels des jeux : plus de barre de défilement pour quelques pixels ----------
+   Ordinateur : le contenu n'est plus enfermé dans une zone qui défile ; si l'écran est vraiment trop bas,
+   c'est la fenêtre entière qui défile, avec une barre fine. Téléphone : une seule zone défile, sans barre
+   horizontale, et l'image se resserre un peu pour que tout tienne le plus souvent. */
+.howto-guide[data-game] .howto-body{overflow:visible}
+.howto-guide[data-game] .howto-panel{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#9fd8ff40 transparent}
+.howto-guide[data-game] .howto-panel::-webkit-scrollbar{width:6px}
+.howto-guide[data-game] .howto-panel::-webkit-scrollbar-thumb{background:#9fd8ff40;border-radius:6px}
+.howto-guide[data-game] .howto-panel::-webkit-scrollbar-track{background:transparent}
+.howto-guide[data-game] .gs-text,.howto-guide[data-game] .gs-media{overflow:visible}
+@media(max-width:640px){
+  .howto-guide[data-game] .howto-panel{overflow:hidden}
+  .howto-guide[data-game] .howto-body{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;margin:8px 0 8px;padding-bottom:2px}
+  .howto-guide[data-game] .howto-body::-webkit-scrollbar{display:none}
+  .howto-guide[data-game] .gs-stage{gap:10px}
+  .howto-guide[data-game] .gs-text p{margin-top:6px}
+}
+@media(max-width:640px) and (max-height:700px){
+  .howto-guide[data-game] .gs-frame{max-height:34vh}
+  .howto-guide[data-game] .howto-head{padding-bottom:10px}
+}
