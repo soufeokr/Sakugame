@@ -67,9 +67,9 @@ function levelStars(u,level){
   return {defs:d,body:g+'</g>'};
 }
 
-function finish(level){
+function finish(level,v2){
   ensureDefs();
-  var u='f'+(++serial),d='<defs><clipPath id="fcl'+u+'"><path d="'+OUT+'"/></clipPath>',b='';
+  var u='f'+(++serial),d='<defs><clipPath id="fcl'+u+'"><path d="'+(v2&&window.SAKU_CARD_OUTLINE||OUT)+'"/></clipPath>',b='';
   if(level===1){
     // Brillante : la carte semble glissée sous un blister en plastique. Un film légèrement voilé, un bord de
     // protection aux coins arrondis avec sa soudure en haut, quelques plis du plastique, et de larges reflets
@@ -124,6 +124,8 @@ function finish(level){
         '<g opacity=".5"><g class="fin-glitter fin-anim"><rect x="0" y="0" width="260" height="372" fill="url(#fgt'+u+')"/></g></g></g>'+
       '<g pointer-events="none">'+sparkle(46,62,7,0,'#fff')+sparkle(216,92,5.5,.9,'#fff')+sparkle(58,228,5,1.8,'#fff')+sparkle(206,220,7,.4,'#fff')+sparkle(130,46,4.5,1.4,'#fff')+sparkle(232,300,4,2.2,'#fff')+sparkle(30,316,4,2.8,'#fff')+'</g>';
   }
+  // Cartes v2 : les étoiles de niveau sont déjà dans la barre de séparation.
+  if(v2)return d+'</defs>'+b;
   var st=levelStars(u,level);
   return d+st.defs+'</defs>'+b+st.body;
 }
@@ -132,7 +134,7 @@ window.sakuCardFinish=function(svg,level,mini){
   svg=svg.replace('<svg class="card-svg','<svg class="card-svg card-finish finish-lv'+level+(mini?' finish-mini':''));
   svg=svg.replace(/(<text [^>]*class="chud"[^>]*>)★+(<\/text>)/,'$1$2');
   var i=svg.lastIndexOf('</svg>');if(i<0)return svg;
-  return svg.slice(0,i)+finish(level)+svg.slice(i);
+  return svg.slice(0,i)+finish(level,svg.indexOf('data-v2="1"')>0)+svg.slice(i);
 };
 window.sakuCardFinishNames={1:'Brillante',2:'Prismatique',3:'Prismatique arc-en-ciel'};
 })();

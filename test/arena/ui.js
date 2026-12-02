@@ -79,9 +79,27 @@
     var t = a && p ? 'Capacité active et passive' : a ? 'Capacité active' : 'Capacité passive';
     return '<span class="amark' + (a ? ' actv' : '') + '" title="' + t + '">' + (a && p ? '✦✦' : a ? '✦' : '◆') + '</span>';
   }
+  /* barre de séparation photo / infos des cartes classiques, avec les étoiles de niveau au centre
+     (0 = aucune étoile allumée, 1 bronze, 2 argent, 3 or — mêmes couleurs que sur le site) */
+  var STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.4l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
+  function sepBar(level) {
+    var lv = Math.max(0, Math.min(3, level || 0)), st = '';
+    for (var i = 1; i <= 3; i++) st += STAR.replace('<svg ', '<svg class="' + (i <= lv ? 'on' : 'off') + '" ');
+    return '<div class="asep"><i></i><span class="astars lv-' + lv + '">' + st + '</span><i></i></div>';
+  }
+  /* éditions spéciales : Hoshi (cinéma, rouge et or) et The Strongest (noir et or, nuages façon emaki / yōkai) */
+  var CLOUD = '<svg viewBox="0 0 140 56" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 46c-8 0-10-10-3-12 1-9 12-11 17-5 3-12 20-15 27-4 5-9 21-9 25 3 9-5 21 1 19 11 8 0 11 7 6 7"/><path d="M36 40c-6 0-7-8-1-8 4 0 5 5 1 5"/><path d="M64 34c-7-1-7-11 1-11 6 0 7 7 2 8-3 0-4-3-1-4"/><path d="M94 40c-5 0-6-7 0-7 4 0 4 5 0 4"/><path d="M2 52h96c10 0 14-4 14-8 0-5-6-6-8-3-2 2 0 5 3 4"/><path d="M112 52h24"/></svg>';
+  var EDITIONS = {
+    hoshi: { let: '星', tag: 'HOSHI', deco: '<i class="aed"><b class="reel"></b></i>' },
+    strongest: { let: '強', tag: 'STRONGEST', deco: '<i class="aed"><b class="kumo k1">' + CLOUD + '</b><b class="kumo k2">' + CLOUD + '</b><b class="kumo k3">' + CLOUD + '</b></i>' }
+  };
   function cardFace(def, opts) {
     opts = opts || {};
     var cls = ['card', 'acard', 'r-' + def.rarity];
+    if (opts.classic) cls.push('classic');
+    if (opts.classic && opts.mini) cls.push('mini');
+    var ed = opts.classic && EDITIONS[opts.edition] ? opts.edition : '';
+    if (ed) cls.push('ed', 'ed-' + ed);
     ['selected', 'targetable', 'selectable', 'dim', 'locked', 'attacked', 'peek', 'big'].forEach(function (k) { if (opts[k]) cls.push(k); });
     if (opts.ally) cls.push('ally');
     if (opts.cls) Array.prototype.push.apply(cls, opts.cls);
@@ -98,12 +116,15 @@
     return '<div class="' + cls.join(' ') + '" ' + (opts.attrs || '') + ' title="' + esc((opts.nom || def.name) + ' — ' + def.series + (techs ? ' — ' + techs : '')) + '">' +
       '<div class="afr"><div class="ain">' +
         '<div class="aart"><span class="ainit">' + esc((def.name || '?').charAt(0)) + '</span>' + art + '</div>' +
-        '<div class="ahp' + (pct <= 30 ? ' low' : pct <= 60 ? ' mid' : '') + '"><i style="width:' + pct + '%"></i></div>' +
+        (opts.classic ? sepBar(opts.level) : '') +
+        (opts.classic ? '' : '<div class="ahp' + (pct <= 30 ? ' low' : pct <= 60 ? ' mid' : '') + '"><i style="width:' + pct + '%"></i></div>') +
         '<div class="aname"><b>' + esc(opts.nom || def.name) + '</b><small>' + esc(def.series) + '</small></div>' +
+        (opts.classic && opts.mini ? '' : opts.classic ? '<div class="anum"><span class="ano">#' + esc(opts.number != null ? opts.number : '—') + '</span><span class="alet">' + (ed ? EDITIONS[ed].let : ({ common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', special: 'S' }[def.rarity] || '')) + '</span></div>' :
         '<div class="astats"><span class="spv' + (pv > def.pv ? ' up' : '') + '">' + ICO_PV + '<b>' + pv + '</b></span>' +
-          '<span class="satk' + atkCls + '">' + ICO_ATK + '<b>' + atk + '</b></span></div>' +
+          '<span class="satk' + atkCls + '">' + ICO_ATK + '<b>' + atk + '</b></span></div>') +
+      (ed ? EDITIONS[ed].deco : '') +
       '</div></div>' +
-      '<span class="agem">' + (RGEM[def.rarity] || '') + '</span>' + abilityMark(def) + status + '</div>';
+      '<span class="agem">' + (ed && !opts.mini ? EDITIONS[ed].tag : opts.classic && opts.mini ? (ed ? EDITIONS[ed].let : ({ common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', special: 'S' }[def.rarity] || '')) : opts.classic ? 'SG·' + ({ common: 'COMMUNE', uncommon: 'PEU COMMUNE', rare: 'RARE', epic: 'ÉPIQUE', legendary: 'LÉGENDAIRE', mythic: 'MYTHIQUE', special: 'SPÉCIALE' }[def.rarity] || '') : (RGEM[def.rarity] || '')) + '</span>' + (opts.classic ? '' : abilityMark(def)) + status + '</div>';
   }
   var BACK_ART = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="abk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe6ff"/><stop offset="1" stop-color="#5a8fd6"/></linearGradient></defs>' +
     '<path d="M50 8 84 22v26c0 21-14 35-34 44C30 83 16 69 16 48V22z" fill="none" stroke="url(#abk)" stroke-width="2.6"/>' +
@@ -997,10 +1018,19 @@
   var PTS_MIN = 10, PTS_MAX = 250;
   function clampPts(v) { return Math.max(PTS_MIN, Math.min(PTS_MAX, Math.round(v))); }
   function streakBonus(n) { return n >= 3 ? Math.min(25, 5 * (n - 2)) : 0; }
+  /* Courbe à mi-chemin entre la formule linéaire (multiplicateur × (25 + écart)) et une courbe Elo
+     classique (K × (1 − chance de victoire prévue), K = 50 × multiplicateur) : moyenne des deux.
+     Un match à Elo égal rapporte ainsi 25 × multiplicateur, et l'écart pèse moins vite qu'en linéaire. */
+  var PTS_BASE = 25, PTS_K = 50;
+  function curvePts(mult, ecart) {   // ecart = Elo du perdant − Elo du vainqueur
+    var lin = Math.max(PTS_MIN, Math.min(PTS_MAX, mult * (PTS_BASE + ecart)));
+    var elo = PTS_K * mult * (1 - 1 / (1 + Math.pow(10, ecart / 400)));
+    return clampPts((lin + elo) / 2);
+  }
   function rankPoints(me, opp, score, streak) {
     var t = rankInfo(me).t;
-    if (score === 1) { var base = clampPts(MULT_GAIN[t] * (opp - me)), bon = streakBonus((streak || 0) + 1); return { delta: Math.min(PTS_MAX, base + bon), bonus: Math.min(PTS_MAX, base + bon) - base }; }
-    if (score === 0) return { delta: -clampPts(MULT_LOSS[t] * (me - opp)), bonus: 0 };
+    if (score === 1) { var base = curvePts(MULT_GAIN[t], opp - me), bon = streakBonus((streak || 0) + 1); return { delta: Math.min(PTS_MAX, base + bon), bonus: Math.min(PTS_MAX, base + bon) - base }; }
+    if (score === 0) return { delta: -curvePts(MULT_LOSS[t], me - opp), bonus: 0 };
     return { delta: 0, bonus: 0 };
   }
   function eloStake(opp) { var r = rankLoad(); return { win: rankPoints(r.pts, opp, 1, r.streak).delta, loss: rankPoints(r.pts, opp, 0).delta, draw: 0 }; }
@@ -1143,8 +1173,8 @@
       '<section class="panel"><h2>Points selon l’adversaire</h2><p class="sub">Écart entre la cote de ton adversaire et la tienne, à ton rang actuel (' + esc(me0.tier.nom) + ' : gain × ' + String(MULT_GAIN[me0.t]).replace('.', ',') + ', perte × ' + String(MULT_LOSS[me0.t]).replace('.', ',') + ').</p>' +
         '<div class="rkgain"><div class="h"><span>Adversaire</span><b>Victoire</b><b>Défaite</b></div>' + table + '</div>' +
         '<h2 style="margin-top:20px">Duel contre l’IA</h2><div class="rkgain"><div class="h"><span>Niveau</span><b>Victoire</b><b>Défaite</b></div>' + ai + '</div>' +
-      '<ul class="ess" style="margin-top:14px"><li>Victoire : multiplicateur de ton rang × (Elo du perdant − Elo du vainqueur), entre 10 et 250 points. Battre plus fort rapporte beaucoup, battre plus faible rapporte 10.</li>' +
-      '<li>Défaite : même calcul avec le multiplicateur de perte de ton rang, entre 10 et 250 points. Il est faible en Bronze et rejoint celui des gains en Légende.</li>' +
+      '<ul class="ess" style="margin-top:14px"><li>Victoire : selon l’écart d’Elo et le multiplicateur de ton rang, entre 10 et 250 points. Un match à cote égale rapporte 25 × le multiplicateur ; battre plus fort rapporte beaucoup, battre plus faible rapporte peu.</li>' +
+      '<li>Défaite : même calcul avec le multiplicateur de perte de ton rang. Il est faible en Bronze et rejoint celui des gains en Légende.</li>' +
       '<li>Série de victoires : à partir de la 3e victoire d’affilée, +5 points par victoire en plus (jusqu’à +25). ' + (rr.streak ? 'Ta série actuelle : ' + rr.streak + ' victoire' + (rr.streak > 1 ? 's' : '') + '.' : 'Pas de série en cours.') + '</li>' +
       '<li>Gains et pertes par rang — ' + TIERS.map(function (T, i) { return T.nom + ' ×' + String(MULT_GAIN[i]).replace('.', ',') + ' / ×' + String(MULT_LOSS[i]).replace('.', ','); }).join(' · ') + '.</li>' +
       '<li>Départ à 1000 Elo. Une égalité ne change pas la cote.</li>' +
@@ -1892,6 +1922,7 @@
   UI.render = render;
   UI.rankLogo = rankLogo;
   UI.rankPoints = rankPoints;
+  UI.cardFace = cardFace;   // aperçu des cartes classiques
   UI.showEnd = showEnd;
   UI.doAction = doAction;
   UI.isAnimating = function () { return UI.anim || UI.busy; };

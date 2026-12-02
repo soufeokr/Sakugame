@@ -1,0 +1,262 @@
+/* Sakugame (version test) — navigation simplifiée.
+   Quatre espaces seulement : Jouer, Arena, Cartes, Profil.
+   • Ordinateur : les trois premiers sont des onglets dans la barre du haut ; Profil = bouton à droite (tiroir).
+   • Téléphone : les quatre sont dans la barre du bas.
+   • Sous chaque espace, une rangée d'onglets mène à toutes ses pages (plus de pages cachées dans le menu).
+   • Le tiroir « Profil » ne garde que ce qui concerne le joueur : quêtes, vitrine, amis, compte, réglages, aide.
+   Rien n'est supprimé du site : les anciens éléments sont déplacés ou masqués, leurs identifiants restent. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const mobile = () => matchMedia('(max-width:900px)').matches;
+
+  /* Textes : ceux qui existent déjà passent par lang.js (SAKU_I18N.t), les nouveaux sont ici.
+     Chaque libellé est posé avec data-k et data-noi18n, puis retraduit au changement de langue. */
+  const DICT = {
+    'Overview': { fr: 'Accueil', es: 'Inicio' },
+    'My showcase': { fr: 'Ma vitrine', es: 'Mi escaparate' },
+    'Help': { fr: 'Aide', es: 'Ayuda' },
+    'Room code': { fr: 'Code du salon', es: 'Código de sala' },
+    'Got a code? Join your friends': { fr: 'Un code ? Rejoins tes amis', es: '¿Un código? Únete a tus amigos' },
+    'Guest': { fr: 'Invité', es: 'Invitado' },
+    'Sign in to keep your cards and progress.': { fr: 'Connecte-toi pour garder tes cartes et ta progression.', es: 'Inicia sesión para guardar tus cartas y tu progreso.' },
+    'Profile': { fr: 'Profil', es: 'Perfil' },
+    'Sections': { fr: 'Espaces', es: 'Secciones' },
+    'Pages': { fr: 'Pages', es: 'Páginas' }
+  };
+  function L(k) {
+    let lang = 'en'; try { lang = (window.SAKU_I18N && SAKU_I18N.lang) || 'en'; } catch (e) {}
+    if (lang === 'en') return k;
+    if (DICT[k] && DICT[k][lang]) return DICT[k][lang];
+    try { return (window.SAKU_I18N && SAKU_I18N.t(k)) || k; } catch (e) { return k; }
+  }
+  const T = k => '<span data-k="' + k.replace(/"/g, '&quot;') + '" data-noi18n>' + L(k) + '</span>';
+  function relabel() {
+    document.querySelectorAll('[data-k]').forEach(n => { n.textContent = L(n.dataset.k); });
+    document.querySelectorAll('[data-k-label]').forEach(n => n.setAttribute('aria-label', L(n.dataset.kLabel)));
+  }
+
+  /* ---------- Plan du site ---------- */
+  const SECTIONS = [
+    { id: 'games', label: 'Play', icon: 'i-gamepad', tabs: [
+      { id: 'home', label: 'Choose a game', go: () => window.sakuMobileGo('games') },
+      { id: 'join', label: 'Join Room', go: () => window.sakuNavGo('join') },
+      { id: 'rules', label: 'Rules', go: () => window.sakuNavGo('rules') },
+      { id: 'ranking', label: 'Leaderboard', go: () => window.sakuNavGo('ranking') }
+    ] },
+    { id: 'arena', label: 'Arena', icon: 'i-swords', tabs: [] },
+    { id: 'cards', label: 'Cards', icon: 'i-cards', tabs: [
+      { id: 'home', label: 'Overview', go: () => window.sakuMobileGo('cards') },
+      { id: 'summon', label: 'Summon', go: () => window.sakuNavGo('summon') },
+      { id: 'collection', label: 'Collection', go: () => window.sakuNavGo('collection') },
+      { id: 'market', label: 'Market', go: () => window.sakuNavGo('market'), badge: 'tradeNavBadge' },
+      { id: 'encyclopedia', label: 'Encyclopedia', go: () => window.sakuNavGo('encyclopedia') }
+    ] },
+    { id: 'me', label: 'Profile', icon: 'i-user', tabs: [
+      { id: 'quests', label: 'Quests', go: () => window.sakuNavGo('quests'), badgeClass: 'quest-ready-badge' },
+      { id: 'showcase', label: 'My showcase', go: () => window.sakuNavGo('showcase') },
+      { id: 'account', label: 'Account', go: () => window.sakuNavGo('account') },
+      { id: 'referral', label: 'Referral', go: () => window.sakuNavGo('referral'), badgeClass: 'ref-ready-badge' },
+      { id: 'settings', label: 'Settings', go: () => window.sakuNavGo('settings') },
+      { id: 'support', label: 'Help', go: () => window.sakuNavGo('support') }
+    ] }
+  ];
+  /* Écran affiché → [espace, onglet]. Les écrans de partie masquent la rangée d'onglets. */
+  const SCREEN = {
+    hostRoomScreen: ['games', 'home'], joinRoomScreen: ['games', 'join'], gamesMenuScreen: ['games', 'rules'], leaderboardScreen: ['games', 'ranking'],
+    arenaScreen: ['arena', ''],
+    summonScreen: ['cards', 'summon'], collectionScreen: ['cards', 'collection'], marketScreen: ['cards', 'market'], encyclopediaScreen: ['cards', 'encyclopedia'],
+    questsScreen: ['me', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
+    preferencesScreen: ['me', 'settings'], supportScreen: ['me', 'support']
+  };
+  const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'codenamesScreen', 'hotcoldScreen']);
+
+  const icon = id => '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>';
+  function el(tag, attrs, html) { const n = document.createElement(tag); Object.keys(attrs || {}).forEach(k => n.setAttribute(k, attrs[k])); if (html != null) n.innerHTML = html; return n; }
+
+  let current = { section: 'games', tab: 'home', room: false };
+
+  function goSection(id) {
+    if (id === 'games') window.sakuMobileGo('games');
+    else if (id === 'cards') window.sakuMobileGo('cards');
+    else if (id === 'arena') window.sakuNavGo('arena');
+    else if (id === 'me') openProfile();
+  }
+  function openProfile() {
+    if (typeof sakuNavOpen === 'function') sakuNavOpen();
+    if (window.sakuSocialTab) window.sakuSocialTab('menu');
+    refreshProfileHead();
+  }
+
+  /* ---------- Barre du haut (ordinateur) ---------- */
+  function buildTopTabs() {
+    const bar = $('bottomBar'); if (!bar || $('sakuTopTabs')) return;
+    const nav = el('nav', { id: 'sakuTopTabs', 'data-k-label': 'Sections', 'aria-label': L('Sections') });
+    SECTIONS.filter(s => s.id !== 'me').forEach(s => {
+      const b = el('button', { type: 'button', 'data-section': s.id }, icon(s.icon) + T(s.label));
+      b.addEventListener('click', () => goSection(s.id));
+      nav.appendChild(b);
+    });
+    const brand = bar.querySelector('.desktop-brand');
+    brand.after(nav);
+    const menu = $('navMenuToggle');
+    if (menu) { menu.dataset.kLabel = 'Profile'; menu.setAttribute('aria-label', L('Profile')); }
+  }
+
+  /* ---------- Rangée d'onglets de l'espace ---------- */
+  function buildSubTabs() {
+    if ($('sakuSubTabs')) return;
+    const wrap = el('nav', { id: 'sakuSubTabs', 'data-k-label': 'Pages', 'aria-label': L('Pages') });
+    SECTIONS.forEach(s => {
+      if (!s.tabs.length) return;
+      const row = el('div', { class: 'saku-subrow', 'data-section': s.id, hidden: '' });
+      s.tabs.forEach(t => {
+        const b = el('button', { type: 'button', 'data-tab': t.id }, T(t.label));
+        if (t.badgeClass) b.appendChild(el('span', { class: 'friend-badge ' + t.badgeClass, hidden: '' }));
+        if (t.badge) { const old = $(t.badge); if (old) b.appendChild(old); }
+        b.addEventListener('click', t.go);
+        row.appendChild(b);
+      });
+      wrap.appendChild(row);
+    });
+    $('bottomBar').after(wrap);
+  }
+
+  /* ---------- Barre du bas (téléphone) ---------- */
+  function buildMobileNav() {
+    const nav = $('mobilePrimaryNav'); if (!nav) return;
+    nav.innerHTML = '';
+    SECTIONS.forEach(s => {
+      const b = el('button', { type: 'button', 'data-mobile-destination': s.id, 'data-section': s.id }, icon(s.icon) + T(s.label));
+      if (s.id === 'me') b.appendChild(el('span', { class: 'friend-badge quest-ready-badge', hidden: '' }));
+      b.addEventListener('click', () => goSection(s.id));
+      nav.appendChild(b);
+    });
+  }
+
+  /* ---------- Tiroir « Profil » ---------- */
+  function buildDrawer() {
+    const view = $('sideMenuView'); if (!view || view.dataset.simple) return;
+    view.dataset.simple = '1';
+    const oldSections = Array.from(view.querySelectorAll('details.side-nav-section'));
+    const donate = view.querySelector('.side-nav-donate');
+    const langRow = $('navLanguagePicker') && $('navLanguagePicker').closest('.nav-setting-row');
+
+    const head = el('section', { id: 'sakuProfileHead', class: 'saku-profile-head' });
+    const list = el('div', { class: 'saku-profile-list' });
+    const arrow = '<svg class="side-nav-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 6 4 4-4 4"/></svg>';
+    function item(label, ic, fn, badgeClass) {
+      const b = el('button', { type: 'button' }, icon(ic) + T(label) + (badgeClass ? '<span class="friend-badge ' + badgeClass + '" hidden></span>' : '') + arrow);
+      b.addEventListener('click', fn);
+      return b;
+    }
+    const group = (title, items) => { const g = el('div', { class: 'side-nav-section saku-profile-group' }); if (title) g.appendChild(el('h3', {}, T(title))); items.forEach(i => g.appendChild(i)); return g; };
+    list.appendChild(group('', [
+      item('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge'),
+      item('My showcase', 'i-user', () => window.sakuNavGo('showcase')),
+      item('Friends', 'i-users', () => { if (window.sakuSocialTab) window.sakuSocialTab('friends'); }),
+      item('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge')
+    ]));
+    const settings = group('Settings', [
+      item('Account', 'i-user', () => window.sakuNavGo('account')),
+      item('Settings', 'i-gear', () => window.sakuNavGo('settings')),
+      item('Help', 'i-chat', () => window.sakuNavGo('support'))
+    ]);
+    if (langRow) settings.insertBefore(langRow, settings.children[1]);
+    list.appendChild(settings);
+
+    const keep = el('div', { class: 'saku-nav-legacy', hidden: '' });
+    oldSections.forEach(s => keep.appendChild(s));
+    view.prepend(head);
+    head.after(list);
+    if (donate) { donate.classList.add('saku-donate-small'); view.appendChild(donate); }
+    view.appendChild(keep);
+  }
+  function refreshProfileHead() {
+    const head = $('sakuProfileHead'); if (!head) return;
+    let me = null; try { me = window.sakuArenaBridge && window.sakuArenaBridge.me(); } catch (e) {}
+    const signed = !!(me && me.signedIn);
+    const name = (me && me.name) || '';
+    const lvl = ($('playerPopLevel') && $('playerPopLevel').textContent.trim()) || '';
+    const coins = ($('playerPopCoins') && $('playerPopCoins').textContent.trim()) || '';
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ava = me && me.avatar ? '<img src="' + esc(me.avatar) + '" alt="">' : icon('i-user');
+    if (signed) {
+      head.innerHTML = '<span class="saku-profile-ava">' + ava + '</span><div><strong data-noi18n>' + esc(name) + '</strong><small>' +
+        [lvl && lvl !== '—' ? esc(lvl) : '', coins && coins !== '—' ? '<img src="summon-machines/coin.svg" alt=""> ' + esc(coins) : ''].filter(Boolean).join(' · ') + '</small></div>';
+    } else {
+      head.innerHTML = '<span class="saku-profile-ava">' + icon('i-user') + '</span><div><strong>' + T('Guest') + '</strong><small>' + T('Sign in to keep your cards and progress.') + '</small></div>' +
+        '<button type="button" class="hub-primary hub-discord saku-profile-login">' + icon('i-discord') + T('Continue with Discord') + '</button>';
+      head.querySelector('button').addEventListener('click', () => { if (typeof sakuNavClose === 'function') sakuNavClose(false); if (typeof openAuthModal === 'function') openAuthModal(); });
+    }
+  }
+
+  /* ---------- Accueil « Jouer » : rejoindre avec un code sans changer de page ---------- */
+  function buildHomeJoin() {
+    const head = document.querySelector('#homepageScreen .dashboard-header'); if (!head || $('sakuHomeJoin')) return;
+    const form = el('form', { id: 'sakuHomeJoin', class: 'saku-home-join', autocomplete: 'off' },
+      '<label for="sakuHomeJoinCode">' + T('Got a code? Join your friends') + '</label><div><input id="sakuHomeJoinCode" maxlength="4" placeholder="ABCD" data-k-label="Room code" aria-label="' + L('Room code') + '" spellcheck="false"><button type="submit">' + T('Join') + '</button></div>');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const code = form.querySelector('input').value.trim().toUpperCase();
+      if (code.length !== 4) { const i = $('joinRoomInput'); if (i) i.value = code; window.sakuNavGo('join'); return; }
+      if (typeof joinRoomByCode === 'function') joinRoomByCode(code);
+    });
+    form.querySelector('input').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
+    head.appendChild(form);
+  }
+
+  /* Fil d'Ariane « SAKUGAME / … » des pages : les onglets le remplacent. */
+  function crumbs() {
+    document.querySelectorAll('.screen span, .screen p, .screen small').forEach(n => {
+      if (!n.children.length && /^SAKUGAME\s*[\/·]/.test(n.textContent.trim())) n.classList.add('saku-crumb');
+    });
+  }
+
+  /* ---------- État : quel espace, quel onglet ---------- */
+  function paint() {
+    const { section, tab, room } = current;
+    document.body.dataset.sakuSection = section;
+    document.body.classList.toggle('saku-in-room', room);
+    document.querySelectorAll('#sakuTopTabs [data-section], #mobilePrimaryNav [data-section]').forEach(b => {
+      if (b.dataset.section === section && !room) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    const sub = $('sakuSubTabs');
+    let shown = false;
+    if (sub) sub.querySelectorAll('.saku-subrow').forEach(r => {
+      const on = r.dataset.section === section && !room;
+      r.hidden = !on; shown = shown || on;
+      r.querySelectorAll('[data-tab]').forEach(b => { if (on && b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      if (on) { const a = r.querySelector('[aria-current]'); if (a && a.scrollIntoView && mobile()) a.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+    });
+    document.body.classList.toggle('saku-has-subtabs', shown);
+  }
+  function fromScreen(id) {
+    if (ROOM.has(id)) { current.room = true; current.section = 'games'; current.tab = ''; }
+    else if (id === 'homepageScreen') { current.room = false; current.section = document.body.classList.contains('mobile-cards-home') ? 'cards' : 'games'; current.tab = 'home'; }
+    else if (SCREEN[id]) { current.room = false; current.section = SCREEN[id][0]; current.tab = SCREEN[id][1]; }
+    paint();
+  }
+
+  function init() {
+    if (!$('bottomBar') || typeof window.sakuMobileGo !== 'function') return;
+    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin();
+    crumbs();
+    const tabBtn = $('sideMenuTab'); if (tabBtn) tabBtn.innerHTML = T('Profile');
+
+    /* L'accueil sépare Jeux et Cartes partout (avant : sur téléphone seulement). */
+    const mobileGo = window.sakuMobileGo;
+    window.sakuMobileGo = function (section) { mobileGo(section); fromScreen('homepageScreen'); };
+    window.showCardHome = function () { window.sakuMobileGo('cards'); };
+    window.goHome = function () { window.sakuMobileGo('games'); };
+    window.sakuMobileBrandHome = function () { window.sakuMobileGo('games'); };
+    const navOpen = window.sakuNavOpen;
+    if (typeof navOpen === 'function') window.sakuNavOpen = function () { const r = navOpen.apply(this, arguments); refreshProfileHead(); return r; };
+    document.addEventListener('saku-screen-show', e => { fromScreen(e.detail); setTimeout(crumbs, 300); });
+    const active = document.querySelector('.screen.active');
+    fromScreen(active ? active.id : 'homepageScreen');
+    refreshProfileHead();
+    window.addEventListener('saku-lang-change', () => { relabel(); refreshProfileHead(); paint(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 0)); else setTimeout(init, 0);
+})();

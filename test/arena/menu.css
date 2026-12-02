@@ -580,3 +580,255 @@ body[data-screen="game"] #app{padding-bottom:0}
 .hud .modetag{flex:none;padding:3px 8px 2px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9fdcff;background:#0f2a45;border:1px solid #7fd3ff66}
 .act .ctrlleft{display:block;font-style:normal;font-size:10px;font-weight:700;opacity:.8;margin-top:1px}
 @media (max-width:760px){.modeseg button{padding:8px 4px;font-size:13px}.hud .modetag{display:none}}
+
+/* ==================================================================
+   Cartes Arena — b351 : à mi-chemin entre la carte Arena et la carte Sakugame
+   De la carte Sakugame : liseré néon fin aux coins coupés, fond teinté en diagonale,
+   bandeau HUD en haut (lettre de rareté + graduations), portrait à coins coupés et
+   équerres HUD, plaque de nom alignée à gauche avec barre de couleur, cases du bas.
+   De la carte Arena : jauge de PV sous le portrait, cases PV / ATK, repère de capacité, statuts.
+   ================================================================== */
+.card.acard{--f1:#a1b4c8;--f2:#6a7a92;--b0:#1e2631;--b1:#78889e;--b2:#bacada;--pl:#2d333d;--rg:var(--f1)}
+.acard.r-uncommon{--f1:#3eeeb5;--f2:#14b688;--b0:#073a2b;--b1:#1fc295;--b2:#72f8ce;--pl:#084c39}
+.acard.r-rare{--f1:#52e8ff;--f2:#149adb;--b0:#08354a;--b1:#1ea7e0;--b2:#83eeff;--pl:#08415c}
+.acard.r-epic{--f1:#c49fff;--f2:#7e52e4;--b0:#1c103f;--b1:#8e64e7;--b2:#d9c2ff;--pl:#352260}
+.acard.r-legendary{--f1:#ffd06e;--f2:#f09c17;--b0:#372406;--b1:#f0a72c;--b2:#ffe4a8;--pl:#65420a}
+.acard.r-mythic{--f1:#ffb3df;--f2:#7a8dff;--b0:#0d1022;--b1:#2a2550;--b2:#4a3a6e;--pl:#323b55}
+.acard.r-special{--f1:#fff0c4;--f2:#c99a3a;--b0:#1c140a;--b1:#a87a2a;--b2:#ffe7b0;--pl:#4a3410}
+/* cadre : liseré néon fin (au lieu du métal épais) */
+.acard .afr{padding:1.1cqw;background:linear-gradient(135deg,var(--f1),var(--f2));clip-path:polygon(5% 0,95% 0,100% 3.5%,100% 96.5%,95% 100%,5% 100%,0 96.5%,0 3.5%)}
+.acard.r-mythic .afr{background:linear-gradient(135deg,#ff4d6d,#ff9f45,#ffe45e,#5ee08a,#4dd8ff,#5b8cff,#b48cff,#ff6fd8)}
+.acard.r-special .afr{background:linear-gradient(135deg,#fff3d1,#c99a3a 45%,#fff3d1 55%,#a87a2a)}
+.acard{filter:drop-shadow(0 0 3px color-mix(in srgb,var(--f1) 45%,transparent)) drop-shadow(0 6px 9px #000a)}
+/* fond teinté en diagonale, comme la carte Sakugame */
+.acard .ain{background:linear-gradient(135deg,var(--b0) 0%,color-mix(in srgb,var(--b1) 55%,var(--b0)) 32%,color-mix(in srgb,var(--b2) 30%,var(--b0)) 62%,var(--b0) 100%);clip-path:polygon(4.6% 0,95.4% 0,100% 3.2%,100% 96.8%,95.4% 100%,4.6% 100%,0 96.8%,0 3.2%)}
+.acard.r-mythic .ain{background:linear-gradient(135deg,#0d1022,#1d1f3d 32%,#2b2548 62%,#0d1022)}
+/* bandeau HUD : graduations à droite (la lettre de rareté devient l'onglet à gauche) */
+.acard .ain::before{content:"";position:absolute;top:2.3cqw;right:5.4cqw;width:9cqw;height:3.6cqw;background:repeating-linear-gradient(90deg,var(--f1) 0 .7cqw,transparent .7cqw 2cqw);opacity:.75;pointer-events:none;z-index:2}
+.acard .agem{top:1.9cqw;left:3.4cqw;transform:none;min-width:0;height:5.4cqw;padding:0 2.6cqw 0 2cqw;font:900 clamp(5px,4.6cqw,9px)/1 Outfit,sans-serif;letter-spacing:.12em;color:#fff;background:color-mix(in srgb,var(--f1) 22%,transparent);clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%);text-shadow:0 0 4px #000}
+.acard.r-mythic .agem{background:linear-gradient(90deg,#ff6fd855,#4dd8ff55)}
+.acard .amark{top:1.4cqw;right:17cqw;font-size:clamp(6px,6.4cqw,11px)}
+/* portrait : incrustation des cartes Arena (fond teinté de la rareté, fondu en bas, reflets sur les côtés),
+   seulement décalé sous le bandeau HUD */
+.acard .aart{margin:8.6cqw 3.2cqw 0}
+.acard .ainit{color:color-mix(in srgb,var(--f1) 40%,transparent)}
+/* jauge de PV : fine, collée sous le portrait */
+.acard .ahp{height:1.8cqw;margin:1.4cqw 3.2cqw 0;background:#05080fcc;clip-path:polygon(0 0,100% 0,98.6% 100%,1.4% 100%)}
+/* plaque de nom : alignée à gauche, barre de couleur, coins coupés */
+.acard .aname{position:relative;margin:1.6cqw 3.2cqw 0;padding:2cqw 3cqw 2.2cqw 4.6cqw;text-align:left;background:color-mix(in srgb,var(--pl) 72%,transparent);clip-path:polygon(3.4% 0,96.6% 0,100% 16%,100% 84%,96.6% 100%,3.4% 100%,0 84%,0 16%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f1) 45%,transparent)}
+.acard .aname::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1.3cqw;background:linear-gradient(180deg,var(--f1),var(--f2))}
+.acard .aname b{font:800 clamp(6.5px,7.8cqw,14px)/1.1 'Arial Narrow','Liberation Sans Narrow',Outfit,system-ui,sans-serif;letter-spacing:.03em}
+.acard .aname small{margin-top:.7cqw;font:700 clamp(4.5px,4.4cqw,8.5px)/1.2 Outfit,sans-serif;letter-spacing:.1em;color:color-mix(in srgb,var(--f1) 35%,#c9d6e6)}
+/* cases du bas : PV et ATK, comme la rangée numéro / lettre de la carte Sakugame */
+.acard .astats{gap:1.8cqw;padding:1.8cqw 3.2cqw 3.4cqw}
+.acard .astats span{height:clamp(11px,11.6cqw,22px);gap:1.4cqw;font:900 clamp(7.5px,9.4cqw,16px)/1 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.02em;color:#fff;background:color-mix(in srgb,var(--pl) 80%,#05080f);clip-path:polygon(8% 0,92% 0,100% 22%,100% 78%,92% 100%,8% 100%,0 78%,0 22%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f1) 35%,transparent)}
+.acard .spv svg{color:#4fe3a0}
+.acard .satk svg{color:#ff6b7f}
+.acard .spv.up,.acard .satk.up{background:color-mix(in srgb,#1d57a8 70%,#05080f);color:#bfe3ff}
+.acard .satk.down{background:color-mix(in srgb,#4a3552 70%,#05080f);color:#ff9fae}
+.acard.selected .afr{background:linear-gradient(135deg,#fff,var(--sky) 50%,#fff)}
+.acard.setup-picked .afr{background:linear-gradient(135deg,#fff6d6,#ffd47a 50%,#fff6d6)}
+.acard .status{top:9.6cqw;left:4.6cqw}
+/* bouton fiche de la liste : en bas à droite du portrait pour laisser l'onglet de rareté visible */
+.poolcard .infob{top:auto;left:auto;right:9%;bottom:38%}
+@media (max-width:760px){.poolcard .infob{top:auto;left:auto;right:8%;bottom:38%}}
+
+/* dos de carte : garder son cadre intérieur d'origine */
+.acard.aback .ain::before{content:"";position:absolute;inset:4cqw;border:1px solid #9fd8ff33;clip-path:polygon(6% 0,94% 0,100% 5%,100% 95%,94% 100%,6% 100%,0 95%,0 5%);background:repeating-linear-gradient(45deg,#9fd8ff0a 0 3cqw,transparent 3cqw 6cqw);width:auto;height:auto;opacity:1}
+.acard.aback .ain{background:radial-gradient(circle at 50% 42%,#1d4a80 0%,#0b1a30 62%),#0b1a30}
+.acard.aback .afr{background:linear-gradient(135deg,#bfe6ff,#24508c 50%,#bfe6ff)}
+
+/* carte classique (collection, sans stats) : rangée du bas numéro + lettre de rareté, comme la carte Sakugame */
+.acard.classic .aart{clip-path:polygon(6% 0,94% 0,100% 6%,100% 100%,0 100%,0 6%)}
+.acard .anum{display:flex;gap:1.8cqw;padding:1.8cqw 3.2cqw 3.4cqw}
+.acard .anum span{display:grid;place-items:center;height:clamp(12px,13cqw,26px);color:#fff;background:color-mix(in srgb,var(--pl) 80%,#05080f);clip-path:polygon(8% 0,92% 0,100% 22%,100% 78%,92% 100%,8% 100%,0 78%,0 22%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--f1) 35%,transparent)}
+.acard .anum .ano{flex:1;font:800 clamp(7px,8.6cqw,17px)/1 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.08em}
+.acard .anum .alet{flex:0 0 26%;font:900 clamp(8px,11cqw,22px)/1 Outfit,sans-serif;clip-path:polygon(16% 0,84% 0,100% 22%,100% 78%,84% 100%,16% 100%,0 78%,0 22%);background:color-mix(in srgb,var(--pl) 60%,var(--f2) 40%)}
+.acard.classic .aname{margin-top:2.4cqw}
+/* photo sans bordure : pleine largeur jusqu'au liseré, le bandeau HUD passe par-dessus, fondu sombre en bas */
+.acard .aart{margin:0;clip-path:none;outline:0}
+.acard.classic .aart{clip-path:none}
+.acard .aart::after{background:linear-gradient(180deg,#05080f99 0%,#0000 16%,#0000 58%,#05080fe6 100%)}
+.acard .ahp{margin-top:0}
+.acard .agem,.acard .ain::before,.acard .amark{z-index:4}
+.acard .aname{margin-top:-7cqw;z-index:3;background:color-mix(in srgb,var(--pl) 62%,transparent);backdrop-filter:blur(2px)}
+.acard.classic .aname{margin-top:-7cqw}
+/* cartes de combat : la jauge de PV se pose sur le fondu, juste au-dessus de la plaque */
+.acard:not(.classic) .ahp{position:relative;z-index:3;margin:-9cqw 3.2cqw 0}
+.acard:not(.classic) .aname{margin-top:1.4cqw}
+/* b351 (suite) : pas d'onglet ni de graduations en haut ; nom et infos du bas intégrés au fondu,
+   centrés comme sur les cartes Arena d'origine */
+.acard .ain::before{display:none}
+.acard .agem{display:none}
+.acard .aart::after{background:linear-gradient(180deg,#0000 0%,#0000 50%,color-mix(in srgb,var(--b0) 70%,#05080f) 88%,color-mix(in srgb,var(--b0) 85%,#05080f) 100%)}
+.acard .ain{background:color-mix(in srgb,var(--b0) 85%,#05080f)}
+.acard .aname,.acard.classic .aname{margin:-13cqw 3cqw 0;padding:0 2cqw;text-align:center;background:none;backdrop-filter:none;box-shadow:none;clip-path:none;z-index:3}
+.acard .aname::before{display:none}
+.acard .aname b{font:800 clamp(6.5px,8.4cqw,15px)/1.12 Outfit,sans-serif;letter-spacing:.02em;text-shadow:0 1px 3px #000,0 0 8px #000a}
+.acard .aname small{color:color-mix(in srgb,var(--f1) 70%,#dfe8f2);text-shadow:0 1px 2px #000}
+.acard:not(.classic) .ahp{margin:-17.5cqw 5cqw 0}
+.acard:not(.classic) .aname{margin-top:4.6cqw}
+/* rangée du bas : pastilles hexagonales comme les PV / ATK des cartes Arena */
+.acard .astats,.acard .anum{gap:2.4cqw;padding:2.6cqw 3.6cqw 3.6cqw}
+.acard .astats span,.acard .anum span{box-shadow:none;clip-path:polygon(12% 0,88% 0,100% 50%,88% 100%,12% 100%,0 50%);height:clamp(12px,12.5cqw,24px)}
+.acard .spv{background:linear-gradient(180deg,#239063,#0c3f2a);color:#e6fff4}
+.acard .satk{background:linear-gradient(180deg,#b33a4f,#55121f);color:#ffe6e3}
+.acard .spv svg,.acard .satk svg{color:currentColor}
+.acard .spv.up,.acard .satk.up{background:linear-gradient(180deg,#3d8fe0,#173f78);color:#fff}
+.acard .satk.down{background:linear-gradient(180deg,#4a3552,#231427);color:#ff9fae}
+.acard .anum .ano{background:linear-gradient(180deg,color-mix(in srgb,var(--f2) 55%,#0b1628),color-mix(in srgb,var(--f2) 22%,#05080f));font:900 clamp(7.5px,9cqw,17px)/1 Outfit,sans-serif;letter-spacing:.04em}
+.acard .anum .alet{flex:0 0 30%;background:linear-gradient(180deg,var(--f1),var(--f2));color:#081222;clip-path:polygon(18% 0,82% 0,100% 50%,82% 100%,18% 100%,0 50%)}
+.acard.r-mythic .anum .alet{background:linear-gradient(90deg,#ffb3df,#9edcff,#ffe7a8)}
+/* contour : retour au cadre des cartes Arena (bordure métallique épaisse aux couleurs de la rareté,
+   coins coupés, pastille de rareté en haut au centre sur les cartes de combat) */
+.acard{filter:drop-shadow(0 7px 10px #000a)}
+.acard .afr{padding:2.6cqw;background:linear-gradient(155deg,var(--r1),var(--r2) 50%,var(--r1));clip-path:polygon(8% 0,92% 0,100% 5.6%,100% 94.4%,92% 100%,8% 100%,0 94.4%,0 5.6%)}
+.acard.r-common{--r1:#dde6ef;--r2:#5d6b7e}
+.acard.r-mythic .afr{background:conic-gradient(from 200deg,#ff4d6d,#ff9f45,#ffe45e,#5ee08a,#4dd8ff,#5b8cff,#b48cff,#ff6fd8,#ff4d6d)}
+.acard.r-special .afr{background:linear-gradient(155deg,#fff3d1,#7d5a1e 30%,#1c140a 50%,#7d5a1e 70%,#fff3d1)}
+.acard .ain{clip-path:polygon(7% 0,93% 0,100% 5%,100% 95%,93% 100%,7% 100%,0 95%,0 5%)}
+.acard:not(.classic) .agem{display:grid;top:.6cqw;left:50%;transform:translateX(-50%);min-width:15cqw;height:8.6cqw;padding:0 2.4cqw;font:900 clamp(5.5px,6.2cqw,11px)/1 Outfit,sans-serif;letter-spacing:0;color:#081222;background:linear-gradient(180deg,#fff,var(--rg));clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%);text-shadow:none;z-index:5}
+.acard.r-mythic:not(.classic) .agem{background:linear-gradient(90deg,#ffb3df,#9edcff,#ffe7a8)}
+.acard.selected .afr{background:linear-gradient(155deg,#fff,var(--sky) 50%,#fff)}
+.acard.setup-picked .afr{background:linear-gradient(155deg,#fff6d6,#ffd47a 50%,#fff6d6)}
+.acard.aback .afr{background:linear-gradient(155deg,#bfe6ff,#24508c 50%,#bfe6ff)}
+/* petit espace entre le contour et la photo, comme sur les cartes Arena d'origine */
+.acard .aart,.acard.classic .aart{margin:3.2cqw 3.2cqw 0;clip-path:polygon(6% 0,94% 0,100% 6%,100% 100%,0 100%,0 6%)}
+/* barre de séparation photo / infos (cartes classiques) et étoiles de niveau au centre */
+.acard .asep{position:relative;z-index:4;display:flex;align-items:center;gap:1.6cqw;margin:-3.4cqw 3.2cqw 0;height:7cqw}
+.acard .asep i{flex:1;height:1.1cqw;min-height:1px;background:linear-gradient(90deg,transparent,var(--r1) 30%,var(--r1));box-shadow:0 0 4px color-mix(in srgb,var(--rg) 60%,transparent)}
+.acard .asep i:last-child{background:linear-gradient(90deg,var(--r1),var(--r1) 70%,transparent)}
+.acard.r-mythic .asep i{background:linear-gradient(90deg,transparent,#ff9f45,#5ee08a,#4dd8ff)}
+.acard.r-mythic .asep i:last-child{background:linear-gradient(90deg,#4dd8ff,#b48cff,#ff6fd8,transparent)}
+.acard .astars{display:flex;align-items:center;gap:.6cqw;padding:1cqw 2.2cqw;border-radius:99px;background:linear-gradient(180deg,#1d2433,#090d17);border:1px solid var(--star-edge,#e0a46e88);--star:#e0a46e;--star-glow:#e0a46e80}
+.acard .astars svg{width:clamp(5px,5.4cqw,11px);height:clamp(5px,5.4cqw,11px);display:block}
+.acard .astars svg path{stroke:#05070c;stroke-width:1.6;stroke-linejoin:round}
+.acard .astars svg.on path{fill:var(--star)}.acard .astars svg.on{filter:drop-shadow(0 0 2px var(--star-glow))}
+.acard .astars svg.off path{fill:#ffffff1f;stroke:#ffffff40;stroke-width:1.2}
+.acard .astars.lv-0{--star-edge:#ffffff33}
+.acard .astars.lv-2{--star:#e9eff8;--star-glow:#cfe2ff99;--star-edge:#dbe6f6aa}
+.acard .astars.lv-3{--star:#ffd257;--star-glow:#ffc94db3;--star-edge:#ffd257cc;background:linear-gradient(180deg,#30260f,#0b0904)}
+.acard.classic .aname{margin-top:1.4cqw}
+.acard.classic .aart::after{background:linear-gradient(180deg,#0000 0%,#0000 62%,color-mix(in srgb,var(--b0) 60%,#05080f) 100%)}
+/* étoiles intégrées directement à la barre, sans pastille */
+.acard .asep{gap:.9cqw;height:6cqw}
+.acard .astars,.acard .astars.lv-3{padding:0;background:none;border:0;gap:.5cqw}
+.acard .astars svg{width:clamp(6px,6.4cqw,13px);height:clamp(6px,6.4cqw,13px)}
+.acard .astars svg path{stroke:color-mix(in srgb,var(--b0) 70%,#000);stroke-width:1.4}
+.acard .astars svg.off path{fill:color-mix(in srgb,var(--r1) 22%,#0a0e16);stroke:color-mix(in srgb,var(--r1) 55%,transparent);stroke-width:1.1}
+.acard .astars svg.off{filter:drop-shadow(0 1px 1px #000a)}
+.acard .astars svg.on{filter:drop-shadow(0 0 2.5px var(--star-glow)) drop-shadow(0 1px 1px #000a)}
+.acard .astars svg:nth-child(2){transform:translateY(-.6cqw) scale(1.12)}
+/* barre continue, étoiles posées dessus sans la couper */
+.acard .asep{gap:0;justify-content:center}
+.acard .asep i:first-child{background:linear-gradient(90deg,transparent,var(--r1) 30%,var(--r1))}
+.acard .asep i:last-child{background:linear-gradient(90deg,var(--r1),var(--r1) 70%,transparent)}
+.acard.r-mythic .asep i:first-child{background:linear-gradient(90deg,transparent,#ff9f45 30%,#5ee08a 70%,#4dd8ff)}
+.acard.r-mythic .asep i:last-child{background:linear-gradient(90deg,#4dd8ff,#b48cff 30%,#ff6fd8 70%,transparent)}
+.acard .astars{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1}
+/* barre = traverse métallique reliée au contour, étoiles dans la couleur de la rareté */
+.acard .asep{margin:-3.4cqw 0 0;height:6.4cqw}
+.acard .asep i,.acard .asep i:first-child,.acard .asep i:last-child{height:1.5cqw;min-height:2px;box-shadow:0 1px 2px #000c;background:linear-gradient(180deg,var(--r1),var(--r2) 60%,color-mix(in srgb,var(--r2) 55%,#000))}
+.acard.r-mythic .asep i:first-child{background:linear-gradient(180deg,#fff6,#0000 50%,#0006),linear-gradient(90deg,#ff4d6d,#ff9f45,#ffe45e,#5ee08a,#4dd8ff)}
+.acard.r-mythic .asep i:last-child{background:linear-gradient(180deg,#fff6,#0000 50%,#0006),linear-gradient(90deg,#4dd8ff,#5b8cff,#b48cff,#ff6fd8,#ff4d6d)}
+.acard.r-special .asep i,.acard.r-special .asep i:first-child,.acard.r-special .asep i:last-child{background:linear-gradient(180deg,#fff3d1,#c99a3a 45%,#7d5a1e)}
+.acard .astars{padding:0 1.4cqw;background:radial-gradient(closest-side,color-mix(in srgb,var(--b0) 80%,#000) 55%,transparent);gap:.7cqw}
+.acard .astars,.acard .astars.lv-0,.acard .astars.lv-1,.acard .astars.lv-2,.acard .astars.lv-3{--star:var(--r1);--star-glow:color-mix(in srgb,var(--rg) 70%,transparent)}
+.acard.r-mythic .astars{--star:#ffe45e}
+.acard .astars svg.on path{fill:var(--star);stroke:var(--r2);stroke-width:1.6}
+.acard .astars svg.off path{fill:color-mix(in srgb,var(--r2) 45%,#05070c);stroke:color-mix(in srgb,var(--r1) 60%,transparent);stroke-width:1.2}
+.acard .astars.lv-3 svg.on{filter:drop-shadow(0 0 3.5px var(--star-glow)) drop-shadow(0 0 1px var(--star-glow)) drop-shadow(0 1px 1px #000a)}
+/* brillance réduite */
+.acard .astars svg.on,.acard .astars.lv-3 svg.on{filter:drop-shadow(0 1px 1px #000a)}
+.acard .astars,.acard .astars.lv-0,.acard .astars.lv-1,.acard .astars.lv-2,.acard .astars.lv-3{--star:color-mix(in srgb,var(--r1) 70%,var(--r2))}
+.acard .astars.lv-3{--star:var(--r1)}
+.acard .asep i,.acard .asep i:first-child,.acard .asep i:last-child{background:linear-gradient(180deg,color-mix(in srgb,var(--r1) 75%,var(--r2)),var(--r2) 60%,color-mix(in srgb,var(--r2) 55%,#000))}
+/* miniatures classiques : pas de numéro, rareté en haut */
+.acard.classic.mini .agem{display:grid;top:.6cqw;left:50%;transform:translateX(-50%);min-width:15cqw;height:8.6cqw;padding:0 2.4cqw;font:900 clamp(5.5px,6.2cqw,11px)/1 Outfit,sans-serif;letter-spacing:0;color:#081222;background:linear-gradient(180deg,#fff,var(--rg));clip-path:polygon(22% 0,78% 0,100% 50%,78% 100%,22% 100%,0 50%);text-shadow:none;z-index:5}
+.acard.classic.mini.r-mythic .agem{background:linear-gradient(90deg,#ffb3df,#9edcff,#ffe7a8)}
+.acard.classic.mini .aname{padding-bottom:3cqw}
+.acard.classic.mini .aname small{font-size:clamp(4px,5.2cqw,9px)}
+.acard.classic.mini .astars svg{width:clamp(7px,8cqw,13px);height:clamp(7px,8cqw,13px)}
+.acard.classic.mini .agem{min-width:22cqw;height:13cqw;font-size:clamp(7px,10cqw,12px)}
+.acard.classic.mini .aname b{font-size:clamp(8px,11.5cqw,17px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acard.classic.mini .aname small{font-size:clamp(6px,7.4cqw,11px);margin-top:1cqw;letter-spacing:.06em}
+.acard.classic.mini .aname{padding-bottom:4cqw}
+.acard.classic.mini .aname{margin-left:1.2cqw;margin-right:1.2cqw;padding-left:0;padding-right:0}
+.acard.classic.mini .aname b{font-size:clamp(8px,10.6cqw,16px);letter-spacing:0;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/* hexagone de rareté plus sombre sur les miniatures */
+.acard.classic.mini .agem{background:linear-gradient(180deg,color-mix(in srgb,var(--rg) 70%,var(--r2)),color-mix(in srgb,var(--r2) 85%,#000));color:#fff;text-shadow:0 1px 1px #0009}
+.acard.classic.mini.r-mythic .agem{background:linear-gradient(90deg,#c0508f,#3f78b8,#b08a3a)}
+.acard.classic.mini.r-special .agem{background:linear-gradient(180deg,#c99a3a,#6b4a14)}
+/* ===== Éditions spéciales ===== */
+.acard.ed{--r1:#ffe7a8;--r2:#8a6420;--rg:#e8c469}
+.acard.ed .aed{position:absolute;inset:0;pointer-events:none;z-index:2}
+.acard.ed .agem{display:grid;top:.4cqw;left:50%;transform:translateX(-50%);height:8cqw;min-width:24cqw;padding:0 3cqw;z-index:5;place-items:center;letter-spacing:.2em;text-shadow:none}
+.acard.ed .anum .ano{font:800 clamp(7px,8cqw,16px)/1 Georgia,'Times New Roman',serif;letter-spacing:.12em}
+.acard.ed .anum .alet{font:900 clamp(8px,10cqw,20px)/1 'Noto Serif CJK JP','Noto Sans CJK JP','Hiragino Mincho ProN',serif}
+.acard.ed.mini .agem{font:900 clamp(7px,9.6cqw,13px)/1 'Noto Serif CJK JP','Noto Sans CJK JP',serif;letter-spacing:0;min-width:20cqw;height:13cqw;padding:0 2cqw}
+
+/* — Hoshi : salle de cinéma, velours rouge et or, perforations de pellicule — */
+.acard.ed-hoshi{--b0:#3b0b16}
+.acard.ed-hoshi .afr{padding:1.4cqw;background:linear-gradient(160deg,#fff1c4,#c9962e 25%,#7a5414 50%,#c9962e 75%,#fff1c4)}
+.acard.ed-hoshi .ain{background:radial-gradient(120% 60% at 50% 100%,#6b1426,#3b0b16 60%,#22050c)}
+.acard.ed-hoshi .aart{margin:3.6cqw 6.4cqw 0;clip-path:none;box-shadow:0 0 0 .5cqw #e8c469,0 0 0 1.1cqw #22050c}
+.acard.ed-hoshi .aart::after{background:linear-gradient(180deg,#0000 0%,#0000 66%,#3b0b16 100%)}
+.acard.ed-hoshi .reel{position:absolute;top:3.6cqw;bottom:0;left:1.5cqw;right:1.5cqw;
+  background:repeating-linear-gradient(180deg,#e8c46966 0 2.2cqw,transparent 2.2cqw 4.2cqw) left top/2.6cqw 100% no-repeat,
+             repeating-linear-gradient(180deg,#e8c46966 0 2.2cqw,transparent 2.2cqw 4.2cqw) right top/2.6cqw 100% no-repeat;
+  -webkit-mask:linear-gradient(180deg,#000 55%,transparent 72%);mask:linear-gradient(180deg,#000 55%,transparent 72%)}
+.acard.ed-hoshi .asep{margin-left:0;margin-right:0}
+.acard.ed-hoshi .aname b{font:700 clamp(7px,8.2cqw,15px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:.1em;color:#f6e3b0;text-shadow:0 1px 2px #000}
+.acard.ed-hoshi .aname small{color:#d9a94a;letter-spacing:.18em}
+.acard.ed-hoshi .anum .ano{background:linear-gradient(180deg,#2a060d,#150206);color:#f3dca2;box-shadow:inset 0 0 0 1px #e8c46999}
+.acard.ed-hoshi .anum .alet{background:linear-gradient(180deg,#c42638,#7d0f1e);color:#ffe7a8}
+.acard.ed-hoshi .agem{font:700 clamp(5px,5cqw,9px)/1 Georgia,serif;color:#ffe7a8;background:linear-gradient(180deg,#a01a2c,#5a0c18);clip-path:polygon(6% 0,94% 0,100% 50%,94% 100%,6% 100%,0 50%);box-shadow:none}
+.acard.ed-hoshi.mini .agem{color:#ffe7a8}
+
+/* — The Strongest : laque noire, or, nuages d'emaki façon yōkai — */
+.acard.ed-strongest{--b0:#0a0806}
+.acard.ed-strongest .afr{padding:1.2cqw;background:linear-gradient(150deg,#fff0c0,#b8862a 22%,#4a3410 50%,#b8862a 78%,#fff0c0)}
+.acard.ed-strongest .ain{background:radial-gradient(90% 50% at 50% 100%,#1c150b,#0a0806 70%)}
+.acard.ed-strongest .aart{margin:4.2cqw 4.2cqw 0;clip-path:polygon(6% 0,94% 0,100% 4.5%,100% 100%,0 100%,0 4.5%);outline:0}
+.acard.ed-strongest .aart::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 0 .55cqw #d8b05a}
+.acard.ed-strongest .aart::after{background:linear-gradient(180deg,#0000 0%,#0000 62%,#0a0806 100%)}
+.acard.ed-strongest .kumo{position:absolute;display:block;color:#e2bb63}
+.acard.ed-strongest .kumo svg{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 1px #000c)}
+.acard.ed-strongest .k1{width:46cqw;left:-4cqw;top:-1.5cqw;transform:scaleY(-1);opacity:.95}
+.acard.ed-strongest .k2{width:40cqw;right:-6cqw;top:-1cqw;transform:scale(-1,-1);opacity:.95}
+.acard.ed-strongest .k3{width:70cqw;left:15cqw;bottom:-2.2cqw;opacity:.16}
+.acard.ed-strongest .aname b{font:900 clamp(7px,8.4cqw,15px)/1.1 Outfit,sans-serif;letter-spacing:.06em;color:#f7e6b8;text-shadow:0 1px 2px #000}
+.acard.ed-strongest .aname small{color:#c9a24a;letter-spacing:.16em}
+.acard.ed-strongest .anum .ano{background:linear-gradient(180deg,#1b150c,#070504);color:#f0d690;box-shadow:inset 0 0 0 1px #d8b05a99}
+.acard.ed-strongest .anum .alet{background:linear-gradient(180deg,#f6dc93,#a8781f);color:#120c04}
+.acard.ed-strongest .agem{font:900 clamp(6px,6cqw,11px)/1 'Noto Serif CJK JP','Noto Sans CJK JP',serif;letter-spacing:.15em;color:#120c04;background:linear-gradient(180deg,#fbe7a8,#b8862a);clip-path:polygon(10% 0,90% 0,100% 50%,90% 100%,10% 100%,0 50%)}
+.acard.ed-strongest.mini .k3{display:none}
+.acard.classic.mini.ed-hoshi.r-special .agem{background:linear-gradient(180deg,#c42638,#6d0d1a);color:#ffe7a8;text-shadow:none}
+.acard.classic.mini.ed-strongest.r-special .agem{background:linear-gradient(180deg,#fbe7a8,#b8862a);color:#120c04;text-shadow:none}
+/* ===== nouvelle forme des cadres d'infos : plaque biseautée en deux segments ===== */
+.acard .anum,.acard .astats{gap:0;padding-left:3.4cqw;padding-right:3.4cqw}
+.acard .anum span,.acard .astats span{border-radius:0}
+.acard .anum .ano,.acard .astats .spv{flex:1;clip-path:polygon(2.6cqw 0,100% 0,calc(100% - 4.2cqw) 100%,0 100%,0 2.6cqw)}
+.acard .anum .alet,.acard .astats .satk{margin-left:-2.6cqw;clip-path:polygon(4.2cqw 0,100% 0,100% calc(100% - 2.6cqw),calc(100% - 2.6cqw) 100%,0 100%)}
+.acard .astats .satk{flex:1}
+.acard .anum .alet{flex:0 0 32%;padding-left:2cqw}
+/* onglet du haut (rareté / édition) : languette trapèze accrochée au contour */
+.acard:not(.classic) .agem,.acard.classic.mini .agem,.acard.ed .agem{top:0;clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);padding:0 4.4cqw .4cqw}
+.acard.classic.mini .agem{height:12cqw}
+/* plaque d'infos décollée du coin du contour + coin bas gauche biseauté */
+.acard .anum,.acard .astats{padding-left:5.6cqw;padding-right:5.6cqw;padding-bottom:4.4cqw}
+.acard .anum .ano,.acard .astats .spv{clip-path:polygon(2.6cqw 0,100% 0,calc(100% - 4.2cqw) 100%,2.6cqw 100%,0 calc(100% - 2.6cqw),0 2.6cqw)}
+.acard .anum .alet,.acard .astats .satk{clip-path:polygon(4.2cqw 0,calc(100% - 2.6cqw) 0,100% 2.6cqw,100% calc(100% - 2.6cqw),calc(100% - 2.6cqw) 100%,0 100%)}
+.acard.ed-strongest:not(.mini) .agem{font:800 clamp(5px,4.8cqw,9px)/1 Outfit,sans-serif;letter-spacing:.22em;min-width:34cqw}
+.acard.ed-strongest .k1{width:36cqw;left:-5cqw}
+.acard.ed-strongest .k2{width:32cqw;right:-6cqw}
+.acard.ed-strongest .k3{left:22cqw;width:64cqw}
+/* contour complet des numéros (éditions spéciales) : fond = bordure, ::before = intérieur */
+.acard.ed .anum .ano{position:relative;isolation:isolate;box-shadow:none;clip-path:polygon(2.6cqw 0,100% 0,calc(100% - 4.2cqw) 100%,2.6cqw 100%,0 calc(100% - 2.6cqw),0 2.6cqw)}
+.acard.ed .anum .ano::before{content:'';position:absolute;inset:max(1px,.45cqw);z-index:-1;clip-path:polygon(2.2cqw 0,100% 0,calc(100% - 3.9cqw) 100%,2.2cqw 100%,0 calc(100% - 2.2cqw),0 2.2cqw)}
+.acard.ed-strongest .anum .ano{background:linear-gradient(90deg,#f3d27e,#a8781f 50%,#f3d27e)}
+.acard.ed-strongest .anum .ano::before{background:linear-gradient(180deg,#1b150c,#070504)}
+.acard.ed-hoshi .anum .ano{background:linear-gradient(90deg,#f3d27e,#a8781f 50%,#f3d27e)}
+.acard.ed-hoshi .anum .ano::before{background:linear-gradient(180deg,#2a060d,#150206)}
+.acard.ed .anum{position:relative;z-index:3}
+.acard.ed-strongest:not(.mini) .agem{letter-spacing:.08em;padding:0 3cqw .4cqw;min-width:36cqw}

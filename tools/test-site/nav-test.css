@@ -1,0 +1,74 @@
+/* Sakugame (version test) — navigation simplifiée (voir nav-test.js). */
+:root{--saku-bar-h:76px;--saku-sub-h:48px}
+
+/* ---------- Onglets des espaces, dans la barre du haut (ordinateur) ---------- */
+#sakuTopTabs{display:flex;align-items:stretch;align-self:stretch;gap:2px;margin:-7px 0 -7px 22px}
+#sakuTopTabs button{position:relative;display:inline-flex;align-items:center;gap:9px;padding:0 18px;border:0;border-radius:0;background:none;box-shadow:none;color:#90a9bf;font:700 .98rem/1 Outfit,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;transition:color .15s}
+#sakuTopTabs button .ic{width:19px;height:19px;opacity:.85}
+#sakuTopTabs button:hover{color:#e3f2ff}
+#sakuTopTabs button[aria-current="page"]{color:#fff}
+#sakuTopTabs button[aria-current="page"]::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#9fd8ff;box-shadow:0 0 12px #9fd8ff88}
+#sakuTopTabs button:focus-visible,#sakuSubTabs button:focus-visible,#mobilePrimaryNav button:focus-visible,.saku-home-join :is(input,button):focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
+#bottomBar .username-change-btn{margin-left:auto}
+
+/* ---------- Pages de l'espace : une rangée d'onglets sous la barre ---------- */
+#sakuSubTabs{position:fixed;left:0;right:0;top:var(--saku-bar-h);z-index:105;display:none;height:var(--saku-sub-h);background:#0b1730f2;border-bottom:1px solid #71abde2e;backdrop-filter:blur(8px)}
+body.saku-has-subtabs #sakuSubTabs{display:block}
+.saku-subrow{display:flex;align-items:center;gap:4px;height:100%;padding:0 max(56px,calc((100% - 1320px)/2));overflow-x:auto;scrollbar-width:none}
+.saku-subrow::-webkit-scrollbar{display:none}
+.saku-subrow[hidden]{display:none}
+.saku-subrow button{flex:none;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 15px;border:1px solid transparent;border-radius:999px;background:none;box-shadow:none;color:#9bb3c8;font:600 .86rem/1 Outfit,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.saku-subrow button:hover{color:#fff;background:#9fd8ff0f}
+.saku-subrow button[aria-current="page"]{color:#06182b;background:#bfe6ff;font-weight:800}
+.saku-subrow .friend-badge{position:static;margin:0}
+body.saku-has-subtabs{padding-top:calc(96px + var(--saku-sub-h))!important}
+
+/* L'accueil sépare Jeux et Cartes aussi sur ordinateur. */
+body:not(.mobile-cards-home) #homepageScreen .card-home{display:none}
+body.mobile-cards-home #homepageScreen .home-shell{display:none}
+body.mobile-cards-home #homepageScreen .card-home{margin-top:0}
+
+/* Les onglets disent déjà où l'on est : plus de fil d'Ariane « SAKUGAME / … » ni de bouton retour vers l'accueil. */
+.saku-crumb{display:none!important}
+body:not(.saku-in-room) .screen .page-back{display:none!important}
+#homepageScreen .dashboard-join{display:none}
+
+/* ---------- Accueil « Jouer » : rejoindre avec un code ---------- */
+#homepageScreen .dashboard-header{align-items:flex-end;gap:18px;flex-wrap:wrap}
+.saku-home-join{display:flex;flex-direction:column;gap:7px;margin-left:auto}
+.saku-home-join label{font:600 .8rem/1.2 Outfit,system-ui,sans-serif;color:#9bb3c8}
+.saku-home-join div{display:flex;border:1px solid #98c6e655;border-radius:12px;background:#08142a;overflow:hidden}
+.saku-home-join input{width:104px;padding:11px 14px;border:0;background:none;color:#fff;font:800 1.05rem/1 Outfit,system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;outline:0}
+.saku-home-join input::placeholder{color:#5d7891}
+.saku-home-join button{padding:0 18px;border:0;border-left:1px solid #98c6e655;border-radius:0;background:#bfe6ff;color:#06182b;font:800 .9rem/1 Outfit,system-ui,sans-serif;cursor:pointer;box-shadow:none}
+.saku-home-join button:hover{background:#d9f0ff}
+
+/* ---------- Tiroir « Profil » ---------- */
+.saku-profile-head{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin:4px 0 14px;padding:14px;border:1px solid #9fd8ff2e;border-radius:14px;background:linear-gradient(160deg,#132744,#0b1830)}
+.saku-profile-ava{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#1d3a5e;overflow:hidden;color:#bfe6ff}
+.saku-profile-ava img{width:100%;height:100%;object-fit:cover}.saku-profile-ava .ic{width:22px;height:22px}
+.saku-profile-head strong{display:block;color:#fff;font:800 1.05rem/1.2 Outfit,system-ui,sans-serif}
+.saku-profile-head small{display:flex;align-items:center;gap:4px;margin-top:3px;color:#9bb3c8;font-size:.78rem;line-height:1.35}
+.saku-profile-head small img{width:14px;height:14px}
+.saku-profile-login{grid-column:1/-1;justify-content:center;width:100%;margin:2px 0 0}
+.saku-profile-group{padding-top:6px}.saku-profile-group+.saku-profile-group{padding-top:16px}
+#sideMenuView{display:flex;flex-direction:column;min-height:calc(100% - 90px)}
+.saku-profile-group .nav-setting-row{margin:0}
+.side-nav-donate.saku-donate-small{margin-top:auto}
+
+/* ---------- Téléphone ---------- */
+@media(max-width:900px){
+ :root{--saku-bar-h:58px;--saku-sub-h:46px}
+ #sakuTopTabs{display:none}
+ #bottomBar .nav-menu-toggle{display:none!important}
+ body.saku-has-subtabs{padding-top:calc(68px + var(--saku-sub-h))!important}
+ .saku-subrow{padding:0 10px;gap:2px}
+ .saku-subrow button{height:32px;padding:0 13px;font-size:.8rem}
+ #mobilePrimaryNav button{position:relative}
+ #mobilePrimaryNav button .friend-badge{position:absolute;top:5px;left:calc(50% + 6px);margin:0}
+ #homepageScreen .dashboard-header{align-items:stretch}
+ .saku-home-join{width:100%;margin-left:0}
+ .saku-home-join div{width:100%}.saku-home-join input{flex:1;width:auto;min-width:0}.saku-home-join button{flex:none}
+}
+/* Le bouton Profil (ordinateur) s'allume quand on est dans une page du profil. */
+body[data-saku-section="me"]:not(.saku-in-room) #bottomBar .nav-menu-toggle{border-color:#9fd8ff;box-shadow:0 0 0 1px #9fd8ff66,0 0 14px #9fd8ff44}
