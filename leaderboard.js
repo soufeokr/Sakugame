@@ -5,7 +5,7 @@ const L3=(fr,en,es)=>{const l=(window.SAKU_I18N||{}).lang;return l==='fr'?fr:l==
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString((window.SAKU_I18N||{}).lang||undefined);
 const $=id=>document.getElementById(id);
-const GAMES=[['classic','Detective Showdown','guesswho'],['undercover','Undercover','undercover'],['battle','Detective Royale','battle'],['race','Wanted!','race'],['blur','Blur Guess','blur'],['hotcold','Cold Case','hotcold'],['codenames','Ninja','codenames'],['snapshot','Snapshot!','snapshot']];
+const GAMES=[['classic','Detective','guesswho'],['undercover','Undercover','undercover'],['battle','Detective Royale','battle'],['race','Wanted!','race'],['blur','Blur Guess','blur'],['hotcold','Cold Case','hotcold'],['codenames','Code Names','codenames'],['snapshot','Snapshot!','snapshot']];
 const COLL=()=>[['mythic',L3('Mythiques','Mythics','Míticas'),'#ff7ad9'],['special',L3('Spéciales','Specials','Especiales'),'#ffd36e'],['cards',L3('Cartes','Cards','Cartas'),'#a7dbf7']];
 let section='games',game='classic',coll='mythic',seq=0;
 const cache={};

@@ -15,7 +15,7 @@
     // If a stale index.html pairs with a fresh app.js (browser/Pages cache
     // mix after an update), the new code would crash on missing elements —
     // so we shout a loud "hard refresh!" warning instead of failing quietly.
-    const SAKU_BUILD = '350';
+    const SAKU_BUILD = '351';
     document.addEventListener('DOMContentLoaded', () => {
       const m = document.querySelector('meta[name="saku-build"]');
       const htmlBuild = m ? m.getAttribute('content') : null;
@@ -181,7 +181,7 @@
     function buildHowto() {
       htRefreshDataRefs(); // scenes always reflect the currently available pools
       return {
-      guesswho: { title: 'Detective Showdown', icon: 'game-guesswho', players: '2 players', slides: [
+      guesswho: { title: 'Detective', icon: 'game-guesswho', players: '2 players', slides: [
         { t: 'Two players, two secrets', d: 'You each receive a secret anime character from a shared AniList board. Take turns asking yes/no questions — the first player to name the opponent\'s secret wins.',
           s: htScene(htStrip('Mikasa Ackerman', 'Your secret — tap to hide', '?') + HT_BOARD + '<div class="mk-note">The real screen: your secret strip on top, the shared board of true characters below.</div>') },
         { t: 'Ask smart questions', d: 'On your turn, type one yes/no question about appearance, powers or series. The answer is public — pick questions that cut your remaining cards in half!',
@@ -277,7 +277,7 @@
         { t: 'Fewer guesses wins', d: 'Everyone hides once! Your classement score = the TOTAL NUMBER of guesses you took across every secret (16 + 14 guesses = 30). Scores only guide you — the LOWEST guess count takes the match!',
           s: htScene('<div class="mk-board-list"><p>' + htChip('1st — You', 'ok') + ' with 30 guesses</p><p>' + htChip('2nd — Aria', 'dim') + ' with 34 guesses</p><p>' + htChip('3rd — Rex', 'dim') + ' with 41 guesses</p></div>') }
       ]},
-      codenames: { title: 'Ninja', icon: 'game-codenames', players: '4-12 players', slides: [
+      codenames: { title: 'Code Names', icon: 'game-codenames', players: '4-12 players', slides: [
         { t: 'Two teams, 24 characters', d: 'Split into RED and BLUE (2+ each). A 4×6 grid of anime characters is dealt — 🔵 8, 🔴 7, 8 bystanders… and ONE 💀 assassin. BLUE always starts (it owns the extra agent!). Only the two NINJAS see the color key.',
           s: htScene(htBadges([['🔴 0/7', 'red'], ['🔵 0/8', 'blue']]) + '<div class="mk-cluebar">You are a SHOGUN — wait for the clue…</div>' + htCnBoard() + '<div class="mk-note">The real 4×6 board — names only, all colors hidden.</div>') },
         { t: 'One word, then tap the targets', d: 'On your team\'s turn its Ninja gives ONE word — "sword" — then TAPS the cards it targets (2 taps = 2 picks allowed). Teammates flip up to that many cards. Every correct pick keeps the turn alive… and finishing the count with only good picks earns a +1 BONUS, chainable until a wrong pick or a pass!',
@@ -994,9 +994,9 @@
     function sakuVisLabel(v) { v = sakuVis(v); return v === 'public' ? 'Public' : v === 'friends' ? 'Friends' : 'Private'; }
     let sakuUidHealed = null;
     function sakuSeatUid() { try { return sakuMyDcId() || null; } catch (e) { return null; } }
-    let hostSource = 'generic'; // character pool for the next room: 'generic' | 'favorites' | 'mix' (Detective Showdown games)
+    let hostSource = 'generic'; // character pool for the next room: 'generic' | 'favorites' | 'mix' (Detective games)
     let hostPool = 'random';    // 🎲 Hot & Cold + Blur Guess pool: 'random' (full website pool) | 'watched' (only anime the synced accounts have seen)
-    let hostMixCount = 12;      // 🔀 Detective Showdown Mix split: how many board slots come from the generic pool
+    let hostMixCount = 12;      // 🔀 Detective Mix split: how many board slots come from the generic pool
     // 👀 AniList list-statuses that count as "watched" (account-pane checkboxes)
     const WATCH_STATUS_DEFAULT = ['watching', 'completed', 'paused'];
     const WATCH_STATUS_MAP = { current: 'watching', repeating: 'watching', completed: 'completed', paused: 'paused', dropped: 'dropped', planning: 'planning' };
@@ -1065,7 +1065,7 @@
     //   opponent gets a ❌ color, finds give points, ranking at the end.
     // game === 'race': one player is the TARGET (picks the mystery character
     //   & answers questions); the hunters race to find it first.
-    const GAME_LABELS = { guesswho: 'Detective Showdown', undercover: 'Undercover', battle: 'Detective Royale', race: 'Wanted!', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Ninja', snapshot: 'Snapshot!' };
+    const GAME_LABELS = { guesswho: 'Detective', undercover: 'Undercover', battle: 'Detective Royale', race: 'Wanted!', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Code Names', snapshot: 'Snapshot!' };
     let hostHcMode = 'shared';    // 🔀 Hot & Cold hint mode: 'shared' (everyone sees every proposal) | 'individual' (each seeker sees ONLY their own)
     let hostHcHideRank = false;   // 📊 Hot & Cold: hide the live points ranking until match end
     function setHostHcMode(m) {
@@ -1753,7 +1753,7 @@
       setHostHcRank(!!cfg.hcHideRank);
       ucUndercovers = clampN(cfg.ucCount, 1, 4, 1);
       document.getElementById('hostUcUndercoversSlider').value = ucUndercovers; updateUcUndercovers();
-      // 🃏 pool + Detective Showdown board
+      // 🃏 pool + Detective board
       if (['generic', 'favorites', 'mix', 'watched'].indexOf(cfg.source) >= 0) selectHostSource(cfg.source);
       document.getElementById('hostCharCountSlider').value = clampN(cfg.charCount, 12, 80, 24); updateHostCharCount();
       document.getElementById('hostMixSlider').value = clampN(cfg.mix, 0, parseInt(document.getElementById('hostMixSlider').max) || 80, 12); updateHostMix();
@@ -1967,10 +1967,10 @@
       hpB.style.display = hostGame === 'guesswho' ? 'none' : 'block'; // b115: the SAME slider for every game
       document.getElementById('hostMaxPlayersSlider').min = sakuSeatFloor(hostGame);
       document.querySelectorAll('#hostHcSettings').forEach(el => { el.style.display = hostGame === 'hotcold' ? 'block' : 'none'; });
-      // ⚙️ Game tab: pool for all but Undercover; Detective Showdown board settings for
+      // ⚙️ Game tab: pool for all but Undercover; Detective board settings for
       // guesswho/battle/race (Blur & Hot & Cold draw from the FULL pool — no count)
       document.getElementById('hostPoolGroup').style.display = (isUc || isSnap) ? 'none' : 'block'; // b110: snapshot has no character pool
-      // 👀🎲 HC/Blur get the simplified Random/Watched pair; Detective Showdown games keep Generic/Favorites/Mix
+      // 👀🎲 HC/Blur get the simplified Random/Watched pair; Detective games keep Generic/Favorites/Mix
       const watchUi = isBlur || hostGame === 'hotcold';
       document.getElementById('hostPoolSrcGwGroup').style.display = watchUi ? 'none' : 'block';
       document.getElementById('hostPoolSrcWatchGroup').style.display = watchUi ? 'block' : 'none';
@@ -2144,7 +2144,7 @@
         showScreen('lobbyScreen');
         document.getElementById('displayRoomCode').textContent = roomCode;
         document.getElementById('lobbySettingsIcon').style.display = 'block';
-        document.getElementById('lobbyGameName').innerHTML = ic(GAME_ICONS[game] || 'gamepad') + ' ' + (GAME_LABELS[game] || 'Detective Showdown');
+        document.getElementById('lobbyGameName').innerHTML = ic(GAME_ICONS[game] || 'gamepad') + ' ' + (GAME_LABELS[game] || 'Detective');
         document.getElementById('lobbyRoomType').textContent = sakuVisLabel(roomData.visibility);
         updateLobby();
       } catch (error) { showNotification('Error creating room: ' + error.message); console.error('Firebase error:', error); }
@@ -2202,7 +2202,7 @@
     function afterJoinUI(room) {
       showScreen('lobbyScreen');
       document.getElementById('displayRoomCode').textContent = roomCode;
-      document.getElementById('lobbyGameName').innerHTML = ic(GAME_ICONS[room.game] || 'gamepad') + ' ' + (GAME_LABELS[room.game] || 'Detective Showdown');
+      document.getElementById('lobbyGameName').innerHTML = ic(GAME_ICONS[room.game] || 'gamepad') + ' ' + (GAME_LABELS[room.game] || 'Detective');
       document.getElementById('lobbyRoomType').textContent = sakuVisLabel(room.visibility);
       updateLobby();
     }
@@ -2628,7 +2628,7 @@
       const countEl = document.getElementById('lobbyPlayerCount');
       if (countEl) countEl.textContent = playerCount + '/' + (currentRoom.maxPlayers || 2) + (queueList.length ? ' · queue +' + queueList.length : '');
       const gameNameEl = document.getElementById('lobbyGameName');
-      if (gameNameEl) gameNameEl.innerHTML = ic(GAME_ICONS[currentRoom.game] || 'gamepad') + ' ' + (GAME_LABELS[currentRoom.game] || 'Detective Showdown');
+      if (gameNameEl) gameNameEl.innerHTML = ic(GAME_ICONS[currentRoom.game] || 'gamepad') + ' ' + (GAME_LABELS[currentRoom.game] || 'Detective');
       const isMultiGame = currentRoom.game === 'undercover' || currentRoom.game === 'battle' || currentRoom.game === 'race';
       const isBlurGame = currentRoom.game === 'blur';
       const isHcGame = currentRoom.game === 'hotcold'; // 🔥 2-6 seats (multiplayer rework)
@@ -2807,7 +2807,7 @@
       else if (g === 'snapshot') gd = currentRoom.sn;
       else if (g === 'hotcold') gd = currentRoom.hc;
       else if (g === 'codenames') gd = currentRoom.cn;
-      if (!gd || !gd.gameId) return; // 2P Detective Showdown ends via its own buttons
+      if (!gd || !gd.gameId) return; // 2P Detective ends via its own buttons
       const seated = Object.values(currentRoom.players || {}).filter(p => p && p.id);
       if (seated.length === 0) return;
       const everyoneOut = seated.every(p => p.outInGame === gd.gameId);
@@ -2978,7 +2978,7 @@
     function updateChatBadge() {
       const b = document.getElementById('chatUnreadBadge');
       if (b) { b.textContent = chatUnread > 0 ? String(chatUnread) : ''; b.style.display = chatUnread > 0 ? 'flex' : 'none'; }
-      // 📱 mirrored badge on the in-game bar's chat button (phone Detective Showdown)
+      // 📱 mirrored badge on the in-game bar's chat button (phone Detective)
       const rb = document.getElementById('chatUnreadBadgeRow');
       if (rb) { rb.textContent = chatUnread > 0 ? String(chatUnread) : ''; rb.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       // 🥷🎴 mirrored badge on the Ninja chat row button (phone)
@@ -3063,7 +3063,7 @@
       publicRoomsCache=rooms||{};const list=document.getElementById('publicRoomsList');if(!list)return;
       const tt=s=>window.t?t(s):s, input=document.getElementById('publicRoomsSearch'),select=document.getElementById('publicRoomsGameFilter');
       const search=String(input&&input.value||'').trim().toLocaleLowerCase(),game=String(select&&select.value||'');
-      const names={guesswho:'Detective Showdown',undercover:'Undercover',battle:'Detective Royale',race:'Wanted!',blur:'Blur Guess',hotcold:'Cold Case',codenames:'Ninja',snapshot:'Snapshot!'};
+      const names={guesswho:'Detective',undercover:'Undercover',battle:'Detective Royale',race:'Wanted!',blur:'Blur Guess',hotcold:'Cold Case',codenames:'Code Names',snapshot:'Snapshot!'};
       const states={lobby:'In the lobby',selection:'Picking characters',playing:'Game in progress',finished:'Game ending'};
       const entries=Object.entries(publicRoomsCache).filter(([,r])=>r&&r.players&&Object.keys(r.players).length>0).map(([code,r])=>{const playerCount=Object.keys(r.players).length,maxP=r.maxPlayers||2,queueCount=Object.keys(r.queue||{}).length;return {code,r,playerCount,maxP,queueCount,joinable:r.state==='lobby'&&playerCount<maxP};}).filter(e=>e.joinable||e.queueCount<QUEUE_MAX).filter(e=>!game||e.r.game===game).filter(e=>!search||[e.code,names[e.r.game]||'',...Object.values(e.r.players).map(p=>p.name||'')].join(' ').toLocaleLowerCase().includes(search)).sort((a,b)=>((b.r._friend?1:0)-(a.r._friend?1:0))||(b.joinable-a.joinable)||((b.r.lastActivity||0)-(a.r.lastActivity||0)));
       const count=document.getElementById('publicRoomsCount');if(count)count.textContent=String(entries.length);list.innerHTML='';
@@ -3421,7 +3421,7 @@
         const card = document.createElement('div'); card.className = 'card';
         if (foundSet[char.id] != null) { card.classList.add('br-found'); card.style.setProperty('--c', brColorOf(foundSet[char.id])); }
         // ❌ marked cards are COMPLETELY ELIMINATED — same greyed-dark look
-        // with a big ✕ as in the 1v1 Detective Showdown. Tap the card again to undo.
+        // with a big ✕ as in the 1v1 Detective. Tap the card again to undo.
         // Only the active board's eliminations are shown (one board = one color).
         if (active && brMarks[active] && brMarks[active][char.id]) card.classList.add('eliminated');
         const img = document.createElement('img'); img.className = 'card-img'; img.src = char.image || ''; img.alt = char.name || ''; card.appendChild(img);
@@ -5167,7 +5167,7 @@
       const redN = teams.red.members.length, blueN = teams.blue.members.length;
       // 🥷🎴 players are SPECTATORS by default — only team members count as ready,
       // so a benched player (or a queued one) never blocks the start
-      if (redN + blueN < 4) return { ok: false, msg: tt('Ninja needs at least 4 players in teams (2+ per team)!') };
+      if (redN + blueN < 4) return { ok: false, msg: tt('Code Names needs at least 4 players in teams (2+ per team)!') };
       if (redN < 2 || blueN < 2) return { ok: false, msg: tt('Each team needs at least 2 players!') };
       if (!teams.red.spy || !teams.blue.spy) return { ok: false, msg: tt('Each team needs a Ninja — drag a name tag into a NINJA spot!') };
       const spect = Object.keys(room.players || {}).filter(pid => !cnTeamOf(pid)).length + Object.keys(room.queue || {}).length;
@@ -5494,7 +5494,7 @@
       const endTurn = () => { res.upd['cn/turn'] = other; res.upd['cn/phase'] = 'clue'; res.upd['cn/clue'] = null; res.upd['cn/guessesLeft'] = 0; res.upd['cn/bonus'] = null; };
       const win = (team2, reason) => {
         res.upd['cn/phase'] = 'over'; res.upd['cn/winner'] = { team: team2, reason: reason }; res.upd['state'] = 'finished'; res.upd['cn/guessesLeft'] = 0;
-        res.logs.push({ k: 'win', txt: '🏆 ' + cnEmoji(team2) + ' ' + t('team WINS the Ninja game!') });
+        res.logs.push({ k: 'win', txt: '🏆 ' + cnEmoji(team2) + ' ' + t('team WINS the Code Names game!') });
         res.winnerFlag = true;
       };
       if (color === turn) {
@@ -5935,7 +5935,7 @@
         const winTeam = cn.winner ? cn.winner.team : null;
         const myTeam = cnTeamOf(playerId, cn);
         if (winTeam && myTeam) sfxWon = myTeam === winTeam;
-        title.innerHTML = winTeam ? cnEmoji(winTeam) + ' ' + escapeHtml((winTeam === 'red' ? (window.t ? t('RED') : 'RED') : (window.t ? t('BLUE') : 'BLUE'))) + ' ' + (window.t ? t('team wins!') : 'team wins!') : (window.t ? t('Ninja over') : 'Ninja over');
+        title.innerHTML = winTeam ? cnEmoji(winTeam) + ' ' + escapeHtml((winTeam === 'red' ? (window.t ? t('RED') : 'RED') : (window.t ? t('BLUE') : 'BLUE'))) + ' ' + (window.t ? t('team wins!') : 'team wins!') : (window.t ? t('Code Names over') : 'Code Names over');
         sub.innerHTML = (!cn.winner || !cn.winner.reason) ? ''
           : cn.winner.reason === 'assassin' ? (myTeam === winTeam ? (window.t ? t('The other team hit the 💀 assassin — lucky break!') : 'The other team hit the 💀 assassin — lucky break!') : (window.t ? t('Your team hit the 💀 assassin card…') : 'Your team hit the 💀 assassin card…'))
           : cn.winner.reason === 'team-left' ? (window.t ? t('The other team left the game!') : 'The other team left the game!')
@@ -6386,7 +6386,7 @@
       syncHcSettingsUI();
     }
 
-    // 🔀 Mix split bar (Detective Showdown games, pool = Mix) — reads/writes settings/mixCount
+    // 🔀 Mix split bar (Detective games, pool = Mix) — reads/writes settings/mixCount
     function syncMixUI() {
       const g = (currentRoom && currentRoom.game) || 'guesswho';
       const gwFam = g === 'guesswho' || g === 'battle' || g === 'race';
@@ -7819,7 +7819,7 @@
       if (g === 'codenames') {
         // 🥷🎴 merged special lobby: teams already picked on THIS screen — just deal
         const gate = cnTeamsGate();
-        if (!gate.ok && !sakuIsAdmin()) { showNotification(gate.msg || 'Ninja needs at least 4 players in teams (2+ per team)!'); return; }
+        if (!gate.ok && !sakuIsAdmin()) { showNotification(gate.msg || 'Code Names needs at least 4 players in teams (2+ per team)!'); return; }
         touchActivity();
         await cnStartGame();
         return;
@@ -9724,13 +9724,13 @@ window.addEventListener('saku-lang-change',sakuPreferencesSync);
 /* Home game selector: selecting does not create a room until confirmed. */
 let sakuHomeSelectedGame='guesswho';
 const SAKU_HOME_GAMES={
- guesswho:{title:'Detective Showdown',icon:'game-guesswho',players:'2 players',desc:'Ask questions to find your opponent’s character.'},
+ guesswho:{title:'Detective',icon:'game-guesswho',players:'2 players',desc:'Ask questions to find your opponent’s character.'},
  undercover:{title:'Undercover',icon:'game-undercover',players:'3–12 players',desc:'Give clues and find the undercover player.'},
  battle:{title:'Detective Royale',icon:'game-battle',players:'3–12 players',desc:'Find the secret characters of the other players.'},
  race:{title:'Wanted!',icon:'game-race',players:'3–12 players',desc:'Race to identify the target’s character.'},
  blur:{title:'Blur Guess',icon:'game-blur',players:'Solo or up to 12',desc:'Recognize an image as the blur disappears.'},
  hotcold:{title:'Cold Case',icon:'game-hotcold',players:'2–12 players',desc:'Follow the clues to find the hidden character.'},
- codenames:{title:'Ninja',icon:'game-codenames',players:'4–12 players',desc:'Give one-word clues to guide your team.'},
+ codenames:{title:'Code Names',icon:'game-codenames',players:'4–12 players',desc:'Give one-word clues to guide your team.'},
  snapshot:{title:'Snapshot!',icon:'game-snapshot',players:'Solo or up to 12',desc:'Identify an anime from its images.'}
 };
 function sakuHomeGameSelect(key){

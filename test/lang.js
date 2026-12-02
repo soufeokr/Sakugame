@@ -805,9 +805,9 @@ var I18N = {
   "Rejoin": { fr: "Rejoindre", es: "Volver a entrar" },
   "Dismiss": { fr: "Ignorer", es: "Omitir" },
   // ===== 🗝 CODE NAMES =====
-  "Ninja needs at least 4 players (2+ per team)!": { fr: "Il faut au moins 4 joueurs (2+ par équipe) pour Ninja !", es: "¡Ninja necesita al menos 4 jugadores (2+ por equipo)!" },
+  "Code Names needs at least 4 players (2+ per team)!": { fr: "Il faut au moins 4 joueurs (2+ par équipe) pour Code Names !", es: "¡Code Names necesita al menos 4 jugadores (2+ por equipo)!" },
   "Each team needs at least 2 players!": { fr: "Chaque équipe a besoin d'au moins 2 joueurs !", es: "¡Cada equipo necesita al menos 2 jugadores!" },
-  "Ninja needs at least 4 players in teams (2+ per team)!": { fr: "Il faut au moins 4 joueurs en équipes (2+ par équipe) pour Ninja !", es: "¡Ninja necesita al menos 4 jugadores en equipos (2+ por equipo)!" },
+  "Code Names needs at least 4 players in teams (2+ per team)!": { fr: "Il faut au moins 4 joueurs en équipes (2+ par équipe) pour Code Names !", es: "¡Code Names necesita al menos 4 jugadores en equipos (2+ por equipo)!" },
   "(others spectate 👀)": { fr: "(les autres regardent 👀)", es: "(los demás observan 👀)" },
   "All seats are taken — keep spectating until a seat frees up!": { fr: "Toutes les places sont prises — continue d'observer jusqu'à ce qu'une place se libère !", es: "¡Todos los asientos están ocupados — sigue observando hasta que se libere uno!" },
   "spectating — pick a team when the setup opens": { fr: "spectateur — choisis une équipe quand la préparation s'ouvre", es: "observando — elige un equipo cuando se abra la preparación" },
@@ -829,7 +829,7 @@ var I18N = {
 "Tap the targeted cards to set the count!": { fr: "Touche les cartes visées pour définir le nombre !", es: "¡Toca las cartas objetivo para fijar el número!" },
   "The clue can't be part of a visible character name!": { fr: "L'indice ne peut pas faire partie du nom d'un personnage visible !", es: "¡La pista no puede ser parte del nombre de un personaje visible!" },
   "clues:": { fr: "indices :", es: "pistas:" },
-  "team WINS the Ninja game!": { fr: "REMPORTE le Ninja !", es: "¡GANA el Ninja!" },
+  "team WINS the Code Names game!": { fr: "REMPORTE la partie de Code Names !", es: "¡GANA la partida de Code Names!" },
   "hit the ASSASSIN": { fr: "a touché l'ASSASSIN", es: "tocó al ASESINO" },
   "instant loss!": { fr: "défaite instantanée !", es: "¡derrota instantánea!" },
   "was a bystander — turn over": { fr: "était un passant — tour terminé", es: "era un civil — turno terminado" },
@@ -877,7 +877,7 @@ var I18N = {
   "RED": { fr: "ROUGE", es: "ROJO" },
   "BLUE": { fr: "BLEU", es: "AZUL" },
   "team wins!": { fr: "remporte la partie !", es: "¡equipo ganador!" },
-  "Ninja over": { fr: "Ninja terminé", es: "Ninja terminado" },
+  "Code Names over": { fr: "Code Names terminé", es: "Code Names terminado" },
   "The other team hit the 💀 assassin — lucky break!": { fr: "L'autre équipe a touché l'💀 assassin — coup de chance !", es: "¡El otro equipo tocó al 💀 asesino — suerte!" },
   "Your team hit the 💀 assassin card…": { fr: "Ton équipe a touché la carte 💀 assassin…", es: "Tu equipo tocó la carta 💀 asesino…" },
   "The other team left the game!": { fr: "L'autre équipe a quitté la partie !", es: "¡El otro equipo abandonó la partida!" },
@@ -909,7 +909,7 @@ var I18N = {
   "Spectators": { fr: "Spectateurs", es: "Espectadores" },
   "Demote to agents": { fr: "Rétrograder en agent", es: "Bajar de rango a agente" },
   "4-8 players, 2 teams! The Ninja gives a ONE-word clue — tap your agents' cards, dodge the assassin, and find all your agents first!": { fr: "4-8 joueurs, 2 équipes ! Le Ninja donne UN indice en un mot — touche les cartes de tes agents, évite l'assassin et trouve tous tes agents en premier !", es: "¡4-8 jugadores, 2 equipos! El Ninja da UNA pista de una palabra — ¡toca las cartas de tus agentes, esquiva al asesino y encuentra todos tus agentes primero!" },
-  "Ninja — Team Setup": { fr: "Ninja — Composition des équipes", es: "Ninja — Formación de equipos" },
+  "Code Names — Team Setup": { fr: "Code Names — Composition des équipes", es: "Code Names — Formación de equipos" },
   "Spectating by default — join a box (or drag your name tag) to play; joining = ready. One 🔑 Ninja per team — first tap wins. The host can drag anyone into place or shuffle.": { fr: "Spectateur par défaut — rejoins une case (ou glisse ton pseudo) pour jouer ; rejoindre = prêt. Un 🔑 Ninja par équipe — le premier à taper gagne. L'hôte peut déplacer tout le monde ou mélanger.", es: "Espectador por defecto — únete a una casilla (o arrastra tu nombre) para jugar; unirte = listo. Un 🔑 Ninja por equipo — el primero en pulsar gana. El anfitrión puede arrastrar a cualquiera o mezclar." },
   "SHOGUN": { fr: "SHOGUN", es: "SHOGUN" },
   "Queued visitors join by themselves!": { fr: "Les visiteurs en file d'attente rejoignent d'eux-mêmes !", es: "¡Los visitantes en cola se unen por sí mismos!" },
@@ -921,6 +921,7 @@ var I18N = {
   "One-word clue…": { fr: "Indice en un mot…", es: "Pista de una palabra…" },
   "4-8 players": { fr: "4-8 joueurs", es: "4-8 jugadores" },
   "Ninja": { fr: "Ninja", es: "Ninja" },
+  "Code Names": { fr: "Code Names", es: "Code Names" }, // PROTECT (game name)
   // ===== 📸 SNAPSHOT! (b94) =====
   // 🎚️ difficulty bands (b98)
   // 🥷🎴 Ninja 4×6 + tap-to-count + +1 bonus (b102)
@@ -1036,8 +1037,8 @@ var I18N = {
   "anime cover": { fr: "affiche d'anime", es: "portada de anime" },
   "Anime covers": { fr: "Affiches d'anime", es: "Portadas de anime" },
   "Anime covers mode": { fr: "Mode affiches d'anime", es: "Modo portadas de anime" },
-  "Detective Showdown (2 players)": { fr: "Detective Showdown (2 joueurs)", es: "Detective Showdown (2 jugadores)" },
-  "Detective Showdown is a head-to-head duel —": { fr: "Detective Showdown est un duel en tête-à-tête —", es: "Detective Showdown es un duelo cara a cara —" },
+  "Detective (2 players)": { fr: "Detective (2 joueurs)", es: "Detective (2 jugadores)" },
+  "Detective is a head-to-head duel —": { fr: "Detective est un duel en tête-à-tête —", es: "Detective es un duelo cara a cara —" },
   "anime series": { fr: "séries d'anime", es: "series de anime" },
   "Anime series": { fr: "Séries d'anime", es: "Series de anime" },
   "Answering…": { fr: "Réponse en cours…", es: "Respondiendo…" },
@@ -1179,7 +1180,7 @@ var I18N = {
   "Game Over": { fr: "Partie terminée", es: "Fin de la partida" },
   "Game over — check the results!": { fr: "Partie terminée — regarde les résultats !", es: "Partida terminada — mira los resultados" },
   "Game Settings - Blur Guess": { fr: "Paramètres du jeu - Blur Guess", es: "Ajustes del juego - Blur Guess" },
-  "Game Settings - Detective Showdown": { fr: "Paramètres du jeu - Detective Showdown", es: "Ajustes del juego - Detective Showdown" },
+  "Game Settings - Detective": { fr: "Paramètres du jeu - Detective", es: "Ajustes del juego - Detective" },
   "Game Settings - Race": { fr: "Paramètres du jeu - Race", es: "Ajustes del juego - Race" },
   "Game Settings - Undercover": { fr: "Paramètres du jeu - Undercover", es: "Ajustes del juego - Undercover" },
   "Game Settings —": { fr: "Paramètres du jeu —", es: "Ajustes del juego —" },
@@ -1492,7 +1493,7 @@ var I18N = {
   "Switch to": { fr: "Passer à", es: "Cambiar a" },
   "Sync": { fr: "Synchro", es: "Sincronizar" },
   "takes it!": { fr: "remporte la mise !", es: "se lo lleva!" },
-  "Tap a color chip to switch to that player's board — every card glows with their color. Tap a card to eliminate it (greyed like in 1v1 Detective Showdown — tap again to undo). Eliminations and guesses are per-board!": { fr: "Touche un jeton de couleur pour passer au plateau de ce joueur — chaque carte brille de sa couleur. Touche une carte pour l'éliminer (grisée comme en Detective Showdown 1v1 — retouche pour annuler). Éliminations et accusations sont par plateau !", es: "Pulsa una ficha de color para cambiar al tablero de ese jugador — cada carta brilla con su color. Pulsa una carta para eliminarla (en gris como en Detective Showdown 1v1 — pulsa de nuevo para deshacer). ¡Las eliminaciones y acusaciones son por tablero!" },
+  "Tap a color chip to switch to that player's board — every card glows with their color. Tap a card to eliminate it (greyed like in 1v1 Detective — tap again to undo). Eliminations and guesses are per-board!": { fr: "Touche un jeton de couleur pour passer au plateau de ce joueur — chaque carte brille de sa couleur. Touche une carte pour l'éliminer (grisée comme en Detective 1v1 — retouche pour annuler). Éliminations et accusations sont par plateau !", es: "Pulsa una ficha de color para cambiar al tablero de ese jugador — cada carta brilla con su color. Pulsa una carta para eliminarla (en gris como en Detective 1v1 — pulsa de nuevo para deshacer). ¡Las eliminaciones y acusaciones son por tablero!" },
   "tap cards to eliminate": { fr: "touche les cartes pour éliminer", es: "pulsa las cartas para eliminar" },
   "Tap the cards on your own board to cross out characters that no longer fit. It is your personal workspace — organize it however you like.": { fr: "Touche les cartes de ton propre plateau pour rayer les personnages qui ne correspondent plus. C'est ton espace de travail personnel — organise-le comme tu veux.", es: "Pulsa las cartas de tu propio tablero para tachar los personajes que ya no encajan. Es tu espacio personal — organízalo como quieras." },
   "Target answered": { fr: "La Cible a répondu", es: "El Objetivo respondió" },
@@ -1725,7 +1726,7 @@ var I18N = {
   "Show/Hide My Character": { fr: "Afficher/Cacher mon personnage", es: "Mostrar/Ocultar mi personaje" },
   "Tap to hide/show your secret": { fr: "Touche pour cacher/afficher ton secret", es: "Pulsa para ocultar/mostrar tu secreto" },
   "Words can only be changed during description/vote phases.": { fr: "Les mots ne peuvent être changés que pendant les phases description/vote.", es: "Las palabras solo se pueden cambiar durante las fases de descripción/votación." },
-  "Detective Showdown": { fr: "Detective Showdown", es: "Detective Showdown" }, // PROTECT (game/role name — stays in English)
+  "Detective": { fr: "Detective", es: "Detective" }, // PROTECT (game/role name — stays in English)
   "Wanted!": { fr: "Wanted!", es: "Wanted!" }, // PROTECT (game/role name — stays in English)
   "Detective Royale": { fr: "Detective Royale", es: "Detective Royale" }, // PROTECT (game/role name — stays in English)
   "Blur Guess": { fr: "Blur Guess", es: "Blur Guess" }, // PROTECT (game/role name — stays in English)
@@ -1851,13 +1852,13 @@ var I18N = {
   "2-12 players": { fr: "2-12 joueurs", es: "2-12 jugadores" },
   "3-12 players": { fr: "3-12 joueurs", es: "3-12 jugadores" },
   "4-12 players": { fr: "4-12 joueurs", es: "4-12 jugadores" },
-  "Detective Showdown (2 players)": { fr: "Detective Showdown (2 joueurs)", es: "Detective Showdown (2 jugadores)" },
+  "Detective (2 players)": { fr: "Detective (2 joueurs)", es: "Detective (2 jugadores)" },
   "Detective Royale (3-12 players)": { fr: "Detective Royale (3-12 joueurs)", es: "Detective Royale (3-12 jugadores)" },
   "Wanted! (3-12 players)": { fr: "Wanted! (3-12 joueurs)", es: "Wanted! (3-12 jugadores)" },
   "Blur Guess (solo or up to 12 players)": { fr: "Blur Guess (solo ou jusqu'à 12 joueurs)", es: "Blur Guess (en solitario o hasta 12 jugadores)" },
   "Undercover (3-12 players)": { fr: "Undercover (3-12 joueurs)", es: "Undercover (3-12 jugadores)" },
   "Cold Case (2-12 players)": { fr: "Cold Case (2-12 joueurs)", es: "Cold Case (2-12 jugadores)" },
-  "Ninja (4-12 players)": { fr: "Ninja (4-12 joueurs)", es: "Ninja (4-12 jugadores)" },
+  "Code Names (4-12 players)": { fr: "Code Names (4-12 joueurs)", es: "Code Names (4-12 jugadores)" },
   "Snapshot! (solo or up to 12 players)": { fr: "Snapshot! (solo ou jusqu'à 12 joueurs)", es: "Snapshot! (en solitario o hasta 12 jugadores)" },
   "3-12 players! Everyone secretly gets an anime word — except the Undercover (a similar word) and Mr. White (no word at all). Give a clue each round, discuss, and vote out the impostor!": { fr: "3-12 joueurs ! Chacun reçoit secrètement un mot d'anime — sauf l'Undercover (un mot très proche) et Mr. White (aucun mot). Donne un indice à chaque manche, discute, et élimine l'imposteur au vote !", es: "¡3-12 jugadores! Todos reciben en secreto una palabra de anime — menos el Undercover (una palabra muy parecida) y Mr. White (ninguna palabra). Da una pista cada ronda, discutid, ¡y echad al impostor en la votación!" },
   "3-12 players! Everyone has a secret character. Ask questions to the whole table, track each opponent on their own glowing board, guess their secrets, and climb the points ranking!": { fr: "3-12 joueurs ! Chacun a un personnage secret. Interroge toute la table, suis chaque adversaire sur son propre plateau lumineux, devine leurs secrets, et grimpe au classement !", es: "¡3-12 jugadores! Cada uno tiene un personaje secreto. Interroga a toda la mesa, sigue a cada rival en su propio tablero brillante, adivina sus secretos y sube en la clasificación!" },
