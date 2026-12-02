@@ -43,6 +43,8 @@
     },
     backSvg() { try { return window.sakuBasicBack ? window.sakuBasicBack() : null; } catch (e) { return null; } },
     invite(code) { if (window.sakuRoomInviteOpen) window.sakuRoomInviteOpen(code, 'arena'); },
+    // Fonctions serveur (recherche de partie classée) avec la session du joueur connecté.
+    rpc(name, args) { return window.sakuRpc ? window.sakuRpc(name, args || {}) : Promise.reject(new Error('not_authenticated')); },
     notify(msg) { if (typeof showNotification === 'function') showNotification(msg); },
     ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } }
   };

@@ -46,8 +46,12 @@
     busy: false, anim: false, endShown: false, search: '', rarity: 'all', series: 'all', famf: 'all',
     limit: 60, inspect: null, fxOn: true, store: null, fmt: 'classic'
   };
-  /* Modes de jeu : Classique (deck 20, 5 cases) et Rapide (deck 14, 4 cases). Chaque mode a ses 3 decks. */
-  var FMT = { classic: { n: 20, cols: 5, nom: 'Classique' }, quick: { n: 14, cols: 4, nom: 'Rapide' } };
+  /* Modes de jeu : Classique (deck 20, 5 cases), Rapide (deck 14, 4 cases), et en 2v2 chaque joueur apporte la moitié
+     du deck de son équipe : 10 cartes (2v2) ou 7 (2v2 Rapide). Chaque mode a ses 3 decks. */
+  var FMT = { classic: { n: 20, cols: 5, nom: 'Classique', base: 'classic', mm: 'duel' }, quick: { n: 14, cols: 4, nom: 'Rapide', base: 'quick', mm: 'duelq' },
+    team: { n: 10, cols: 5, nom: '2v2', base: 'classic', mm: 'team', team: true }, teamq: { n: 7, cols: 4, nom: '2v2 Rapide', base: 'quick', mm: 'teamq', team: true } };
+  var MM_FMT = { duel: 'classic', duelq: 'quick', team: 'team', teamq: 'teamq' };
+  function isTeamFmt(f) { return !!(FMT[f] && FMT[f].team); }
   function fmt() { return FMT[UI.fmt] ? UI.fmt : 'classic'; }
   function NEED() { return FMT[fmt()].n; }
   Object.defineProperty(UI, 'decks', { get: function () { return UI.store ? UI.store[fmt()] : null; }, set: function () {}, configurable: true });
@@ -290,7 +294,8 @@
     else if (st.phase === 'setup') {
       cls += ' todo'; t = 'Mise en place';
       x = setupDone() ? 'Cartes choisies. En attente de ' + esc(st.players[OP].nom) + '…' : 'Touche 2 cartes de ton terrain à retourner face visible (' + UI.setupSel.length + '/2).';
-    } else if (!mine) { cls += ' opp'; t = 'Tour de ' + esc(st.players[OP].nom); x = st.refill ? 'Il remplit ses cases vides…' : 'Il joue…'; }
+    } else if (!mine) { cls += ' opp'; t = 'Tour de ' + esc(st.players[OP].nom); x = st.refill ? 'Remplissage des cases vides…' : 'Coup en cours…'; }
+    else if (!teamMayAct()) { cls += ' opp'; t = 'Coup de ' + esc(mateName()); x = 'Ton équipe joue : ' + esc(mateName()) + ' choisit ce coup, tu joues le suivant.'; }
     else if (st.refill) {
       cls += ' todo'; t = 'Case vide à remplir';
       x = 'Touche une carte de ta main pour la poser face cachée, ou prends la carte du dessus de ta pioche. Gratuit.' + (st.refill.slots.length > 1 ? ' Encore ' + (st.refill.slots.length - 1) + ' après.' : '');
@@ -322,7 +327,7 @@
 
   function actionBar() {
     var st = UI.st, info = selInfo();
-    if (st.over) return '<div class="actionbar">' + (isOnline() ? '<button class="act go" data-act="go" data-s="friendly">Salon</button>' : '<button class="act go" data-act="again">Rejouer</button>') + '<button class="act" data-act="go" data-s="menu">Menu Arena</button></div>';
+    if (st.over) return '<div class="actionbar">' + (isOnline() && UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm ? '<button class="act go" data-act="mmagain">Rejouer</button>' : isOnline() ? '<button class="act go" data-act="go" data-s="friendly">Salon</button>' : '<button class="act go" data-act="again">Rejouer</button>') + '<button class="act" data-act="go" data-s="menu">Menu Arena</button></div>';
     if (st.phase === 'setup') {
       if (setupDone()) return '<div class="actionbar">' + info + '</div>';
       var n = UI.setupSel.length;
@@ -330,6 +335,7 @@
     }
     var fiche = UI.inspect && st.cards[UI.inspect] ? '<button class="act fiche" data-act="sheet" data-uid="' + UI.inspect + '">Fiche</button>' : '';
     if (st.turnOwner !== ME) return '<div class="actionbar">' + info + fiche + '</div>';
+    if (!teamMayAct()) return '<div class="actionbar">' + info + fiche + (st.actionsLeft <= 0 && !st.refill ? '<button class="act end" data-act="end">Terminer le tour</button>' : '') + '</div>';
     if (st.refill) {
       var pp = st.players[ME];
       return '<div class="actionbar">' + info + '<button class="act go end" data-act="refilldeck"' + (pp.deck.length ? '' : ' disabled') + '>Prendre dans la pioche (' + pp.deck.length + ')</button></div>';
@@ -820,17 +826,18 @@
 
   function run(action) {
     var ghosts = snapshotGhosts();
-    var turnBefore = UI.st.turnOwner;
+    var turnBefore = UI.st.turnOwner, movesBefore = UI.st.actionsLeft, turnNoBefore = UI.st.turnNo;
     var res = APPLY(UI.st, action);
     var evs = UI.st.fx.splice(0);
     if (!res.ok) { toast(res.error, true); return Promise.resolve(res); }
+    if (UI.st.turnNo === turnNoBefore) countTeamMove(movesBefore, UI.st.actionsLeft);
     if (isOnline()) netPush(evs);
     return playEvents(evs, ghosts).then(function () {
       if (UI.st && UI.st.turnOwner !== turnBefore && !UI.st.over) turnBanner();
       return res;
     });
   }
-  function turnBanner() { banner(UI.st.turnOwner === ME ? 'À vous de jouer' : 'Tour adverse', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
+  function turnBanner() { banner(UI.st.turnOwner === ME ? (teamMatch() ? (myMove() ? 'À vous de jouer' : 'Tour de ton équipe') : 'À vous de jouer') : 'Tour adverse', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
 
   function doAction(action) {
     run(action).then(function (res) {
@@ -875,16 +882,18 @@
     var w = UI.st.over.winner, res = w === -1 ? 'draw' : (w === ME ? 'win' : 'loss');
     var titre = res === 'draw' ? 'Match nul' : (res === 'win' ? 'Victoire' : 'Défaite');
     var rk = recordResult(res);
-    var btns = isOnline()
+    var ranked = isOnline() && UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm;
+    var btns = ranked ? '<button class="primary" data-act="mmagain">Rejouer une partie classée</button><button class="ghostbtn" data-act="netleave">Menu Arena</button>'
+      : isOnline()
       ? '<button class="primary" data-act="rematch">' + (UI.net && UI.net.wantRematch ? 'En attente de l’adversaire…' : 'Revanche') + '</button><button class="ghostbtn" data-act="netleave">Quitter le salon</button>'
       : '<button class="primary" data-act="again">Rejouer</button><button class="ghostbtn" data-act="go" data-s="deck">Changer de deck</button><button class="ghostbtn" data-act="go" data-s="menu">Menu Arena</button>';
     var box0 = document.createElement('div'); box0.className = 'modal'; box0.id = 'endmodal';
-    box0.innerHTML = '<div class="box endbox' + (res === 'loss' ? ' lose' : '') + '"><span class="tag" style="color:var(--sky)">' + (isOnline() ? (rk ? 'Match classé' : 'Amical') : 'Duel') + ' terminé</span><div class="res">' + titre + '</div>' +
+    box0.innerHTML = '<div class="box endbox' + (res === 'loss' ? ' lose' : '') + '"><span class="tag" style="color:var(--sky)">' + (isOnline() ? (rk ? (teamMatch() ? '2v2 classé' : 'Duel classé') : 'Amical') : 'Entraînement') + ' terminé</span><div class="res">' + titre + '</div>' +
       '<p class="sub">' + esc(UI.st.over.reason) + '</p><div class="statline">' +
       '<div><span>Dégâts infligés</span><b>' + UI.st.stats.degats[OP] + '</b></div><div><span>Dégâts subis</span><b>' + UI.st.stats.degats[ME] + '</b></div>' +
       '<div><span>Éliminations</span><b>' + UI.st.stats.eliminations[ME] + '</b></div><div><span>Tours</span><b>' + Math.ceil(UI.st.turnNo / 2) + '</b></div></div>' +
       (rk ? '<div class="rankgain' + (rk.up ? ' promo' : '') + '">' + rankLogo(rk.after.t, 62, '', divPips(rk.after)) + '<div><span>' + (rk.up && rk.after.t > rk.before.t ? 'Nouveau rang !' : rk.up ? 'Niveau supérieur !' : 'Rang') + '</span>' +
-        '<b>' + esc(rk.after.name) + '</b><div class="rbar2"><i style="width:' + rk.after.pct + '%"></i></div><small>' + rk.after.pts + ' Elo' + (rk.after.hi ? ' / ' + rk.after.hi : '') + ' · adversaire ' + rk.opp + '</small></div>' +
+        '<b>' + esc(rk.after.name) + '</b><div class="rbar2"><i style="width:' + rk.after.pct + '%"></i></div><small>' + rk.after.pts + ' Elo' + (rk.after.hi != null ? ' / ' + rk.after.hi : '') + ' · ' + (teamMatch() ? 'équipe adverse ' : 'adversaire ') + rk.opp + '</small></div>' +
         '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo' + (rk.bonus ? ' <small>dont +' + rk.bonus + ' série de ' + rk.streak + '</small>' : '') + '</em></div>' : '') +
       '<div class="endbtns">' + btns + '</div></div>';
     document.body.appendChild(box0);
@@ -970,21 +979,22 @@
     return Array.from(new Set(out)).slice(0, 20);
   }
 
-  function deckStoreKey(f) { return 'sakuArena:' + ((f || fmt()) === 'quick' ? 'qdecks:' : 'decks:') + (UI.who || 'guest'); }
+  var DECK_PFX = { classic: 'decks:', quick: 'qdecks:', team: 'tdecks:', teamq: 'tqdecks:' }, DECK_NAME = { classic: 'Deck ', quick: 'Rapide ', team: '2v2 ', teamq: '2v2 R. ' };
+  function deckStoreKey(f) { return 'sakuArena:' + DECK_PFX[f || fmt()] + (UI.who || 'guest'); }
   function histKey() { return 'sakuArena:hist:' + (UI.who || 'guest'); }
   function loadDecks() {
-    UI.store = { classic: null, quick: null };
-    ['classic', 'quick'].forEach(function (f) {
+    UI.store = { classic: null, quick: null, team: null, teamq: null };
+    ['classic', 'quick', 'team', 'teamq'].forEach(function (f) {
       var N = FMT[f].n, d = load(deckStoreKey(f), null), fresh = !d || !Array.isArray(d.decks);
       if (fresh) d = { active: 0, decks: [] };
-      while (d.decks.length < 3) d.decks.push({ name: (f === 'quick' ? 'Rapide ' : 'Deck ') + (d.decks.length + 1), cards: [] });
+      while (d.decks.length < 3) d.decks.push({ name: DECK_NAME[f] + (d.decks.length + 1), cards: [] });
       d.decks = d.decks.slice(0, 3);
-      d.decks.forEach(function (x, n) { x.name = String(x.name || ((f === 'quick' ? 'Rapide ' : 'Deck ') + (n + 1))).slice(0, 24); x.cards = (x.cards || []).filter(function (k) { return k in KEYIDX; }).slice(0, N); });
+      d.decks.forEach(function (x, n) { x.name = String(x.name || (DECK_NAME[f] + (n + 1))).slice(0, 24); x.cards = (x.cards || []).filter(function (k) { return k in KEYIDX; }).slice(0, N); });
       if (!(d.active >= 0 && d.active < 3)) d.active = 0;
       if (fresh) {
         var first;
         if (f === 'classic') { var om = ownedMap(), mine = om ? autoDeckN(true, 20) : []; first = mine.length === 20 ? mine : starterDeck(); }
-        else first = keysToIdx(UI.store.classic.decks[0].cards).sort(function (a, b) { return power(b) - power(a); }).slice(0, N);   // le meilleur du Deck 1
+        else first = keysToIdx(UI.store[f === 'teamq' ? 'quick' : 'classic'].decks[0].cards).sort(function (a, b) { return power(b) - power(a); }).slice(0, N);   // le meilleur du Deck 1
         d.decks[0].cards = first.map(function (i) { return KEY[i]; });
       }
       UI.store[f] = d; if (fresh) save(deckStoreKey(f), d);
@@ -1005,37 +1015,39 @@
   var LEVEL_FR = { easy: 'Facile', normal: 'Normal', hard: 'Difficile' };
   function recordResult(res) {
     var h = load(histKey(), []);
-    h.unshift({ t: Date.now(), kind: isOnline() ? 'online' : 'duel', mode: UI.st.mode || 'classic', level: UI.match && UI.match.level || null, res: res,
+    var m = UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.match;
+    var kind = !isOnline() ? 'duel' : m && m.team ? 'team' : m && m.ranked ? 'ranked' : 'online';
+    h.unshift({ t: Date.now(), kind: kind, mode: (m && m.fmt) || UI.st.mode || 'classic', level: UI.match && UI.match.level || null, res: res,
       opp: UI.st.players[OP].nom, turns: Math.ceil(UI.st.turnNo / 2), elim: UI.st.stats.eliminations[ME] });
     save(histKey(), h.slice(0, 40));
-    if (isDuel()) return applyRank(res, AI_ELO[(UI.match && UI.match.level) || 'normal'], UI.match && UI.match.id);
-    var m = UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.match;
-    if (isOnline() && m && m.ranked && m.ratings) {
-      var opp = m.seats[0] === UI.net.pid ? m.seats[1] : m.seats[0];
-      return applyRank(res, Number(m.ratings[opp]) || ELO_START, m.id);
+    // Seules les parties en ligne trouvées par la recherche (Duel classé, 2v2) rapportent des points : ni l'IA, ni l'Amical.
+    if (isOnline() && m && m.ranked && m.ratings && m.sides) {
+      var mySide = m.sides[UI.net.pid], opp = Object.keys(m.sides).filter(function (id) { return m.sides[id] !== mySide; });
+      var avg = opp.length ? Math.round(opp.reduce(function (t, id) { return t + (Number(m.ratings[id]) || ELO_START); }, 0) / opp.length) : ELO_START;
+      return applyRank(res, avg, m.id);
     }
     return null;
   }
 
 
   /* ================================================================== */
-  /* Rangs Arena : cote Elo (départ 1000), 7 paliers.                    */
+  /* Rangs Arena : cote Elo (départ 100), 7 paliers.                     */
   /* ================================================================== */
   /* Rangs classiques, du Bronze à la Légende (mêmes seuils Elo qu'avant). Palette de chaque rang :
      clair (l), principal (m), sombre (d), fond (f), accent (a). role = la description de son emblème. */
   var TIERS = [
-    { key: 'bronze', role: 'Pierre ronde, taille brillant',  nom: 'Bronze',  min: 600,  div: 3, l: '#f3c9a0', m: '#b8743a', d: '#4a2710', f: '#1c0f07' },
-    { key: 'argent', role: 'Octogone taillé à degrés',  nom: 'Argent',  min: 900,  div: 3, l: '#ffffff', m: '#b8c4d2', d: '#4a5666', f: '#151b24' },
-    { key: 'or', role: 'Taille princesse',      nom: 'Or',      min: 1200, div: 3, l: '#fff2b8', m: '#e6b53a', d: '#6b480c', f: '#1e1404' },
-    { key: 'platine', role: 'Hexagone facetté', nom: 'Platine', min: 1500, div: 3, l: '#eafffb', m: '#86d6cc', d: '#255a5e', f: '#0a1a1c' },
-    { key: 'diamant', role: 'Étoile à huit branches', nom: 'Diamant', min: 1800, div: 3, l: '#eaf8ff', m: '#5cc6ff', d: '#123f73', f: '#06142a' },
-    { key: 'maitre', role: 'Taille rose, cadre d’or',  nom: 'Maître',  min: 2100, div: 3, l: '#e8d9ff', m: '#9a6cff', d: '#2a1458', f: '#0f0820', a: '#f2c45a' },
-    { key: 'legende', role: 'Fleur de Sakugame, couronne de flammes', nom: 'Légende', min: 2400, div: 1, l: '#fff3c4', m: '#ffad2e', d: '#7a2508', f: '#1a0804', a: '#ff4f5e' }
+    { key: 'bronze', role: 'Pierre ronde, taille brillant',  nom: 'Bronze',  min: 0,  div: 3, l: '#f3c9a0', m: '#b8743a', d: '#4a2710', f: '#1c0f07' },
+    { key: 'argent', role: 'Octogone taillé à degrés',  nom: 'Argent',  min: 300,  div: 3, l: '#ffffff', m: '#b8c4d2', d: '#4a5666', f: '#151b24' },
+    { key: 'or', role: 'Taille princesse',      nom: 'Or',      min: 600, div: 3, l: '#fff2b8', m: '#e6b53a', d: '#6b480c', f: '#1e1404' },
+    { key: 'platine', role: 'Hexagone facetté', nom: 'Platine', min: 900, div: 3, l: '#eafffb', m: '#86d6cc', d: '#255a5e', f: '#0a1a1c' },
+    { key: 'diamant', role: 'Étoile à huit branches', nom: 'Diamant', min: 1200, div: 3, l: '#eaf8ff', m: '#5cc6ff', d: '#123f73', f: '#06142a' },
+    { key: 'maitre', role: 'Taille rose, cadre d’or',  nom: 'Maître',  min: 1500, div: 3, l: '#e8d9ff', m: '#9a6cff', d: '#2a1458', f: '#0f0820', a: '#f2c45a' },
+    { key: 'legende', role: 'Fleur de Sakugame, couronne de flammes', nom: 'Légende', min: 1800, div: 1, l: '#fff3c4', m: '#ffad2e', d: '#7a2508', f: '#1a0804', a: '#ff4f5e' }
   ];
 
   var ROMAN = ['I', 'II', 'III'];
   /* Elo : on gagne plus en battant un adversaire mieux classé, on perd moins en tombant contre lui. */
-  var ELO_START = 1000, AI_ELO = { easy: 850, normal: 1100, hard: 1400 };
+  var ELO_START = 100;
   /* Points de rang (b350) : chacun utilise le multiplicateur de son propre rang.
      Victoire : gain × (Elo du perdant − Elo du vainqueur), entre 10 et 250.
      Défaite  : perte × (Elo du perdant − Elo du vainqueur), entre 10 et 250 (la perte est faible en bas,
@@ -1060,9 +1072,8 @@
     if (score === 0) return { delta: -curvePts(MULT_LOSS[t], me - opp), bonus: 0 };
     return { delta: 0, bonus: 0 };
   }
-  function eloStake(opp) { var r = rankLoad(); return { win: rankPoints(r.pts, opp, 1, r.streak).delta, loss: rankPoints(r.pts, opp, 0).delta, draw: 0 }; }
   function rankKey() { return 'sakuArena:rank:' + (UI.who || 'guest'); }
-  function rankLoad() { var r = load(rankKey(), null); return r && r.v === 2 && typeof r.pts === 'number' ? r : { v: 2, pts: ELO_START, best: ELO_START, games: 0, done: [] }; }
+  function rankLoad() { var r = load(rankKey(), null); return r && r.v === 3 && typeof r.pts === 'number' ? r : { v: 3, pts: ELO_START, best: ELO_START, games: 0, done: [] }; }
   function rankInfo(pts) {
     var t = 0, raw = pts; pts = Math.max(pts, TIERS[0].min);
     for (var i = TIERS.length - 1; i >= 0; i--) if (pts >= TIERS[i].min) { t = i; break; }
@@ -1194,25 +1205,8 @@
         '<b>' + esc(T.nom) + '</b><span class="rkstep-role">' + esc(T.role) + '</span><span class="rkstep-elo">' + range + ' Elo' + (T.div > 1 ? ' · III, II, I' : '') + '</span>' +
         (t === me0.t ? '<em>Toi</em>' : '') + '</li>';
     }).join('');
-    var ladder = '<section class="panel rkladder"><h2>Les sept rangs</h2><p class="sub">Chaque rang a sa pierre. Du Bronze au Maître, trois niveaux (III, II puis I) de 100 Elo chacun, écrits sur la banderole ; la Légende n’en a qu’un.</p><ol class="rksteps">' + steps + '</ol></section>';
-    var diffs = [-300, -100, 0, 100, 300];
-    var table = diffs.map(function (d) {
-      var w = rankPoints(rr.pts, rr.pts + d, 1, 0).delta, l = rankPoints(rr.pts, rr.pts + d, 0).delta;
-      return '<div><span>' + (d === 0 ? 'Même cote' : (d > 0 ? '+' : '') + d + ' Elo') + '</span><b class="up">+' + w + '</b><b class="dn">' + l + '</b></div>';
-    }).join('');
-    var ai = ['easy', 'normal', 'hard'].map(function (lv) { var st = eloStake(AI_ELO[lv]); return '<div><span>IA ' + LEVEL_FR[lv] + ' (' + AI_ELO[lv] + ')</span><b class="up">+' + st.win + '</b><b class="dn">' + st.loss + '</b></div>'; }).join('');
-    return head('Rangs', 'Ta cote Elo monte ou descend après chaque match classé, selon le niveau de ton adversaire.') +
-      cur + ladder +
-      '<div class="setup rk-one"><section class="panel"><h2>Points selon l’adversaire</h2><p class="sub">Écart entre la cote de ton adversaire et la tienne, à ton rang actuel (' + esc(me0.tier.nom) + ' : gain × ' + String(MULT_GAIN[me0.t]).replace('.', ',') + ', perte × ' + String(MULT_LOSS[me0.t]).replace('.', ',') + ').</p>' +
-        '<div class="rkgain"><div class="h"><span>Adversaire</span><b>Victoire</b><b>Défaite</b></div>' + table + '</div>' +
-        '<h2 style="margin-top:20px">Duel contre l’IA</h2><div class="rkgain"><div class="h"><span>Niveau</span><b>Victoire</b><b>Défaite</b></div>' + ai + '</div>' +
-      '<ul class="ess" style="margin-top:14px"><li>Victoire : selon l’écart d’Elo et le multiplicateur de ton rang, entre 10 et 250 points. Un match à cote égale rapporte 25 × le multiplicateur ; battre plus fort rapporte beaucoup, battre plus faible rapporte peu.</li>' +
-      '<li>Défaite : même calcul avec le multiplicateur de perte de ton rang. Il est faible en Bronze et rejoint celui des gains en Légende.</li>' +
-      '<li>Série de victoires : à partir de la 3e victoire d’affilée, +5 points par victoire en plus (jusqu’à +25). ' + (rr.streak ? 'Ta série actuelle : ' + rr.streak + ' victoire' + (rr.streak > 1 ? 's' : '') + '.' : 'Pas de série en cours.') + '</li>' +
-      '<li>Gains et pertes par rang — ' + TIERS.map(function (T, i) { return T.nom + ' ×' + String(MULT_GAIN[i]).replace('.', ',') + ' / ×' + String(MULT_LOSS[i]).replace('.', ','); }).join(' · ') + '.</li>' +
-      '<li>Départ à 1000 Elo. Une égalité ne change pas la cote.</li>' +
-      '<li>En Amical, l’hôte peut rendre la partie classée ; sinon elle ne compte pas.</li>' +
-      '<li>Version test : la cote est enregistrée sur cet appareil.</li></ul></section></div>';
+    var ladder = '<section class="panel rkladder"><h2>Les sept rangs</h2><p class="sub">Chaque rang a sa pierre et trois niveaux (III, II puis I), sauf la Légende. Tout le monde part de 100 Elo.</p><ol class="rksteps">' + steps + '</ol></section>';
+    return head('Rangs', 'Ta cote Elo monte après chaque victoire en Duel classé ou en 2v2, et baisse après chaque défaite.') + cur + ladder;
   }
 
 
@@ -1250,48 +1244,73 @@
     }).join('') + '</div>';
   }
 
-  function modeSeg(cls) {
-    return '<div class="seg modeseg' + (cls ? ' ' + cls : '') + '" role="group" aria-label="Mode de jeu">' + ['classic', 'quick'].map(function (k) {
-      return '<button data-act="fmt" data-v="' + k + '" class="' + (fmt() === k ? 'on' : '') + '" aria-pressed="' + (fmt() === k) + '">' + FMT[k].nom + '<small>' + FMT[k].n + ' cartes · ' + FMT[k].cols + ' cases</small></button>';
+  function modeSeg(cls, keys, cur) {
+    keys = keys || ['classic', 'quick']; cur = cur || fmt();
+    return '<div class="seg modeseg' + (cls ? ' ' + cls : '') + '" role="group" aria-label="Mode de jeu">' + keys.map(function (k) {
+      return '<button data-act="fmt" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k) + '">' + FMT[k].nom + '<small>' + (FMT[k].team ? FMT[k].n + ' cartes chacun · ' : FMT[k].n + ' cartes · ') + FMT[k].cols + ' cases</small></button>';
     }).join('') + '</div>';
   }
+  /* Mode choisi dans chaque bloc du menu (Duel classé / IA : Classique ou Rapide ; 2v2 : normal ou Rapide). */
+  function duelFmt() { return SET.duelMode === 'quick' ? 'quick' : 'classic'; }
+  function teamFmt() { return SET.teamMode === 'teamq' ? 'teamq' : 'team'; }
+  function deckOk(f) { var d = UI.store && UI.store[f]; if (!d) return false; return keysToIdx(d.decks[d.active].cards).length === FMT[f].n; }
+  function deckName(f) { var d = UI.store && UI.store[f]; return d ? d.decks[d.active].name : ''; }
+  function canOnline() { var m = me(); return !!(m.signedIn && HOST && HOST.rpc && db()); }
   function renderMenu() {
-    var m = me(), n = UI.decks.active, act = UI.decks.decks[n], s = deckSummary(n), list = deckIdx(n);
-    var h = load(histKey(), []), wins = h.filter(function (x) { return x.res === 'win'; }).length;
-    var rate = h.length ? Math.round(wins / h.length * 100) + ' %' : '—', RK = rankInfo(rankLoad().pts);
+    var m = me(), f = fmt(), n = UI.decks.active, s = deckSummary(n), list = deckIdx(n);
+    var h = load(histKey(), []), ranked = h.filter(function (x) { return x.kind === 'ranked' || x.kind === 'team'; }), wins = ranked.filter(function (x) { return x.res === 'win'; }).length;
+    var rate = ranked.length ? Math.round(wins / ranked.length * 100) + ' %' : '—', RK = rankInfo(rankLoad().pts);
     var counts = {}; list.forEach(function (i) { var r = POOL[i].rarity; counts[r] = (counts[r] || 0) + 1; });
     var bar = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NEED() * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
+    // Aperçu du deck : les cartes Arena en miniature, rangées par rareté.
     var shown = list.slice().sort(function (a, b) { return RARITY_ORDER.indexOf(POOL[a].rarity) - RARITY_ORDER.indexOf(POOL[b].rarity); }).slice(0, 10);
-    var thumbs = shown.map(function (i) { var d = POOL[i]; return '<span class="mth r-' + d.rarity + '" title="' + esc(d.name) + '"><img src="' + esc(d.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'"></span>'; }).join('');
-    for (var k = shown.length; k < 10; k++) thumbs += '<span class="mth empty"></span>';
-    var lvk = SET.level || 'normal', stake = eloStake(AI_ELO[lvk]);
+    var minis = shown.map(function (i) { return '<span class="mmini" data-act="sheet" data-i="' + i + '" title="' + esc(POOL[i].name) + '">' + cardFace(POOL[i], {}) + '</span>'; }).join('');
+    for (var k = shown.length; k < Math.min(10, NEED()); k++) minis += '<span class="mmini empty"></span>';
+    var lvk = SET.level || 'normal', df = duelFmt(), tf = teamFmt(), online = canOnline();
     function link(key, title, desc) {
       return '<button class="mlink" data-act="go" data-s="' + key + '"><span class="ti">' + icon(key) + '</span><span class="tx"><b>' + title + '</b><span>' + desc + '</span></span><span class="arr" aria-hidden="true">›</span></button>';
     }
+    function seg(g, keys, cur) {
+      return '<div class="seg modeseg" role="group" aria-label="Mode">' + keys.map(function (k) {
+        return '<button data-act="mmfmt" data-g="' + g + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k) + '">' + FMT[k].nom + '<small>' + (FMT[k].team ? FMT[k].n + ' cartes chacun · ' : FMT[k].n + ' cartes · ') + FMT[k].cols + ' cases</small></button>'; }).join('') + '</div>';
+    }
+    function playBtn(act, f2, label, extra) {
+      var ok = deckOk(f2), dis = !online || !ok;
+      return '<button class="primary bigplay" data-act="' + act + '" data-v="' + f2 + '"' + (dis ? ' disabled' : '') + '>' + (!online ? 'Connecte-toi pour jouer en ligne' : !ok ? 'Ton deck ' + FMT[f2].nom + ' doit compter ' + FMT[f2].n + ' cartes' : label + ' <small>avec ' + esc(deckName(f2)) + '</small>') + '</button>' + (extra || '');
+    }
     var levels = '<div class="seg lvseg" role="group" aria-label="Difficulté">' + ['easy', 'normal', 'hard'].map(function (k) {
       return '<button data-act="level" data-v="' + k + '" class="' + (lvk === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>';
-    var tabs = '<div class="dtabs mtabs" role="group" aria-label="Deck de combat">' + UI.decks.decks.map(function (d, k) {
+    var ftabs = '<div class="dtabs mtabs ftabs" role="group" aria-label="Mode du deck">' + ['classic', 'quick', 'team', 'teamq'].map(function (k) {
+      return '<button class="' + (k === f ? 'on' : '') + '" data-act="fmt" data-v="' + k + '">' + FMT[k].nom + '</button>'; }).join('') + '</div>';
+    var tabs = '<div class="dtabs mtabs" role="group" aria-label="Deck">' + UI.decks.decks.map(function (d, k) {
       var sk = deckSummary(k);
       return '<button class="' + (k === n ? 'on' : '') + '" data-act="pickactive" data-n="' + k + '">' + esc(d.name) + ' <small' + (sk.ok ? '' : ' class="bad"') + '>' + sk.n + '/' + NEED() + '</small></button>'; }).join('') + '</div>';
     return '<div class="amenu">' +
       '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA <i class="testtag">version test</i></span><h1>Arena</h1>' +
-        '<p class="sub">1 contre 1 · 3 cartes en main · 2 coups par tour. Élimine toutes les cartes adverses. Mode Classique (20 cartes, 5 cases) ou Rapide (14 cartes, 4 cases).</p></div>' +
+        '<p class="sub">Duel classé contre un joueur de ton niveau, 2v2 avec ou sans ami, entraînement contre l’IA. Élimine toutes les cartes adverses.</p></div>' +
         '<button class="herorank" data-act="go" data-s="ranks" style="--rk:' + RK.tier.m + ';--rkl:' + RK.tier.l + '">' + rankLogo(RK.t, 64, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang · ' + (m.signedIn ? esc(m.name) : 'invité') + '</span><b>' + esc(RK.name) + '</b>' +
-          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi ? ' / ' + RK.hi : '') + ' · ' + h.length + ' combat' + (h.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +
-      (UI.net ? '<button class="resume" data-act="go" data-s="friendly">Salon Amical en cours · ' + esc(UI.net.code) + ' — revenir</button>' : '') +
+          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + ' partie' + (ranked.length > 1 ? 's' : '') + ' classée' + (ranked.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +
+      (UI.mm ? '<button class="resume" data-act="go" data-s="search">Recherche en cours · ' + esc(FMT[UI.mm.fmt].nom) + ' — revenir</button>' : '') +
+      (UI.net && !UI.mm ? '<button class="resume" data-act="go" data-s="friendly">' + (UI.net.room && UI.net.room.arena && UI.net.room.arena.party ? 'Équipe 2v2' : 'Salon Amical') + ' en cours · ' + esc(UI.net.code) + ' — revenir</button>' : '') +
       (UI.st && !UI.st.over ? '<button class="resume" data-act="resume">Partie en cours — reprendre</button>' : '') +
       '<div class="mgrid2"><div class="mcol">' +
         '<section class="mduel"><span class="bgico" aria-hidden="true">' + icon('duel') + '</span>' +
-          '<div class="mtop"><span class="ti">' + icon('duel') + '</span><span class="tx"><b>Duel</b><span>Affronte l’IA avec ton deck de combat.</span></span></div>' +
-          '<div class="mrow"><span class="lbl">Mode</span>' + modeSeg() + '</div>' +
+          '<div class="mtop"><span class="ti">' + icon('duel') + '</span><span class="tx"><b>Duel classé</b><span>En ligne, contre un joueur dont la cote Elo est proche de la tienne.</span></span></div>' +
+          '<div class="mrow"><span class="lbl">Mode</span>' + seg('duel', ['classic', 'quick'], df) + '</div>' +
+          playBtn('mmstart', df, 'Trouver un adversaire') + '</section>' +
+        '<section class="mduel mteam"><span class="bgico" aria-hidden="true">' + icon('friendly') + '</span>' +
+          '<div class="mtop"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>2v2</b><span>Chacun apporte ' + FMT[tf].n + ' cartes au deck de l’équipe et joue un des deux coups à chaque tour. Classé, même entre amis.</span></span></div>' +
+          '<div class="mrow"><span class="lbl">Mode</span>' + seg('team', ['team', 'teamq'], tf) + '</div>' +
+          '<div class="mbtns">' + playBtn('mmstart', tf, 'Chercher une partie') +
+          '<button class="ghostbtn wide2" data-act="partycreate" data-v="' + tf + '"' + (online && deckOk(tf) ? '' : ' disabled') + '>Jouer avec un ami</button></div></section>' +
+        '<section class="mduel mtrain"><div class="mtop"><span class="ti">' + icon('deck') + '</span><span class="tx"><b>Entraînement</b><span>Contre l’IA, avec ton deck ' + FMT[df].nom + '. Ne compte pas pour le classement.</span></span></div>' +
           '<div class="mrow"><span class="lbl">Difficulté</span>' + levels + '</div>' +
-          '<p class="stake">' + rankLogo(RK.t, 24) + '<span>IA ' + AI_ELO[lvk] + ' Elo · Victoire <b class="up">+' + stake.win + '</b> · Défaite <b class="dn">' + stake.loss + '</b></span></p>' +
-          '<button class="primary bigplay" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Jouer' + (fmt() === 'quick' ? ' en Rapide' : '') + ' <small>avec ' + esc(act.name) + '</small>' : 'Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes') + '</button></section>' +
-        '<button class="mfriend" data-act="go" data-s="friendly"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Amical</b><span>Défie un ami en ligne avec un code de salon. Sans enjeu.</span></span><span class="cta">Créer ou rejoindre <span aria-hidden="true">→</span></span></button>' +
-        '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et le calcul Elo') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
+          '<button class="ghostbtn wide2" data-act="startduel"' + (deckOk(df) ? '' : ' disabled') + '>' + (deckOk(df) ? 'S’entraîner en ' + FMT[df].nom : 'Ton deck ' + FMT[df].nom + ' doit compter ' + FMT[df].n + ' cartes') + '</button></section>' +
+        '<button class="mfriend" data-act="go" data-s="friendly"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Amical</b><span>Défie un ami avec un code de salon. Ne compte pas pour le classement.</span></span><span class="cta">Créer ou rejoindre <span aria-hidden="true">→</span></span></button>' +
+        '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
       '</div><div class="mcol">' +
-        '<section class="mdeck"><span class="kicker">Deck de combat · ' + FMT[fmt()].nom + ' (' + NEED() + ' cartes)</span>' + tabs +
-          '<span class="mthumbs">' + thumbs + '</span><span class="rbar">' + bar + '</span>' +
+        '<section class="mdeck"><span class="kicker">Decks · ' + FMT[f].nom + ' (' + NEED() + ' cartes' + (FMT[f].team ? ' par joueur' : '') + ')</span>' + ftabs + tabs +
+          '<div class="mminis">' + minis + '</div><span class="rbar">' + bar + '</span>' +
           '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet : ' + s.n + '/' + NEED())) + '</small>' +
           '<button class="cta" data-act="go" data-s="deck">Modifier mes decks <span aria-hidden="true">→</span></button></span></section>' +
       '</div></div></div>';
@@ -1325,7 +1344,7 @@
     }).join('');
     var nOwned = om ? ownedCount(om) : 0;
     return head('Deck', 'Compose tes decks de combat. Ils sont enregistrés automatiquement sur cet appareil.') +
-      '<div class="builder"><aside class="panel">' + modeSeg('fmtdeck') +
+      '<div class="builder"><aside class="panel">' + modeSeg('fmtdeck', ['classic', 'quick', 'team', 'teamq']) + (FMT[fmt()].team ? '<p class="sub">En 2v2, ton deck est la moitié de celui de ton équipe : ' + NN + ' cartes.</p>' : '') +
       '<div class="dtabs">' + UI.decks.decks.map(function (d, k) { return '<button class="' + (k === n ? 'on' : '') + '" data-act="editdeck" data-n="' + k + '">' + (UI.decks.active === k ? '★ ' : '') + esc(d.name) + '</button>'; }).join('') + '</div>' +
       '<label class="dname"><span>Nom</span><input id="deckname" maxlength="24" value="' + esc(UI.decks.decks[n].name) + '"></label>' +
       '<div class="deckhead"><h2>' + deck.length + '<small>/' + NN + '</small></h2>' +
@@ -1335,8 +1354,8 @@
       '<div class="decklist">' + deckRows + '</div>' +
       '<div class="dbtns"><button class="ghostbtn" data-act="autodeck">Auto (ma collection)</button><button class="ghostbtn" data-act="random">Aléatoire</button>' +
         '<button class="ghostbtn" data-act="clear">Vider</button></div>' +
-      '<div class="sticky-cta"><button class="primary" style="width:100%" data-act="go" data-s="duel" ' + (deck.length === NN ? '' : 'disabled') + '>' +
-        (deck.length === NN ? 'Jouer un Duel ' + FMT[fmt()].nom + ' avec ce deck' : 'Encore ' + need + ' carte' + (need > 1 ? 's' : '')) + '</button></div>' +
+      '<div class="sticky-cta"><button class="primary" style="width:100%" data-act="go" data-s="menu" ' + (deck.length === NN ? '' : 'disabled') + '>' +
+        (deck.length === NN ? 'Deck prêt : retour au menu' : 'Encore ' + need + ' carte' + (need > 1 ? 's' : '')) + '</button></div>' +
       '</aside><section>' +
       '<div class="colseg"><button class="' + (UI.colMode === 'mine' ? 'on' : '') + '" data-act="colmode" data-v="mine"' + (om ? '' : ' disabled') + '>Ma collection' + (om ? ' <b>' + nOwned + '</b>' : '') + '</button>' +
         '<button class="' + (UI.colMode !== 'mine' ? 'on' : '') + '" data-act="colmode" data-v="all">Toutes les cartes <b>' + POOL.length + '</b></button>' +
@@ -1354,62 +1373,93 @@
   }
 
   function renderDuel() {
-    var lv = SET.level || 'normal', s = deckSummary(UI.decks.active);
+    var lv = SET.level || 'normal', df = duelFmt();
     var desc = { easy: 'L’IA joue un deck d’Uncommon, de Rare et de quelques Épiques, et se trompe de temps en temps.',
       normal: 'L’IA joue un deck mélangé de toutes les raretés.',
       hard: 'L’IA joue un deck d’Épiques, de Légendaires, de Mythiques et de Spéciales, et choisit toujours son meilleur coup.' };
-    return head('Duel', 'Un combat contre l’IA. Rien n’est misé.') +
-      '<div class="setup"><section class="panel"><h2>1. Mode et deck</h2>' + modeSeg() + deckPicker('pickactive') +
-      '<button class="ghostbtn" data-act="go" data-s="deck">Modifier mes decks</button></section>' +
+    return head('Entraînement', 'Un combat contre l’IA. Il ne compte pas pour le classement.') +
+      '<div class="setup"><section class="panel"><h2>1. Mode</h2>' + modeSeg('', ['classic', 'quick'], df).replace(/data-act="fmt"/g, 'data-act="mmfmt" data-g="duel"') +
+      '<p class="sub">Deck : ' + esc(deckName(df)) + '</p><button class="ghostbtn" data-act="go" data-s="deck">Modifier mes decks</button></section>' +
       '<section class="panel"><h2>2. Difficulté</h2><div class="seg big">' + ['easy', 'normal', 'hard'].map(function (k) {
         return '<button data-act="level" data-v="' + k + '" class="' + (lv === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>' +
-      '<p class="sub">' + desc[lv] + '</p><p class="stake">' + rankLogo(rankInfo(rankLoad().pts).t, 28) + '<span>IA ' + AI_ELO[lv] + ' Elo · Victoire <b class="up">+' + eloStake(AI_ELO[lv]).win + '</b> · Défaite <b class="dn">' + eloStake(AI_ELO[lv]).loss + '</b></span></p>' +
-      '<button class="primary wide" data-act="startduel"' + (s.ok ? '' : ' disabled') + '>' + (s.ok ? 'Lancer le duel' + (fmt() === 'quick' ? ' Rapide' : '') : 'Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes') + '</button></section></div>';
+      '<p class="sub">' + desc[lv] + '</p>' +
+      '<button class="primary wide" data-act="startduel"' + (deckOk(df) ? '' : ' disabled') + '>' + (deckOk(df) ? 'Lancer l’entraînement' + (df === 'quick' ? ' Rapide' : '') : 'Ton deck ' + FMT[df].nom + ' doit compter ' + FMT[df].n + ' cartes') + '</button></section></div>';
   }
-
+  function avatarOf(p) { return '<span class="ava">' + (p && p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" onerror="this.remove()">' : '') + '<b>' + esc(String((p && p.name) || '?').charAt(0).toUpperCase()) + '</b></span>'; }
   function renderFriendly() {
-    var m = me(), N = UI.net, db = null;
-    try { db = HOST && HOST.db(); } catch (e) { db = null; }
-    if (!db) return head('Amical', 'Combat en ligne contre un ami.') + '<section class="panel"><p class="sub">Le mode Amical n’est disponible que depuis le site Sakugame (version test).</p></section>';
-    var s = deckSummary(UI.decks.active);
+    var m = me(), N = UI.net, D = db();
+    if (!D) return head('Amical', 'Combat en ligne contre un ami.') + '<section class="panel"><p class="sub">Le mode Amical n’est disponible que depuis le site Sakugame (version test).</p></section>';
     if (!N) {
-      return head('Amical', 'Combat en ligne contre un ami, sans enjeu. Chacun joue avec son propre deck.') +
+      var cf = fmt() === 'quick' ? 'quick' : 'classic', s = deckSummary(UI.decks.active);
+      if (fmt() !== cf) { setFmt(cf, true); s = deckSummary(UI.decks.active); }
+      return head('Amical', 'Combat en ligne contre un ami. Ne compte pas pour le classement.') +
         '<div class="setup"><section class="panel"><h2>Mode et deck</h2>' + modeSeg() + '<p class="sub">Le mode choisi ici est celui du salon que tu crées. En rejoignant un salon, tu prends son mode.</p>' + deckPicker('pickactive') + '</section>' +
         '<section class="panel"><h2>Créer un salon</h2><p class="sub">Tu reçois un code à 4 caractères à donner à ton ami' + (m.signedIn ? ', ou invite-le directement.' : '.') + '</p>' +
         '<button class="primary wide" data-act="netcreate"' + (s.ok ? '' : ' disabled') + '>Créer un salon</button>' +
         '<h2 style="margin-top:22px">Rejoindre</h2><div class="joinrow"><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" value="' + esc(UI.joinCode || '') + '">' +
-        '<button class="primary" data-act="netjoin"' + (s.ok ? '' : ' disabled') + '>Rejoindre</button></div>' +
+        '<button class="primary" data-act="netjoin">Rejoindre</button></div>' +
         (s.ok ? '' : '<p class="sub warn">Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.</p>') +
         (m.signedIn ? '' : '<p class="sub">Tu joues en invité : connecte-toi sur le site pour inviter tes amis.</p>') + '</section></div>';
     }
-    var room = N.room || {}, players = room.players || {}, ids = Object.keys(players);
-    var decks = (room.arena && room.arena.decks) || {};
+    var room = N.room || {}, a = room.arena || {}, players = room.players || {}, ids = Object.keys(players), party = !!a.party;
+    var decks = a.decks || {}, rmode = FMT[a.mode] ? a.mode : 'classic', F = FMT[rmode];
     var seats = ids.map(function (id) {
-      var p = players[id] || {}, ready = decks[id] && decks[id].length === NEED();
-      return '<div class="pl"><span class="ava">' + (p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" onerror="this.remove()">' : '') + '<b>' + esc(String(p.name || '?').charAt(0).toUpperCase()) + '</b></span>' +
-        '<span class="pn">' + esc(p.name || 'Joueur') + (id === N.pid ? ' <small>(toi)</small>' : '') + (room.host === id ? ' <small>hôte</small>' : '') + '</span>' + rankBadge(p.rank || 0, 22) +
+      var p = players[id] || {}, ready = decks[id] && decks[id].length === F.n;
+      return '<div class="pl">' + avatarOf(p) +
+        '<span class="pn">' + esc(p.name || 'Joueur') + (id === N.pid ? ' <small>(toi)</small>' : '') + (room.host === id ? ' <small>' + (party ? 'chef d’équipe' : 'hôte') + '</small>' : '') + '</span>' + rankBadge(p.rank || 0, 22) +
         '<span class="pr' + (ready ? ' ok' : '') + '">' + (ready ? 'deck prêt' : 'deck…') + '</span></div>';
     }).join('');
-    if (ids.length < 2) seats += '<div class="pl wait"><span class="ava"></span><span class="pn">En attente d’un adversaire…</span></div>';
-    var ranked = !!(room.arena && room.arena.ranked), oppId = ids.filter(function (id) { return id !== N.pid; })[0];
-    var oppRating = oppId && players[oppId] ? Number(players[oppId].rank) || ELO_START : null, stake = oppRating != null ? eloStake(oppRating) : null;
-    var rankedBox = '<div class="rankedbox' + (ranked ? ' on' : '') + '"><div><b>' + (ranked ? 'Partie classée' : 'Partie amicale') + '</b><span>' +
-      (ranked ? (stake ? 'Contre ' + oppRating + ' Elo : victoire <b class="up">+' + stake.win + '</b> · défaite <b class="dn">' + stake.loss + '</b>' : 'Ta cote Elo changera selon celle de ton adversaire.') : 'Ne compte pas pour le classement.') + '</span></div>' +
-      (N.isHost && room.state === 'lobby' ? '<button class="ghostbtn" data-act="toggleranked">' + (ranked ? 'Rendre amicale' : 'Rendre classée') + '</button>' : '') + '</div>';
-    var canStart = N.isHost && room.state === 'lobby' && ids.length === 2 && ids.every(function (id) { return decks[id] && decks[id].length === NEED(); });
-    var rmode = room.arena && room.arena.mode === 'quick' ? 'quick' : 'classic';
-    var modeBox = '<div class="rankedbox modebox' + (rmode === 'quick' ? ' on' : '') + '"><div><b>Mode ' + FMT[rmode].nom + '</b><span>' + FMT[rmode].n + ' cartes par deck · ' + FMT[rmode].cols + ' cases sur le terrain</span></div>' +
-      (N.isHost && room.state === 'lobby' ? '<button class="ghostbtn" data-act="roommode">Passer en ' + (rmode === 'quick' ? 'Classique' : 'Rapide') + '</button>' : '') + '</div>';
+    if (ids.length < 2) seats += '<div class="pl wait"><span class="ava"></span><span class="pn">' + (party ? 'En attente de ton coéquipier…' : 'En attente d’un adversaire…') + '</span></div>';
+    var modeBox = '<div class="rankedbox modebox' + (F.base === 'quick' ? ' on' : '') + '"><div><b>Mode ' + F.nom + '</b><span>' + (party ? F.n + ' cartes chacun · ' : F.n + ' cartes par deck · ') + F.cols + ' cases sur le terrain</span></div>' +
+      (N.isHost && room.state === 'lobby' && !a.searching ? '<button class="ghostbtn" data-act="roommode">Passer en ' + (party ? FMT[rmode === 'teamq' ? 'team' : 'teamq'].nom : rmode === 'quick' ? 'Classique' : 'Rapide') + '</button>' : '') + '</div>';
+    var allReady = ids.length === 2 && ids.every(function (id) { return decks[id] && decks[id].length === F.n; });
+    var deckBox = '<section class="panel"><h2>Ton deck ' + F.nom + '</h2>' + deckPicker('pickactive') + '<p class="sub">Change de deck avant le lancement : il est envoyé au salon.</p></section>';
+    var share = '<div class="dbtns">' + (m.signedIn && HOST && HOST.invite ? '<button class="ghostbtn" data-act="invite">Inviter un ami</button>' : '') +
+      '<button class="ghostbtn" data-act="copycode">Copier le code</button><button class="ghostbtn" data-act="copylink">Copier le lien</button></div>';
+    if (party) {
+      var mm = UI.mm, searching = !!a.searching;
+      var go2 = N.isHost
+        ? (searching ? '<p class="sub">Recherche d’adversaires en cours…' + (mm ? ' ' + mmElapsed() : '') + '</p><button class="ghostbtn" data-act="mmcancel">Annuler la recherche</button>'
+          : '<button class="primary wide" data-act="partysearch"' + (allReady && canOnline() ? '' : ' disabled') + '>' + (ids.length < 2 ? 'Invite ton coéquipier pour commencer' : allReady ? 'Chercher des adversaires' : 'En attente des decks') + '</button>')
+        : '<p class="sub">' + (searching ? 'Recherche d’adversaires en cours…' : 'Ton chef d’équipe lance la recherche dès que vous êtes prêts.') + '</p>';
+      return head('2v2 avec un ami', 'Vous jouez dans la même équipe, contre deux joueurs de votre niveau. La partie est classée.') +
+        '<div class="setup"><section class="panel lobby"><span class="kicker">Code de l’équipe</span><div class="codebig">' + esc(N.code) + '</div>' + share +
+        '<div class="players">' + seats + '</div>' + modeBox + go2 +
+        '<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter l’équipe</button></section>' + deckBox + '</div>';
+    }
+    var canStart = N.isHost && room.state === 'lobby' && allReady;
     var resume = UI.st && isOnline() ? '<button class="primary wide" data-act="resume">' + (UI.st.over ? 'Revoir la fin de partie' : 'Reprendre la partie') + '</button>' : '';
-    return head('Amical', 'Salon privé : seuls les joueurs qui ont le code peuvent entrer.') +
-      '<div class="setup"><section class="panel lobby">' + resume + '<span class="kicker">Code du salon</span><div class="codebig">' + esc(N.code) + '</div>' +
-      '<div class="dbtns"><button class="ghostbtn" data-act="copycode">Copier le code</button><button class="ghostbtn" data-act="copylink">Copier le lien</button>' +
-      (m.signedIn && HOST && HOST.invite ? '<button class="ghostbtn" data-act="invite">Inviter un ami</button>' : '') + '</div>' +
-      '<div class="players">' + seats + '</div>' + modeBox + rankedBox +
+    return head('Amical', 'Salon privé : seuls les joueurs qui ont le code peuvent entrer. Ne compte pas pour le classement.') +
+      '<div class="setup"><section class="panel lobby">' + resume + '<span class="kicker">Code du salon</span><div class="codebig">' + esc(N.code) + '</div>' + share +
+      '<div class="players">' + seats + '</div>' + modeBox +
       (room.state !== 'lobby' ? '' : N.isHost ? '<button class="primary wide" data-act="netstart"' + (canStart ? '' : ' disabled') + '>' + (canStart ? 'Lancer la partie' : 'En attente du deuxième joueur') + '</button>'
         : '<p class="sub">L’hôte lance la partie dès que vous êtes deux.</p>') +
-      '<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter le salon</button></section>' +
-      '<section class="panel"><h2>Ton deck ' + FMT[fmt()].nom + '</h2>' + deckPicker('pickactive') + '<p class="sub">Change de deck avant le lancement : il est envoyé au salon.</p></section></div>';
+      '<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter le salon</button></section>' + deckBox + '</div>';
+  }
+
+  /* Recherche d'une partie classée (Duel classé ou 2v2). */
+  function mmElapsed() { var t = UI.mm ? Math.max(0, Math.round((Date.now() - UI.mm.since) / 1000)) : 0; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+  function renderSearch() {
+    var mm = UI.mm, N = UI.net;
+    if (!mm) return head('Recherche', '') + '<section class="panel"><p class="sub">Aucune recherche en cours.</p><button class="primary wide" data-act="go" data-s="menu">Menu Arena</button></section>';
+    var F = FMT[mm.fmt], RK = rankInfo(mm.elo), body = '';
+    if (mm.state === 'searching') {
+      body = '<div class="mmring" aria-hidden="true">' + rankLogo(RK.t, 92, '', divPips(RK)) + '</div><h2>Recherche ' + (F.team ? 'd’une partie 2v2' : 'd’un adversaire') + '…</h2>' +
+        '<p class="sub">' + esc(F.nom) + ' · ta cote : <b>' + mm.elo + ' Elo</b>' + (mm.mate ? ' (moyenne de l’équipe)' : '') + '</p>' +
+        '<div class="mmstats"><div><span>Temps</span><b id="mmtime">' + mmElapsed() + '</b></div><div><span>Écart accepté</span><b id="mmwin">± ' + (mm.window || 100) + '</b></div></div>' +
+        '<p class="sub">L’écart d’Elo accepté s’élargit tant que personne n’est trouvé.</p>' +
+        (mm.follower ? '<p class="sub">Ton chef d’équipe a lancé la recherche.</p>' : '<button class="ghostbtn" data-act="mmcancel">Annuler la recherche</button>');
+    } else {
+      var room = N && N.room, players = (room && room.players) || {}, teams = (mm.match && mm.match.teams) || [];
+      var flat = teams.length ? teams[0].concat(teams[1]) : [];
+      var who = flat.map(function (id, i) {
+        var p = players[id];
+        return (i === teams[0].length ? '<div class="mmvs">contre</div>' : '') + '<div class="pl' + (p ? '' : ' wait') + '">' + avatarOf(p) + '<span class="pn">' + (p ? esc(p.name || 'Joueur') + (id === me().pid ? ' <small>(toi)</small>' : '') : 'Connexion…') + '</span>' + (p ? rankBadge(p.rank || 0, 22) : '') + '</div>';
+      }).join('');
+      body = '<h2>' + (F.team ? 'Partie trouvée !' : 'Adversaire trouvé !') + '</h2><p class="sub">Connexion au salon de jeu…</p><div class="players mmplayers">' + who + '</div>' +
+        '<button class="ghostbtn" data-act="mmabort" style="margin-top:12px">Quitter</button>';
+    }
+    return head(F.team ? '2v2 classé' : 'Duel classé', 'Partie en ligne classée : ta cote Elo change à la fin.') + '<section class="panel mmpanel">' + body + '</section>';
   }
 
   /* Effets des capacités de signature, par ordre alphabétique (valeurs Épique / Légendaire / Mythique / Spéciale). */
@@ -1460,24 +1510,27 @@
       '<li>À ton tour, tu as <b>2 coups</b> (un seul au tout premier tour pour celui qui commence) : révéler, poser, remplacer, attaquer, utiliser une capacité, déplacer ou piocher.</li>' +
       '<li><b>Remplacer</b> : une carte de ta main prend la place d’une de tes cartes visibles, qui part au fond de ta pioche.</li>' +
       '<li>Une carte n’attaque qu’une fois par tour. Épiques, Légendaires et Mythiques ont une capacité, les Spéciales deux.</li>' +
-      '<li>Tu gagnes quand l’adversaire n’a plus aucune carte : terrain, main et pioche vides.</li></ul>' +
+      '<li>Tu gagnes quand l’adversaire n’a plus aucune carte : terrain, main et pioche vides.</li>' +
+      '<li><b>2v2</b> : chaque joueur apporte <b>10 cartes</b> (7 en 2v2 Rapide) au deck de son équipe. L’équipe a 2 coups par tour et chaque coéquipier en joue un, à tour de rôle ; celui qui commence change à chaque tour.</li>' +
+      '<li>Seuls le <b>Duel classé</b> et le <b>2v2</b> changent ta cote Elo. L’entraînement contre l’IA et l’Amical ne comptent pas.</li></ul>' +
       '<h2>Règles détaillées</h2>' + rows + '<h2>Statuts</h2>' + sts +
       abilityLists() + '</section>';
   }
 
+  var HIST_KIND = { ranked: 'Duel classé', team: '2v2', duel: 'Entraînement', online: 'Amical' };
   function renderHistory() {
     var h = load(histKey(), []);
     function bilan(kind) {
       var l = h.filter(function (x) { return x.kind === kind; }), w = l.filter(function (x) { return x.res === 'win'; }).length;
-      return '<div><span>' + (kind === 'duel' ? 'Duel' : 'Amical') + '</span><b>' + w + ' V · ' + (l.length - w) + ' D</b><small>' + (l.length ? Math.round(w / l.length * 100) + ' % de victoires' : 'aucun combat') + '</small></div>';
+      return '<div><span>' + HIST_KIND[kind] + '</span><b>' + w + ' V · ' + (l.length - w) + ' D</b><small>' + (l.length ? Math.round(w / l.length * 100) + ' % de victoires' : 'aucun combat') + '</small></div>';
     }
     var rows = h.slice(0, 25).map(function (x) {
       var d = new Date(x.t), when = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
       var r = x.res === 'win' ? 'Victoire' : (x.res === 'draw' ? 'Nul' : 'Défaite');
-      return '<div class="hrow ' + x.res + '"><b>' + r + '</b><span>' + (x.kind === 'duel' ? 'Duel ' + (LEVEL_FR[x.level] || '') : 'Amical') + (x.mode === 'quick' ? ' · Rapide' : '') + ' · contre ' + esc(x.opp || '?') + '</span><span>' + x.turns + ' tours · ' + (x.elim || 0) + ' élim.</span><small>' + when + '</small></div>';
+      return '<div class="hrow ' + x.res + '"><b>' + r + '</b><span>' + (x.kind === 'duel' ? 'Entraînement ' + (LEVEL_FR[x.level] || '') : (HIST_KIND[x.kind] || 'Amical')) + (x.mode === 'quick' || x.mode === 'teamq' ? ' · Rapide' : '') + ' · contre ' + esc(x.opp || '?') + '</span><span>' + x.turns + ' tours · ' + (x.elim || 0) + ' élim.</span><small>' + when + '</small></div>';
     }).join('') || '<p class="sub">Aucun combat pour l’instant.</p>';
     return head('Historique', 'Tes 40 derniers combats sur cet appareil.') +
-      '<section class="panel"><div class="statline hist">' + bilan('duel') + bilan('online') + '</div>' + rows +
+      '<section class="panel"><div class="statline hist">' + bilan('ranked') + bilan('team') + bilan('duel') + bilan('online') + '</div>' + rows +
       (h.length ? '<button class="ghostbtn" data-act="clearhist" style="margin-top:14px">Effacer l’historique</button>' : '') + '</section>';
   }
 
@@ -1495,7 +1548,7 @@
     var root = document.getElementById('app');
     document.body.dataset.screen = UI.screen;
     if (UI.screen === 'game' && UI.st) { root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight; return; }
-    var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly()
+    var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly() : UI.screen === 'search' ? renderSearch()
       : UI.screen === 'rules' ? renderRules() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
     root.innerHTML = html;
   }
@@ -1523,10 +1576,12 @@
     return out.slice(0, NEED());
   }
   function startDuel() {
+    setFmt(duelFmt(), true);
     var deck = deckIdx(UI.decks.active);
     if (deck.length !== NEED()) { toast('Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
     var lv = SET.level || 'normal';
     AI.level = lv === 'easy' ? 'easy' : 'normal';
+    if (UI.mm) { toast('Annule d’abord ta recherche de partie.', true); return; }
     setSeat(0); UI.match = { kind: 'duel', level: lv, mode: fmt(), id: 'd' + Date.now().toString(36) }; UI.busy = false;
     UI.st = A.newGame({ pool: POOL, mode: fmt(), deck0: deck, deck1: aiDeck(lv), nom0: 'Vous', nom1: 'IA ' + LEVEL_FR[lv] });
     APPLY(UI.st, { type: 'setup', player: OP, uids: AI.chooseSetup(UI.st, OP) });
@@ -1569,9 +1624,12 @@
     UI.net = { code: code, ref: ref, pid: m.pid, isHost: isHost, room: null, matchId: null, v: 0, q: Promise.resolve(), wantRematch: false };
     UI.net.cb = ref.on('value', function (snap) { if (UI.net && UI.net.ref === ref) onRoom(snap.val()); }, function () { toast('Connexion au salon perdue.', true); });
   }
-  function netCreate() {
-    var D = db(), m = me(), deck = deckIdx(UI.decks.active);
+  function netCreate(party) {
+    var D = db(), m = me();
+    if (party) setFmt(party, true);
+    var deck = deckIdx(UI.decks.active);
     if (!D) return; if (deck.length !== NEED()) { toast('Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
+    if (UI.net) netLeave();
     var tries = 0;
     (function attempt() {
       var code = ''; for (var i = 0; i < 4; i++) code += CODE_CH[Math.floor(Math.random() * CODE_CH.length)];
@@ -1580,11 +1638,12 @@
         if (snap.exists()) { if (++tries < 6) return attempt(); throw new Error('code'); }
         var p = seatPlayer(m); p.isHost = true;
         var room = { host: m.pid, game: 'arena', visibility: 'private', state: 'lobby', createdAt: Date.now(), lastActivity: Date.now(), maxPlayers: 2, chat: {},
-          players: {}, arena: { decks: {}, mode: fmt() } };
+          players: {}, arena: { decks: {}, mode: fmt(), party: !!party } };
         room.players[m.pid] = p; room.arena.decks[m.pid] = deck.map(function (i) { return KEY[i]; });
         return ref.set(room).then(function () {
           try { ref.onDisconnect().remove(); } catch (e) {}
-          netAttach(code, ref, true); render();
+          netAttach(code, ref, true); UI.screen = 'friendly'; render();
+          if (party && HOST && HOST.invite) HOST.invite(code);
         });
       }).catch(function () { toast('Impossible de créer le salon. Réessaie.', true); });
     })();
@@ -1601,9 +1660,11 @@
       var r = snap.val();
       if (!r) { toast('Salon introuvable.', true); return; }
       if (r.game !== 'arena') { toast('Ce code correspond à un autre jeu du site.', true); return; }
+      if (r.arena && r.arena.mm && !(r.players || {})[m.pid]) { toast('Ce salon est réservé à une partie classée.', true); return; }
       var players = r.players || {}, ids = Object.keys(players), inside = !!players[m.pid];
       if (!inside && ids.length >= 2) { toast('Ce salon est complet.', true); return; }
-      setFmt(r.arena && r.arena.mode === 'quick' ? 'quick' : 'classic', true); deck = deckIdx(UI.decks.active);
+      setFmt(r.arena && FMT[r.arena.mode] ? r.arena.mode : 'classic', true); deck = deckIdx(UI.decks.active);
+      if (r.arena && r.arena.party && !inside && !m.signedIn) { toast('Connecte-toi sur le site pour jouer en 2v2 classé.', true); return; }
       if (!inside && r.state !== 'lobby') { toast('La partie a déjà commencé.', true); return; }
       if (!inside && deck.length !== NEED()) { UI.joinCode = code; go('friendly'); toast('Ce salon est en mode ' + FMT[fmt()].nom + ' : ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
       var up = { lastActivity: Date.now() };
@@ -1619,20 +1680,24 @@
   }
   function netSendDeck() {
     var N = UI.net; if (!N || !N.room || N.room.state !== 'lobby') return;
+    var rm = N.room.arena && FMT[N.room.arena.mode] ? N.room.arena.mode : 'classic'; if (fmt() !== rm) return;
     var deck = deckIdx(UI.decks.active);
     N.ref.child('arena/decks/' + N.pid).set(deck.length === NEED() ? deck.map(function (i) { return KEY[i]; }) : null).catch(function () {});
   }
   function newMatch(room) {
-    var N = UI.net, ids = Object.keys(room.players || {}), host = room.host, guest = ids.filter(function (id) { return id !== host; })[0];
-    var decks = (room.arena && room.arena.decks) || {};
-    var d0 = keysToIdx(decks[host]), d1 = keysToIdx(decks[guest]);
-    var rmode = room.arena && room.arena.mode === 'quick' ? 'quick' : 'classic', rn = FMT[rmode].n;
-    if (d0.length !== rn || d1.length !== rn) { toast('Les deux decks doivent compter ' + rn + ' cartes (mode ' + FMT[rmode].nom + ').', true); return; }
-    var st = A.newGame({ pool: POOL, mode: rmode, deck0: d0, deck1: d1, nom0: (room.players[host] || {}).name || 'Hôte', nom1: (room.players[guest] || {}).name || 'Invité' });
+    var N = UI.net, a = room.arena || {}, ids = Object.keys(room.players || {}), host = room.host;
+    var fk = FMT[a.mode] ? a.mode : 'classic', F = FMT[fk], decks = a.decks || {};
+    var teams = a.teams && a.teams.length === 2 ? a.teams : [[host], [ids.filter(function (id) { return id !== host; })[0]]];
+    var bad = teams.some(function (t) { return t.some(function (id) { return !id || keysToIdx(decks[id]).length !== F.n; }); });
+    if (bad) { toast('Chaque deck doit compter ' + F.n + ' cartes (mode ' + F.nom + ').', true); return; }
+    function nm(t) { return t.map(function (id) { return String((room.players[id] || {}).name || 'Joueur'); }).join(' & '); }
+    function dk(t) { var out = []; t.forEach(function (id) { out = out.concat(keysToIdx(decks[id])); }); return out; }
+    var st = A.newGame({ pool: POOL, mode: F.base, deck0: dk(teams[0]), deck1: dk(teams[1]), nom0: nm(teams[0]), nom1: nm(teams[1]) });
     st.fx.length = 0;
-    var ratings = {}; ratings[host] = Number((room.players[host] || {}).rank) || ELO_START; ratings[guest] = Number((room.players[guest] || {}).rank) || ELO_START;
-    var match = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v: 1, st: ser(st), fx: '[]', by: N.pid, seats: [host, guest], at: Date.now(),
-      ranked: !!(room.arena && room.arena.ranked), ratings: ratings };
+    var ratings = {}, sides = {};
+    teams.forEach(function (t, i) { t.forEach(function (id) { sides[id] = i; ratings[id] = Number((room.players[id] || {}).rank) || ELO_START; }); });
+    var match = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v: 1, st: ser(st), fx: '[]', by: N.pid, seats: [teams[0][0], teams[1][0]], sides: sides, teams: teams,
+      team: !!F.team, fmt: fk, at: Date.now(), ranked: !!a.mm, ratings: ratings };
     N.ref.update({ 'arena/match': match, 'arena/rematch': null, state: 'playing', lastActivity: Date.now() }).catch(function () { toast('Lancement impossible.', true); });
   }
   function netPush(evs) {
@@ -1648,21 +1713,34 @@
     var N = UI.net; if (!N) return;
     if (!room) {
       if (UI.st && isOnline() && !UI.st.over) { UI.st.over = { winner: ME, reason: 'L’adversaire a quitté le salon.' }; render(); setTimeout(showEnd, 300); }
-      else { toast('Le salon a été fermé.'); }
-      netReset(); if (UI.screen === 'friendly') render();
+      else if (!N.quiet) { toast(UI.mm ? 'Un joueur ne s’est pas connecté. Relance la recherche.' : 'Le salon a été fermé.', !!UI.mm); }
+      netReset(); if (UI.mm && UI.mm.state !== 'searching') mmClear();
+      if (UI.screen === 'friendly' || UI.screen === 'search') { UI.screen = UI.screen === 'search' ? 'menu' : UI.screen; render(); }
       return;
     }
     N.room = room;
     var a = room.arena || {}, m = a.match;
-    var rm = a.mode === 'quick' ? 'quick' : 'classic';
+    var rm = FMT[a.mode] ? a.mode : 'classic';
     if (room.state === 'lobby' && UI.fmt !== rm) { setFmt(rm, true); netSendDeck(); }
+    // Équipe 2v2 : le chef d'équipe a trouvé une partie ; chacun rejoint le salon de jeu.
+    if (a.party && a.mm && a.mm.code && (!UI.mm || UI.mm.state === 'searching')) { partyFollow(a.mm); return; }
+    if (a.party && !N.isHost) {
+      if (a.searching && !UI.mm) { UI.mm = { fmt: rm, elo: Number(a.searchElo) || rankLoad().pts, since: Number(a.searching) || Date.now(), window: 100, state: 'searching', follower: true }; }
+      else if (!a.searching && UI.mm && UI.mm.follower) UI.mm = null;
+    }
+    // Partie classée : l'hôte lance dès que les joueurs attendus sont là avec leur deck.
+    if (a.mm && room.state === 'lobby' && N.isHost && !m && !N.starting) {
+      var flat = (a.teams || []).reduce(function (o, t) { return o.concat(t); }, []), need = FMT[rm].n, dks = a.decks || {};
+      if (flat.length && flat.every(function (id) { return room.players && room.players[id] && dks[id] && dks[id].length === need; })) { N.starting = true; newMatch(room); }
+    }
     if (m && m.id !== N.matchId) {
-      var seat = m.seats && m.seats[0] === N.pid ? 0 : (m.seats && m.seats[1] === N.pid ? 1 : -1);
+      var seat = m.sides && m.sides[N.pid] != null ? m.sides[N.pid] : m.seats && m.seats[0] === N.pid ? 0 : (m.seats && m.seats[1] === N.pid ? 1 : -1);
       if (seat < 0) { toast('Tu ne fais pas partie de cette partie.', true); return; }
       N.matchId = m.id; N.v = m.v; N.wantRematch = false;
       try { N.ref.onDisconnect().cancel(); N.ref.child('players/' + N.pid).onDisconnect().cancel(); N.ref.child('arena/decks/' + N.pid).onDisconnect().cancel(); } catch (e) {}
       try { N.ref.child('players/' + N.pid + '/online').onDisconnect().set(false); } catch (e) {}
       setSeat(seat); UI.match = { kind: 'online' }; UI.busy = false;
+      if (UI.mm) mmClear();
       UI.st = deser(m.st);
       enterGame();
       if (UI.st.over) setTimeout(showEnd, 400);
@@ -1687,15 +1765,15 @@
       }).catch(function () {}).then(function () { N.setupBusy = false; });
     }
     if (m && m.forfeit && UI.st && !UI.st.over) {
-      var loser = m.seats[0] === m.forfeit ? 0 : 1;
-      UI.st.over = { winner: 1 - loser, reason: UI.st.players[loser].nom + ' a abandonné.' };
+      var loser = m.sides && m.sides[m.forfeit] != null ? m.sides[m.forfeit] : m.seats[0] === m.forfeit ? 0 : 1, quit = room.players && room.players[m.forfeit];
+      UI.st.over = { winner: 1 - loser, reason: (m.team && quit ? String(quit.name || 'Un joueur') + ' (' + UI.st.players[loser].nom + ')' : UI.st.players[loser].nom) + ' a abandonné.' };
       resetSelection(); render(); setTimeout(showEnd, 300);
     }
-    if (m && a.rematch && N.isHost && UI.st && UI.st.over) {
+    if (m && a.rematch && N.isHost && UI.st && UI.st.over && !a.mm) {
       var ids = Object.keys(room.players || {});
       if (ids.length === 2 && ids.every(function (id) { return a.rematch[id]; })) newMatch(room);
     }
-    if (UI.screen === 'friendly') render();
+    if (UI.screen === 'friendly' || UI.screen === 'search') render();
     if (UI.screen === 'game') { var oc = document.getElementById('oppstatus'); if (oc) oc.outerHTML = oppStatus(); }
   }
   function applyRemote(snap) {
@@ -1703,7 +1781,7 @@
     var ghosts = snapshotGhosts(), turnBefore = UI.st.turnOwner, evs = [];
     try { evs = scrub(JSON.parse(snap.fx || '[]'), 0); if (!Array.isArray(evs)) evs = []; } catch (e) { evs = []; }
     UI.st = deser(snap.st);
-    if (UI.st.turnOwner !== ME || UI.st.over) resetSelection();
+    if (!myMove() || UI.st.over) resetSelection();
     if (UI.inspect && !UI.st.cards[UI.inspect]) UI.inspect = null;
     if (UI.screen !== 'game') return Promise.resolve();
     return playEvents(evs, ghosts).then(function () {
@@ -1714,7 +1792,11 @@
   }
   function oppStatus() {
     var N = UI.net, room = N && N.room, txt = '';
-    if (room && room.players) {
+    var m = room && room.arena && room.arena.match;
+    if (room && room.players && m && m.sides) {
+      var off = Object.keys(m.sides).filter(function (id) { return id !== N.pid && (!room.players[id] || room.players[id].online === false); });
+      txt = off.length ? '<span class="oppst off">' + off.map(function (id) { var p = room.players[id]; return esc(String((p && p.name) || 'Joueur')); }).join(', ') + ' hors ligne</span>' : '<span class="oppst">' + (m.team ? 'tout le monde est en ligne' : 'adversaire en ligne') + '</span>';
+    } else if (room && room.players) {
       var opp = Object.keys(room.players).filter(function (id) { return id !== N.pid; })[0], p = opp && room.players[opp];
       if (!p) txt = '<span class="oppst off">adversaire parti</span>';
       else if (p.online === false) txt = '<span class="oppst off">adversaire hors ligne</span>';
@@ -1740,6 +1822,144 @@
     UI.net = null;
     if (isOnline()) { UI.st = null; UI.match = null; }
   }
+  /* ================================================================== */
+  /* Parties classées : recherche d'adversaires (Supabase arena_mm_*),  */
+  /* puis salon de jeu privé (Firebase rooms/{code}) créé par l'hôte.   */
+  /* ================================================================== */
+  function rpc(n, a) { return HOST && HOST.rpc ? HOST.rpc(n, a || {}) : Promise.reject(new Error('offline')); }
+  function mmClear() { if (UI.mm && UI.mm.timer) clearTimeout(UI.mm.timer); if (UI.mm && UI.mm.tick) clearInterval(UI.mm.tick); UI.mm = null; }
+  function mmErr(e) {
+    var c = String((e && e.message) || '');
+    return /not_authenticated/.test(c) ? 'Connecte-toi sur le site pour jouer en ligne.' : /unavailable/.test(c) ? 'Le jeu en ligne n’est pas disponible pour ton compte.'
+      : /Could not find|PGRST202|404/.test(c) ? 'La recherche de partie n’est pas encore ouverte.' : 'Recherche impossible : vérifie ta connexion.';
+  }
+  function mmStart(f, mate, mateElo) {
+    if (!canOnline()) { toast('Connecte-toi sur le site pour jouer en ligne.', true); return; }
+    if (!deckOk(f)) { toast('Ton deck ' + FMT[f].nom + ' doit compter ' + FMT[f].n + ' cartes.', true); return; }
+    if (UI.mm) mmClear();
+    setFmt(f, true);
+    var mine = rankLoad().pts, elo = mate ? Math.round((mine + (Number(mateElo) || ELO_START)) / 2) : mine;
+    UI.mm = { fmt: f, mate: mate || null, elo: elo, since: Date.now(), window: 100, state: 'searching', party: mate && UI.net ? UI.net.code : null };
+    var mm = UI.mm;
+    mm.tick = setInterval(function () {
+      if (UI.mm !== mm) { clearInterval(mm.tick); return; }
+      var t = document.getElementById('mmtime'); if (t) t.textContent = mmElapsed();
+    }, 1000);
+    if (mm.party && UI.net) UI.net.ref.child('arena').update({ searching: Date.now(), searchElo: elo, mm: null }).catch(function () {});
+    if (!mm.party) go('search'); else render();
+    rpc('arena_mm_join', { p_mode: FMT[f].mm, p_elo: elo, p_mate: mate || null }).then(function (r) { mmHandle(mm, r); }).catch(function (e) { mmFail(mm, e); });
+  }
+  function mmFail(mm, e) {
+    if (UI.mm !== mm) return;
+    toast(mmErr(e), true);
+    if (mm.party && UI.net) UI.net.ref.child('arena/searching').set(null).catch(function () {});
+    mmClear(); if (UI.screen === 'search') go('menu'); else render();
+  }
+  function mmHandle(mm, r) {
+    if (UI.mm !== mm || mm.state !== 'searching') return;
+    if (r && r.state === 'matched' && r.match) { mmFound(mm, r.match); return; }
+    if (!r || r.state === 'none') { mmFail(mm, new Error('lost')); return; }
+    mm.window = Number(r.window) || mm.window;
+    var w = document.getElementById('mmwin'); if (w) w.textContent = '± ' + mm.window;
+    mm.timer = setTimeout(function () {
+      if (UI.mm !== mm) return;
+      rpc('arena_mm_poll').then(function (x) { mmHandle(mm, x); }).catch(function () { if (UI.mm === mm) mm.timer = setTimeout(function () { mmHandle(mm, { state: 'waiting', window: mm.window }); }, 1500); });
+    }, 2000);
+  }
+  function mmCancel() {
+    var mm = UI.mm; if (!mm) return;
+    var party = mm.party && UI.net;
+    mmClear();
+    rpc('arena_mm_leave').catch(function () {});
+    if (party) { UI.net.ref.child('arena').update({ searching: null, searchElo: null }).catch(function () {}); render(); }
+    else go('menu');
+  }
+  /* Le chef d'équipe transmet la partie trouvée à son coéquipier, puis ferme le salon d'équipe. */
+  function mmFound(mm, match) {
+    if (mm.party && UI.net && UI.net.code === mm.party) {
+      var pref = UI.net.ref;
+      pref.child('arena').update({ mm: match, searching: null }).catch(function () {});
+      leaveQuiet(); setTimeout(function () { pref.remove().catch(function () {}); }, 4000);
+    }
+    mmEnter(mm, match);
+  }
+  function partyFollow(match) {
+    var N = UI.net; if (!N || N.isHost) return;
+    if (UI.mm && UI.mm.match && UI.mm.match.code === match.code) return;
+    leaveQuiet();
+    var mm = UI.mm || { fmt: MM_FMT[match.mode] || 'team', elo: rankLoad().pts, since: Date.now(), window: 100 };
+    UI.mm = mm; mm.follower = true;
+    mmEnter(mm, match);
+  }
+  /* Quitte le salon courant sans abandon ni fermeture (passage du salon d'équipe au salon de jeu). */
+  function leaveQuiet() {
+    var N = UI.net; if (!N) return;
+    N.quiet = true;
+    try { N.ref.off('value', N.cb); } catch (e) {}
+    try { N.ref.child('players/' + N.pid).onDisconnect().cancel(); N.ref.onDisconnect().cancel(); } catch (e) {}
+    UI.net = null;
+  }
+  function mmEnter(mm, match) {
+    var D = db(), m = me(), teams = match.teams || [], flat = teams.length === 2 ? teams[0].concat(teams[1]) : [];
+    if (!D || flat.indexOf(m.pid) < 0) { toast('Partie introuvable.', true); mmClear(); go('menu'); return; }
+    mm.state = 'joining'; mm.match = match;
+    var f = MM_FMT[match.mode] || 'classic'; setFmt(f, true);
+    var deck = deckIdx(UI.decks.active).map(function (i) { return KEY[i]; });
+    var code = String(match.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4), ref = D.ref('rooms/' + code);
+    if (UI.net) leaveQuiet();
+    UI.screen = 'search'; render();
+    var host = match.host === m.pid;
+    if (host) {
+      var room = { host: m.pid, game: 'arena', visibility: 'private', state: 'lobby', createdAt: Date.now(), lastActivity: Date.now(), maxPlayers: flat.length, chat: {},
+        players: {}, arena: { decks: {}, mode: f, mm: true, ranked: true, teams: teams } };
+      room.players[m.pid] = seatPlayer(m); room.arena.decks[m.pid] = deck;
+      ref.set(room).then(function () {
+        try { ref.onDisconnect().remove(); } catch (e) {}
+        netAttach(code, ref, true); render();
+      }).catch(function () { toast('Impossible de créer le salon de jeu.', true); mmClear(); go('menu'); });
+    } else {
+      var tries = 0;
+      (function attempt() {
+        if (UI.mm !== mm) return;
+        ref.once('value').then(function (snap) {
+          var r = snap.val();
+          if (!r || !r.arena || !r.arena.mm) { if (++tries < 25) { setTimeout(attempt, 800); return; } throw new Error('absent'); }
+          var up = { lastActivity: Date.now() }; up['players/' + m.pid] = seatPlayer(m); up['arena/decks/' + m.pid] = deck;
+          return ref.update(up).then(function () {
+            try { ref.child('players/' + m.pid + '/online').onDisconnect().set(false); } catch (e) {}
+            netAttach(code, ref, false); render();
+          });
+        }).catch(function () { if (UI.mm === mm) { toast('Le salon de jeu n’a pas pu être rejoint. Relance la recherche.', true); mmClear(); go('menu'); } });
+      })();
+    }
+    // Si un joueur ne vient pas, on abandonne le salon après 40 s.
+    setTimeout(function () {
+      if (UI.mm === mm && mm.state === 'joining') { toast('Un joueur ne s’est pas connecté. Relance la recherche.', true); if (UI.net) netLeave(); mmClear(); go('menu'); }
+    }, 40000);
+  }
+
+  /* 2v2 : l'équipe a deux coups par tour, chaque coéquipier en joue un, à tour de rôle (le premier change à chaque tour). */
+  function teamMatch() { var a = UI.net && UI.net.room && UI.net.room.arena, m = a && a.match; return isOnline() && m && m.team && m.teams ? m : null; }
+  function teamMate() {
+    var m = teamMatch(); if (!m) return null;
+    var pid = UI.net.pid, t = m.teams[m.sides[pid]] || []; return { team: t, mate: t.filter(function (id) { return id !== pid; })[0] || null };
+  }
+  function mateName() { var tm = teamMate(), p = tm && tm.mate && UI.net.room.players && UI.net.room.players[tm.mate]; return String((p && p.name) || 'ton coéquipier'); }
+  function teamMayAct() {
+    var tm = teamMate(), st = UI.st; if (!tm || !tm.mate || !st || st.phase !== 'play') return true;
+    var p = UI.net.room.players && UI.net.room.players[tm.mate];
+    if (!p || p.online === false) return true;                      // coéquipier parti : on joue seul
+    var n = st.tm && st.tm.t === st.turnNo ? st.tm.n || {} : {}, mine = n[UI.net.pid] || 0, his = n[tm.mate] || 0;
+    if (mine !== his) return mine < his;
+    return tm.team[Math.floor(st.turnNo / 2) % tm.team.length] === UI.net.pid;
+  }
+  function myMove() { return !!(UI.st && UI.st.turnOwner === ME && teamMayAct()); }
+  function countTeamMove(before, after) {
+    if (!teamMatch() || !UI.st || after >= before) return;
+    var st = UI.st; if (!st.tm || st.tm.t !== st.turnNo) st.tm = { t: st.turnNo, n: {} };
+    st.tm.n[UI.net.pid] = (st.tm.n[UI.net.pid] || 0) + 1;
+  }
+
   function copy(text, ok) {
     var done = function () { toast(ok); };
     try { navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); }); } catch (e) { fallbackCopy(text); done(); }
@@ -1773,17 +1993,17 @@
     if (act === 'closesheet') { removeModal('sheetmodal'); return; }
     if (act === 'sheet') { if (el.dataset.uid) sheetForUid(parseInt(el.dataset.uid, 10)); else sheetForPool(parseInt(el.dataset.i, 10)); return; }
     if (act === 'deckrow') return;
-    if (e.target.closest('#endmodal') && ['again', 'go', 'rematch', 'netleave'].indexOf(act) < 0) return;
+    if (e.target.closest('#endmodal') && ['again', 'go', 'rematch', 'netleave', 'mmagain'].indexOf(act) < 0) return;
 
     if (act === 'go') { go(el.dataset.s); return; }
     if (act === 'resume') { if (UI.st) { UI.screen = 'game'; render(); } return; }
     /* decks */
     if (act === 'editdeck') { UI.editing = parseInt(el.dataset.n, 10); render(); return; }
     if (act === 'fmt') {
-      if (UI.net && UI.net.room && UI.net.room.state === 'lobby' && el.dataset.v !== fmt()) { toast('Dans un salon, c’est l’hôte qui choisit le mode.', true); return; }
+      if (UI.net && UI.net.room && UI.net.room.state === 'lobby' && el.dataset.v !== fmt() && UI.screen !== 'deck') { toast('Dans un salon, c’est l’hôte qui choisit le mode.', true); return; }
       setFmt(el.dataset.v); render(); return;
     }
-    if (act === 'roommode') { if (UI.net && UI.net.isHost && UI.net.room && UI.net.room.state === 'lobby') UI.net.ref.child('arena/mode').set(fmt() === 'quick' ? 'classic' : 'quick').catch(function () {}); return; }
+    if (act === 'roommode') { if (UI.net && UI.net.isHost && UI.net.room && UI.net.room.state === 'lobby') UI.net.ref.child('arena/mode').set({ classic: 'quick', quick: 'classic', team: 'teamq', teamq: 'team' }[fmt()] || 'classic').catch(function () {}); return; }
     if (act === 'setactive' || act === 'pickactive') { UI.decks.active = parseInt(el.dataset.n, 10); saveDecks(); netSendDeck(); render(); return; }
     if (act === 'pick') {
       var i = parseInt(el.dataset.i, 10), deck = deckIdx(UI.editing), pos = deck.indexOf(i);
@@ -1813,10 +2033,21 @@
     if (act === 'again') { removeModal('endmodal'); if (isOnline()) return; startDuel(); return; }
     /* amical */
     if (act === 'netcreate') { netCreate(); return; }
+    if (act === 'mmfmt') { if (el.dataset.g === 'team') SET.teamMode = el.dataset.v; else SET.duelMode = el.dataset.v; saveSet(); setFmt(el.dataset.v, true); render(); return; }
+    if (act === 'mmstart') { if (UI.net) { toast('Quitte d’abord ton salon.', true); return; } mmStart(el.dataset.v); return; }
+    if (act === 'mmcancel') { mmCancel(); return; }
+    if (act === 'mmabort') { if (UI.net) netLeave(); mmClear(); go('menu'); return; }
+    if (act === 'mmagain') { var lastF = fmt(); removeModal('endmodal'); if (UI.net) netLeave(); UI.st = null; UI.match = null; mmStart(lastF); return; }
+    if (act === 'partycreate') { if (UI.mm) { toast('Annule d’abord ta recherche.', true); return; } netCreate(el.dataset.v === 'teamq' ? 'teamq' : 'team'); return; }
+    if (act === 'partysearch') {
+      var N2 = UI.net, rm2 = N2 && N2.room; if (!N2 || !N2.isHost || !rm2) return;
+      var mate = Object.keys(rm2.players || {}).filter(function (id) { return id !== N2.pid; })[0];
+      if (!mate) { toast('Invite d’abord ton coéquipier.', true); return; }
+      mmStart(rm2.arena.mode, mate, (rm2.players[mate] || {}).rank); return;
+    }
     if (act === 'netjoin') { var inp = document.getElementById('joincode'); netJoin(inp ? inp.value : ''); return; }
-    if (act === 'toggleranked') { if (UI.net && UI.net.isHost && UI.net.room) UI.net.ref.child('arena/ranked').set(!(UI.net.room.arena && UI.net.room.arena.ranked)).catch(function () {}); return; }
     if (act === 'netstart') { if (UI.net && UI.net.room) newMatch(UI.net.room); return; }
-    if (act === 'netleave') { netLeave(); go('friendly'); return; }
+    if (act === 'netleave') { var wasMm = UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm; if (UI.mm && UI.mm.party) mmCancel(); netLeave(); if (wasMm) { UI.st = null; UI.match = null; } go(wasMm ? 'menu' : 'friendly'); return; }
     if (act === 'copycode') { if (UI.net) copy(UI.net.code, 'Code copié.'); return; }
     if (act === 'copylink') { if (UI.net) copy(shareLink(UI.net.code), 'Lien copié.'); return; }
     if (act === 'invite') { if (UI.net && HOST && HOST.invite) HOST.invite(UI.net.code); return; }
@@ -1855,8 +2086,10 @@
       }
       return;
     }
-    if (act === 'card' && UI.mode === 'idle' && UI.st.turnOwner !== ME) { UI.inspect = el.dataset.uid ? parseInt(el.dataset.uid, 10) : UI.inspect; render(); return; }
+    if (act === 'end' && UI.st.turnOwner === ME && !UI.st.refill && (myMove() || UI.st.actionsLeft <= 0)) { resetSelection(); doAction({ type: 'endTurn' }); return; }
+    if (act === 'card' && UI.mode === 'idle' && !myMove()) { UI.inspect = el.dataset.uid ? parseInt(el.dataset.uid, 10) : UI.inspect; render(); return; }
     if (UI.st.turnOwner !== ME) { toast('C’est au tour de l’adversaire.', true); return; }
+    if (!myMove()) { toast('Ce coup est pour ' + mateName() + '.', true); return; }
 
     if (act === 'end') { resetSelection(); doAction({ type: 'endTurn' }); return; }
     if (act === 'draw') { doAction({ type: 'draw' }); return; }
