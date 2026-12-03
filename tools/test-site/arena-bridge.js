@@ -45,10 +45,36 @@
     invite(code) { if (window.sakuRoomInviteOpen) window.sakuRoomInviteOpen(code, 'arena'); },
     // Fonctions serveur (recherche de partie classée) avec la session du joueur connecté.
     rpc(name, args) { return window.sakuRpc ? window.sakuRpc(name, args || {}) : Promise.reject(new Error('not_authenticated')); },
+    roomState(info) { arenaRoom = info || null; paintRoomBtn(); },
     notify(msg) { if (typeof showNotification === 'function') showNotification(msg); },
     ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } }
   };
 
+  /* Bouton « Arena · salon » en haut de la page, comme celui des salons de jeux :
+     sur l'Arena il réduit (retour à l'accueil), ailleurs il ramène au salon ou à la partie. */
+  let arenaRoom = null;
+  function onArena() { const sc = $('arenaScreen'); return !!(sc && sc.classList.contains('active')); }
+  function paintRoomBtn() {
+    const bar = $('bottomBar'); if (!bar) return;
+    let b = $('sakuArenaRoomBtn');
+    if (!b) {
+      b = document.createElement('button'); b.type = 'button'; b.id = 'sakuArenaRoomBtn'; b.className = 'room-window-button sk-arena-room';
+      b.innerHTML = '<span class="room-window-dot" aria-hidden="true"></span><span class="sk-arena-room-label"></span><span class="room-window-action"></span>';
+      b.addEventListener('click', () => { if (onArena()) { if (typeof goHome === 'function') goHome(); } else open(); });
+      const brand = bar.querySelector('.desktop-brand'); if (brand) brand.after(b); else bar.prepend(b);
+    }
+    const on = !!arenaRoom;
+    b.hidden = !on;
+    document.body.classList.toggle('has-arena-room', on);
+    if (!on) return;
+    const here = onArena();
+    b.classList.toggle('waiting', !arenaRoom.live);
+    b.querySelector('.sk-arena-room-label').textContent = 'Arena · ' + arenaRoom.label + (arenaRoom.code ? ' · ' + arenaRoom.code : '');
+    b.querySelector('.room-window-action').textContent = here ? '−' : '↗';
+    const hint = here ? 'Réduire l’Arena' : (arenaRoom.live ? 'Reprendre la partie Arena' : 'Revenir au salon Arena');
+    b.title = hint; b.setAttribute('aria-label', hint + ' : ' + arenaRoom.label + (arenaRoom.code ? ' ' + arenaRoom.code : ''));
+  }
+  document.addEventListener('saku-screen-show', paintRoomBtn);
   function navInset() {
     const nav = $('mobilePrimaryNav');
     if (!nav) return 0;
@@ -67,6 +93,7 @@
     if (typeof showScreen !== 'function') return;
     showScreen('arenaScreen');
     markNav(true);
+    paintRoomBtn();
     window.scrollTo(0, 0);
     const f = frame();
     if (f && !f.getAttribute('src')) f.setAttribute('src', SRC);

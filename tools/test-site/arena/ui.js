@@ -1330,6 +1330,54 @@
       '</div></div></div>';
   }
 
+  function sortKey() { return UI.sort || (SET && SET.deckSort) || 'name'; }
+  window.addEventListener('scroll', function () {
+    var b = document.querySelector('.totop'), sec = document.querySelector('.poolsec'); if (!b || !sec) return;
+    b.hidden = sec.getBoundingClientRect().top > -500;
+  }, { passive: true });
+  /* Liste des cartes de l'écran Deck : filtres, puis tri. */
+  function poolList(chosen, om) {
+    var q = UI.search.trim().toLowerCase(), mine = UI.colMode === 'mine' && om;
+    var list = POOL.map(function (d, i) { return { d: d, i: i }; }).filter(function (o) {
+      if (mine && !isOwned(o.i, om)) return false;
+      if (UI.hideChosen && chosen.has(o.i)) return false;
+      if (UI.rarity !== 'all' && o.d.rarity !== UI.rarity) return false;
+      if (UI.series !== 'all' && o.d.series !== UI.series) return false;
+      if (q && (o.d.name + ' ' + o.d.series).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    var so = sortKey(), byName = function (a, b) { return String(a.d.name).localeCompare(String(b.d.name), 'fr'); };
+    if (so === 'rarity') list.sort(function (a, b) { return RARITY_ORDER.indexOf(b.d.rarity) - RARITY_ORDER.indexOf(a.d.rarity) || byName(a, b); });
+    else if (so === 'power') list.sort(function (a, b) { return ((b.d.pv || 0) + (b.d.atk || 0)) - ((a.d.pv || 0) + (a.d.atk || 0)) || byName(a, b); });
+    else if (so === 'series') list.sort(function (a, b) { return String(a.d.series).localeCompare(String(b.d.series), 'fr') || byName(a, b); });
+    else list.sort(byName);
+    return list;
+  }
+  function poolCardHtml(o, chosen, om) {
+    var own = isOwned(o.i, om);
+    return '<div class="poolcard' + (chosen.has(o.i) ? ' chosen' : '') + (own ? '' : ' unowned') + '" data-act="pick" data-i="' + o.i + '">' + cardFace(o.d, {}) + (own ? '' : '<span class="nown">non possédée</span>') +
+      '<button class="infob" data-act="sheet" data-i="' + o.i + '" title="Voir la fiche" aria-label="Voir la fiche de ' + esc(o.d.name) + '">i</button></div>';
+  }
+  /* Ajoute la tranche suivante de cartes sans redessiner la page (défilement continu). */
+  function poolMore() {
+    var g = document.querySelector('.poolgrid'); if (!g || UI.screen !== 'deck') return;
+    var chosen = new Set(deckIdx(UI.editing)), om = ownedMap(), list = poolList(chosen, om), from = UI.limit;
+    if (from >= list.length) return;
+    UI.limit = Math.min(list.length, from + 120);
+    g.insertAdjacentHTML('beforeend', list.slice(from, UI.limit).map(function (o) { return poolCardHtml(o, chosen, om); }).join(''));
+    var mb = document.getElementById('poolmore');
+    if (mb) { if (UI.limit >= list.length) mb.remove(); else mb.textContent = 'Afficher ' + Math.min(120, list.length - UI.limit) + ' cartes de plus'; }
+  }
+  var poolObs = null;
+  function watchPool() {
+    if (poolObs) { poolObs.disconnect(); poolObs = null; }
+    var mb = document.getElementById('poolmore');
+    if (mb && 'IntersectionObserver' in window) {
+      poolObs = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { poolMore(); var m2 = document.getElementById('poolmore'); if (!m2 && poolObs) { poolObs.disconnect(); poolObs = null; } } }, { rootMargin: '600px 0px' });
+      poolObs.observe(mb);
+    }
+  }
+
   function renderDeck() {
     var n = UI.editing, deck = deckIdx(n), chosen = new Set(deck), om = ownedMap();
     var NN = NEED(), need = NN - deck.length, counts = {};
@@ -1343,19 +1391,10 @@
     }).join('') || '<div class="sub" style="padding:10px 0">Aucune carte : choisis-en ' + NN + ' dans la liste.</div>';
     var barSegs = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NN * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
     var countChips = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="color:var(--' + r + ')">' + RARITY_FR[r] + ' ' + counts[r] + '</span>'; }).join('');
-    var q = UI.search.trim().toLowerCase(), mine = UI.colMode === 'mine' && om;
-    var list = POOL.map(function (d, i) { return { d: d, i: i }; }).filter(function (o) {
-      if (mine && !isOwned(o.i, om)) return false;
-      if (UI.rarity !== 'all' && o.d.rarity !== UI.rarity) return false;
-      if (UI.series !== 'all' && o.d.series !== UI.series) return false;
-      if (q && (o.d.name + ' ' + o.d.series).toLowerCase().indexOf(q) < 0) return false;
-      return true;
-    });
-    var grid = list.slice(0, UI.limit).map(function (o) {
-      var own = isOwned(o.i, om);
-      return '<div class="poolcard' + (chosen.has(o.i) ? ' chosen' : '') + (own ? '' : ' unowned') + '" data-act="pick" data-i="' + o.i + '">' + cardFace(o.d, {}) + (own ? '' : '<span class="nown">non possédée</span>') +
-        '<button class="infob" data-act="sheet" data-i="' + o.i + '" title="Voir la fiche" aria-label="Voir la fiche de ' + esc(o.d.name) + '">i</button></div>';
-    }).join('');
+    var list = poolList(chosen, om);
+    var grid = list.slice(0, UI.limit).map(function (o) { return poolCardHtml(o, chosen, om); }).join('');
+    var filtered = UI.search.trim() || UI.rarity !== 'all' || UI.series !== 'all' || UI.hideChosen;
+    var sorts = [['name', 'Nom (A → Z)'], ['rarity', 'Rareté'], ['power', 'Puissance (PV + ATK)'], ['series', 'Série']];
     var nOwned = om ? ownedCount(om) : 0;
     return head('Deck', 'Compose tes decks de combat. Ils sont enregistrés automatiquement sur cet appareil.') +
       '<div class="builder"><aside class="panel">' + modeSeg('fmtdeck', ['classic', 'quick', 'team', 'teamq']) + (FMT[fmt()].team ? '<p class="sub">En 2v2, ton deck est la moitié de celui de ton équipe : ' + NN + ' cartes.</p>' : '') +
@@ -1370,19 +1409,27 @@
         '<button class="ghostbtn" data-act="clear">Vider</button></div>' +
       '<div class="sticky-cta"><button class="primary" style="width:100%" data-act="go" data-s="menu" ' + (deck.length === NN ? '' : 'disabled') + '>' +
         (deck.length === NN ? 'Deck prêt : retour au menu' : 'Encore ' + need + ' carte' + (need > 1 ? 's' : '')) + '</button></div>' +
-      '</aside><section>' +
-      '<div class="colseg"><button class="' + (UI.colMode === 'mine' ? 'on' : '') + '" data-act="colmode" data-v="mine"' + (om ? '' : ' disabled') + '>Ma collection' + (om ? ' <b>' + nOwned + '</b>' : '') + '</button>' +
-        '<button class="' + (UI.colMode !== 'mine' ? 'on' : '') + '" data-act="colmode" data-v="all">Toutes les cartes <b>' + POOL.length + '</b></button>' +
-        '<span class="sub">' + (om ? 'Version test : les cartes non possédées restent autorisées.' : 'Connecte-toi pour filtrer sur ta collection.') + '</span></div>' +
-      '<div class="filters"><label class="search"><span>⌕</span><input id="q" type="search" placeholder="Rechercher un personnage ou une série…" value="' + esc(UI.search) + '"></label>' +
-        '<select id="series"><option value="all">Toutes les séries (' + SERIES.length + ')</option>' +
-          SERIES.map(function (s) { return '<option value="' + esc(s) + '"' + (UI.series === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
+      '</aside><section class="poolsec">' +
+      '<div class="pooltools">' +
+        '<div class="decksum" aria-live="polite"><b>' + deck.length + '<small>/' + NN + '</small></b><span>' + esc(UI.decks.decks[n].name) + '</span>' +
+          '<button class="ghostbtn" data-act="totop">Filtres</button><button class="ghostbtn" data-act="todeck">Voir le deck</button></div>' +
+        '<div class="colseg"><button class="' + (UI.colMode === 'mine' ? 'on' : '') + '" data-act="colmode" data-v="mine"' + (om ? '' : ' disabled') + '>Ma collection' + (om ? ' <b>' + nOwned + '</b>' : '') + '</button>' +
+          '<button class="' + (UI.colMode !== 'mine' ? 'on' : '') + '" data-act="colmode" data-v="all">Toutes les cartes <b>' + POOL.length + '</b></button>' +
+          '<label class="chk"><input type="checkbox" id="hidechosen"' + (UI.hideChosen ? ' checked' : '') + '> Masquer les cartes du deck</label></div>' +
+        '<div class="filters"><label class="search"><span>⌕</span><input id="q" type="search" placeholder="Rechercher un personnage ou une série…" value="' + esc(UI.search) + '"></label>' +
+          '<select id="series" aria-label="Série"><option value="all">Toutes les séries (' + SERIES.length + ')</option>' +
+            SERIES.map(function (s) { return '<option value="' + esc(s) + '"' + (UI.series === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
+          '<select id="sortby" aria-label="Trier par">' + sorts.map(function (o) { return '<option value="' + o[0] + '"' + (sortKey() === o[0] ? ' selected' : '') + '>Trier : ' + o[1] + '</option>'; }).join('') + '</select>' +
         '</div>' +
-      '<div class="chips"><button class="chip' + (UI.rarity === 'all' ? ' active' : '') + '" data-act="rarity" data-r="all">Toutes raretés</button>' +
-        RARITY_ORDER.map(function (r) { return '<button class="chip' + (UI.rarity === r ? ' active' : '') + '" data-act="rarity" data-r="' + r + '">' + RARITY_FR[r] + '</button>'; }).join('') + '</div>' +
-      '<div class="sub" style="margin-bottom:11px">' + list.length + ' carte(s) — touche une carte pour l’ajouter ou la retirer ; touche ⓘ (ou appuie longuement) pour lire sa capacité.</div>' +
-      '<div class="poolgrid">' + grid + '</div>' +
-      (list.length > UI.limit ? '<button class="ghostbtn morebtn" data-act="more">Afficher ' + Math.min(120, list.length - UI.limit) + ' cartes de plus</button>' : '') +
+        '<div class="chips"><button class="chip' + (UI.rarity === 'all' ? ' active' : '') + '" data-act="rarity" data-r="all">Toutes raretés</button>' +
+          RARITY_ORDER.map(function (r) { return '<button class="chip' + (UI.rarity === r ? ' active' : '') + '" data-act="rarity" data-r="' + r + '">' + RARITY_FR[r] + '</button>'; }).join('') + '</div>' +
+        '<div class="poolcount"><span><b>' + list.length + '</b> carte' + (list.length > 1 ? 's' : '') + (filtered ? ' avec ces filtres' : '') + '</span>' +
+          (filtered ? '<button class="linkbtn" data-act="resetfilters">Effacer les filtres</button>' : '') +
+          '<span class="sub">Touche une carte pour l’ajouter ou la retirer · ⓘ pour sa fiche</span></div>' +
+      '</div>' +
+      (list.length ? '<div class="poolgrid">' + grid + '</div>' : '<div class="poolempty"><b>Aucune carte ne correspond.</b><button class="ghostbtn" data-act="resetfilters">Effacer les filtres</button></div>') +
+      (list.length > UI.limit ? '<button class="ghostbtn morebtn" id="poolmore" data-act="more">Afficher ' + Math.min(120, list.length - UI.limit) + ' cartes de plus</button>' : '') +
+      '<button class="totop" data-act="totop" aria-label="Revenir en haut de la liste" hidden>↑</button>' +
       '</section></div>';
   }
 
@@ -1557,14 +1604,30 @@
       '</section>';
   }
 
+  /* Salon ou partie en cours : le site affiche un bouton en haut pour y revenir (comme pour ses jeux). */
+  var lastRoomSig = '';
+  function reportRoom() {
+    if (!HOST || typeof HOST.roomState !== 'function') return;
+    var N = UI.net, st = UI.st, info = null;
+    if (UI.mm && UI.mm.state === 'searching') info = { label: 'Recherche ' + FMT[UI.mm.fmt].nom, code: '', live: false };
+    else if (N && N.code) {
+      var a = (N.room && N.room.arena) || {}, playing = !!(N.room && N.room.state === 'playing' && st && !st.over);
+      info = { label: playing ? (a.match && a.match.team ? '2v2' : a.mm ? 'Classé' : 'Amical') : a.party ? 'Équipe' : a.mm ? 'Classé' : 'Salon', code: N.code, live: playing };
+    } else if (st && !st.over && isDuel()) info = { label: 'Entraînement', code: '', live: true };
+    var sig = JSON.stringify(info); if (sig === lastRoomSig) return; lastRoomSig = sig;
+    try { HOST.roomState(info); } catch (e) {}
+  }
+  setInterval(reportRoom, 1500);
   function render() {
     syncIdentity();
     var root = document.getElementById('app');
     document.body.dataset.screen = UI.screen;
-    if (UI.screen === 'game' && UI.st) { root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight; return; }
+    if (UI.screen === 'game' && UI.st) { root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight; reportRoom(); return; }
     var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly() : UI.screen === 'search' ? renderSearch()
       : UI.screen === 'rules' ? renderRules() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
     root.innerHTML = html;
+    if (UI.screen === 'deck') watchPool();
+    reportRoom();
   }
   function go(screen) {
     removeModal('endmodal');
@@ -2036,7 +2099,10 @@
     }
     if (act === 'colmode') { UI.colMode = el.dataset.v; UI.limit = 60; render(); return; }
     if (act === 'rarity') { UI.rarity = el.dataset.r; UI.limit = 60; render(); return; }
-    if (act === 'more') { UI.limit += 120; render(); return; }
+    if (act === 'more') { poolMore(); return; }
+    if (act === 'resetfilters') { UI.search = ''; UI.rarity = 'all'; UI.series = 'all'; UI.hideChosen = false; UI.limit = 60; render(); return; }
+    if (act === 'totop') { var pt = document.querySelector('.poolsec'); if (pt) pt.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    if (act === 'todeck') { var dl = document.querySelector('.builder aside'); if (dl) dl.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     /* réglages */
     if (act === 'fxset') { UI.fxOn = SET.fx = el.dataset.v === '1'; saveSet(); render(); return; }
     if (act === 'speed') { SET.speed = el.dataset.v; saveSet(); render(); return; }
@@ -2184,6 +2250,8 @@
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'series') { UI.series = e.target.value; UI.limit = 60; render(); }
+    if (e.target.id === 'sortby') { UI.sort = e.target.value; SET.deckSort = UI.sort; saveSet(); UI.limit = 60; render(); }
+    if (e.target.id === 'hidechosen') { UI.hideChosen = e.target.checked; UI.limit = 60; render(); }
     if (e.target.id === 'rankmode' && FMT[e.target.value]) { SET.rankedMode = e.target.value; SET.duelMode = FMT[e.target.value].base; saveSet(); setFmt(e.target.value, true); render(); }
     if (e.target.id === 'casualmode') { SET.level = e.target.value; saveSet(); render(); }
     if (e.target.id === 'deckname') { UI.decks.decks[UI.editing].name = (e.target.value.trim() || ('Deck ' + (UI.editing + 1))).slice(0, 24); saveDecks(); render(); }

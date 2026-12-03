@@ -77,7 +77,7 @@
     arenaScreen: ['arena', ''],
     summonScreen: ['cards', 'summon'], collectionScreen: ['cards', 'collection'], marketScreen: ['cards', 'market'], encyclopediaScreen: ['cards', 'encyclopedia'],
     questsScreen: ['games', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
-    sakuFriendsScreen: ['me', 'friends'], supportScreen: ['me', 'support']
+    sakuFriendsScreen: ['me', 'friends'], supportScreen: ['me', 'support'], cardHomeScreen: ['cards', 'home']
   };
   const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'codenamesScreen', 'hotcoldScreen']);
 
@@ -390,20 +390,56 @@
   }
   function fromScreen(id) {
     if (ROOM.has(id)) { current.room = true; current.section = 'games'; current.tab = ''; }
-    else if (id === 'homepageScreen') { current.room = false; current.section = document.body.classList.contains('mobile-cards-home') ? 'cards' : 'games'; current.tab = 'home'; }
+    else if (id === 'homepageScreen') { current.room = false; current.section = 'games'; current.tab = 'home'; }
     else if (SCREEN[id]) { current.room = false; current.section = SCREEN[id][0]; current.tab = SCREEN[id][1]; }
     paint();
   }
 
+  /* ---------- Trois pages d'accueil distinctes ----------
+     Jouer (#/home), Cartes (#/cards) et Arena (#/arena) sont trois écrans séparés, chacun avec son adresse :
+     le bouton Retour du navigateur passe de l'un à l'autre, et un rechargement garde la page. */
+  function splitHomes() {
+    const scr = $('cardHomeScreen'), home = document.querySelector('#homepageScreen .card-home');
+    if (scr && home) scr.appendChild(home);
+  }
+  const OWN_ROUTES = { arena: ['room', 'arenaScreen'], cards: ['cardhome', 'cardHomeScreen'], cardhome: ['cardhome', 'cardHomeScreen'] };
+  const routeOf = () => ((location.hash || '').replace(/^#\/?/, '').split('/')[0]) || 'home';
+  function setHash(h) { try { history.replaceState(history.state, '', '#/' + h); } catch (e) {} }
+  // Ouvre une de ces pages depuis l'adresse sans ajouter d'entrée à l'historique (le routeur du site
+  // n'ajoute rien quand l'adresse correspond déjà à l'écran demandé).
+  function openRoute(r) {
+    const o = OWN_ROUTES[r]; if (!o) return false;
+    setHash(o[0]);
+    if (o[1] === 'arenaScreen') window.sakuNavGo('arena'); else window.sakuMobileGo('cards');
+    return true;
+  }
+  window.addEventListener('hashchange', e => { if (OWN_ROUTES[routeOf()]) { e.stopImmediatePropagation(); openRoute(routeOf()); } }, true);
+  document.addEventListener('saku-screen-show', e => {
+    if (e.detail === 'arenaScreen' && routeOf() !== 'arena') setHash('arena');
+    else if (e.detail === 'cardHomeScreen' && routeOf() !== 'cards') setHash('cards');
+  });
+  const bootRoute = routeOf();
+
   function init() {
     if (!$('bottomBar') || typeof window.sakuMobileGo !== 'function') return;
-    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); buildCardHome(); buildDrawGauge(); watchAvatar();
+    buildTopTabs(); buildSubTabs(); buildMobileNav(); buildDrawer(); buildHomeJoin(); buildCardHome(); splitHomes(); buildDrawGauge(); watchAvatar();
     crumbs();
     const tabBtn = $('sideMenuTab'); if (tabBtn) tabBtn.innerHTML = T('Profile');
 
     /* L'accueil sépare Jeux et Cartes partout (avant : sur téléphone seulement). */
     const mobileGo = window.sakuMobileGo;
-    window.sakuMobileGo = function (section) { mobileGo(section); fromScreen('homepageScreen'); };
+    window.sakuMobileGo = function (section) {
+      if (section === 'cards') {
+        if (typeof sakuNavClose === 'function') sakuNavClose(false);
+        document.body.classList.remove('mobile-cards-home');
+        showScreen('cardHomeScreen');
+        if (typeof sakuCardHomeRefresh === 'function') sakuCardHomeRefresh();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        fromScreen('cardHomeScreen');
+        return;
+      }
+      mobileGo(section); fromScreen('homepageScreen');
+    };
     window.showCardHome = function () { window.sakuMobileGo('cards'); };
     window.goHome = function () { window.sakuMobileGo('games'); };
     window.sakuMobileBrandHome = function () { window.sakuMobileGo('games'); };
@@ -425,6 +461,7 @@
     document.addEventListener('saku-screen-show', e => { fromScreen(e.detail); setTimeout(crumbs, 300); });
     const active = document.querySelector('.screen.active');
     fromScreen(active ? active.id : 'homepageScreen');
+    if (OWN_ROUTES[bootRoute]) setTimeout(() => openRoute(bootRoute), 0);
     refreshProfileHead();
     window.addEventListener('saku-lang-change', () => { relabel(); refreshProfileHead(); paint(); });
   }

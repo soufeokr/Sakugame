@@ -33,3 +33,16 @@ body:has(#arenaScreen.active){overflow:hidden}
 .arena-open{display:flex;justify-content:space-between;width:100%;margin-top:14px;color:#c3ebff;background:none;border:1px solid #98c6e64d;border-radius:10px;padding:11px 13px;font:800 .76rem/1 inherit;font-family:inherit;cursor:pointer}
 .arena-open:hover{background:#9fd8ff12}
 @media (max-width:650px){.arena-tabs{margin-bottom:10px}.arena-tabs button{padding:8px 11px;font-size:.68rem}.arena-stats b{font-size:1.1rem}.arena-abil-t b{font-size:.78rem}.arena-abil p{font-size:.68rem}}
+
+/* Bouton « Arena · salon » en haut (même allure que celui des salons de jeux) */
+#bottomBar .sk-arena-room .room-window-dot{background:#c9b6f2;box-shadow:0 0 8px #a98cf5}
+#bottomBar .sk-arena-room.waiting .room-window-dot{background:#ffd27a;box-shadow:0 0 8px #ffbf3c;animation:skArenaPulse 1.4s ease-in-out infinite}
+@keyframes skArenaPulse{50%{opacity:.35}}
+html.motion-reduce #bottomBar .sk-arena-room .room-window-dot{animation:none}
+#bottomBar .sk-arena-room .sk-arena-room-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(min-width:901px){body #bottomBar .sk-arena-room{position:static;transform:none;margin:0 10px 0 auto;flex:none}body.has-arena-room #bottomBar .username-change-btn{margin-left:0}}
+@media(max-width:900px){
+  #bottomBar .sk-arena-room{order:-4}
+  body.has-arena-room #bottomBar .desktop-brand{display:none}
+  body.has-room-window #bottomBar .sk-arena-room{transform:none}
+}

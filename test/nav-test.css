@@ -24,9 +24,6 @@ body.saku-has-subtabs #sakuSubTabs{display:block}
 body.saku-has-subtabs{padding-top:calc(96px + var(--saku-sub-h))!important}
 
 /* L'accueil sépare Jeux et Cartes aussi sur ordinateur. */
-body:not(.mobile-cards-home) #homepageScreen .card-home{display:none}
-body.mobile-cards-home #homepageScreen .home-shell{display:none}
-body.mobile-cards-home #homepageScreen .card-home{margin-top:0}
 
 /* Les onglets disent déjà où l'on est : plus de fil d'Ariane « SAKUGAME / … » ni de bouton retour vers l'accueil. */
 .saku-crumb{display:none!important}
@@ -35,7 +32,7 @@ body:not(.saku-in-room) .screen .page-back{display:none!important}
 
 
 /* ================= Accueil « Jouer » : l'affiche ================= */
-body:not(.mobile-cards-home) #homepageScreen .home-shell{display:block!important;width:min(1320px,100%)}
+#homepageScreen .home-shell{display:block!important;width:min(1320px,100%)}
 #homepageScreen .home-shell>.game-dashboard[hidden]{display:none}
 .sk-play{--tone:#4fa8ff;display:grid;grid-template-columns:minmax(0,1fr) minmax(290px,340px);gap:18px;align-items:start}
 .sk-play-main{display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -110,38 +107,38 @@ html.motion-reduce .sk-browse::after{display:none}
 .sk-play-side .home-quest-head .dashboard-kicker{display:none}
 
 /* ================= Accueil « Cartes » : le grimoire ================= */
-#homepageScreen .card-home{width:min(1320px,100%)}
-#homepageScreen .card-home-head{display:none}
-#homepageScreen .sk-cards{display:grid;grid-template-columns:1fr;grid-template-rows:none;gap:14px}
-#homepageScreen .sk-cards>.card-home-right[hidden]{display:none!important}
-#homepageScreen .sk-portal{min-height:330px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-radius:24px;cursor:pointer;transition:border-color .2s}
-#homepageScreen .sk-portal .card-home-summon-copy{padding:40px 0 40px 44px}
-#homepageScreen .sk-portal .card-home-kicker{display:none}
-#homepageScreen .sk-portal h2{font-size:clamp(2.2rem,4.4vw,3.6rem);margin:0 0 12px}
-#homepageScreen .sk-portal p{max-width:36ch;font-size:.95rem}
-#homepageScreen .sk-portal .card-home-summon-cta{min-height:50px;padding:0 22px;font-size:.95rem;border-radius:14px}
-#homepageScreen .sk-portal .card-home-portal img{max-height:300px}
+#cardHomeScreen .card-home{width:min(1320px,100%)}
+#cardHomeScreen .card-home-head{display:none}
+#cardHomeScreen .sk-cards{display:grid;grid-template-columns:1fr;grid-template-rows:none;gap:14px}
+#cardHomeScreen .sk-cards>.card-home-right[hidden]{display:none!important}
+#cardHomeScreen .sk-portal{min-height:330px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-radius:24px;cursor:pointer;transition:border-color .2s}
+#cardHomeScreen .sk-portal .card-home-summon-copy{padding:40px 0 40px 44px}
+#cardHomeScreen .sk-portal .card-home-kicker{display:none}
+#cardHomeScreen .sk-portal h2{font-size:clamp(2.2rem,4.4vw,3.6rem);margin:0 0 12px}
+#cardHomeScreen .sk-portal p{max-width:36ch;font-size:.95rem}
+#cardHomeScreen .sk-portal .card-home-summon-cta{min-height:50px;padding:0 22px;font-size:.95rem;border-radius:14px}
+#cardHomeScreen .sk-portal .card-home-portal img{max-height:300px}
 .saku-pack-link:hover{border-color:#d7c3ff99}
 .saku-pack-arrow{position:absolute;top:20px;right:20px;z-index:3;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#ffffff14;border:1px solid #e2d4ff47;color:#e9dfff;transition:transform .2s,background .2s}
 .saku-pack-arrow svg{width:18px;height:18px}
 .saku-pack-link:hover .saku-pack-arrow{transform:translate(2px,-2px);background:#ffffff24}
 html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
 .sk-doors{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:14px}
-#homepageScreen .sk-door{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-height:178px;padding:22px;border:1px solid #a3b7d238;border-radius:20px;background:linear-gradient(160deg,#1c2848,#111a33);color:#f2f0ff;text-align:left;font-family:inherit;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .15s}
-#homepageScreen .sk-door:hover{border-color:#c1aff5;transform:translateY(-2px)}
-#homepageScreen .sk-door>.ic{position:absolute;top:20px;left:22px;width:30px;height:30px;color:#bba9e9}
-#homepageScreen .sk-door strong{font-size:1.15rem}
-#homepageScreen .sk-door small{font-size:.8rem;color:#adc0d3}
-#homepageScreen .sk-door>span[aria-hidden]{position:absolute;top:20px;right:20px;color:#c5b2ef}
-#homepageScreen .sk-door-coll{flex-direction:row;align-items:flex-end;justify-content:space-between;background:radial-gradient(80% 100% at 100% 100%,#7a5cff38,transparent 70%),linear-gradient(160deg,#252d4f,#161f3c)}
-#homepageScreen .sk-door-coll .card-home-symbol{position:absolute;top:20px;left:22px}
-#homepageScreen .sk-door-coll .card-home-collection-text{max-width:55%;gap:6px;padding-top:56px}
-#homepageScreen .sk-door-coll .card-home-kicker{display:none}
-#homepageScreen .sk-door-coll .card-home-collection-text b{font-size:2.2rem;line-height:1}
-#homepageScreen .sk-door-coll .card-home-link-arrow{position:absolute;top:20px;right:20px;margin:0}
-#homepageScreen .sk-door-coll .card-home-preview{position:relative;display:flex;align-items:flex-end;width:44%;height:140px;margin:0 -6px -34px 0}
-#homepageScreen .sk-door-coll .card-home-preview-card{width:86px;transform:rotate(-8deg) translateY(6px);filter:drop-shadow(0 10px 18px #0009)}
-#homepageScreen .sk-door-coll .card-home-preview-card+.card-home-preview-card{margin-left:-30px;transform:rotate(7deg) translateY(-6px)}
+#cardHomeScreen .sk-door{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:6px;min-height:178px;padding:22px;border:1px solid #a3b7d238;border-radius:20px;background:linear-gradient(160deg,#1c2848,#111a33);color:#f2f0ff;text-align:left;font-family:inherit;cursor:pointer;overflow:hidden;transition:border-color .2s,transform .15s}
+#cardHomeScreen .sk-door:hover{border-color:#c1aff5;transform:translateY(-2px)}
+#cardHomeScreen .sk-door>.ic{position:absolute;top:20px;left:22px;width:30px;height:30px;color:#bba9e9}
+#cardHomeScreen .sk-door strong{font-size:1.15rem}
+#cardHomeScreen .sk-door small{font-size:.8rem;color:#adc0d3}
+#cardHomeScreen .sk-door>span[aria-hidden]{position:absolute;top:20px;right:20px;color:#c5b2ef}
+#cardHomeScreen .sk-door-coll{flex-direction:row;align-items:flex-end;justify-content:space-between;background:radial-gradient(80% 100% at 100% 100%,#7a5cff38,transparent 70%),linear-gradient(160deg,#252d4f,#161f3c)}
+#cardHomeScreen .sk-door-coll .card-home-symbol{position:absolute;top:20px;left:22px}
+#cardHomeScreen .sk-door-coll .card-home-collection-text{max-width:55%;gap:6px;padding-top:56px}
+#cardHomeScreen .sk-door-coll .card-home-kicker{display:none}
+#cardHomeScreen .sk-door-coll .card-home-collection-text b{font-size:2.2rem;line-height:1}
+#cardHomeScreen .sk-door-coll .card-home-link-arrow{position:absolute;top:20px;right:20px;margin:0}
+#cardHomeScreen .sk-door-coll .card-home-preview{position:relative;display:flex;align-items:flex-end;width:44%;height:140px;margin:0 -6px -34px 0}
+#cardHomeScreen .sk-door-coll .card-home-preview-card{width:86px;transform:rotate(-8deg) translateY(6px);filter:drop-shadow(0 10px 18px #0009)}
+#cardHomeScreen .sk-door-coll .card-home-preview-card+.card-home-preview-card{margin-left:-30px;transform:rotate(7deg) translateY(-6px)}
 
 /* ================= Tiroir « Profil » : carte de joueur ================= */
 .sk-id{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;margin:2px 0 14px;padding:18px;border-radius:20px;border:1px solid #f28ab04d;
@@ -264,27 +261,27 @@ body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
  #homepageScreen .sk-rail .game-picker-grid button .ic{width:30px;height:30px}
  .sk-play-side .home-quest-board{order:4}
  /* Cartes */
- #homepageScreen .card-home{margin-top:12px}
- #homepageScreen .sk-portal{min-height:0;grid-template-columns:1fr 40%;border-radius:20px}
- #homepageScreen .sk-portal .card-home-summon-copy{padding:22px 0 22px 20px}
- #homepageScreen .sk-portal h2{font-size:1.7rem;margin:0 0 8px}
- #homepageScreen .sk-portal p{font-size:.82rem}
- #homepageScreen .sk-portal small{display:none}
- #homepageScreen .sk-portal .card-home-summon-cta{margin-top:14px;min-height:44px;padding:0 14px;font-size:.84rem}
- #homepageScreen .sk-portal .card-home-portal img{max-height:200px}
+ #cardHomeScreen .card-home{margin-top:12px}
+ #cardHomeScreen .sk-portal{min-height:0;grid-template-columns:1fr 40%;border-radius:20px}
+ #cardHomeScreen .sk-portal .card-home-summon-copy{padding:22px 0 22px 20px}
+ #cardHomeScreen .sk-portal h2{font-size:1.7rem;margin:0 0 8px}
+ #cardHomeScreen .sk-portal p{font-size:.82rem}
+ #cardHomeScreen .sk-portal small{display:none}
+ #cardHomeScreen .sk-portal .card-home-summon-cta{margin-top:14px;min-height:44px;padding:0 14px;font-size:.84rem}
+ #cardHomeScreen .sk-portal .card-home-portal img{max-height:200px}
  .saku-pack-arrow{top:12px;right:12px;width:32px;height:32px}
  .sk-doors{grid-template-columns:1fr 1fr;gap:10px}
- #homepageScreen .sk-door{min-height:118px;padding:16px;border-radius:16px}
- #homepageScreen .sk-door>.ic,#homepageScreen .sk-door-coll .card-home-symbol{top:14px;left:16px}
- #homepageScreen .sk-door>.ic{width:24px;height:24px}
- #homepageScreen .sk-door>span[aria-hidden],#homepageScreen .sk-door-coll .card-home-link-arrow{top:14px;right:14px}
- #homepageScreen .sk-door strong{font-size:.98rem}
- #homepageScreen .sk-door small{font-size:.7rem}
- #homepageScreen .sk-door-coll{grid-column:1/-1;min-height:150px}
- #homepageScreen .sk-door-coll .card-home-collection-text{padding-top:44px}
- #homepageScreen .sk-door-coll .card-home-symbol{width:40px;height:40px}
- #homepageScreen .sk-door-coll .card-home-preview{height:120px}
- #homepageScreen .sk-door-coll .card-home-preview-card{width:72px}
+ #cardHomeScreen .sk-door{min-height:118px;padding:16px;border-radius:16px}
+ #cardHomeScreen .sk-door>.ic,#cardHomeScreen .sk-door-coll .card-home-symbol{top:14px;left:16px}
+ #cardHomeScreen .sk-door>.ic{width:24px;height:24px}
+ #cardHomeScreen .sk-door>span[aria-hidden],#cardHomeScreen .sk-door-coll .card-home-link-arrow{top:14px;right:14px}
+ #cardHomeScreen .sk-door strong{font-size:.98rem}
+ #cardHomeScreen .sk-door small{font-size:.7rem}
+ #cardHomeScreen .sk-door-coll{grid-column:1/-1;min-height:150px}
+ #cardHomeScreen .sk-door-coll .card-home-collection-text{padding-top:44px}
+ #cardHomeScreen .sk-door-coll .card-home-symbol{width:40px;height:40px}
+ #cardHomeScreen .sk-door-coll .card-home-preview{height:120px}
+ #cardHomeScreen .sk-door-coll .card-home-preview-card{width:72px}
 }
 
 /* Étiquette du joueur dans le menu : elle mène à la vitrine. */
@@ -327,3 +324,8 @@ html.motion-reduce .sk-draw-gauge i{transition:none;animation:none!important}
   .howto-guide[data-game] .gs-frame{max-height:34vh}
   .howto-guide[data-game] .howto-head{padding-bottom:10px}
 }
+
+/* L'accueil Cartes a son propre écran (#cardHomeScreen), séparé de l'accueil Jouer. */
+#cardHomeScreen .card-home{display:block;margin:22px auto 80px}
+#cardHomeScreen .card-home-head{display:none}
+@media(max-width:900px){#cardHomeScreen .card-home{margin:12px auto 24px}}

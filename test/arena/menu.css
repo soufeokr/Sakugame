@@ -974,3 +974,44 @@ html.in-site ::-webkit-scrollbar-track{background:transparent}
 @media (max-width:640px){.casualgrid{gap:10px}.chalf{padding:11px}.chalf .bigplay{font-size:15px;padding:12px 8px}.chalf .mhint{font-size:12px}}
 .chalf .bigplay{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center}
 .chalf .bigplay small{display:block;margin:0;font-size:12px;opacity:.8}
+
+/* ---------- écran Deck : outils de navigation dans les cartes ---------- */
+.poolsec{min-width:0}
+.pooltools{position:sticky;top:0;z-index:20;margin:0 -10px 12px;padding:10px 10px 8px;border-radius:0 0 16px 16px;
+  background:linear-gradient(180deg,#0b1730f2 85%,#0b173000);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.pooltools .colseg,.pooltools .filters,.pooltools .chips{margin-bottom:8px}
+.pooltools .filters{flex-wrap:nowrap}
+.pooltools .filters .search{flex:1;min-width:0}
+.pooltools .filters select{max-width:220px}
+.pooltools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.pooltools .chips::-webkit-scrollbar{display:none}
+.pooltools .chip{flex:none}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:#cfe3f5;cursor:pointer;margin-left:auto}
+.chk input{width:17px;height:17px;accent-color:#9fd8ff}
+.poolcount{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:13px;color:#cfe3f5}
+.poolcount .sub{margin-left:auto;font-size:12px}
+.linkbtn{background:none;border:0;padding:0;color:var(--sky);font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.decksum{display:none}
+.poolempty{display:flex;flex-direction:column;align-items:center;gap:12px;padding:40px 10px;border:1px dashed var(--line);border-radius:16px;color:#cfe3f5}
+.totop{position:fixed;right:18px;bottom:18px;z-index:30;width:46px;height:46px;border-radius:50%;border:1px solid #9fd8ff66;background:#1c3d66;color:#fff;font-size:20px;font-weight:800;box-shadow:0 10px 24px #0008;cursor:pointer}
+.totop[hidden]{display:none}
+@media (max-width:900px){
+  .pooltools{display:contents}
+  .decksum{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:21;margin:0 -10px 10px;padding:8px 10px;background:#0b1730f2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .pooltools .colseg,.pooltools .filters,.pooltools .chips{margin-bottom:10px}
+  .poolcount{margin-bottom:10px}
+  .decksum b{font-size:20px}.decksum b small{font-size:13px;color:var(--muted)}
+  .decksum span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cfe3f5;font-size:13px}
+  .decksum .ghostbtn{padding:7px 12px;font-size:12px}
+  .pooltools .filters{flex-wrap:wrap}
+  .pooltools .filters .search{flex-basis:100%}
+  .pooltools .filters select{flex:1;max-width:none;min-width:0}
+  .pooltools .colseg{flex-wrap:wrap}
+  .pooltools .colseg button{padding:7px 10px;font-size:12px}
+  .chk{margin-left:0;font-size:12px}
+  .poolcount .sub{display:none}
+  .totop{bottom:80px}
+}
+@media (min-width:901px){
+  .builder aside.panel{position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin}
+}
