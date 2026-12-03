@@ -200,7 +200,8 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
  :root{--saku-bar-h:58px;--saku-sub-h:46px;--saku-nav-inset:calc(66px + env(safe-area-inset-bottom))}
  #sakuTopTabs{display:none}
  #bottomBar .nav-menu-toggle,#bottomBar .username-change-btn{display:none!important}
- #bottomBar .notif-button{margin-left:auto}
+ #bottomBar .notif-button{order:9;margin-left:auto}
+ body:has(#topBalances:not([hidden])) #bottomBar .notif-button{margin-left:8px}
  .saku-nav-ava{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;color:inherit}
  .saku-nav-ava .ic{width:22px;height:22px}
  .saku-nav-ava.has-pic{box-shadow:0 0 0 1.5px #6f8aa3}
