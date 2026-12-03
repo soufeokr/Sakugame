@@ -23,6 +23,7 @@
     'Profile': { fr: 'Profil', es: 'Perfil' },
     'Our server': { fr: 'Le serveur', es: 'El servidor' },
     'Help the site': { fr: 'Aider le site', es: 'Ayudar al sitio' },
+    'Contest': { fr: 'Concours', es: 'Concurso' },
     'Sections': { fr: 'Espaces', es: 'Secciones' },
     'Pages': { fr: 'Pages', es: 'Páginas' },
     'Browse public rooms': { fr: 'Parcourir les salons publics', es: 'Ver las salas públicas' },
@@ -77,7 +78,7 @@
     arenaScreen: ['arena', ''],
     summonScreen: ['cards', 'summon'], collectionScreen: ['cards', 'collection'], marketScreen: ['cards', 'market'], encyclopediaScreen: ['cards', 'encyclopedia'],
     questsScreen: ['games', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
-    sakuFriendsScreen: ['me', 'friends'], supportScreen: ['me', 'support'], cardHomeScreen: ['cards', 'home']
+    sakuFriendsScreen: ['me', 'friends'], sakuContestScreen: ['me', ''], supportScreen: ['me', 'support'], cardHomeScreen: ['cards', 'home']
   };
   const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'codenamesScreen', 'hotcoldScreen']);
 
@@ -185,6 +186,7 @@
     tiles.appendChild(tile('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge', 'gold'));
     tiles.appendChild(tile('Friends', 'i-users', () => window.sakuNavGo('friends'), 'saku-friend-req-badge', 'ice'));
     tiles.appendChild(tile('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge', 'mint'));
+    tiles.appendChild(tile('Contest', 'i-play', () => window.sakuNavGo('contest'), null, 'sakura'));
 
     const list = el('div', { class: 'sk-list' });
     const arrow = '<svg class="sk-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 6 4 4-4 4"/></svg>';
@@ -402,7 +404,7 @@
     const scr = $('cardHomeScreen'), home = document.querySelector('#homepageScreen .card-home');
     if (scr && home) scr.appendChild(home);
   }
-  const OWN_ROUTES = { arena: ['room', 'arenaScreen'], cards: ['cardhome', 'cardHomeScreen'], cardhome: ['cardhome', 'cardHomeScreen'] };
+  const OWN_ROUTES = { arena: ['room', 'arenaScreen'], cards: ['cardhome', 'cardHomeScreen'], cardhome: ['cardhome', 'cardHomeScreen'], concours: ['concours', 'sakuContestScreen'], contest: ['concours', 'sakuContestScreen'] };
   const routeOf = () => ((location.hash || '').replace(/^#\/?/, '').split('/')[0]) || 'home';
   function setHash(h) { try { history.replaceState(history.state, '', '#/' + h); } catch (e) {} }
   // Ouvre une de ces pages depuis l'adresse sans ajouter d'entrée à l'historique (le routeur du site
@@ -410,13 +412,14 @@
   function openRoute(r) {
     const o = OWN_ROUTES[r]; if (!o) return false;
     setHash(o[0]);
-    if (o[1] === 'arenaScreen') window.sakuNavGo('arena'); else window.sakuMobileGo('cards');
+    if (o[1] === 'arenaScreen') window.sakuNavGo('arena'); else if (o[1] === 'sakuContestScreen') { if (window.sakuContestPage) window.sakuContestPage.open(); } else window.sakuMobileGo('cards');
     return true;
   }
   window.addEventListener('hashchange', e => { if (OWN_ROUTES[routeOf()]) { e.stopImmediatePropagation(); openRoute(routeOf()); } }, true);
   document.addEventListener('saku-screen-show', e => {
     if (e.detail === 'arenaScreen' && routeOf() !== 'arena') setHash('arena');
     else if (e.detail === 'cardHomeScreen' && routeOf() !== 'cards') setHash('cards');
+    else if (e.detail === 'sakuContestScreen') setTimeout(() => { if (routeOf() !== 'concours') setHash('concours'); }, 0);
   });
   const bootRoute = routeOf();
 
@@ -447,6 +450,7 @@
     const navGo = window.sakuNavGo;
     window.sakuNavGo = function (dest) {
       if (dest === 'settings') { openProfile(); return; }
+      if (dest === 'contest') { if (window.sakuContestPage) { window.sakuContestPage.open(); setTimeout(() => setHash('concours'), 0); } return; }
       if (dest === 'friends') { if (typeof sakuNavClose === 'function') sakuNavClose(false); if (window.sakuFriendsPage) window.sakuFriendsPage.open(); return; }
       return navGo.apply(this, arguments);
     };

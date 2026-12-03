@@ -294,8 +294,8 @@ body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
 .sk-id-link:focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
 .sk-id-go{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff12;color:#ffd0e2}
 .sk-id-go svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
-/* Le menu n'a plus que 3 tuiles : Quêtes, Amis, Parrainage, sur une ligne. */
-.sk-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 4 tuiles dans le menu : Quêtes, Amis, Parrainage, Concours (2 × 2). */
+.sk-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sk-tile{min-height:88px;padding:12px;gap:10px;font-size:.86rem}
 
 /* Jauge de recharge des packs gratuits */

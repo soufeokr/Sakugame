@@ -1,0 +1,33 @@
+/* Sakugame (version test) — page Concours. */
+#sakuContestScreen .skc{width:min(760px,100%);margin:0 auto;padding:6px 0 48px;display:grid;gap:14px}
+.skc-hero{display:flex;gap:18px;align-items:center;padding:22px;border-radius:20px;background:linear-gradient(135deg,#25f4ee22,#fe2c5522),#0f1a33;border:1px solid #ffffff1f}
+.skc-tt{flex:none;width:56px;height:56px;padding:12px;border-radius:16px;background:#000;fill:#fff;filter:drop-shadow(-2px -1px 0 #25f4ee) drop-shadow(2px 1px 0 #fe2c55)}
+.skc-hero h1{margin:0;color:#fff;font:900 clamp(1.6rem,3.4vw,2.3rem)/1.05 Outfit,system-ui,sans-serif;letter-spacing:-.02em}
+.skc-hero p{margin:8px 0 10px;color:#c3d4e4;font-size:.98rem;max-width:52ch;line-height:1.45}
+.skc-end{display:inline-block;padding:5px 11px;border-radius:999px;background:#ffffff14;color:#e6f2ff;font:700 .8rem/1.2 Outfit,system-ui,sans-serif}
+.skc-card{padding:18px 20px;border-radius:18px;background:#0f1a33;border:1px solid #71abde2e}
+.skc-card h2{margin:0 0 12px;color:#fff;font:800 1.08rem/1.2 Outfit,system-ui,sans-serif}
+.skc-podium{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:10px;margin:0;padding:0;list-style:none}
+.skc-podium li{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 8px 12px;border-radius:14px 14px 8px 8px;background:linear-gradient(#ffffff10,#ffffff04);text-align:center;color:#b9cbe0;font-size:.8rem}
+.skc-podium li b{color:#fff;font:900 1.15rem/1 Outfit,system-ui,sans-serif}
+.skc-podium .p1{padding-top:26px;background:linear-gradient(#ffd25a2e,#ffd25a08);box-shadow:inset 0 0 0 1px #ffd25a55}
+.skc-podium .p1 b{color:#ffd25a}
+.skc-podium .p2 b{color:#dbe6f2}.skc-podium .p3 b{color:#e7a36b}
+.skc-gem{width:34px;height:34px;filter:drop-shadow(0 0 8px #9a7cff88)}
+.skc-podium .p1 .skc-gem{width:44px;height:44px}
+
+.skc-steps{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
+.skc-steps li{display:flex;gap:12px;align-items:flex-start;color:#a9bfd3;font-size:.9rem;line-height:1.4}
+.skc-steps li>i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#9fd8ff1f;color:#bfe6ff;font:normal 800 .95rem Outfit,system-ui,sans-serif}
+.skc-steps li div{display:flex;flex-direction:column;gap:2px;padding-top:5px}
+.skc-steps b{color:#fff;font-weight:700}
+.skc-tag{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#060d1d;border:1px dashed #9fd8ff55}
+.skc-tag code{color:#fff;font:800 1.05rem/1 Outfit,system-ui,sans-serif}
+.skc-tag button{padding:8px 14px;border:0;border-radius:9px;background:#9fd8ff;color:#06182b;font:800 .82rem Outfit,system-ui,sans-serif;cursor:pointer}
+.skc-go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border-radius:13px;background:#5865f2;color:#fff;font:800 .95rem Outfit,system-ui,sans-serif;text-decoration:none}
+.skc-go .ic{width:22px;height:22px}
+.skc-go:hover{background:#6b76ff}
+.skc-go:focus-visible,.skc-tag button:focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
+.skc-rules{margin:0;padding-left:18px;color:#a9bfd3;font-size:.88rem;line-height:1.5}
+.skc-rules li+li{margin-top:4px}
+@media(max-width:600px){.skc-hero{flex-direction:column;align-items:flex-start;padding:18px}.skc-card{padding:16px}#sakuContestScreen .skc{padding-top:0}}
