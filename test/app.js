@@ -9526,7 +9526,7 @@ let summonPosition = 0;
 let summonFrame = 0, summonSettleTimer = 0, summonWheelOrigin = null;
 let summonTouchX = null, summonTouchY = null, summonTouchPosition = 0;
 let summonTouchMoved = false, summonIgnoreClickUntil = 0;
-const SUMMON_N = 5; // nombre de portails dans le carrousel (Basic, The Strongest, Retro, Cinéma, Spécial)
+const SUMMON_N = 6; // nombre de portails dans le carrousel (Basic, The Strongest, Retro, Cinéma, Spécial)
 function summonNormalize(n) { return ((n % SUMMON_N) + SUMMON_N) % SUMMON_N; }
 function summonDistance(i, pos) { const h = SUMMON_N / 2; return ((i - pos + h) % SUMMON_N + SUMMON_N) % SUMMON_N - h; }
 function summonUpdateAtmosphere() {

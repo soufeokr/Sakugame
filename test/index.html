@@ -99,10 +99,10 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
   <link rel="preconnect" href="https://s4.anilist.co">
   <link rel="preconnect" href="https://raw.githubusercontent.com">
   <link rel="stylesheet" href="style.css?v=351">
-<link rel="stylesheet" href="arena-site.css?v=87f738e9">
-<link rel="stylesheet" href="nav-test.css?v=87f738e9">
-<link rel="stylesheet" href="friends-page.css?v=87f738e9">
-<link rel="stylesheet" href="contest-page.css?v=87f738e9">
+<link rel="stylesheet" href="arena-site.css?v=46ed497b">
+<link rel="stylesheet" href="nav-test.css?v=46ed497b">
+<link rel="stylesheet" href="friends-page.css?v=46ed497b">
+<link rel="stylesheet" href="contest-page.css?v=46ed497b">
 </head>
 <body>
 
@@ -684,7 +684,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
 
   <!-- Visual concept only: no currency is spent and no cards are awarded. -->
   <div class="screen" id="summonScreen">
-    <div class="summon-atmosphere" aria-hidden="true"><div class="summon-bg bg-basic"></div><div class="summon-bg bg-strongest"></div><div class="summon-bg bg-retro"></div><div class="summon-bg bg-cinema"></div><div class="summon-bg bg-gem"></div></div>
+    <div class="summon-atmosphere" aria-hidden="true"><div class="summon-bg bg-basic"></div><div class="summon-bg bg-strongest"></div><div class="summon-bg bg-retro"></div><div class="summon-bg bg-cinema"></div><div class="summon-bg bg-gem"></div><div class="summon-bg bg-blue"></div></div>
     <main class="summon-page summon-v2">
       <header class="summon-header">
         <div class="summon-heading"><button type="button" class="page-back" onclick="showCardHome()" title="Back to cards" aria-label="Back to cards"><svg class="saku-arrow-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg></button><div><span class="summon-kicker" data-noi18n>SAKUGAME · PORTALS</span><h1>Summon</h1><p>Choose your portal and discover its universe.</p></div></div>
@@ -696,6 +696,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
         <button type="button" class="portal-tab" data-portal="retro" onclick="summonSelect(2)" aria-current="false"><span class="portal-tab-glow" aria-hidden="true"></span><span class="portal-tab-text"><b data-noi18n>Retro</b><small>Before 2000</small></span></button>
         <button type="button" class="portal-tab" data-portal="cinema" onclick="summonSelect(3)" aria-current="false"><span class="portal-tab-glow" aria-hidden="true"></span><span class="portal-tab-text"><b data-noi18n>Cinéma</b><small>Cinema</small></span></button>
         <button type="button" class="portal-tab portal-tab-gem" data-portal="gem" onclick="summonSelect(4)" aria-current="false"><span class="portal-tab-glow" aria-hidden="true"></span><span class="portal-tab-text"><b>Special grimoire</b><small>Summoning gem</small></span></button>
+        <button type="button" class="portal-tab portal-tab-gem portal-tab-blue" data-portal="blue" onclick="summonSelect(5)" aria-current="false"><span class="portal-tab-glow" aria-hidden="true"></span><span class="portal-tab-text"><b>Rare grimoire</b><small>Blue gem</small></span></button>
       </nav>
       <section class="portal-hall">
       <div class="summon-carousel-track" id="summonTrack">
@@ -716,15 +717,19 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="summon-slide" id="summon-gem" data-index="4">
             <button type="button" class="summon-machine-button" data-theme="gem" onclick="summonSelect(4)" aria-label="Special grimoire" aria-current="false"></button>
           </div>
+          <div class="summon-slide" id="summon-blue" data-index="5">
+            <button type="button" class="summon-machine-button" data-theme="blue" onclick="summonSelect(5)" aria-label="Rare grimoire" aria-current="false"></button>
+          </div>
 
 
         </div>
         <div class="summon-captions" aria-live="polite">
-          <div class="summon-caption" data-index="0"><div class="summon-caption-meta"><span>01 / 05</span><span>Classic</span></div><h2 data-noi18n>Basic</h2><p>The classic collection</p></div>
-          <div class="summon-caption" data-index="1" hidden><div class="summon-caption-meta"><span>02 / 05</span><span>Special</span></div><h2 data-noi18n>The Strongest</h2><p>A legendary edition</p></div>
-          <div class="summon-caption" data-index="2" hidden><div class="summon-caption-meta"><span>03 / 05</span><span>Before 2000</span></div><h2 data-noi18n>Retro</h2><p>Anime from before 2000</p></div>
-          <div class="summon-caption" data-index="3" hidden><div class="summon-caption-meta"><span>04 / 05</span><span>Cinema</span></div><h2 data-noi18n>Cinéma</h2><p>Stories on the big screen</p></div>
-          <div class="summon-caption" data-index="4" hidden><div class="summon-caption-meta"><span>05 / 05</span><span>Summoning gem</span></div><h2>Special grimoire</h2><p>Epic to special cards only</p></div>
+          <div class="summon-caption" data-index="0"><div class="summon-caption-meta"><span>01 / 06</span><span>Classic</span></div><h2 data-noi18n>Basic</h2><p>The classic collection</p></div>
+          <div class="summon-caption" data-index="1" hidden><div class="summon-caption-meta"><span>02 / 06</span><span>Special</span></div><h2 data-noi18n>The Strongest</h2><p>A legendary edition</p></div>
+          <div class="summon-caption" data-index="2" hidden><div class="summon-caption-meta"><span>03 / 06</span><span>Before 2000</span></div><h2 data-noi18n>Retro</h2><p>Anime from before 2000</p></div>
+          <div class="summon-caption" data-index="3" hidden><div class="summon-caption-meta"><span>04 / 06</span><span>Cinema</span></div><h2 data-noi18n>Cinéma</h2><p>Stories on the big screen</p></div>
+          <div class="summon-caption" data-index="4" hidden><div class="summon-caption-meta"><span>05 / 06</span><span>Summoning gem</span></div><h2>Special grimoire</h2><p>Epic to special cards only</p></div>
+          <div class="summon-caption" data-index="5" hidden><div class="summon-caption-meta"><span>06 / 06</span><span>Blue gem</span></div><h2>Rare grimoire</h2><p>Rare to special cards only</p></div>
         </div>
         <div class="summon-pagination" aria-label="Summoning portals">
           <button type="button" onclick="summonSelect(0)" aria-label="Basic summoning machine" aria-current="true"><span></span></button>
@@ -732,6 +737,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <button type="button" onclick="summonSelect(2)" aria-label="Retro summoning machine" aria-current="false"><span></span></button>
           <button type="button" onclick="summonSelect(3)" aria-label="Cinema summoning machine" aria-current="false"><span></span></button>
           <button type="button" onclick="summonSelect(4)" aria-label="Special grimoire" aria-current="false"><span></span></button>
+        <button type="button" onclick="summonSelect(5)" aria-label="Rare grimoire" aria-current="false"><span></span></button>
         </div>
         <p class="summon-hint">Scroll to explore the portals</p>
         
@@ -2171,10 +2177,10 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
   <script defer src="launch-notice.js?v=351"></script>
   <script defer src="trade.js?v=351"></script>
   <script defer src="notifications.js?v=351"></script>
-  <script defer src="arena-bridge.js?v=87f738e9"></script>
-  <script defer src="nav-test.js?v=87f738e9"></script>
-  <script defer src="friends-page.js?v=87f738e9"></script>
-  <script defer src="contest-page.js?v=87f738e9"></script>
+  <script defer src="arena-bridge.js?v=46ed497b"></script>
+  <script defer src="nav-test.js?v=46ed497b"></script>
+  <script defer src="friends-page.js?v=46ed497b"></script>
+  <script defer src="contest-page.js?v=46ed497b"></script>
   <script defer src="exchange.js?v=351"></script>
 <script defer src="upgrade-all.js?v=351"></script>
 <script defer src="mortgage.js?v=351"></script>

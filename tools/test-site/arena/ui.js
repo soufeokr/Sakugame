@@ -1024,9 +1024,19 @@
     if (isOnline() && m && m.ranked && m.ratings && m.sides) {
       var mySide = m.sides[UI.net.pid], opp = Object.keys(m.sides).filter(function (id) { return m.sides[id] !== mySide; });
       var avg = opp.length ? Math.round(opp.reduce(function (t, id) { return t + (Number(m.ratings[id]) || ELO_START); }, 0) / opp.length) : ELO_START;
-      return applyRank(res, avg, m.id);
+      var out = applyRank(res, avg, m.id);
+      if (m.sid) reportRanked(m.sid, res === 'win' ? mySide : res === 'loss' ? 1 - mySide : -1);
+      return out;
     }
     return null;
+  }
+  /* Version test : chaque joueur envoie le camp gagnant ; le serveur calcule les points quand les rapports concordent. */
+  function reportRanked(sid, winner) {
+    var done = load('sakuArena:reported', []); if (done.indexOf(sid) >= 0) return; save('sakuArena:reported', done.concat([sid]).slice(-60));
+    rpc('arena_report', { p_match: sid, p_winner: winner }).then(function (r) {
+      if (r && typeof r.elo === 'number') { UI.srv = Object.assign(UI.srv || {}, { who: UI.who, elo: r.elo, games: r.games, best: r.best, streak: r.streak }); var x = rankLoad(); x.pts = r.elo; save(rankKey(), x); }
+      srvRefresh(true);
+    }).catch(function () {});
   }
 
 
@@ -1073,7 +1083,12 @@
     return { delta: 0, bonus: 0 };
   }
   function rankKey() { return 'sakuArena:rank:' + (UI.who || 'guest'); }
-  function rankLoad() { var r = load(rankKey(), null); return r && r.v === 3 && typeof r.pts === 'number' ? r : { v: 3, pts: ELO_START, best: ELO_START, games: 0, done: [] }; }
+  function rankLoad() {
+    var r = load(rankKey(), null); r = r && r.v === 3 && typeof r.pts === 'number' ? r : { v: 3, pts: ELO_START, best: ELO_START, games: 0, done: [] };
+    // Version test : la cote est stockée sur le serveur (arena_rewards_status) ; la copie locale ne sert qu'en attendant la réponse.
+    if (UI.srv && UI.srv.who === UI.who && typeof UI.srv.elo === 'number') { r.pts = UI.srv.elo; r.best = Math.max(UI.srv.best || 0, UI.srv.elo); r.games = UI.srv.games; r.streak = UI.srv.streak; }
+    return r;
+  }
   function rankInfo(pts) {
     var t = 0, raw = pts; pts = Math.max(pts, TIERS[0].min);
     for (var i = TIERS.length - 1; i >= 0; i--) if (pts >= TIERS[i].min) { t = i; break; }
@@ -1214,6 +1229,7 @@
   /* Écrans                                                              */
   /* ================================================================== */
   var ICONS = {
+    rewards: '<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>',
     duel: '<path d="M5 3l7 7M3 5l2-2M12 10l2 2-2 2-2-2M19 3l-7 7M21 5l-2-2M12 10"/><path d="M4 20l5-5M20 20l-5-5M3 18l3 3M21 18l-3 3"/>',
     friendly: '<circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 2.8-5.6 5.5-5.6s4.9 2 5.5 5.6M14 15.2c.8-.5 1.6-.8 2.5-.8 2.3 0 4.2 1.7 4.7 4.8"/>',
     deck: '<rect x="3" y="6" width="11" height="15" rx="2"/><path d="M7 3h10a2 2 0 0 1 2 2v13"/>',
@@ -1261,6 +1277,8 @@
   function renderMenu() {
     var m = me(), f = fmt(), n = UI.decks.active, s = deckSummary(n), list = deckIdx(n);
     var h = load(histKey(), []), ranked = h.filter(function (x) { return x.kind === 'ranked' || x.kind === 'team'; }), wins = ranked.filter(function (x) { return x.res === 'win'; }).length;
+    var SV = UI.srv && UI.srv.who === UI.who && !UI.srv.err && typeof UI.srv.games === 'number' ? UI.srv : null;
+    if (SV) { ranked = { length: SV.games }; wins = SV.wins || 0; }
     var rate = ranked.length ? Math.round(wins / ranked.length * 100) + ' %' : '—', RK = rankInfo(rankLoad().pts);
     var counts = {}; list.forEach(function (i) { var r = POOL[i].rarity; counts[r] = (counts[r] || 0) + 1; });
     var bar = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NEED() * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
@@ -1321,12 +1339,13 @@
                 '<p class="mhint">Crée un salon et donne le code à ton ami, ou rejoins le sien.</p></div>' +
             '</div></section>';
         })() +
-        '<nav class="mlinks">' + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
+        '<nav class="mlinks">' + link('rewards', 'Récompenses', 'Paliers de la semaine et top 500 du mois') + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
       '</div><div class="mcol">' +
         '<section class="mdeck"><span class="kicker">Decks · ' + FMT[f].nom + ' (' + NEED() + ' cartes' + (FMT[f].team ? ' par joueur' : '') + ')</span>' + ftabs + tabs +
           '<div class="mminis">' + minis + '</div><span class="rbar">' + bar + '</span>' +
           '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet : ' + s.n + '/' + NEED())) + '</small>' +
           '<button class="cta" data-act="go" data-s="deck">Modifier mes decks <span aria-hidden="true">→</span></button></span></section>' +
+        rewardsCard() +
       '</div></div></div>';
   }
 
@@ -1604,6 +1623,97 @@
       '</section>';
   }
 
+  /* ================================================================== */
+  /* Récompenses (version test) : paliers de la semaine, top 500 du mois */
+  /* ================================================================== */
+  var GEM_BLUE = '<svg class="rwgem" viewBox="-48 -48 96 96" aria-hidden="true"><polygon points="0,-44 38,-22 17,-10 0,-20" fill="#d6f0ff"/><polygon points="38,-22 38,22 17,10 17,-10" fill="#5fb6f2"/><polygon points="38,22 0,44 0,20 17,10" fill="#2a7bd4"/><polygon points="0,44 -38,22 -17,10 0,20" fill="#123b78"/><polygon points="-38,22 -38,-22 -17,-10 -17,10" fill="#2a7bd4"/><polygon points="-38,-22 0,-44 0,-20 -17,-10" fill="#5fb6f2"/><polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="#abdfff"/><polygon points="-11,-8 -4,-15 3,-12 -7,-2" fill="#fff" opacity=".75"/></svg>';
+  var GEM_VIOLET = GEM_BLUE.replace(/#d6f0ff/g, '#e6ccff').replace(/#5fb6f2/g, '#b17cf0').replace(/#2a7bd4/g, '#7a3fd0').replace(/#123b78/g, '#3e1a7a').replace(/#abdfff/g, '#d9b8ff').replace('rwgem', 'rwgem violet');
+  var COIN = '<svg class="rwcoin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f0b54d"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2a1606" stroke-opacity=".35" stroke-width="1.6"/><path d="M12 8v8M9.5 10.5h5" stroke="#2a1606" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  function prize(r, big) {
+    if (!r) return '';
+    if (r.kind === 'blue_gem') return '<span class="rwprize blue">' + GEM_BLUE + (big ? '<b>Gemme bleue</b>' : '') + '</span>';
+    if (r.kind === 'summon_gem') return '<span class="rwprize violet">' + GEM_VIOLET + (big ? '<b>Gemme violette</b>' : '') + '</span>';
+    return '<span class="rwprize coins">' + COIN + '<b>' + Number(r.amount).toLocaleString('fr-FR') + '</b></span>';
+  }
+  var MONTH_TABLE = [[1, 10, { kind: 'summon_gem', amount: 1 }], [11, 100, { kind: 'blue_gem', amount: 1 }], [101, 200, { kind: 'coins', amount: 1000 }], [201, 350, { kind: 'coins', amount: 600 }], [351, 500, { kind: 'coins', amount: 300 }]];
+  function monthPrize(rank) { for (var i = 0; i < MONTH_TABLE.length; i++) if (rank >= MONTH_TABLE[i][0] && rank <= MONTH_TABLE[i][1]) return MONTH_TABLE[i][2]; return null; }
+  function untilTxt(ms) { var s = Math.max(0, Math.floor((ms - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? d + ' j ' + h + ' h' : h + ' h ' + Math.floor(s % 3600 / 60) + ' min'; }
+  var srvBusy = false, srvAt = 0;
+  function srvRefresh(force) {
+    if (!canOnline() || srvBusy || (!force && Date.now() - srvAt < 30000)) return;
+    srvBusy = true; srvAt = Date.now();
+    var who = UI.who;
+    rpc('arena_rewards_status').then(function (r) {
+      srvBusy = false; if (who !== UI.who || !r) return;
+      UI.srv = Object.assign(r, { who: who, err: null });
+      var x = load(rankKey(), null); if (x && x.v === 3) { x.pts = r.elo; save(rankKey(), x); }
+      if (UI.screen === 'menu' || UI.screen === 'rewards' || UI.screen === 'ranks') render();
+    }).catch(function (e) {
+      srvBusy = false;
+      UI.srv = { who: who, err: /Could not find|PGRST202|404/.test(String(e && e.message)) ? 'closed' : 'net' };
+      if (UI.screen === 'rewards') render();
+    });
+  }
+  function weekBar(w) {
+    var tiers = w.tiers || [], max = tiers.length ? tiers[tiers.length - 1].need : 1, gain = Math.max(0, w.gain || 0);
+    return '<div class="rwtrack"><i style="width:' + Math.min(100, gain / max * 100) + '%"></i>' + tiers.map(function (t, k) {
+      return '<span class="rwmark' + (gain >= t.need ? ' on' : '') + '" style="left:' + (t.need / max * 100) + '%"></span>'; }).join('') + '</div>';
+  }
+  function rewardsCard() {
+    var S = UI.srv && UI.srv.who === UI.who && !UI.srv.err ? UI.srv : null;
+    if (!canOnline()) return '';
+    srvRefresh();
+    var w = S && S.week, ready = 0;
+    if (w) (w.tiers || []).forEach(function (t, k) { if (w.gain >= t.need && (w.claimed || []).indexOf(k) < 0) ready++; });
+    var lm = S && S.last_month && S.last_month.reward && !S.last_month.claimed;
+    return '<button class="mrew" data-act="go" data-s="rewards"><span class="kicker">Récompenses de la semaine' + (w ? ' · fin dans ' + untilTxt(w.ends) : '') + '</span>' +
+      (w ? '<span class="mrew-row"><b>' + (w.gain > 0 ? '+' : '') + w.gain + '</b><span>points gagnés en classé cette semaine</span>' + GEM_BLUE + '</span>' + weekBar(w) : '<span class="mrew-row"><span>Gagne des points en classé pour débloquer des pièces et une gemme bleue.</span>' + GEM_BLUE + '</span>') +
+      (ready || lm ? '<span class="mrew-ready">' + (ready ? ready + ' récompense' + (ready > 1 ? 's' : '') + ' à récupérer' : 'Ta récompense du mois t’attend') + '</span>' : '') + '</button>';
+  }
+  function renderRewards() {
+    var S = UI.srv && UI.srv.who === UI.who ? UI.srv : null;
+    srvRefresh();
+    var intro = head('Récompenses', 'Chaque semaine, les points que tu gagnes en partie classée débloquent des paliers. Chaque mois, les 500 meilleurs joueurs sont récompensés.');
+    if (!canOnline()) return intro + '<section class="panel rwempty"><p>Connecte-toi sur le site pour voir tes récompenses.</p></section>';
+    if (!S) return intro + '<section class="panel rwempty"><p>Chargement…</p></section>';
+    if (S.err) return intro + '<section class="panel rwempty"><p>' + (S.err === 'closed' ? 'Les récompenses ne sont pas encore ouvertes sur le serveur.' : 'Impossible de charger tes récompenses. Vérifie ta connexion.') + '</p><button class="ghostbtn" data-act="rwreload">Réessayer</button></section>';
+    var w = S.week, tiers = w.tiers || [], claimed = w.claimed || [];
+    var rows = tiers.map(function (t, k) {
+      var got = claimed.indexOf(k) >= 0, ok = w.gain >= t.need, last = k === tiers.length - 1;
+      return '<li class="rwtier' + (ok ? ' ok' : '') + (got ? ' got' : '') + (last ? ' top' : '') + '"><span class="rwneed">+' + t.need + '</span>' + prize(t, last) +
+        (got ? '<span class="rwstate">Récupéré</span>' : ok ? '<button class="primary rwclaim" data-act="rwclaim" data-k="' + k + '">Récupérer</button>' : '<span class="rwstate">Encore ' + (t.need - Math.max(0, w.gain)) + '</span>') + '</li>';
+    }).join('');
+    var week = '<section class="panel rwweek"><div class="rwhead"><h2>Cette semaine</h2><span class="rwends">Fin dans ' + untilTxt(w.ends) + ' · lundi 0 h</span></div>' +
+      '<div class="rwgain"><b>' + (w.gain > 0 ? '+' : '') + w.gain + '</b><span>points gagnés en classé (victoires moins défaites)</span></div>' + weekBar(w) +
+      '<ol class="rwtiers">' + rows + '</ol><p class="mhint">Les paliers se remettent à zéro chaque lundi. Une défaite fait baisser ton total de la semaine : récupère un palier dès que tu l’atteins.</p></section>';
+    var M = S.month || {}, mine = M.mine, mp = mine && monthPrize(mine.rank);
+    var top = (M.top || []).map(function (p) {
+      return '<li class="' + (p.me ? 'me' : '') + '"><span class="rwrank">' + p.rank + '</span><span class="rwname">' + esc(p.name || 'Joueur') + '</span><span class="rwelo">' + p.elo + ' Elo</span></li>'; }).join('');
+    var table = MONTH_TABLE.map(function (r) { return '<li><span>' + (r[0] === r[1] ? r[0] : r[0] === 1 ? 'Top ' + r[1] : r[0] + 'e – ' + r[1] + 'e') + '</span>' + prize(r[2], true) + '</li>'; }).join('');
+    var lm = S.last_month, lmHtml = '';
+    if (lm && lm.reward) lmHtml = '<div class="rwlast"><span>Le mois dernier, tu as fini <b>' + lm.rank + (lm.rank === 1 ? 'er' : 'e') + '</b> avec ' + lm.elo + ' Elo.</span>' + prize(lm.reward, true) +
+      (lm.claimed ? '<span class="rwstate">Récupéré</span>' : '<button class="primary rwclaim" data-act="rwmonth">Récupérer</button>') + '</div>';
+    var month = '<section class="panel rwmonth"><div class="rwhead"><h2>Classement du mois</h2><span class="rwends">Fin dans ' + untilTxt(M.ends) + '</span></div>' + lmHtml +
+      '<div class="rwme">' + (mine ? '<span>Tu es <b>' + mine.rank + (mine.rank === 1 ? 'er' : 'e') + '</b> ce mois-ci avec ' + mine.elo + ' Elo.</span>' + (mp ? prize(mp, true) : '<small>Hors du top 500 pour l’instant.</small>')
+        : '<span>Joue au moins 5 parties classées ce mois-ci pour entrer au classement (' + (M.played || 0) + ' / 5).</span>') + '</div>' +
+      (top ? '<ol class="rwtop">' + top + '</ol>' : '<p class="mhint">Personne n’est encore classé ce mois-ci.</p>') +
+      '<h3>Récompenses de fin de mois</h3><ul class="rwtable">' + table + '</ul><p class="mhint">Classement selon ta cote Elo à la fin du mois. Les récompenses se récupèrent ici le mois suivant.</p></section>';
+    return intro + '<div class="rwgrid">' + week + month + '</div>';
+  }
+  function rwClaim(kind, k) {
+    var fn = kind === 'month' ? rpc('arena_claim_month') : rpc('arena_claim_week', { p_tier: Number(k) });
+    fn.then(function (r) {
+      if (r) UI.srv = Object.assign(r, { who: UI.who, err: null });
+      toast('Récompense récupérée.');
+      if (HOST && typeof HOST.refreshInventory === 'function') HOST.refreshInventory();
+      render();
+    }).catch(function (e) {
+      var c = String(e && e.message || '');
+      toast(/already_claimed/.test(c) ? 'Déjà récupérée.' : /not_reached/.test(c) ? 'Palier pas encore atteint.' : /not_ranked/.test(c) ? 'Pas de récompense pour ce mois.' : 'Impossible de récupérer la récompense.', true);
+      srvRefresh(true);
+    });
+  }
+
   /* Salon ou partie en cours : le site affiche un bouton en haut pour y revenir (comme pour ses jeux). */
   var lastRoomSig = '';
   function reportRoom() {
@@ -1624,7 +1734,7 @@
     document.body.dataset.screen = UI.screen;
     if (UI.screen === 'game' && UI.st) { root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight; reportRoom(); return; }
     var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly() : UI.screen === 'search' ? renderSearch()
-      : UI.screen === 'rules' ? renderRules() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
+      : UI.screen === 'rules' ? renderRules() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'rewards' ? renderRewards() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
     root.innerHTML = html;
     if (UI.screen === 'deck') watchPool();
     reportRoom();
@@ -1772,9 +1882,9 @@
     var st = A.newGame({ pool: POOL, mode: F.base, deck0: dk(teams[0]), deck1: dk(teams[1]), nom0: nm(teams[0]), nom1: nm(teams[1]) });
     st.fx.length = 0;
     var ratings = {}, sides = {};
-    teams.forEach(function (t, i) { t.forEach(function (id) { sides[id] = i; ratings[id] = Number((room.players[id] || {}).rank) || ELO_START; }); });
+    teams.forEach(function (t, i) { t.forEach(function (id) { sides[id] = i; ratings[id] = Number((a.ratings || {})[id]) || Number((room.players[id] || {}).rank) || ELO_START; }); });
     var match = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v: 1, st: ser(st), fx: '[]', by: N.pid, seats: [teams[0][0], teams[1][0]], sides: sides, teams: teams,
-      team: !!F.team, fmt: fk, at: Date.now(), ranked: !!a.mm, ratings: ratings };
+      team: !!F.team, fmt: fk, at: Date.now(), ranked: !!a.mm, ratings: ratings, sid: a.sid || null };
     N.ref.update({ 'arena/match': match, 'arena/rematch': null, state: 'playing', lastActivity: Date.now() }).catch(function () { toast('Lancement impossible.', true); });
   }
   function netPush(evs) {
@@ -1988,7 +2098,7 @@
     var host = match.host === m.pid;
     if (host) {
       var room = { host: m.pid, game: 'arena', visibility: 'private', state: 'lobby', createdAt: Date.now(), lastActivity: Date.now(), maxPlayers: flat.length, chat: {},
-        players: {}, arena: { decks: {}, mode: f, mm: true, ranked: true, teams: teams } };
+        players: {}, arena: { decks: {}, mode: f, mm: true, ranked: true, teams: teams, sid: match.id || null, ratings: match.ratings || null } };
       room.players[m.pid] = seatPlayer(m); room.arena.decks[m.pid] = deck;
       ref.set(room).then(function () {
         try { ref.onDisconnect().remove(); } catch (e) {}
@@ -2114,6 +2224,9 @@
     /* amical */
     if (act === 'netcreate') { netCreate(); return; }
     if (act === 'mmfmt') { if (el.dataset.g === 'team') SET.teamMode = el.dataset.v; else SET.duelMode = el.dataset.v; saveSet(); setFmt(el.dataset.v, true); render(); return; }
+    if (act === 'rwclaim') { rwClaim('week', el.dataset.k); return; }
+    if (act === 'rwmonth') { rwClaim('month'); return; }
+    if (act === 'rwreload') { srvRefresh(true); render(); return; }
     if (act === 'mmstart') { if (UI.net) { toast('Quitte d’abord ton salon.', true); return; } mmStart(el.dataset.v); return; }
     if (act === 'mmcancel') { mmCancel(); return; }
     if (act === 'casualgo') { if (el.dataset.v === 'friendly') { go('friendly'); return; } SET.level = SET.level || 'normal'; startDuel(); return; }

@@ -46,6 +46,8 @@
     // Fonctions serveur (recherche de partie classée) avec la session du joueur connecté.
     rpc(name, args) { return window.sakuRpc ? window.sakuRpc(name, args || {}) : Promise.reject(new Error('not_authenticated')); },
     roomState(info) { arenaRoom = info || null; paintRoomBtn(); },
+    // Après une récompense : recharge les gemmes et les pièces affichées par le site.
+    refreshInventory() { try { if (window.sakuPortalRefreshGems) window.sakuPortalRefreshGems(); if (window.sakuPlayerRefreshDraws) window.sakuPlayerRefreshDraws(); if (window.sakuProgressRefresh) window.sakuProgressRefresh(); } catch (e) {} },
     notify(msg) { if (typeof showNotification === 'function') showNotification(msg); },
     ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } }
   };

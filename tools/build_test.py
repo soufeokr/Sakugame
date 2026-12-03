@@ -77,6 +77,11 @@ def main():
     with open(os.path.join(TEST, 'arena-bridge.js'), 'w', encoding='utf-8') as fh:
         fh.write(bridge)
     shutil.copy2(os.path.join(SRC, 'arena-site.css'), os.path.join(TEST, 'arena-site.css'))
+    # Grimoire rare (gemme bleue) : 6e portail, version test seulement.
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'test-site'))
+    import blue_grimoire
+    blue_grimoire.apply(TEST, replace_once)
+
     # Packs (version test) : étiquette « Nouveau » sur les cartes que le joueur n'avait pas avant l'ouverture.
     ps_path = os.path.join(TEST, 'portal-summon.js')
     with open(ps_path, encoding='utf-8') as fh:
@@ -106,6 +111,7 @@ def main():
     p = os.path.join(TEST, 'index.html')
     with open(p, encoding='utf-8') as fh:
         s = fh.read()
+    s = blue_grimoire.index(s, replace_once)
     s = replace_once(s, '<meta charset="UTF-8">', '<meta charset="UTF-8">\n<meta name="robots" content="noindex,nofollow">', 'charset')
     s = re.sub(r'<title>(.*?)</title>', lambda m: '<title>[TEST] ' + m.group(1) + '</title>', s, count=1)
     s = re.sub(r'<link rel="canonical"[^>]*>\n?', '', s, count=1)

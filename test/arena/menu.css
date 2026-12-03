@@ -1021,3 +1021,52 @@ html.in-site ::-webkit-scrollbar-track{background:transparent}
 .chalf.friend,.chalf:last-child{--chalf-accent:#f0b54d}
 .dtabs button.on,.colseg button.on{border-color:#f0b54d;background:#3a2c14;color:#fff}
 .dpk.on{border-color:#f0b54d;background:#2d2412;box-shadow:inset 0 0 0 1px #f0b54d55}
+
+/* ===== Récompenses (version test) : semaine et mois ===== */
+.rwgem{width:30px;height:30px;flex:none;filter:drop-shadow(0 0 6px rgba(95,182,242,.7))}
+.rwgem.violet{filter:drop-shadow(0 0 6px rgba(177,124,240,.7))}
+.rwcoin{width:20px;height:20px;flex:none}
+.rwprize{display:inline-flex;align-items:center;gap:7px;font-weight:800;color:#fff}
+.rwprize.coins b{color:#ffd98a}.rwprize.blue b{color:#a9dcff}.rwprize.violet b{color:#d9b8ff}
+.mrew{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:14px;padding:16px 18px;border-radius:18px;border:1px solid #f0b54d44;background:radial-gradient(90% 120% at 100% 0%,#f0b54d1f,transparent 60%),linear-gradient(160deg,#152846,#0d1a30);color:#dfeaf5;text-align:left;font:inherit;cursor:pointer}
+.mrew:hover{border-color:#f0b54d88}
+.mrew .kicker{color:#ffd98a}
+.mrew-row{display:flex;align-items:center;gap:10px}
+.mrew-row b{font-size:1.7rem;line-height:1;color:#fff}
+.mrew-row span{flex:1;font-size:.85rem;color:#b9cde0}
+.mrew-ready{align-self:flex-start;padding:4px 10px;border-radius:999px;background:#f0b54d;color:#2a1606;font-weight:800;font-size:.75rem}
+.rwtrack{position:relative;height:8px;border-radius:99px;background:#ffffff14;margin:4px 0}
+.rwtrack>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#f0b54d,#ffd98a)}
+.rwmark{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#0d1a30;border:2px solid #ffffff40}
+.rwmark.on{background:#ffd98a;border-color:#fff3cf}
+.rwmark:last-child{width:16px;height:16px;margin:-8px 0 0 -8px;border-color:#5fb6f2}
+.rwgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.rwhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rwhead h2{margin:0}
+.rwends{color:#9fb7cc;font-size:.8rem;font-weight:700}
+.rwgain{display:flex;align-items:baseline;gap:10px;margin:12px 0 6px}
+.rwgain b{font-size:2.4rem;line-height:1;color:#fff}
+.rwgain span{color:#b9cde0;font-size:.85rem}
+.rwtiers{list-style:none;margin:14px 0 10px;padding:0;display:grid;gap:8px}
+.rwtier{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff12}
+.rwtier.ok{border-color:#f0b54d66;background:#f0b54d12}
+.rwtier.got{opacity:.6}
+.rwtier.top{border-color:#5fb6f266;background:linear-gradient(100deg,#2a7bd426,#ffffff06)}
+.rwtier.top .rwgem{width:38px;height:38px}
+.rwneed{font-weight:900;font-size:1.05rem;color:#ffd98a}
+.rwstate{color:#9fb7cc;font-size:.8rem;font-weight:700;white-space:nowrap}
+.rwclaim{min-height:36px;padding:0 14px;border-radius:10px;background:#f0b54d;color:#2a1606;font-weight:800}
+.rwme,.rwlast{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0;padding:12px 14px;border-radius:14px;background:#ffffff08;border:1px solid #ffffff14;color:#cfe0f0;font-size:.9rem}
+.rwlast{border-color:#f0b54d66;background:#f0b54d14}
+.rwme span,.rwlast span{flex:1;min-width:180px}
+.rwtop{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:4px}
+.rwtop li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:7px 10px;border-radius:10px;background:#ffffff06;font-size:.88rem}
+.rwtop li.me{background:#f0b54d1f;outline:1px solid #f0b54d66}
+.rwrank{font-weight:900;color:#ffd98a;text-align:center}
+.rwname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.rwelo{color:#9fb7cc;font-weight:700}
+.rwmonth h3{margin:16px 0 8px;font-size:.95rem}
+.rwtable{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.rwtable li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:#ffffff06;color:#cfe0f0;font-size:.86rem}
+.rwempty{text-align:center;padding:28px}
+@media(max-width:900px){.rwgrid{grid-template-columns:1fr}.rwtier{grid-template-columns:52px 1fr auto}}

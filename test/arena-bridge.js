@@ -5,7 +5,7 @@
    • Onglet « Arena » dans la fiche des cartes (Collection, Encyclopédie) : stats et capacités de combat. */
 (function () {
   'use strict';
-  const SRC = 'arena/index.html?v=87f738e9';
+  const SRC = 'arena/index.html?v=46ed497b';
   let pending = null, cardIndex = null;
   const $ = id => document.getElementById(id);
   function frame() { return $('arenaFrame'); }
@@ -46,6 +46,8 @@
     // Fonctions serveur (recherche de partie classée) avec la session du joueur connecté.
     rpc(name, args) { return window.sakuRpc ? window.sakuRpc(name, args || {}) : Promise.reject(new Error('not_authenticated')); },
     roomState(info) { arenaRoom = info || null; paintRoomBtn(); },
+    // Après une récompense : recharge les gemmes et les pièces affichées par le site.
+    refreshInventory() { try { if (window.sakuPortalRefreshGems) window.sakuPortalRefreshGems(); if (window.sakuPlayerRefreshDraws) window.sakuPlayerRefreshDraws(); if (window.sakuProgressRefresh) window.sakuProgressRefresh(); } catch (e) {} },
     notify(msg) { if (typeof showNotification === 'function') showNotification(msg); },
     ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } }
   };
@@ -123,7 +125,7 @@
 
 
   /* ---------- Onglet Arena dans la fiche des cartes (Collection et Encyclopédie) ---------- */
-  const ARENA_V = '87f738e9';
+  const ARENA_V = '46ed497b';
   let engineP = null, arenaIdx = null, arenaTabOn = false;
   const RAR_FR = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire', mythic: 'Mythique', special: 'Spéciale' };
   const RAR_COL = { uncommon: '#6fd08c', rare: '#58a8ff', epic: '#b47cff', legendary: '#ffbf3c', mythic: '#ff5a8a', special: '#7ff3ff' };
