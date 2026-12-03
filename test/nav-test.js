@@ -90,7 +90,7 @@
     if (id === 'games') window.sakuMobileGo('games');
     else if (id === 'cards') window.sakuMobileGo('cards');
     else if (id === 'arena') window.sakuNavGo('arena');
-    else if (id === 'me') openProfile();
+    else if (id === 'me') window.sakuNavGo('showcase');
   }
   function openProfile() {
     if (typeof sakuNavOpen === 'function') sakuNavOpen();
