@@ -10,6 +10,7 @@
 #sakuTopTabs button[aria-current="page"]::after{content:'';position:absolute;left:14px;right:14px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#9fd8ff;box-shadow:0 0 12px #9fd8ff88}
 #sakuTopTabs button:focus-visible,#sakuSubTabs button:focus-visible,#mobilePrimaryNav button:focus-visible,.saku-home-join :is(input,button):focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
 #bottomBar .username-change-btn{margin-left:auto}
+@media(min-width:901px){body #bottomBar,body.bar-top #bottomBar{gap:6px}#sakuTopTabs{margin-left:14px}#sakuTopTabs button{padding:0 14px}}
 
 /* ---------- Pages de l'espace : une rangée d'onglets sous la barre ---------- */
 #sakuSubTabs{position:fixed;left:0;right:0;top:var(--saku-bar-h);z-index:105;display:none;height:var(--saku-sub-h);background:#0b1730f2;border-bottom:1px solid #71abde2e;backdrop-filter:blur(8px)}
@@ -199,10 +200,11 @@ html.motion-reduce .saku-pack-link:hover .saku-pack-arrow{transform:none}
 @media(max-width:900px){
  :root{--saku-bar-h:58px;--saku-sub-h:46px;--saku-nav-inset:calc(66px + env(safe-area-inset-bottom))}
  #sakuTopTabs{display:none}
+ body #bottomBar,body.bar-top #bottomBar{gap:3px}
  #bottomBar .username-change-btn{display:none!important}
- #bottomBar .nav-menu-toggle{display:flex!important;order:10;flex:0 0 44px;margin-left:8px}
+ #bottomBar .nav-menu-toggle{display:flex!important;order:10;flex:0 0 44px;margin-left:2px}
  #bottomBar .notif-button{order:9;margin-left:auto}
- body:has(#topBalances:not([hidden])) #bottomBar .notif-button{margin-left:8px}
+ body:has(#topBalances:not([hidden])) #bottomBar .notif-button{margin-left:2px}
  .saku-nav-ava{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;color:inherit}
  .saku-nav-ava .ic{width:22px;height:22px}
  .saku-nav-ava.has-pic{box-shadow:0 0 0 1.5px #6f8aa3}
