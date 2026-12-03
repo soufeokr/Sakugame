@@ -30,12 +30,19 @@
     'Ends on': { fr: 'Fin le', es: 'Termina el' },
     'End date announced on Discord': { fr: 'Date de fin annoncée sur le Discord', es: 'Fecha de fin anunciada en Discord' },
     'Contest over': { fr: 'Concours terminé', es: 'Concurso terminado' },
+    'TikTok contest: the 3 most viewed videos win a summoning gem': { fr: 'Concours TikTok : les 3 vidéos les plus vues gagnent une gemme d’invocation', es: 'Concurso de TikTok: los 3 vídeos más vistos ganan una gema de invocación' },
+    'Enter': { fr: 'Participer', es: 'Participar' },
+    'Close': { fr: 'Fermer', es: 'Cerrar' },
     'left': { fr: 'restants', es: 'restantes' }
   };
   function lang() { try { return (window.SAKU_I18N && SAKU_I18N.lang) || 'en'; } catch (e) { return 'en'; } }
   function L(k) { const l = lang(); if (l === 'en') return k; return (DICT[k] && DICT[k][l]) || k; }
   const icon = id => '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>';
-  const GEM = '<svg class="skc-gem" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14l6 8-13 16L3 12z" fill="#b99cff"/><path d="M3 12h26L16 28z" fill="#7e5cf0"/><path d="M9 4l3 8h8l3-8M12 12l4 16 4-16" fill="none" stroke="#efe6ff" stroke-width="1.2" stroke-linejoin="round" opacity=".8"/></svg>';
+  // La vraie gemme d'invocation du site (celle du grimoire spécial et du compteur en haut).
+  const GEM = '<svg class="skc-gem" viewBox="-48 -48 96 96" aria-hidden="true"><polygon points="0,-44 38,-22 17,-10 0,-20" fill="#e6ccff"/><polygon points="38,-22 38,22 17,10 17,-10" fill="#b17cf0"/>' +
+    '<polygon points="38,22 0,44 0,20 17,10" fill="#7a3fd0"/><polygon points="0,44 -38,22 -17,10 0,20" fill="#3e1a7a"/><polygon points="-38,22 -38,-22 -17,-10 -17,10" fill="#7a3fd0"/>' +
+    '<polygon points="-38,-22 0,-44 0,-20 -17,-10" fill="#b17cf0"/><polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="#d9b8ff"/>' +
+    '<polygon points="-11,-8 -4,-15 3,-12 -7,-2" fill="#fff" opacity=".7"/></svg>';
   const TT = '<svg class="skc-tt" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3c.4 2.4 1.9 3.9 4.5 4.1v3.1c-1.6 0-3-.5-4.4-1.4v6.4a5.7 5.7 0 1 1-5.7-5.7c.3 0 .6 0 .9.1v3.2a2.6 2.6 0 1 0 1.8 2.4V3z"/></svg>';
 
   function endLine() {
@@ -82,7 +89,27 @@
     if (typeof showScreen === 'function') showScreen('sakuContestScreen');
     window.scrollTo(0, 0);
   }
+  /* ---------- Bandeau de pub du concours : se ferme avec la croix, reste fermé sur cet appareil ---------- */
+  const PROMO_KEY = 'sakuContestPromo1';
+  function promoClosed() { try { return localStorage.getItem(PROMO_KEY) === 'closed'; } catch (e) { return false; } }
+  function promo() {
+    let bar = $('sakuContestPromo');
+    if (promoClosed()) { if (bar) bar.remove(); return; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'sakuContestPromo'; bar.setAttribute('role', 'region');
+      bar.addEventListener('click', e => {
+        if (e.target.closest('.skp-x')) { try { localStorage.setItem(PROMO_KEY, 'closed'); } catch (err) {} bar.remove(); return; }
+        if (e.target.closest('.skp-go')) { if (window.sakuNavGo) window.sakuNavGo('contest'); else open(); }
+      });
+      document.body.appendChild(bar);
+    }
+    bar.setAttribute('aria-label', L('Contest'));
+    bar.innerHTML = '<button type="button" class="skp-go">' + TT + '<span class="skp-text">' + L('TikTok contest: the 3 most viewed videos win a summoning gem') + '</span>' + GEM + '<b>' + L('Enter') + '</b></button>' +
+      '<button type="button" class="skp-x" aria-label="' + L('Close') + '"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>';
+  }
+  function promoScreen(id) { const bar = $('sakuContestPromo'); if (bar) bar.hidden = id === 'sakuContestScreen'; }
+
   window.sakuContestPage = { open: open, label: () => L('Contest') };
-  function init() { build(); window.addEventListener('saku-lang-change', render); }
+  function init() { build(); promo(); window.addEventListener('saku-lang-change', () => { render(); promo(); }); document.addEventListener('saku-screen-show', e => promoScreen(e.detail)); const a = document.querySelector('.screen.active'); if (a) promoScreen(a.id); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -13,8 +13,8 @@
 .skc-podium .p1{padding-top:26px;background:linear-gradient(#ffd25a2e,#ffd25a08);box-shadow:inset 0 0 0 1px #ffd25a55}
 .skc-podium .p1 b{color:#ffd25a}
 .skc-podium .p2 b{color:#dbe6f2}.skc-podium .p3 b{color:#e7a36b}
-.skc-gem{width:34px;height:34px;filter:drop-shadow(0 0 8px #9a7cff88)}
-.skc-podium .p1 .skc-gem{width:44px;height:44px}
+.skc-gem{width:38px;height:38px;filter:drop-shadow(0 0 6px rgba(177,124,240,.7))}
+.skc-podium .p1 .skc-gem{width:50px;height:50px}
 
 .skc-steps{display:grid;gap:10px;margin:0 0 14px;padding:0;list-style:none}
 .skc-steps li{display:flex;gap:12px;align-items:flex-start;color:#a9bfd3;font-size:.9rem;line-height:1.4}
@@ -31,3 +31,20 @@
 .skc-rules{margin:0;padding-left:18px;color:#a9bfd3;font-size:.88rem;line-height:1.5}
 .skc-rules li+li{margin-top:4px}
 @media(max-width:600px){.skc-hero{flex-direction:column;align-items:flex-start;padding:18px}.skc-card{padding:16px}#sakuContestScreen .skc{padding-top:0}}
+
+/* Bandeau de pub du concours (fermable). Caché pendant les parties. */
+#sakuContestPromo{position:fixed;z-index:104;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;width:min(640px,calc(100% - 24px));border-radius:14px;background:linear-gradient(100deg,#25f4ee26,#7a3fd03a 45%,#fe2c5526),#0c1730f5;border:1px solid #ffffff26;box-shadow:0 10px 30px #0008;backdrop-filter:blur(8px)}
+#sakuContestPromo[hidden],body.saku-in-room #sakuContestPromo{display:none}
+#sakuContestPromo .skp-go{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 6px 8px 10px;border:0;background:none;color:#e9f3ff;font:700 .86rem/1.25 Outfit,system-ui,sans-serif;text-align:left;cursor:pointer}
+#sakuContestPromo .skc-tt{width:32px;height:32px;padding:7px;border-radius:9px}
+#sakuContestPromo .skc-gem{flex:none;width:24px;height:24px}
+#sakuContestPromo .skp-text{flex:1;min-width:0}
+#sakuContestPromo .skp-go b{flex:none;padding:7px 12px;border-radius:9px;background:#fff;color:#0b1730;font-weight:800;font-size:.8rem}
+#sakuContestPromo .skp-go:hover b{background:#d9f3ff}
+#sakuContestPromo .skp-x{flex:none;display:grid;place-items:center;width:34px;height:34px;margin:0 6px 0 2px;padding:0;border:0;border-radius:50%;background:#ffffff12;cursor:pointer}
+#sakuContestPromo .skp-x svg{width:14px;height:14px;fill:none;stroke:#cfe2f3;stroke-width:2.4;stroke-linecap:round}
+#sakuContestPromo .skp-x:hover{background:#ffffff26}
+#sakuContestPromo button:focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
+@media(max-width:900px){#sakuContestPromo{bottom:calc(var(--saku-nav-inset,66px) + 8px);width:calc(100% - 16px)}#sakuContestPromo .skp-go{font-size:.78rem;gap:8px}#sakuContestPromo .skc-gem{display:none}}
+body:has(#sakuConsent[style*="flex"]) #sakuContestPromo{display:none}
+@media(max-width:900px){body:has(#sakuContestPromo:not([hidden])) .saku-test-pill{bottom:calc(var(--saku-nav-inset,66px) + 72px)}}
