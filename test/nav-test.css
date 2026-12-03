@@ -342,3 +342,22 @@ b.portal-result-new.mini{top:auto;bottom:0;transform:translate(-50%,50%);padding
 .portal-reveal-card:not(.flipped) b.portal-result-new{animation:none;opacity:0}
 @keyframes saku-new-pop{from{opacity:0;transform:translate(-50%,-45%) scale(.4)}to{opacity:1;transform:translate(-50%,-45%) scale(1)}}
 @media(prefers-reduced-motion:reduce){b.portal-result-new{animation:none}}
+
+/* ===== Identité : l'ocre du parrainage devient la 2e couleur du site (le bleu reste la couleur de base). =====
+   Ocre #f0b54d, ocre clair #ffd98a, brun #2a1606. Il remplace les touches violettes et marque ce qui est actif. */
+:root{--saku-ocre:#f0b54d;--saku-ocre-l:#ffd98a;--saku-ocre-d:#2a1606}
+#sakuTopTabs button[aria-current="page"]::after{background:var(--saku-ocre);box-shadow:0 0 12px #f0b54d88}
+#sakuTopTabs button[aria-current="page"] .ic{color:var(--saku-ocre-l)}
+.saku-subrow button[aria-current="page"]{color:var(--saku-ocre-d);background:var(--saku-ocre)}
+#mobilePrimaryNav button[aria-current="page"]{color:var(--saku-ocre-l)}
+#mobilePrimaryNav button[aria-current="page"] .saku-nav-ava.has-pic{box-shadow:0 0 0 2px var(--saku-ocre),0 0 10px #f0b54d66}
+.sk-browse{background:linear-gradient(120deg,#ffd98a,#f0b54d 55%,#e08a3c);color:#2a1606;box-shadow:0 10px 26px -12px #f0b54daa}
+.sk-browse .sk-browse-txt,.sk-browse small,.sk-browse span{color:#2a1606}
+#cardHomeScreen .sk-portal{background:radial-gradient(at 76% 44%,rgba(240,181,77,.26),transparent 49%),linear-gradient(160deg,#1b2a4d,#10193a);border-color:rgba(240,181,77,.32)}
+#cardHomeScreen .sk-portal:hover{border-color:rgba(240,181,77,.6)}
+#cardHomeScreen .sk-portal .card-home-summon-cta{background:var(--saku-ocre);color:var(--saku-ocre-d)}
+#cardHomeScreen .sk-portal .card-home-summon-cta:hover{background:var(--saku-ocre-l)}
+#cardHomeScreen .sk-door-coll{background:radial-gradient(80% 100% at 100% 100%,#f0b54d30,transparent 70%),linear-gradient(160deg,#1f2c4f,#141e3c)}
+#cardHomeScreen .sk-door .ic,#cardHomeScreen .sk-door svg.ic{color:var(--saku-ocre-l)}
+/* Fond de la page Cartes : bleu nuit avec une lueur ocre au lieu du violet. */
+#sakuraBg::before{background:radial-gradient(900px 600px at 85% 0%,#f0b54d24,transparent 68%),linear-gradient(145deg,#0e1730,#16244a 55%,#121c3b)}
