@@ -58,9 +58,10 @@ function generate(i,count,start,specialStart,bins,randoms){
 
 // Les cartes sont attribuées au moment de la transaction serveur ; l’animation
 // ne crédite jamais de cartes et une reprise rejoue le même identifiant.
+function sakuMarkNew(p){let key='saku-portal-new-'+p.id,saved=null,flat=p.packs.flat();try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}if(!Array.isArray(saved)){if(window.__sakuResume||typeof cardState==='undefined'||!cardState||!cardState.cards)return;let seen=new Set();saved=[];flat.forEach((e,k)=>{let id=String(e.id);if(!cardState.cards[id]&&!seen.has(id))saved.push(k);seen.add(id)});try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}saved.forEach(k=>{if(flat[k])flat[k].isNew=true})}
 function setServerResult(result){
  const i=keys.indexOf(result.portal);if(i<0||!Array.isArray(result.packs))throw Error('Réponse invalide');
- if(result.portal!=='gem')pity={shared:result.pity};pending={id:result.request_id,portal:i,count:result.packs.length,packs:result.packs,phase:'pack'};
+ if(result.portal!=='gem')pity={shared:result.pity};pending={id:result.request_id,portal:i,count:result.packs.length,packs:result.packs,phase:'pack'};sakuMarkNew(pending);
  refreshDashboard();
 }
 async function refreshCollection(){
@@ -76,7 +77,7 @@ async function enter(){
   
   const request=await window.sakuBackend.pendingSummon();if(!request||who!==uid()){pending=null;refreshDashboard();return;}
   const result=await window.sakuBackend.summon(request.portal,request.count);if(who!==uid())return;
-  setServerResult(result);await refreshCollection();resumeOpening();
+  window.__sakuResume=1;try{setServerResult(result)}finally{window.__sakuResume=0}await refreshCollection();resumeOpening();
  }catch(e){console.warn('Reprise invocation',e);notice('error')}
 }
 window.sakuPortalSummonEnter=enter;
@@ -222,7 +223,7 @@ function renderResults(body){
    zoomBox.addEventListener('click',e=>{if(e.target.closest('.portal-zoom-close')||e.target===zoomBox){zoomClose();return}if(e.target.closest('.portal-zoom-nav.prev')){zoomShow((zoomAt-1+entries.length)%entries.length);return}if(e.target.closest('.portal-zoom-nav.next')){zoomShow((zoomAt+1)%entries.length);return}});
    let x0=null;zoomBox.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});zoomBox.addEventListener('touchend',e=>{if(x0==null)return;let dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>50)zoomShow((zoomAt+(dx<0?1:-1)+entries.length)%entries.length)},{passive:true});
    body.appendChild(zoomBox)}
-  let holder=zoomBox.querySelector('.portal-zoom-card'),entry=entries[i];holder.className='portal-zoom-card rarity-'+entry.rarity;holder.innerHTML=artwork(entry,false);hydrate(holder);
+  let holder=zoomBox.querySelector('.portal-zoom-card'),entry=entries[i];holder.className='portal-zoom-card rarity-'+entry.rarity;holder.innerHTML=artwork(entry,false);hydrate(holder);if(entry.isNew){let t=document.createElement('b');t.className='portal-result-new';t.textContent=tr('new');holder.appendChild(t)}
   zoomBox.querySelector('.portal-zoom-count').textContent=(i+1)+' / '+entries.length;zoomBox.querySelector('.portal-zoom-close').focus({preventScroll:true})}
  slots.addEventListener('click',e=>{let s=e.target.closest('.portal-reveal-slot.filled');if(!s||view.index<entries.length)return;zoomShow([...slots.children].indexOf(s))});
  slots.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;let s=e.target.closest('.portal-reveal-slot.filled');if(!s||view.index<entries.length)return;e.preventDefault();zoomShow([...slots.children].indexOf(s))});
@@ -230,7 +231,7 @@ function renderResults(body){
  function hydrate(node){node.querySelectorAll('image[data-saku-src]').forEach(im=>{if(window.sakuLoadCardImage)window.sakuLoadCardImage(im);else{im.setAttribute('href',im.getAttribute('data-saku-src'));im.removeAttribute('data-saku-src')}})}
  function describe(){let complete=view.index>=entries.length;instruction.textContent=complete?L.complete:L.card+' '+(view.index+1)+' / '+entries.length+' · '+(cb.checked?L.auto:(view.flipped?(view.index===entries.length-1?L.last:L.next):L.turn));}
  function update(){let complete=view.index>=entries.length;describe();title.textContent=L.tray+' · '+view.index+' / '+entries.length;scene.innerHTML='';
-  entries.forEach((entry,i)=>{let slot=slots.children[i];if(!slot){slot=document.createElement('div');slot.className='portal-reveal-slot';let b=document.createElement('b');b.textContent=i+1;slot.appendChild(b);slots.appendChild(slot)}if(i<view.index&&!slot.classList.contains('filled')){slot.classList.add('filled');slot.innerHTML=artwork(entry,true);hydrate(slot);slot.title=(byId.get(String(entry.id))||{}).name||''}});
+  entries.forEach((entry,i)=>{let slot=slots.children[i];if(!slot){slot=document.createElement('div');slot.className='portal-reveal-slot';let b=document.createElement('b');b.textContent=i+1;slot.appendChild(b);slots.appendChild(slot)}if(i<view.index&&!slot.classList.contains('filled')){slot.classList.add('filled');slot.innerHTML=artwork(entry,true);hydrate(slot);if(entry.isNew){let t=document.createElement('b');t.className='portal-result-new mini';t.textContent=tr('new');slot.appendChild(t)}slot.title=(byId.get(String(entry.id))||{}).name||''}});
   side.hidden=complete;tray.classList.toggle('portal-tray-zoomable',complete);if(complete)[...slots.children].forEach(sl=>{if(sl.classList.contains('filled')){sl.tabIndex=0;sl.setAttribute('role','button');sl.setAttribute('aria-label',L.zoom+' · '+(sl.title||''))}});
   if(complete){let message=document.createElement('div');message.className='portal-reveal-complete';message.textContent=tr('earned');let hint=document.createElement('small');hint.className='portal-zoom-hint';hint.textContent=L.zoomHint;message.appendChild(hint);scene.appendChild(message);return}
   let entry=entries[view.index],record=byId.get(String(entry.id)),button=document.createElement('button');button.type='button';button.className='portal-reveal-card'+(view.flipped?' flipped':'');button.setAttribute('aria-label',view.flipped?L.next:L.turn);let inner=document.createElement('span');inner.className='portal-reveal-inner';let back=document.createElement('span'),front=document.createElement('span');back.className='portal-reveal-back';front.className='portal-reveal-front';back.innerHTML=record&&record.card&&record.card.edition==='hoshi'&&window.sakuHoshiBack?window.sakuHoshiBack():window.sakuRarityBack?window.sakuRarityBack(entry.rarity):(back.dataset.fallback='1',window.sakuBasicBack?window.sakuBasicBack():'');back.dataset.rarity=entry.rarity;front.innerHTML=artwork(entry,false);hydrate(front);if(entry.isNew){let tag=document.createElement('b');tag.className='portal-result-new';tag.textContent=tr('new');front.appendChild(tag)}inner.append(back,front);button.appendChild(inner);button.onclick=()=>{if(cb.checked)return;advance();};function advance(){if(!view.flipped){view.flipped=true;saveView(view);button.classList.add('flipped');if(window.SakuSfx){const e=entries[view.index];SakuSfx.play('card',e&&e.rarity)}describe();button.setAttribute('aria-label',view.index===entries.length-1?L.last:L.next)}else{view.index++;view.flipped=false;saveView(view);update();let next=scene.querySelector('button');if(next&&!cb.checked)next.focus({preventScroll:true})}}button.__advance=advance;scene.appendChild(button);
@@ -241,7 +242,7 @@ function renderResults(body){
 async function finish(){
  if(busy||!pending||uid()!==session)return;busy=true;const who=uid(),id=pending.id;
  try{await window.sakuBackend.acknowledgeSummon(id);if(who!==uid())return;
-  try{localStorage.removeItem(viewKey())}catch(e){}pending=null;refreshDashboard();closeModal();
+  try{localStorage.removeItem(viewKey());localStorage.removeItem('saku-portal-new-'+id)}catch(e){}pending=null;refreshDashboard();closeModal();
  }catch(e){console.warn('Fin invocation',e);notice('error')}finally{busy=false}
 }
 function resumeOpening(){if(!pending)return;if(pending.phase==='pack'&&window.sakuGrimoirePlay){const id=pending.id;window.sakuGrimoirePlay(pending.portal,bestRarity(pending.packs),()=>{if(pending&&pending.id===id){pending.phase='reveal';openModal()}})}else openModal()}

@@ -77,6 +77,27 @@ def main():
     with open(os.path.join(TEST, 'arena-bridge.js'), 'w', encoding='utf-8') as fh:
         fh.write(bridge)
     shutil.copy2(os.path.join(SRC, 'arena-site.css'), os.path.join(TEST, 'arena-site.css'))
+    # Packs (version test) : étiquette « Nouveau » sur les cartes que le joueur n'avait pas avant l'ouverture.
+    ps_path = os.path.join(TEST, 'portal-summon.js')
+    with open(ps_path, encoding='utf-8') as fh:
+        ps = fh.read()
+    ps = replace_once(ps, "function setServerResult(result){",
+        "function sakuMarkNew(p){let key='saku-portal-new-'+p.id,saved=null,flat=p.packs.flat();try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}"
+        "if(!Array.isArray(saved)){if(window.__sakuResume||typeof cardState==='undefined'||!cardState||!cardState.cards)return;let seen=new Set();saved=[];"
+        "flat.forEach((e,k)=>{let id=String(e.id);if(!cardState.cards[id]&&!seen.has(id))saved.push(k);seen.add(id)});try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}"
+        "saved.forEach(k=>{if(flat[k])flat[k].isNew=true})}\nfunction setServerResult(result){", 'pack-new-fn')
+    ps = replace_once(ps, "packs:result.packs,phase:'pack'};", "packs:result.packs,phase:'pack'};sakuMarkNew(pending);", 'pack-new-mark')
+    ps = replace_once(ps, "setServerResult(result);await refreshCollection();resumeOpening();",
+        "window.__sakuResume=1;try{setServerResult(result)}finally{window.__sakuResume=0}await refreshCollection();resumeOpening();", 'pack-new-resume')
+    ps = replace_once(ps, "try{localStorage.removeItem(viewKey())}catch(e){}pending=null;",
+        "try{localStorage.removeItem(viewKey());localStorage.removeItem('saku-portal-new-'+id)}catch(e){}pending=null;", 'pack-new-clean')
+    ps = replace_once(ps, "slot.innerHTML=artwork(entry,true);hydrate(slot);",
+        "slot.innerHTML=artwork(entry,true);hydrate(slot);if(entry.isNew){let t=document.createElement('b');t.className='portal-result-new mini';t.textContent=tr('new');slot.appendChild(t)}", 'pack-new-tray')
+    ps = replace_once(ps, "holder.innerHTML=artwork(entry,false);hydrate(holder);",
+        "holder.innerHTML=artwork(entry,false);hydrate(holder);if(entry.isNew){let t=document.createElement('b');t.className='portal-result-new';t.textContent=tr('new');holder.appendChild(t)}", 'pack-new-zoom')
+    with open(ps_path, 'w', encoding='utf-8') as fh:
+        fh.write(ps)
+
     # Navigation simplifiée (version test seulement)
     for n in ('nav-test.js', 'nav-test.css', 'friends-page.js', 'friends-page.css', 'contest-page.js', 'contest-page.css'):
         shutil.copy2(os.path.join(SRC, n), os.path.join(TEST, n))

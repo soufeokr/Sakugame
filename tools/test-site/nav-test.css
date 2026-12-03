@@ -333,3 +333,12 @@ html.motion-reduce .sk-draw-gauge i{transition:none;animation:none!important}
 #cardHomeScreen .card-home{display:block;margin:22px auto 80px}
 #cardHomeScreen .card-home-head{display:none}
 @media(max-width:900px){#cardHomeScreen .card-home{margin:12px auto 24px}}
+
+/* Packs : étiquette « Nouveau » (couleur ocre du parrainage) sur les cartes débloquées pendant l'ouverture. */
+.portal-reveal-front,.portal-reveal-slot.filled,.portal-zoom-card{position:relative}
+.portal-reveal-front,.portal-zoom-card{overflow:visible}
+b.portal-result-new{position:absolute;z-index:3;left:50%;right:auto;top:0;transform:translate(-50%,-45%);padding:4px 10px 4px 9px;border-radius:999px;background:#f0b54d;color:#2a1606;border:1.5px solid #fff3cf;box-shadow:0 3px 10px rgba(240,181,77,.45),0 1px 0 rgba(0,0,0,.35);font:900 .68rem/1 Outfit,system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;pointer-events:none;animation:saku-new-pop .45s cubic-bezier(.2,1.6,.4,1) .35s both}
+b.portal-result-new.mini{top:auto;bottom:0;transform:translate(-50%,50%);padding:2px 5px;border-width:1px;font-size:.44rem;letter-spacing:.03em;box-shadow:0 1px 4px rgba(0,0,0,.4);animation:none}
+.portal-reveal-card:not(.flipped) b.portal-result-new{animation:none;opacity:0}
+@keyframes saku-new-pop{from{opacity:0;transform:translate(-50%,-45%) scale(.4)}to{opacity:1;transform:translate(-50%,-45%) scale(1)}}
+@media(prefers-reduced-motion:reduce){b.portal-result-new{animation:none}}
