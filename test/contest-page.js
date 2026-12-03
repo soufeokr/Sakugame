@@ -4,7 +4,7 @@
    la date et le temps restant. Sans date, elle renvoie vers le Discord. */
 (function () {
   'use strict';
-  const CONTEST = { end: null, hashtag: '#Sakugame', discord: 'https://discord.gg/Uh26KzWMzm' };
+  const CONTEST = { end: null, hashtag: '#Sakugamefr', tag: '@plusultra2dc', discord: 'https://discord.gg/Uh26KzWMzm' };
   const $ = id => document.getElementById(id);
   const DICT = {
     'Contest': { fr: 'Concours', es: 'Concurso' },
@@ -17,7 +17,8 @@
     'Film Sakugame': { fr: 'Filme Sakugame', es: 'Graba Sakugame' },
     'A game, a pack opening, your best cards: anything that shows the site.': { fr: 'Une partie, une ouverture de pack, tes meilleures cartes : tout ce qui montre le site.', es: 'Una partida, una apertura de sobres, tus mejores cartas: todo lo que muestre la web.' },
     'Post it on TikTok': { fr: 'Publie-la sur TikTok', es: 'Publícalo en TikTok' },
-    'Add the hashtag below in the description.': { fr: 'Ajoute le hashtag ci-dessous dans la description.', es: 'Añade este hashtag en la descripción.' },
+    'Add the hashtag below in the description and tag @plusultra2dc.': { fr: 'Ajoute le hashtag ci-dessous dans la description et tag @plusultra2dc.', es: 'Añade este hashtag en la descripción y etiqueta a @plusultra2dc.' },
+    'Tag': { fr: 'Tag', es: 'Etiqueta' },
     'Send us the link': { fr: 'Envoie-nous le lien', es: 'Envíanos el enlace' },
     'Post your video link and your Sakugame username on our Discord.': { fr: 'Poste le lien de ta vidéo et ton pseudo Sakugame sur notre Discord.', es: 'Publica el enlace de tu vídeo y tu nombre de Sakugame en nuestro Discord.' },
     'Copy': { fr: 'Copier', es: 'Copiar' }, 'Copied': { fr: 'Copié', es: 'Copiado' },
@@ -56,7 +57,7 @@
   function render() {
     const sc = $('sakuContestScreen'); if (!sc) return;
     const steps = [['Film Sakugame', 'A game, a pack opening, your best cards: anything that shows the site.'],
-      ['Post it on TikTok', 'Add the hashtag below in the description.'],
+      ['Post it on TikTok', 'Add the hashtag below in the description and tag @plusultra2dc.'],
       ['Send us the link', 'Post your video link and your Sakugame username on our Discord.']];
     sc.innerHTML = '<main class="skc" aria-labelledby="skcTitle">' +
       '<section class="skc-hero">' + TT + '<div><h1 id="skcTitle">' + L('TikTok video contest') + '</h1><p>' + L('Post a video about Sakugame. The 3 most viewed videos each win a summoning gem.') + '</p>' +
@@ -65,7 +66,7 @@
       [['2nd', 2], ['1st', 1], ['3rd', 3]].map(p => '<li class="p' + p[1] + '"><b>' + L(p[0]) + '</b>' + GEM + '<span>' + L('1 summoning gem') + '</span></li>').join('') + '</ol></section>' +
       '<section class="skc-card"><h2>' + L('How to enter') + '</h2><ol class="skc-steps">' +
       steps.map((s, i) => '<li><i aria-hidden="true">' + (i + 1) + '</i><div><b>' + L(s[0]) + '</b><span>' + L(s[1]) + '</span></div></li>').join('') + '</ol>' +
-      '<div class="skc-tag"><code data-noi18n>' + CONTEST.hashtag + '</code><button type="button" data-skc="copy">' + L('Copy') + '</button></div>' +
+      [CONTEST.hashtag, CONTEST.tag].map(v => '<div class="skc-tag"><code data-noi18n>' + v + '</code><button type="button" data-skc="copy" data-v="' + v + '">' + L('Copy') + '</button></div>').join('') +
       '<a class="skc-go" href="' + CONTEST.discord + '" target="_blank" rel="noopener">' + icon('i-discord') + L('Send my video on Discord') + '</a></section>' +
       '<section class="skc-card"><h2>' + L('Rules') + '</h2><ul class="skc-rules">' +
       ['Views are counted on the end date of the contest.', 'You can post several videos: only your most viewed one counts.', 'Bought or fake views disqualify the video.', 'The gem is added to the Sakugame account you gave us.'].map(r => '<li>' + L(r) + '</li>').join('') +
@@ -79,7 +80,7 @@
     sc.addEventListener('click', e => {
       const b = e.target.closest('[data-skc="copy"]'); if (!b) return;
       const done = () => { b.textContent = L('Copied'); setTimeout(() => { b.textContent = L('Copy'); }, 1500); };
-      try { navigator.clipboard.writeText(CONTEST.hashtag).then(done, done); } catch (err) { done(); }
+      try { navigator.clipboard.writeText(b.dataset.v || CONTEST.hashtag).then(done, done); } catch (err) { done(); }
     });
     render();
   }

@@ -21,6 +21,7 @@
 .skc-steps li>i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#9fd8ff1f;color:#bfe6ff;font:normal 800 .95rem Outfit,system-ui,sans-serif}
 .skc-steps li div{display:flex;flex-direction:column;gap:2px;padding-top:5px}
 .skc-steps b{color:#fff;font-weight:700}
+.skc-tag+.skc-tag{margin-top:-4px}
 .skc-tag{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding:8px 8px 8px 14px;border-radius:12px;background:#060d1d;border:1px dashed #9fd8ff55}
 .skc-tag code{color:#fff;font:800 1.05rem/1 Outfit,system-ui,sans-serif}
 .skc-tag button{padding:8px 14px;border:0;border-radius:9px;background:#9fd8ff;color:#06182b;font:800 .82rem Outfit,system-ui,sans-serif;cursor:pointer}
