@@ -292,7 +292,7 @@
     // Parcourir les salons publics : dans le même ticket que le code, en bouton plein bien visible,
     // pour qu'on comprenne qu'on peut rejoindre une partie sans invitation.
     const browse = el('button', { type: 'button', class: 'sk-browse' },
-      '<span class="sk-browse-ic">' + icon('i-users') + '</span><span class="sk-browse-txt">' + T('Browse public rooms') + '<small>' + T('No code? Open games are waiting') + '</small></span><span class="sk-browse-live" id="sakuBrowseCount" hidden></span>' +
+      '<span class="sk-browse-ic"><svg class="ic sk-door-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8A1.5 1.5 0 0 1 16 4.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 21l6.2-1.6V6.2L5 4.6" fill="currentColor" opacity=".9"/><circle cx="9.4" cy="13" r=".9" fill="#ffd98a"/><path d="M18.5 8.5l2-1.2M18.8 12h2.4M18.5 15.5l2 1.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 21h15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span class="sk-browse-txt">' + T('Browse public rooms') + '<small>' + T('No code? Open games are waiting') + '</small></span><span class="sk-browse-live" id="sakuBrowseCount" hidden></span>' +
       '<svg class="saku-arrow-icon saku-arrow-small" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></svg>');
     browse.addEventListener('click', () => window.sakuNavGo('join'));
     form.appendChild(browse);
