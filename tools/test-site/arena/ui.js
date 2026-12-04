@@ -493,7 +493,7 @@
   /* Chat des parties en ligne (classé, 2v2, Amical) : messages du salon, 200 caractères au plus. */
   function chatMsgs() {
     var c = UI.net && UI.net.room && UI.net.room.chat; if (!c || typeof c !== 'object') return [];
-    return Object.keys(c).map(function (k) { return c[k]; }).filter(function (m) { return m && m.text; })
+    return Object.keys(c).map(function (k) { var m = c[k]; return m && { pid: m.senderId || m.pid, name: m.senderName || m.name, text: m.text, at: m.at || m.ts || m.time || 0 }; }).filter(function (m) { return m && m.text; })
       .sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-40);
   }
   function chatPanel() {
@@ -513,7 +513,8 @@
   function chatSend(text) {
     var N = UI.net; text = String(text || '').trim().slice(0, 200); if (!N || !text) return;
     var m = me(), key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-    N.ref.child('chat/' + key).set({ pid: N.pid, name: String(m.name || 'Joueur').slice(0, 40), text: text, at: Date.now() }).catch(function () { toast('Message non envoyé.', true); });
+    // Format imposé par les règles Firebase des salons : senderId, senderName (30 caractères max), text (250 max).
+    N.ref.child('chat/' + key).set({ senderId: N.pid, senderName: String(m.name || 'Joueur').slice(0, 30), text: text, at: Date.now() }).catch(function () { toast('Message non envoyé.', true); });
   }
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f || !f.dataset || !f.dataset.chat) return;
@@ -1963,7 +1964,7 @@
   }
   function deser(j) { var st = scrub(JSON.parse(j), 0); st.pool = POOL; st.rng = Math.random; st.fx = []; st.log = Array.isArray(st.log) ? st.log : []; return st; }
   function db() { try { return HOST && HOST.db(); } catch (e) { return null; } }
-  function seatPlayer(m) { return { id: m.pid, name: String(m.name || 'Joueur').slice(0, 32), avatar: m.avatar || '', uid: m.uid || null, ready: true, isHost: false, arena: true, online: true, rank: rankLoad().pts }; }
+  function seatPlayer(m) { return { id: m.pid, name: String(m.name || 'Joueur').slice(0, 30), avatar: m.avatar || '', uid: m.uid || null, ready: true, isHost: false, arena: true, online: true, rank: rankLoad().pts }; }
 
   function netAttach(code, ref, isHost) {
     var m = me();
