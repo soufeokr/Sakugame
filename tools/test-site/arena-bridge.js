@@ -49,7 +49,9 @@
     // Après une récompense : recharge les gemmes et les pièces affichées par le site.
     refreshInventory() { try { if (window.sakuPortalRefreshGems) window.sakuPortalRefreshGems(); if (window.sakuPlayerRefreshDraws) window.sakuPlayerRefreshDraws(); if (window.sakuProgressRefresh) window.sakuProgressRefresh(); } catch (e) {} },
     notify(msg) { if (typeof showNotification === 'function') showNotification(msg); },
-    ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } }
+    // Chaque page du menu Arena a sa propre adresse (#/arena/regles…) : Arena signale la page affichée.
+    screen(s) { if (window.sakuArenaRoute) window.sakuArenaRoute(s); },
+    ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } else if (pendingScreen) { const s = pendingScreen; pendingScreen = null; const a = app(); if (a && a.open) a.open(s); } }
   };
 
   /* Bouton « Arena · salon » en haut de la page, comme celui des salons de jeux :
@@ -91,6 +93,9 @@
     const top = Math.max(0, f.getBoundingClientRect().top + window.scrollY);
     f.style.height = Math.max(420, window.innerHeight - top - inset) + 'px';
   }
+  let pendingScreen = null;
+  // Ouvre une page précise d'Arena (depuis l'adresse), même si Arena n'a pas encore fini de charger.
+  window.sakuArenaOpenScreen = function (s) { const a = app(); if (a && a.open) a.open(s); else pendingScreen = s; };
   function open(code) {
     if (typeof showScreen !== 'function') return;
     showScreen('arenaScreen');

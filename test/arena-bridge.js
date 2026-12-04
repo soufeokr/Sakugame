@@ -5,7 +5,7 @@
    • Onglet « Arena » dans la fiche des cartes (Collection, Encyclopédie) : stats et capacités de combat. */
 (function () {
   'use strict';
-  const SRC = 'arena/index.html?v=9db54fac';
+  const SRC = 'arena/index.html?v=4ca6277b';
   let pending = null, cardIndex = null;
   const $ = id => document.getElementById(id);
   function frame() { return $('arenaFrame'); }
@@ -49,7 +49,9 @@
     // Après une récompense : recharge les gemmes et les pièces affichées par le site.
     refreshInventory() { try { if (window.sakuPortalRefreshGems) window.sakuPortalRefreshGems(); if (window.sakuPlayerRefreshDraws) window.sakuPlayerRefreshDraws(); if (window.sakuProgressRefresh) window.sakuProgressRefresh(); } catch (e) {} },
     notify(msg) { if (typeof showNotification === 'function') showNotification(msg); },
-    ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } }
+    // Chaque page du menu Arena a sa propre adresse (#/arena/regles…) : Arena signale la page affichée.
+    screen(s) { if (window.sakuArenaRoute) window.sakuArenaRoute(s); },
+    ready() { if (pending) { const c = pending; pending = null; const a = app(); if (a && a.join) a.join(c); } else if (pendingScreen) { const s = pendingScreen; pendingScreen = null; const a = app(); if (a && a.open) a.open(s); } }
   };
 
   /* Bouton « Arena · salon » en haut de la page, comme celui des salons de jeux :
@@ -91,6 +93,9 @@
     const top = Math.max(0, f.getBoundingClientRect().top + window.scrollY);
     f.style.height = Math.max(420, window.innerHeight - top - inset) + 'px';
   }
+  let pendingScreen = null;
+  // Ouvre une page précise d'Arena (depuis l'adresse), même si Arena n'a pas encore fini de charger.
+  window.sakuArenaOpenScreen = function (s) { const a = app(); if (a && a.open) a.open(s); else pendingScreen = s; };
   function open(code) {
     if (typeof showScreen !== 'function') return;
     showScreen('arenaScreen');
@@ -125,7 +130,7 @@
 
 
   /* ---------- Onglet Arena dans la fiche des cartes (Collection et Encyclopédie) ---------- */
-  const ARENA_V = '9db54fac';
+  const ARENA_V = '4ca6277b';
   let engineP = null, arenaIdx = null, arenaTabOn = false;
   const RAR_FR = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire', mythic: 'Mythique', special: 'Spéciale' };
   const RAR_COL = { uncommon: '#6fd08c', rare: '#58a8ff', epic: '#b47cff', legendary: '#ffbf3c', mythic: '#ff5a8a', special: '#7ff3ff' };

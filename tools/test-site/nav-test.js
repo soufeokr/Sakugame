@@ -24,6 +24,10 @@
     'Our server': { fr: 'Le serveur', es: 'El servidor' },
     'Help the site': { fr: 'Aider le site', es: 'Ayudar al sitio' },
     'Contest': { fr: 'Concours', es: 'Concurso' },
+    'Enabled': { fr: 'Activées', es: 'Activadas' },
+    'Leaderboard': { fr: 'Classement', es: 'Clasificación' },
+    'TikTok contest': { fr: 'Concours TikTok', es: 'Concurso TikTok' },
+    'Win a gem': { fr: 'Gagne une gemme', es: 'Gana una gema' },
     'Sections': { fr: 'Espaces', es: 'Secciones' },
     'Pages': { fr: 'Pages', es: 'Páginas' },
     'Browse public rooms': { fr: 'Parcourir les salons publics', es: 'Ver las salas públicas' },
@@ -186,7 +190,7 @@
     tiles.appendChild(tile('Quests', 'i-trophy', () => window.sakuNavGo('quests'), 'quest-ready-badge', 'gold'));
     tiles.appendChild(tile('Friends', 'i-users', () => window.sakuNavGo('friends'), 'saku-friend-req-badge', 'ice'));
     tiles.appendChild(tile('Referral', 'i-heart', () => window.sakuNavGo('referral'), 'ref-ready-badge', 'mint'));
-    tiles.appendChild(tile('Contest', 'i-play', () => window.sakuNavGo('contest'), null, 'sakura'));
+    tiles.appendChild(tile('Leaderboard', 'i-crown', () => { if (typeof sakuNavClose === 'function') sakuNavClose(false); window.sakuNavGo('ranking'); }, null, 'sakura'));
 
     const list = el('div', { class: 'sk-list' });
     const arrow = '<svg class="sk-chev" viewBox="0 0 20 20" aria-hidden="true"><path d="m8 6 4 4-4 4"/></svg>';
@@ -208,7 +212,9 @@
       box.appendChild(g); return box;
     }
     prefs.appendChild(seg('Graphics', 'i-sparkle', 'gfx', [['high', 'High'], ['medium', 'Medium'], ['low', 'Low']], v => { if (typeof sakuSetGfx === 'function') sakuSetGfx(v); }));
-    prefs.appendChild(seg('Animations', 'i-layers', 'motion', [['on', 'Always on'], ['auto', 'Device setting'], ['reduce', 'Reduced']], v => { if (typeof sakuSetMotion === 'function') sakuSetMotion(v); }));
+    prefs.appendChild(seg('Animations', 'i-layers', 'motion', [['on', 'Enabled'], ['reduce', 'Reduced']], v => { if (typeof sakuSetMotion === 'function') sakuSetMotion(v); }));
+    // Plus d'option « selon l'appareil » : un réglage resté sur « auto » prend la valeur que l'appareil donnait.
+    try { if ((localStorage.getItem('saku-motion') || 'auto') === 'auto' && typeof sakuSetMotion === 'function') sakuSetMotion(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduce' : 'on'); } catch (e) {}
 
     const keep = el('div', { class: 'saku-nav-legacy', hidden: '' });
     oldSections.forEach(x => keep.appendChild(x));
@@ -221,6 +227,12 @@
       const ttl = donate.querySelector('.side-nav-donate-text b'); if (ttl) ttl.innerHTML = T('Back Sakugame');
       foot.appendChild(donate);
     }
+    // Bas du menu : concours TikTok et Soutenir sur une ligne, Discord sur toute la largeur en dessous.
+    const contest = el('button', { type: 'button', class: 'side-nav-donate saku-contest-link' },
+      '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14.5 3c.4 2.4 1.9 3.9 4.5 4.1v3.1c-1.6 0-3-.5-4.4-1.4v6.4a5.7 5.7 0 1 1-5.7-5.7c.3 0 .6 0 .9.1v3.2a2.6 2.6 0 1 0 1.8 2.4V3z"/></svg>' +
+      '<span class="side-nav-donate-text"><b>' + T('TikTok contest') + '</b><small>' + T('Win a gem') + '</small></span>');
+    contest.addEventListener('click', () => window.sakuNavGo('contest'));
+    foot.prepend(contest);
     foot.appendChild(el('a', { class: 'side-nav-donate saku-discord-link', href: 'https://discord.gg/Uh26KzWMzm', target: '_blank', rel: 'noopener' },
       icon('i-discord') + '<span class="side-nav-donate-text"><b data-noi18n>Discord</b><small>' + T('Our server') + '</small></span>'));
     view.appendChild(foot);
@@ -405,14 +417,35 @@
     if (scr && home) scr.appendChild(home);
   }
   const OWN_ROUTES = { arena: ['room', 'arenaScreen'], cards: ['cardhome', 'cardHomeScreen'], cardhome: ['cardhome', 'cardHomeScreen'], concours: ['concours', 'sakuContestScreen'], contest: ['concours', 'sakuContestScreen'] };
+  // Pages du menu Arena : #/arena/regles, #/arena/rangs…
+  const ARENA_SUB = { regles: 'rules', rangs: 'ranks', recompenses: 'rewards', historique: 'history', parametres: 'settings', tutoriel: 'tuto', decks: 'deck' };
+  const ARENA_SLUG = Object.fromEntries(Object.entries(ARENA_SUB).map(([k, v]) => [v, k]));
+  let arenaRouting = false;
+  const subOf = () => ((location.hash || '').replace(/^#\/?/, '').split('/')[1]) || '';
+  window.sakuArenaRoute = function (screen) {
+    const sc = $('arenaScreen'); if (!sc || !sc.classList.contains('active')) return;
+    const h = '#/arena' + (ARENA_SLUG[screen] ? '/' + ARENA_SLUG[screen] : '');
+    if (screen === 'game' || screen === 'duel' || screen === 'search' || screen === 'friendly') return;
+    if (location.hash !== h) { try { history.pushState(history.state, '', h); } catch (e) {} }
+  };
   const routeOf = () => ((location.hash || '').replace(/^#\/?/, '').split('/')[0]) || 'home';
   function setHash(h) { try { history.replaceState(history.state, '', '#/' + h); } catch (e) {} }
   // Ouvre une de ces pages depuis l'adresse sans ajouter d'entrée à l'historique (le routeur du site
   // n'ajoute rien quand l'adresse correspond déjà à l'écran demandé).
   function openRoute(r) {
     const o = OWN_ROUTES[r]; if (!o) return false;
+    if (o[1] === 'arenaScreen') {
+      if (arenaRouting) return true;
+      arenaRouting = true; setTimeout(() => { arenaRouting = false; }, 300);
+      const sub = ARENA_SUB[subOf()], sc = $('arenaScreen');
+      setHash('arena' + (sub ? '/' + subOf() : ''));
+      if (!sc || !sc.classList.contains('active')) window.sakuNavGo('arena');
+      let cur = null; try { cur = $('arenaFrame') && $('arenaFrame').contentDocument.body.dataset.screen; } catch (e) {}
+      if (window.sakuArenaOpenScreen && cur !== (sub || 'menu') && !(cur === 'game' && !sub)) window.sakuArenaOpenScreen(sub || 'menu');
+      return true;
+    }
     setHash(o[0]);
-    if (o[1] === 'arenaScreen') window.sakuNavGo('arena'); else if (o[1] === 'sakuContestScreen') { if (window.sakuContestPage) window.sakuContestPage.open(); } else window.sakuMobileGo('cards');
+    if (false) {} else if (o[1] === 'sakuContestScreen') { if (window.sakuContestPage) window.sakuContestPage.open(); } else window.sakuMobileGo('cards');
     return true;
   }
   window.addEventListener('hashchange', e => { if (OWN_ROUTES[routeOf()]) { e.stopImmediatePropagation(); openRoute(routeOf()); } }, true);

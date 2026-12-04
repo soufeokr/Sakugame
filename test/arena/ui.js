@@ -1902,6 +1902,7 @@
     if (screen === 'tuto' && UI.screen !== 'tuto') UI.tuto = 0;
     UI.screen = screen; UI.limit = 60; resetSelection();
     render(); try { window.scrollTo(0, 0); } catch (e) {}
+    try { if (HOST && HOST.screen) HOST.screen(screen); } catch (e) {}
   }
 
   /* ---------- lancement d'un Duel ---------- */

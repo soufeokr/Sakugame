@@ -371,3 +371,25 @@ b.portal-result-new.mini{top:auto;bottom:0;transform:translate(-50%,50%);padding
 #topBalDraws.sk-draw-full strong,#topBalDraws.sk-draw-full .ic{color:#2a1606!important}
 #topBalDraws.sk-draw-full .sk-draw-gauge{background:#2a160622}
 #topBalDraws.sk-draw-full .sk-draw-gauge i{background:#2a160699;box-shadow:none}
+
+/* Menu : réglages compacts (libellé et choix sur la même ligne). */
+.sk-prefs{gap:8px;padding:10px 12px 12px;margin-bottom:12px}
+.sk-pref{flex-direction:row;align-items:center;justify-content:space-between;gap:10px}
+.sk-pref-label{font-size:.82rem;flex:none}
+.sk-pref-label .ic{width:16px;height:16px}
+.sk-pref .sk-seg{flex:1;max-width:220px}
+.sk-seg button{min-height:30px;padding:0 6px;font-size:.74rem}
+.sk-prefs .sk-lang{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sk-prefs .sk-lang select{min-height:32px;font-size:.8rem}
+/* Bas du menu : TikTok + Soutenir, puis Discord sur toute la largeur. */
+.saku-drawer-foot .saku-discord-link{grid-column:1/-1;justify-content:center}
+.saku-contest-link{all:unset;box-sizing:border-box;display:flex;align-items:center;cursor:pointer;border:1px solid #fe2c5555;border-radius:14px;background:linear-gradient(120deg,#25f4ee1f,#fe2c5526);color:#fff}
+.saku-contest-link .ic{width:22px;height:22px;flex:none;color:#fff;filter:drop-shadow(-1px -1px 0 #25f4ee) drop-shadow(1px 1px 0 #fe2c55)}
+.saku-contest-link .side-nav-donate-text small{color:#ffc2cf}
+.saku-contest-link:hover{border-color:#fe2c55aa}
+.saku-contest-link:focus-visible{outline:2px solid #ffc2cf;outline-offset:2px}
+.saku-drawer-foot .saku-contest-link .side-nav-donate-text b,.saku-drawer-foot .saku-donate-small .side-nav-donate-text b{white-space:normal;line-height:1.15;font-size:.84rem}
+.saku-drawer-foot .saku-contest-link,.saku-drawer-foot .saku-donate-small{padding:10px 11px;gap:9px}
+.sk-seg button{white-space:nowrap}
+.sk-pref .sk-seg{max-width:none}.sk-pref{gap:8px}.sk-seg button{padding:0 4px}
+.sk-pref .sk-seg{display:flex}.sk-pref .sk-seg button{flex:1 1 auto;min-width:0}
