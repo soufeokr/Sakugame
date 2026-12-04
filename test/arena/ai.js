@@ -39,6 +39,7 @@
         var used = c.usedAbil[ab.key] || 0;
         if (used >= ab.uses) return;
         if (A.abilityBlocked(st, uid, ab.key)) return;
+        if (A.sealed && A.sealed(st, st.cards[uid])) return;   // Annulation : pas de capacité active ce tour
         if (ab.key === 'mimetisme') {
           if (c.copyTurn === st.turnNo) return;
           var ct = A.abilityTargets(st, uid, ab).uids;
