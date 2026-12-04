@@ -187,9 +187,9 @@ returns jsonb language sql immutable set search_path to '' as $$
  select case
   when p_rank between 1 and 10 then '{"kind":"summon_gem","amount":1}'::jsonb
   when p_rank between 11 and 100 then '{"kind":"blue_gem","amount":1}'::jsonb
-  when p_rank between 101 and 200 then '{"kind":"coins","amount":1000}'::jsonb
-  when p_rank between 201 and 350 then '{"kind":"coins","amount":600}'::jsonb
-  when p_rank between 351 and 500 then '{"kind":"coins","amount":300}'::jsonb
+  when p_rank between 101 and 200 then '{"kind":"coins","amount":5000}'::jsonb
+  when p_rank between 201 and 350 then '{"kind":"coins","amount":3000}'::jsonb
+  when p_rank between 351 and 500 then '{"kind":"coins","amount":1500}'::jsonb
   else null end
 $$;
 

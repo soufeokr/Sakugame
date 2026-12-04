@@ -1229,6 +1229,7 @@
   /* Écrans                                                              */
   /* ================================================================== */
   var ICONS = {
+    tuto: '<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/><path d="M22 7v6"/>',
     rewards: '<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>',
     duel: '<path d="M5 3l7 7M3 5l2-2M12 10l2 2-2 2-2-2M19 3l-7 7M21 5l-2-2M12 10"/><path d="M4 20l5-5M20 20l-5-5M3 18l3 3M21 18l-3 3"/>',
     friendly: '<circle cx="8" cy="8" r="3.2"/><circle cx="16.5" cy="9" r="2.6"/><path d="M2.5 20c.6-3.6 2.8-5.6 5.5-5.6s4.9 2 5.5 5.6M14 15.2c.8-.5 1.6-.8 2.5-.8 2.3 0 4.2 1.7 4.7 4.8"/>',
@@ -1310,6 +1311,7 @@
         '<p class="sub">Parties classées en 1v1 ou en 2v2, ou parties libres contre l’IA et entre amis. Élimine toutes les cartes adverses.</p></div>' +
         '<button class="herorank" data-act="go" data-s="ranks" style="--rk:' + RK.tier.m + ';--rkl:' + RK.tier.l + '">' + rankLogo(RK.t, 64, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang · ' + (m.signedIn ? esc(m.name) : 'invité') + '</span><b>' + esc(RK.name) + '</b>' +
           '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + ' partie' + (ranked.length > 1 ? 's' : '') + ' classée' + (ranked.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +
+      (tutoDone() ? '' : '<div class="tbanner"><span><b>Première fois dans Arena ?</b> Le tutoriel t’explique les bases en 9 étapes.</span><button class="primary" data-act="go" data-s="tuto">Suivre le tutoriel</button><button class="linkbtn" data-act="tutoquit">Plus tard</button></div>') +
       (UI.mm ? '<button class="resume" data-act="go" data-s="search">Recherche en cours · ' + esc(FMT[UI.mm.fmt].nom) + ' — revenir</button>' : '') +
       (UI.net && !UI.mm ? '<button class="resume" data-act="go" data-s="friendly">' + (UI.net.room && UI.net.room.arena && UI.net.room.arena.party ? 'Équipe 2v2' : 'Salon Amical') + ' en cours · ' + esc(UI.net.code) + ' — revenir</button>' : '') +
       (UI.st && !UI.st.over ? '<button class="resume" data-act="resume">Partie en cours — reprendre</button>' : '') +
@@ -1339,7 +1341,7 @@
                 '<p class="mhint">Crée un salon et donne le code à ton ami, ou rejoins le sien.</p></div>' +
             '</div></section>';
         })() +
-        '<nav class="mlinks">' + link('rewards', 'Récompenses', 'Paliers de la semaine et top 500 du mois') + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
+        '<nav class="mlinks">' + link('tuto', 'Tutoriel', 'Apprendre à jouer en 9 étapes') + link('rewards', 'Récompenses', 'Paliers de la semaine et top 500 du mois') + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
       '</div><div class="mcol">' +
         '<section class="mdeck"><span class="kicker">Decks · ' + FMT[f].nom + ' (' + NEED() + ' cartes' + (FMT[f].team ? ' par joueur' : '') + ')</span>' + ftabs + tabs +
           '<div class="mminis">' + minis + '</div><span class="rbar">' + bar + '</span>' +
@@ -1366,7 +1368,8 @@
       return true;
     });
     var so = sortKey(), byName = function (a, b) { return String(a.d.name).localeCompare(String(b.d.name), 'fr'); };
-    if (so === 'rarity') list.sort(function (a, b) { return RARITY_ORDER.indexOf(b.d.rarity) - RARITY_ORDER.indexOf(a.d.rarity) || byName(a, b); });
+    // Rareté décroissante : spéciale, mythique, légendaire… jusqu'à peu commune.
+    if (so === 'rarity') list.sort(function (a, b) { return RARITY_ORDER.indexOf(a.d.rarity) - RARITY_ORDER.indexOf(b.d.rarity) || byName(a, b); });
     else if (so === 'power') list.sort(function (a, b) { return ((b.d.pv || 0) + (b.d.atk || 0)) - ((a.d.pv || 0) + (a.d.atk || 0)) || byName(a, b); });
     else if (so === 'series') list.sort(function (a, b) { return String(a.d.series).localeCompare(String(b.d.series), 'fr') || byName(a, b); });
     else list.sort(byName);
@@ -1580,21 +1583,130 @@
       '<h2>Effets actifs</h2><p class="sub">Un coup par utilisation (sauf mention contraire).</p>' + rows(act) +
       '<p class="sub" style="margin-top:12px">Quelques personnages ont des capacités uniques aux règles propres (Goku, Sukuna, Megumi, Makima, Lelouch, Reze, Angel Devil, Yoru, Gogeta, Itachi, Sasuke, Hohenheim, Denji, Pochita) : elles sont décrites sur leur carte. Rare et Uncommon n’ont pas de capacité.</p>';
   }
+  /* ================================================================== */
+  /* Règles : comment se joue une partie et ce que font les effets.      */
+  /* (Le détail de chaque capacité reste sur la fiche de la carte.)      */
+  /* ================================================================== */
+  function rsec(id, title, body) { return '<section class="panel rsec" id="r-' + id + '"><h2>' + title + '</h2>' + body + '</section>'; }
+  function rlist(items) { return '<ul class="rlist">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
+  function reff(icon, name, text) { return '<div class="reff"><span class="reff-ic" aria-hidden="true">' + icon + '</span><div><b>' + name + '</b><p>' + text + '</p></div></div>'; }
   function renderRules() {
-    var rows = A.RULES.filter(function (r) { return r.id !== 'familles'; }).map(function (r) { return '<div class="row"><b>' + esc(r.titre) + '</b><p>' + esc(r.texte) + '</p></div>'; }).join('');
-    var sts = Object.keys(ST_TXT).filter(function (k) { return k !== 'venom2' && k !== 'prison2'; }).map(function (k) { return '<div class="row"><b>' + ST_ICON[k] + ' ' + esc(ST_TXT[k].split(' : ')[0]) + '</b><p>' + esc(ST_TXT[k].split(' : ')[1] || '') + '</p></div>'; }).join('');
-    return head('Règles', 'Tout ce qu’il faut savoir pour jouer.') +
-      '<section class="panel rules"><h2>L’essentiel</h2><ul class="ess">' +
-      '<li>Chaque joueur a un deck de <b>20 cartes</b> : 5 sur le terrain face cachée, 3 en main, le reste en pioche. En mode <b>Rapide</b> : <b>14 cartes</b> et 4 cases.</li>' +
-      '<li>Au début, chacun choisit les <b>2 cartes de son terrain à retourner</b> ; elles sont révélées en même temps.</li>' +
-      '<li>À ton tour, tu as <b>2 coups</b> (un seul au tout premier tour pour celui qui commence) : révéler, poser, remplacer, attaquer, utiliser une capacité, déplacer ou piocher.</li>' +
-      '<li><b>Remplacer</b> : une carte de ta main prend la place d’une de tes cartes visibles, qui part au fond de ta pioche.</li>' +
-      '<li>Une carte n’attaque qu’une fois par tour. Épiques, Légendaires et Mythiques ont une capacité, les Spéciales deux.</li>' +
-      '<li>Tu gagnes quand l’adversaire n’a plus aucune carte : terrain, main et pioche vides.</li>' +
-      '<li><b>2v2</b> : chaque joueur apporte <b>10 cartes</b> (7 en 2v2 Rapide) au deck de son équipe. L’équipe a 2 coups par tour et chaque coéquipier en joue un, à tour de rôle ; celui qui commence change à chaque tour.</li>' +
-      '<li>Seuls le <b>Duel classé</b> et le <b>2v2</b> changent ta cote Elo. L’entraînement contre l’IA et l’Amical ne comptent pas.</li></ul>' +
-      '<h2>Règles détaillées</h2>' + rows + '<h2>Statuts</h2>' + sts +
-      abilityLists() + '</section>';
+    var toc = [['but', 'Le but'], ['deck', 'Les decks'], ['debut', 'Le début'], ['tour', 'Ton tour'], ['attaque', 'Attaquer'], ['terrain', 'Le terrain'],
+      ['bonus', 'Bonus d’animé'], ['capacites', 'Capacités'], ['statuts', 'Statuts'], ['effets', 'Autres effets'], ['modes', 'Modes et points']];
+    return head('Règles', 'Comment se joue une partie d’Arena, du premier tour à la victoire.') +
+      '<div class="rgrid"><nav class="rtoc" aria-label="Sommaire des règles">' + toc.map(function (t) { return '<a href="#r-' + t[0] + '" data-act="rjump" data-id="' + t[0] + '">' + t[1] + '</a>'; }).join('') +
+        '<button class="ghostbtn" data-act="go" data-s="tuto">Revoir le tutoriel</button></nav><div class="rbody">' +
+      rsec('but', 'Le but', '<p class="rlead">Élimine toutes les cartes de ton adversaire.</p>' +
+        '<p>Un joueur perd quand il n’a plus aucune carte : terrain, main et pioche vides. Avoir un terrain vide ne suffit pas, tant qu’il reste des cartes en main ou dans la pioche. Si les deux joueurs tombent à zéro sur le même effet, la partie est nulle.</p>') +
+      rsec('deck', 'Les decks', rlist([
+        'Un deck compte <b>20 personnages différents</b> (14 en mode Rapide). Une même personne ne peut y être qu’une fois, quelle que soit l’édition de sa carte.',
+        'Les cartes communes ne jouent pas : il faut au moins la rareté <b>peu commune</b>.',
+        'Chaque carte a des <b>PV</b> (sa vie) et une <b>ATK</b> (les dégâts de son attaque). Plus la rareté est haute, plus elles sont fortes, et à partir d’épique elles ont une capacité.',
+        'Tu peux préparer trois decks par mode et choisir lequel jouer avant chaque partie.'])) +
+      rsec('debut', 'Le début de la partie', rlist([
+        'Chaque joueur place <b>5 cartes face cachée</b> sur sa rangée (4 en Rapide), garde <b>3 cartes en main</b> et met le reste dans sa pioche.',
+        'Avant le premier tour, chacun choisit <b>2 cartes de son terrain à retourner</b>. Elles sont révélées en même temps des deux côtés.',
+        'Le premier joueur est tiré au hasard. Pour compenser, il ne joue qu’<b>un seul coup</b> à son tout premier tour.'])) +
+      rsec('tour', 'Ton tour : deux coups', '<p>À chaque tour, tu as <b>2 coups</b>. Chaque action ci-dessous en coûte un, et tu peux faire deux fois la même.</p>' +
+        '<dl class="racts">' +
+          '<dt>Révéler</dt><dd>Retourne une de tes cartes cachées. Une carte cachée ne peut ni attaquer ni être attaquée.</dd>' +
+          '<dt>Poser</dt><dd>Place une carte de ta main sur une case vide de ta rangée, face visible.</dd>' +
+          '<dt>Remplacer</dt><dd>Une carte de ta main prend la place d’une de tes cartes visibles. L’ancienne repart au fond de ta pioche avec ses dégâts, sans ses statuts ni ses bonus, et tu pioches une carte gratuitement.</dd>' +
+          '<dt>Attaquer</dt><dd>Une de tes cartes visibles frappe une carte adverse visible (voir plus bas).</dd>' +
+          '<dt>Capacité</dt><dd>Utilise la capacité active d’une carte visible. Chaque capacité a un nombre d’utilisations par partie, indiqué sur la carte.</dd>' +
+          '<dt>Déplacer</dt><dd>Échange deux de tes cartes visibles, ou déplace une carte visible vers une case vide de ta rangée.</dd>' +
+          '<dt>Piocher</dt><dd>Prends la carte du dessus de ta pioche.</dd>' +
+        '</dl>') +
+      rsec('attaque', 'Attaquer', rlist([
+        'Une carte attaque une carte adverse <b>en face ou en diagonale</b> : même colonne ou colonne voisine.',
+        'Elle inflige des dégâts égaux à son ATK, modifiés par les effets en jeu. La cible ne riposte pas, sauf si un effet le permet.',
+        'Chaque carte n’attaque <b>qu’une fois par tour</b>, même si tu as encore un coup.',
+        'Une carte qui tombe à 0 PV est éliminée et quitte le terrain.'])) +
+      rsec('terrain', 'Le terrain se remplit', rlist([
+        'Quand une de tes cartes est éliminée, sa case reste vide jusqu’au <b>début de ton tour suivant</b>.',
+        'Tu la remplis alors gratuitement, avec une carte de ta main ou la carte du dessus de ta pioche. Elle arrive <b>face cachée</b>.',
+        'Si ta main est vide, c’est ta pioche qui remplit la case.',
+        'Les cartes ne changent jamais de rangée : la tienne fait face à celle de l’adversaire, colonne contre colonne.'])) +
+      rsec('bonus', 'Bonus d’animé', '<p>Une carte visible qui a une <b>alliée visible de la même série</b> juste à côté (à gauche ou à droite) gagne <b>+10 ATK et +10 PV</b>. Avec deux voisines de la même série, c’est +20. Quand le bonus disparaît, la carte garde ses PV actuels, dans la limite de son nouveau maximum.</p>') +
+      rsec('capacites', 'Les capacités', rlist([
+        'Les cartes <b>épiques, légendaires et mythiques</b> ont une capacité. Les <b>spéciales</b> en ont deux. Les rares et peu communes n’en ont pas.',
+        'Chaque capacité porte le nom d’une vraie technique du personnage. Plus la carte est rare, plus l’effet est fort.',
+        'Une capacité <b>active</b> coûte un coup et a un nombre d’utilisations par partie. Elle ne se recharge pas.',
+        'Une capacité <b>passive</b> ne coûte rien : elle s’applique tant que la carte est face visible sur le terrain.',
+        'Pour savoir ce que fait une carte, touche-la puis le bouton <b>i</b> : sa fiche détaille ses capacités.'])) +
+      rsec('statuts', 'Les statuts', '<p>Certains effets laissent un statut sur une carte. Une carte ne peut avoir qu’un exemplaire de chaque statut, une carte cachée n’en subit aucun, et tous disparaissent quand la carte quitte le terrain.</p><div class="reffs">' +
+        reff(ST_ICON.para, 'Paralysie', 'La carte ne peut pas attaquer à son prochain tour.') +
+        reff(ST_ICON.burn, 'Brûlure', 'La carte perd des PV à la fin de chacun de ses tours, pendant quelques tours. Elle ne peut être ni déplacée ni remplacée.') +
+        reff(ST_ICON.freeze, 'Gel', 'L’ATK de la carte baisse jusqu’à la fin de son prochain tour.') +
+        reff(ST_ICON.venom, 'Venin', 'La carte perd une part de ses PV max à chaque tour, et la perte grossit d’un tour à l’autre. Elle ne peut plus être soignée. Deux venins peuvent se cumuler.') +
+        reff(ST_ICON.prison, 'Entrave', 'La carte ne peut pas attaquer. Une entrave plus forte bloque aussi ses capacités et ses déplacements. Cachée, elle ne peut pas être retournée.') +
+        reff(ST_ICON.seal, 'Annulation', 'La carte ne peut plus utiliser de capacité active, et ses passives sont suspendues jusqu’à la fin de son prochain tour.') +
+        reff(ST_ICON.mark, 'Point faible', 'La carte subit plus de dégâts, de toutes les sources.') +
+        reff(ST_ICON.taunt, 'Dur à cuire', 'La carte attire la prochaine attaque adverse et en subit moins de dégâts.') +
+        reff(ST_ICON.counter, 'Contre-attaque', 'La carte subit moins de dégâts et riposte à chaque coup direct reçu.') + '</div>') +
+      rsec('effets', 'Les autres effets', '<p>Les capacités combinent quelques familles d’effets. Les connaître suffit pour lire n’importe quelle fiche.</p><div class="reffs">' +
+        reff('✺', 'Dégâts de zone', 'L’effet touche aussi les cartes voisines de la cible, ou toute une rangée.') +
+        reff('◎', 'Portée libre', 'L’effet peut viser n’importe quelle carte adverse visible, pas seulement en face ou en diagonale.') +
+        reff('»', 'Esquive', 'Une chance que l’attaque rate complètement. Certaines frappes l’ignorent.') +
+        reff('⛨', 'Réduction de dégâts', 'La carte, ou ses alliées, subit un pourcentage de dégâts en moins.') +
+        reff('⚔', 'Riposte', 'La carte renvoie une partie des dégâts à celle qui l’a frappée.') +
+        reff('✚', 'Soins et régénération', 'La carte récupère des PV, au début de ton tour ou quand elle frappe. Jamais au-delà de son maximum, et pas sous Venin.') +
+        reff('▲', 'Renforcement', 'L’ATK ou les PV de la carte, ou de ses alliées, augmentent pour un temps ou pour la partie.') +
+        reff('▼', 'Affaiblissement', 'L’ATK des cartes adverses baisse pour un temps.') +
+        reff('♨', 'Case piégée', 'Une case adverse brûle à la fin de chaque tour : la carte qui s’y trouve, ou celle qui arrive, perd des PV.') +
+        reff('◉', 'Information', 'Tu vois des cartes cachées de l’adversaire, sa main ou sa prochaine pioche.') + '</div>') +
+      rsec('modes', 'Les modes et les points', rlist([
+        '<b>Classique</b> : 20 cartes et 5 cases. <b>Rapide</b> : 14 cartes et 4 cases, pour des parties plus courtes.',
+        '<b>2v2</b> : chaque joueur apporte 10 cartes au deck de son équipe (7 en 2v2 Rapide). L’équipe a 2 coups par tour et chaque coéquipier en joue un, à tour de rôle ; celui qui commence change à chaque tour.',
+        '<b>Partie classée</b> (1v1 ou 2v2) : un adversaire de ton niveau est cherché en ligne. Ta cote Elo monte quand tu gagnes et baisse quand tu perds. Battre plus fort que soi rapporte davantage.',
+        '<b>Entraînement</b> contre l’IA et <b>Amical</b> entre amis ne changent pas ta cote.',
+        'Les points gagnés en classé débloquent les <b>récompenses de la semaine</b>, et ta cote décide de ta place dans le <b>classement du mois</b>.'])) +
+      '</div></div>';
+  }
+
+  /* ================================================================== */
+  /* Tutoriel : neuf étapes illustrées, du but du jeu au premier match. */
+  /* ================================================================== */
+  /* Petit plateau d'exemple. rows : 2 chaînes de 5 caractères (adversaire en haut, toi en bas).
+     . vide · h cachée · v visible · a attaquante · t cible · b bonus · n nouvelle · s statut */
+  function tboard(rows, note) {
+    function cell(c) {
+      var cls = { '.': 'e', h: 'h', v: 'v', a: 'v a', t: 'v t', b: 'v b', n: 'h n', s: 'v s' }[c] || 'e';
+      return '<span class="tcell ' + cls + '">' + (c === 's' ? ST_ICON.burn : c === 'b' ? '+10' : '') + '</span>';
+    }
+    return '<div class="tboard" aria-hidden="true"><div class="trow opp">' + rows[0].split('').map(cell).join('') + '</div><div class="trow me">' + rows[1].split('').map(cell).join('') + '</div>' +
+      (note ? '<p class="tnote">' + note + '</p>' : '') + '</div>';
+  }
+  var TUTO = [
+    { t: 'Bienvenue dans Arena', p: ['Arena est un combat de cartes au tour par tour avec les personnages de ta collection.', 'Le but est simple : <b>éliminer toutes les cartes de ton adversaire</b>, sur le terrain, dans sa main et dans sa pioche.'],
+      art: function () { return tboard(['vvvhh', 'hhvvv'], 'Ta rangée est en bas, celle de l’adversaire en haut.'); } },
+    { t: 'Ton deck', p: ['Tu joues avec un deck de <b>20 personnages différents</b>, de rareté peu commune ou mieux.', 'Chaque carte a des <b>PV</b>, sa vie, et une <b>ATK</b>, les dégâts qu’elle inflige. Les plus rares ont aussi une capacité.'],
+      art: function () { return '<div class="tstats"><span><b>PV</b> sa vie</span><span><b>ATK</b> ses dégâts</span><span><b>Capacité</b> à partir d’épique</span></div>'; } },
+    { t: 'La mise en place', p: ['Au début, <b>5 cartes</b> sont posées face cachée sur ta rangée, <b>3</b> vont dans ta main et le reste forme ta pioche.', 'Tu choisis <b>2 cartes à retourner</b>. Ton adversaire fait pareil, et tout est révélé en même temps.'],
+      art: function () { return tboard(['hvhvh', 'hvhhv'], 'Deux cartes retournées de chaque côté.'); } },
+    { t: 'Deux coups par tour', p: ['À ton tour, tu as <b>2 coups</b> : révéler une carte, en poser une depuis ta main, attaquer, utiliser une capacité, déplacer, remplacer ou piocher.', 'Le premier joueur n’a qu’un coup à son tout premier tour.'],
+      art: function () { return '<div class="tchips"><span>Révéler</span><span>Poser</span><span>Attaquer</span><span>Capacité</span><span>Déplacer</span><span>Remplacer</span><span>Piocher</span></div>'; } },
+    { t: 'Attaquer', p: ['Une carte visible frappe une carte adverse visible <b>en face ou en diagonale</b>.', 'Elle inflige son ATK en dégâts, sans riposte, et ne peut attaquer <b>qu’une fois par tour</b>. Une carte cachée ne peut pas être visée : révèle-la ou attends que l’adversaire le fasse.'],
+      art: function () { return tboard(['.vtv.', '..a..'], 'Ta carte peut viser les trois cartes au-dessus d’elle.'); } },
+    { t: 'Remplir le terrain', p: ['Une carte à 0 PV est éliminée. Au début de ton tour suivant, tu remplis sa case gratuitement avec une carte de ta main ou de ta pioche, <b>face cachée</b>.', 'Tu peux aussi <b>remplacer</b> une carte abîmée : elle repart au fond de ta pioche et tu pioches une carte gratuitement.'],
+      art: function () { return tboard(['vvhvh', 'vvnvh'], 'La case vide se remplit avec une carte cachée.'); } },
+    { t: 'Le bonus d’animé', p: ['Place côte à côte des personnages de la <b>même série</b> : chaque voisine visible de la même série donne <b>+10 ATK et +10 PV</b>, jusqu’à +20.', 'Pense à tes séries quand tu construis ton deck.'],
+      art: function () { return tboard(['hvvhh', '.bbv.'], 'Deux cartes de la même série se renforcent.'); } },
+    { t: 'Capacités et statuts', p: ['Les cartes épiques et plus rares ont une capacité : <b>active</b> (un coup, un nombre d’utilisations limité) ou <b>passive</b> (toujours en marche).', 'Certaines laissent un <b>statut</b> comme Brûlure ' + ST_ICON.burn + ', Gel ' + ST_ICON.freeze + ' ou Paralysie ' + ST_ICON.para + '. Touche une carte puis <b>i</b> pour lire sa fiche.'],
+      art: function () { return tboard(['vsvhv', 'vvhva'], 'L’icône sur la carte montre son statut.'); } },
+    { t: 'Prêt à jouer', p: ['Commence par un <b>entraînement</b> contre l’IA : il ne compte pas pour ton rang.', 'Quand tu es à l’aise, lance une <b>partie classée</b> : tu gagnes des points, montes en rang et débloques des récompenses chaque semaine.'],
+      art: function () { return '<div class="tend">' + rankLogo(1, 88) + rankLogo(3, 88) + rankLogo(5, 88) + '</div>'; } }
+  ];
+  function tutoDone() { return !!load('sakuArena:tuto', false); }
+  function renderTuto() {
+    var k = Math.max(0, Math.min(TUTO.length - 1, UI.tuto || 0)), T = TUTO[k], last = k === TUTO.length - 1;
+    return '<div class="tuto"><header class="ahead"><button class="backbtn" data-act="tutoquit" aria-label="Quitter le tutoriel">' + icon('back') + '</button>' +
+      '<div><span class="kicker">TUTORIEL · ' + (k + 1) + ' / ' + TUTO.length + '</span><h1>' + esc(T.t) + '</h1></div></header>' +
+      '<section class="panel tstep"><div class="tart">' + T.art() + '</div><div class="ttx">' + T.p.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div></section>' +
+      '<div class="tdots" role="tablist" aria-label="Étapes du tutoriel">' + TUTO.map(function (_, i) { return '<button data-act="tutogo" data-k="' + i + '" class="' + (i === k ? 'on' : i < k ? 'done' : '') + '" aria-label="Étape ' + (i + 1) + '"' + (i === k ? ' aria-current="step"' : '') + '></button>'; }).join('') + '</div>' +
+      '<div class="tnav">' + (k ? '<button class="ghostbtn" data-act="tutogo" data-k="' + (k - 1) + '">Précédent</button>' : '<button class="ghostbtn" data-act="tutoquit">Passer</button>') +
+        (last ? '<span class="tlast"><button class="ghostbtn" data-act="tutoend" data-v="rules">Lire les règles</button><button class="primary" data-act="tutoend" data-v="train">Lancer un entraînement facile</button></span>'
+          : '<button class="primary" data-act="tutogo" data-k="' + (k + 1) + '">Suivant</button>') + '</div></div>';
   }
 
   var HIST_KIND = { ranked: 'Duel classé', team: '2v2', duel: 'Entraînement', online: 'Amical' };
@@ -1635,7 +1747,7 @@
     if (r.kind === 'summon_gem') return '<span class="rwprize violet">' + GEM_VIOLET + (big ? '<b>Gemme violette</b>' : '') + '</span>';
     return '<span class="rwprize coins">' + COIN + '<b>' + Number(r.amount).toLocaleString('fr-FR') + '</b></span>';
   }
-  var MONTH_TABLE = [[1, 10, { kind: 'summon_gem', amount: 1 }], [11, 100, { kind: 'blue_gem', amount: 1 }], [101, 200, { kind: 'coins', amount: 1000 }], [201, 350, { kind: 'coins', amount: 600 }], [351, 500, { kind: 'coins', amount: 300 }]];
+  var MONTH_TABLE = [[1, 10, { kind: 'summon_gem', amount: 1 }], [11, 100, { kind: 'blue_gem', amount: 1 }], [101, 200, { kind: 'coins', amount: 5000 }], [201, 350, { kind: 'coins', amount: 3000 }], [351, 500, { kind: 'coins', amount: 1500 }]];
   function monthPrize(rank) { for (var i = 0; i < MONTH_TABLE.length; i++) if (rank >= MONTH_TABLE[i][0] && rank <= MONTH_TABLE[i][1]) return MONTH_TABLE[i][2]; return null; }
   function untilTxt(ms) { var s = Math.max(0, Math.floor((ms - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? d + ' j ' + h + ' h' : h + ' h ' + Math.floor(s % 3600 / 60) + ' min'; }
   var srvBusy = false, srvAt = 0;
@@ -1734,7 +1846,7 @@
     document.body.dataset.screen = UI.screen;
     if (UI.screen === 'game' && UI.st) { root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight; reportRoom(); return; }
     var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly() : UI.screen === 'search' ? renderSearch()
-      : UI.screen === 'rules' ? renderRules() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'rewards' ? renderRewards() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
+      : UI.screen === 'rules' ? renderRules() : UI.screen === 'tuto' ? renderTuto() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'rewards' ? renderRewards() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
     root.innerHTML = html;
     if (UI.screen === 'deck') watchPool();
     reportRoom();
@@ -1742,6 +1854,7 @@
   function go(screen) {
     removeModal('endmodal');
     if (UI.screen === 'game' && screen !== 'game' && isDuel() && UI.st && UI.st.over) { UI.st = null; UI.match = null; UI.busy = false; }
+    if (screen === 'tuto' && UI.screen !== 'tuto') UI.tuto = 0;
     UI.screen = screen; UI.limit = 60; resetSelection();
     render(); try { window.scrollTo(0, 0); } catch (e) {}
   }
@@ -2224,6 +2337,10 @@
     /* amical */
     if (act === 'netcreate') { netCreate(); return; }
     if (act === 'mmfmt') { if (el.dataset.g === 'team') SET.teamMode = el.dataset.v; else SET.duelMode = el.dataset.v; saveSet(); setFmt(el.dataset.v, true); render(); return; }
+    if (act === 'tutogo') { UI.tuto = Number(el.dataset.k) || 0; render(); window.scrollTo(0, 0); return; }
+    if (act === 'tutoquit') { save('sakuArena:tuto', true); go('menu'); return; }
+    if (act === 'tutoend') { save('sakuArena:tuto', true); if (el.dataset.v === 'rules') { go('rules'); return; } SET.level = 'easy'; saveSet(); go('menu'); setTimeout(function () { var b = document.querySelector('[data-act=casualgo][data-v=train]'); if (b && !b.disabled) b.click(); }, 60); return; }
+    if (act === 'rjump') { var tg = document.getElementById('r-' + el.dataset.id); if (tg) { e.preventDefault(); tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
     if (act === 'rwclaim') { rwClaim('week', el.dataset.k); return; }
     if (act === 'rwmonth') { rwClaim('month'); return; }
     if (act === 'rwreload') { srvRefresh(true); render(); return; }
