@@ -49,6 +49,8 @@
   function detach() { uid=null;state=null;busy=false;retryAfter=0;primedFor=null;close(false);renderBar(); }
   // b328 — statut des tirages gratuits déjà reçu avec le compte : pas de second appel.
   let primedFor=null;
+  // État des packs gratuits, en lecture : la jauge de recharge du bouton des packs le lit (version test).
+  window.sakuFreeDrawState=function(){return state?{available:state.available,max:MAX,bonus:state.bonus,nextAt:state.nextAt}:null;};
   window.sakuFreeDrawsPrime=function(owner,status){if(!owner||!status)return;const available=Math.max(0,Math.min(MAX,Math.floor(Number(status.available)||0)));const seconds=Math.max(0,Math.ceil(Number(status.next_seconds)||0));const bonus=Math.max(0,Math.floor(Number(status.bonus)||0));uid=owner;state={available,bonus,nextAt:available>=MAX?0:Date.now()+seconds*1000};retryAfter=0;primedFor=owner;};
   function attach() { if(!currentAccount){detach();return;} if(primedFor&&primedFor===getUid()){primedFor=null;render();return;} primedFor=null; refresh(true); }
   function position() {

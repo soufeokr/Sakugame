@@ -21,7 +21,7 @@ jobs:
         run: |
           set -e
           shopt -s nullglob
-          for f in *.js tools/*.js; do
+          for f in *.js tools/*.js arena/*.js; do
             node --check "$f"
           done
           echo "✅ all JS files parse"

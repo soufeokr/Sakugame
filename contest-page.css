@@ -1,4 +1,4 @@
-/* Sakugame (version test) — page Concours. */
+/* Sakugame — page Concours. */
 #sakuContestScreen .skc{width:min(760px,100%);margin:0 auto;padding:6px 0 48px;display:grid;gap:14px}
 .skc-hero{display:flex;gap:18px;align-items:center;padding:22px;border-radius:20px;background:linear-gradient(135deg,#25f4ee22,#fe2c5522),#0f1a33;border:1px solid #ffffff1f}
 .skc-tt{flex:none;width:56px;height:56px;padding:12px;border-radius:16px;background:#000;fill:#fff;filter:drop-shadow(-2px -1px 0 #25f4ee) drop-shadow(2px 1px 0 #fe2c55)}

@@ -1344,7 +1344,7 @@
       var sk = deckSummary(k);
       return '<button class="' + (k === n ? 'on' : '') + '" data-act="pickactive" data-n="' + k + '">' + esc(d.name) + ' <small' + (sk.ok ? '' : ' class="bad"') + '>' + sk.n + '/' + NEED() + '</small></button>'; }).join('') + '</div>';
     return '<div class="amenu">' +
-      '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA <i class="testtag">version test</i></span><h1>Arena</h1>' +
+      '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA' + (/\/test\//.test(location.pathname) ? ' <i class="testtag">version test</i>' : '') + '</span><h1>Arena</h1>' +
         '<p class="sub">Parties classées en 1v1 ou en 2v2, ou parties libres contre l’IA et entre amis. Élimine toutes les cartes adverses.</p></div>' +
         '<button class="herorank" data-act="go" data-s="ranks" style="--rk:' + RK.tier.m + ';--rkl:' + RK.tier.l + '">' + rankLogo(RK.t, 64, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang · ' + (m.signedIn ? esc(m.name) : 'invité') + '</span><b>' + esc(RK.name) + '</b>' +
           '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + ' partie' + (ranked.length > 1 ? 's' : '') + ' classée' + (ranked.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +

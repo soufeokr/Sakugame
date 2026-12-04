@@ -5562,3 +5562,14 @@ html.motion-reduce .portal-zoom{animation:none}
 
 /* Build 327 — perf: looping animations pause while scrolled out of view. */
 .saku-off,.saku-off *,.saku-off::before,.saku-off::after,.saku-off *::before,.saku-off *::after{animation-play-state:paused!important}
+
+/* Version test : grimoire rare (gemme bleue), copié du grimoire spécial. */
+.gm[data-theme=blue]{--leather:linear-gradient(140deg,#132a52,#08142b 55%,#112449);--metal:#d9e6f2;--metal2:#6f86a3;--title:#e6f3ff;--tint:92,182,242}
+.gm[data-theme=blue] .gm-medal{background:radial-gradient(circle at 40% 35%,rgba(92,182,242,.16),rgba(0,0,0,.45) 70%)}
+.gm[data-theme=blue] .gm-medal svg{left:.9em;top:.9em;width:5.2em;height:5.2em}
+.gm[data-theme=blue] .gm-hexgem{opacity:0;transform:translateY(-1.6em) scale(1.5);filter:drop-shadow(0 0 .5em rgba(92,182,242,.9))}
+.gm[data-theme=blue].is-playing .gm-hexgem{animation:gm-gem-in .55s cubic-bezier(.2,1.5,.4,1) .05s forwards,gm-gem-glow 1.1s ease-in-out .7s infinite alternate}
+.bg-blue{background:radial-gradient(ellipse at 50% 48%,#1d4a86 0%,transparent 52%),linear-gradient(135deg,#07122a,#0f2246)}
+#summonScreen[data-portal=blue],.pi-v2[data-portal=blue],#portalPanel[data-portal=blue]{--pc:#8fd0ff;--pc-rgb:130,200,255;--pc-deep:#123a6b}
+.portal-tab[data-portal=blue]{--tc:#8fd0ff}
+.pp-gems-blue{border-color:rgba(130,200,255,.35);background:linear-gradient(120deg,rgba(42,123,212,.24),rgba(12,24,42,.6))}.pp-gems-blue svg{filter:drop-shadow(0 0 10px rgba(92,182,242,.7))}.pp-gems-blue small{color:#a9d3f2}.pp-gems-blue span{color:#c3dcef}.pp-blue-how{border-color:rgba(130,200,255,.35);color:#cfe3f2}.pp-blue-how .ic{color:#8fd0ff}.gm[data-theme=blue] .gm-hexgem polygon{filter:hue-rotate(-62deg) saturate(1.1)}.portal-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.portal-tab .portal-tab-text b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

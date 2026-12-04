@@ -1,4 +1,4 @@
-/* Sakugame (version test) — page Amis.
+/* Sakugame — page Amis.
    Une vraie page dans l'espace Profil (remplace l'onglet « Amis » du tiroir) :
    • ajouter un joueur (recherche par pseudo), voir ses amis, ses demandes reçues et envoyées, ses joueurs bloqués ;
    • une fiche par ami : niveau, collection, victoires, cartes de sa vitrine, et les actions (vitrine, échange,

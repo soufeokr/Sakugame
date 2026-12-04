@@ -1,4 +1,4 @@
-/* Sakugame (version test) — navigation simplifiée.
+/* Sakugame — navigation simplifiée.
    Quatre espaces seulement : Jouer, Arena, Cartes, Profil.
    • Ordinateur : les trois premiers sont des onglets dans la barre du haut ; Profil = bouton à droite (tiroir).
    • Téléphone : les quatre sont dans la barre du bas.

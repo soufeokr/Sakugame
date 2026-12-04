@@ -1,4 +1,4 @@
-/* Sakugame (version test) — écran Arena et repère « Version test ». */
+/* Sakugame — écran Arena et repère « Version test ». */
 /* Arena occupe tout l'espace sous la barre (et au-dessus de la barre du bas sur téléphone), sans cadre ni
    fond à elle : le décor du site passe à travers, on ne voit plus « une page posée sur la page ». */
 #arenaScreen.active{position:fixed;left:0;right:0;top:var(--saku-bar-h,76px);bottom:var(--saku-nav-inset,0px);z-index:1;display:block;padding:0!important;margin:0!important;max-width:none!important;width:auto}

@@ -1,4 +1,4 @@
-/* Sakugame (version test) — page Concours : concours de vidéos TikTok.
+/* Sakugame — page Concours : concours de vidéos TikTok.
    Les 3 vidéos les plus vues gagnent chacune une gemme d'invocation.
    Pour fixer la date de fin, remplir CONTEST.end (ex. '2027-01-04T23:59:00+01:00') : la page affiche alors
    la date et le temps restant. Sans date, elle renvoie vers le Discord. */

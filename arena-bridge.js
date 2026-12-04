@@ -1,11 +1,12 @@
-/* Sakugame (version test) — Arena dans le site.
+/* Sakugame — Arena dans le site.
    • Ajoute l'écran Arena (iframe arena/index.html) et l'entrée « Arena » du menu et de l'accueil Cartes.
    • Pont window.sakuArenaBridge lu par Arena : compte, collection, catalogue, base Firebase, invitations.
    • Lien direct : ?arena=CODE ouvre Arena et rejoint le salon Amical.
    • Onglet « Arena » dans la fiche des cartes (Collection, Encyclopédie) : stats et capacités de combat. */
 (function () {
   'use strict';
-  const SRC = 'arena/index.html?v=__ARENA_V__';
+  const BUILD = ((document.querySelector('meta[name="saku-build"]') || {}).content) || '1';
+  const SRC = 'arena/index.html?v=' + BUILD;
   let pending = null, cardIndex = null;
   const $ = id => document.getElementById(id);
   function frame() { return $('arenaFrame'); }
@@ -130,7 +131,7 @@
 
 
   /* ---------- Onglet Arena dans la fiche des cartes (Collection et Encyclopédie) ---------- */
-  const ARENA_V = '__ARENA_V__';
+  const ARENA_V = BUILD;
   let engineP = null, arenaIdx = null, arenaTabOn = false;
   const RAR_FR = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire', mythic: 'Mythique', special: 'Spéciale' };
   const RAR_COL = { uncommon: '#6fd08c', rare: '#58a8ff', epic: '#b47cff', legendary: '#ffbf3c', mythic: '#ff5a8a', special: '#7ff3ff' };
@@ -339,7 +340,7 @@
   }
 
   function mount() {
-    if (!$('sakuTestPill')) {
+    if (!$('sakuTestPill') && /\/test\//.test(location.pathname)) {
       const pill = document.createElement('div'); pill.id = 'sakuTestPill'; pill.className = 'saku-test-pill'; pill.setAttribute('data-noi18n', '');
       pill.textContent = 'Version test'; document.body.appendChild(pill);
     }

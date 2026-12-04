@@ -1,7 +1,7 @@
 /* Sakugame — portails temporaires : date de fin de chaque portail (serveur, portal_schedule_get) et compte à rebours.
    Basic et le grimoire spécial n'ont pas de fin. Après la fin, le serveur refuse les achats ; ici on l'affiche. */
 (function(){'use strict';
-const KEYS=['basic','strongest','retro','cinema','gem'];
+const KEYS=['basic','strongest','retro','cinema','gem','blue'];
 // Repli si le serveur ne répond pas (mêmes dates que la migration 308, fin de journée heure de Paris).
 let ends={cinema:Date.parse('2026-12-07T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-21T22:59:59Z')};
 let skew=0;
