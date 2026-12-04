@@ -1,0 +1,103 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "rooms": {
+      ".read": "(query.orderByChild === 'visibility' && (query.equalTo === 'public' || query.equalTo === 'friends') && query.limitToLast <= 60) || (query.orderByChild === 'lastActivity' && query.limitToFirst <= 50)",
+      ".indexOn": ["visibility", "lastActivity"],
+
+      "$code": {
+        ".read": true,
+        ".write": true,
+        ".validate": "$code.matches(/^[A-Z0-9]{1,8}$/)",
+
+        "visibility": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "lastActivity": { ".validate": "newData.isNumber()" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+
+        "players": {
+          "$pid": {
+            ".validate": "$pid.length <= 64 && newData.hasChildren(['id', 'name']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 30"
+          }
+        },
+
+        "queue": {
+          "$pid": {
+            ".validate": "$pid.length <= 64 && newData.hasChildren(['id', 'name']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 30"
+          }
+        },
+
+        "chat": {
+          "$msgId": {
+            ".validate": "newData.hasChildren(['senderId', 'senderName', 'text']) && newData.child('senderId').isString() && newData.child('senderId').val().length <= 64 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 250 && newData.child('senderName').isString() && newData.child('senderName').val().length <= 30"
+          }
+        },
+
+        "gameChat": {
+          "$msgId": {
+            ".validate": "newData.hasChildren(['senderId', 'senderName', 'text']) && newData.child('senderId').isString() && newData.child('senderId').val().length <= 64 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 250 && newData.child('senderName').isString() && newData.child('senderName').val().length <= 30"
+          }
+        }
+      }
+    },
+
+    "publicStats": {
+      ".read": true,
+
+      "viewsTotal": {
+        ".write": "newData.exists()",
+        ".validate": "newData.isNumber() && (data.exists() ? newData.val() === data.val() + 1 : newData.val() === 1)"
+      },
+
+      "views": {
+        "$day": {
+          ".write": "newData.exists()",
+          ".validate": "$day.matches(/^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$/) && newData.isNumber() && (data.exists() ? newData.val() === data.val() + 1 : newData.val() === 1)"
+        }
+      }
+    },
+
+    "undercoverPairs": {
+      ".read": true,
+
+      "$pairId": {
+        ".write": "!data.exists() || !newData.exists()",
+        ".validate": "newData.hasChildren(['a', 'b', 'type']) && newData.child('a').isString() && newData.child('a').val().length >= 2 && newData.child('a').val().length <= 60 && newData.child('b').isString() && newData.child('b').val().length >= 2 && newData.child('b').val().length <= 60 && (newData.child('type').val() === 'c' || newData.child('type').val() === 's')",
+
+        "imgA": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "imgB": { ".validate": "newData.isString() && newData.val().length <= 300" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "usernames": {
+      "$name": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid)",
+        ".validate": "$name.length <= 20 && newData.hasChildren(['uid', 'authLower']) && newData.child('uid').val() === auth.uid && newData.child('authLower').isString() && newData.child('authLower').val().length >= 3 && newData.child('authLower').val().length <= 20"
+      }
+    },
+
+    "accounts": {
+      ".read": false,
+      ".write": false
+    },
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['username', 'usernameLower', 'wins', 'losses'])",
+
+        "wins": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "losses": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "uWins": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "uLosses": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "anilist": { ".validate": "newData.isString() && newData.val().length <= 50" },
+        "avatar": { ".validate": "newData.isString() && newData.val().length <= 16000" }
+      }
+    }
+  }
+}
