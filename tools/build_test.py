@@ -62,7 +62,7 @@ def main():
     arena_files = [os.path.join(arena_src, n) for n in os.listdir(arena_src)]
     # Arena dessine ses cartes avec le moteur des cartes du site (card-v2.js), copié à côté d'elle.
     card_v2 = os.path.join(ROOT, 'card-v2.js')
-    av = digest(arena_files + [os.path.join(SRC, n) for n in ('arena-bridge.js', 'arena-site.css', 'nav-test.js', 'nav-test.css', 'friends-page.js', 'friends-page.css', 'contest-page.js', 'contest-page.css')] + ([card_v2] if os.path.exists(card_v2) else []))
+    av = digest(arena_files + [os.path.join(SRC, n) for n in ('arena-bridge.js', 'arena-site.css', 'nav-test.js', 'nav-test.css', 'friends-page.js', 'friends-page.css', 'contest-page.js', 'contest-page.css', 'theme-ocre.css')] + ([card_v2] if os.path.exists(card_v2) else []))
     shutil.copytree(arena_src, os.path.join(TEST, 'arena'))
     if os.path.exists(card_v2):
         shutil.copy2(card_v2, os.path.join(TEST, 'arena', 'card-v2.js'))
@@ -104,7 +104,7 @@ def main():
         fh.write(ps)
 
     # Navigation simplifiée (version test seulement)
-    for n in ('nav-test.js', 'nav-test.css', 'friends-page.js', 'friends-page.css', 'contest-page.js', 'contest-page.css'):
+    for n in ('nav-test.js', 'nav-test.css', 'friends-page.js', 'friends-page.css', 'contest-page.js', 'contest-page.css', 'theme-ocre.css'):
         shutil.copy2(os.path.join(SRC, n), os.path.join(TEST, n))
 
     # index.html de la version test
@@ -136,7 +136,7 @@ def main():
     if not notif:
         sys.exit('build_test: script notifications.js introuvable')
     s = s[:notif.end()] + '\n  <script defer src="arena-bridge.js?v=' + av + '"></script>\n  <script defer src="nav-test.js?v=' + av + '"></script>\n  <script defer src="friends-page.js?v=' + av + '"></script>\n  <script defer src="contest-page.js?v=' + av + '"></script>' + s[notif.end():]
-    s = replace_once(s, '</head>', '<link rel="stylesheet" href="arena-site.css?v=' + av + '">\n<link rel="stylesheet" href="nav-test.css?v=' + av + '">\n<link rel="stylesheet" href="friends-page.css?v=' + av + '">\n<link rel="stylesheet" href="contest-page.css?v=' + av + '">\n</head>', 'head')
+    s = replace_once(s, '</head>', '<link rel="stylesheet" href="arena-site.css?v=' + av + '">\n<link rel="stylesheet" href="nav-test.css?v=' + av + '">\n<link rel="stylesheet" href="friends-page.css?v=' + av + '">\n<link rel="stylesheet" href="contest-page.css?v=' + av + '">\n<link rel="stylesheet" href="theme-ocre.css?v=' + av + '">\n</head>', 'head')
     with open(p, 'w', encoding='utf-8') as fh:
         fh.write(s)
     with open(os.path.join(TEST, 'robots.txt'), 'w') as fh:

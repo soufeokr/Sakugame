@@ -393,3 +393,6 @@ b.portal-result-new.mini{top:auto;bottom:0;transform:translate(-50%,50%);padding
 .sk-seg button{white-space:nowrap}
 .sk-pref .sk-seg{max-width:none}.sk-pref{gap:8px}.sk-seg button{padding:0 4px}
 .sk-pref .sk-seg{display:flex}.sk-pref .sk-seg button{flex:1 1 auto;min-width:0}
+/* Derniers restes violets de la page Cartes. */
+.card-home-portal-glow{background-color:#f0b54d40!important}
+.saku-pack-arrow{border-color:#ffd98a47!important}

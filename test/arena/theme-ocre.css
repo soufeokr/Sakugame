@@ -1,0 +1,23 @@
+/* Version test — généré par tools/test-site/violet_to_ocre.py (Arena). */
+body{background:
+    radial-gradient(ellipse 80% 50% at 15% -10%, #1d3a6a 0%, transparent 60%),
+    radial-gradient(ellipse 70% 45% at 95% 5%, #684d1e 0%, transparent 58%),
+    radial-gradient(ellipse 90% 60% at 50% 110%, #0f2a4a 0%, transparent 60%),
+    var(--bg)!important}
+.clonep{color:#fdf2e0!important;background:linear-gradient(90deg,#775823ee,#a97d31ee)!important;border:1px dashed #efdbb9!important}
+.zone.opp{background:linear-gradient(180deg,#3b2b11aa,#0d1a2eaa)!important}
+.peekhand{color:#fdf0da!important}
+.peekhand span{background:#543e18!important;border:1px solid #efdbb966!important}
+.abil.passive{border-color:#efdbb955!important;background:#3e2e12!important}
+.l-abil{color:#fceacb!important}
+.hero{background:radial-gradient(ellipse 60% 140% at 0% 0%,#2b7fd645,transparent 60%),radial-gradient(ellipse 50% 140% at 100% 100%,#efc78238,transparent 60%),linear-gradient(180deg,#10223d,#0c1a2f)!important}
+.mplaycard.friendly{background:radial-gradient(ellipse 70% 130% at 100% 0%,#efc78240,transparent 60%),linear-gradient(160deg,#1f2550,#0d1a2e 70%)!important}
+.mplaycard.friendly .ti{background:linear-gradient(140deg,#fceacb,#e9b763)!important;box-shadow:0 10px 26px #e9b76355!important}
+.mplaycard.friendly .cta{background:linear-gradient(140deg,#fceacb,#ecc27a)!important}
+.mfriend{border:1px solid #efdbb944!important;background:radial-gradient(ellipse 70% 130% at 100% 0%,#efc78240,transparent 60%),linear-gradient(160deg,#1f2550,#0d1a2e 70%)!important}
+.mfriend:hover{border-color:#efdbb9aa!important}
+.mfriend .ti{background:linear-gradient(140deg,#fceacb,#e9b763)!important;box-shadow:0 10px 26px #e9b76355!important}
+.mfriend .cta{background:linear-gradient(140deg,#fceacb,#ecc27a)!important}
+.mteam{border-color:#efdbb955!important;background:radial-gradient(ellipse 70% 130% at 100% 0%,#efc78240,transparent 60%),linear-gradient(160deg,#1f2550,#0d1a2e 70%)!important}
+.mteam .mtop .ti{background:linear-gradient(140deg,#fceacb,#e9b763)!important;box-shadow:0 10px 26px #e9b76355!important}
+.mteam .bigplay{background:linear-gradient(140deg,#fceacb,#ecc27a)!important;color:#31240e!important}

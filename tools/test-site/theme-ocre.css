@@ -1,0 +1,32 @@
+/* Version test — généré par tools/test-site/violet_to_ocre.py : les touches violettes de l'interface passent en ocre
+   (survols, bordures, boutons). Les couleurs de rareté, de jeux et de gemmes ne sont pas touchées. */
+.home-cards-entry{border:1px solid rgba(228,204,164,.26)!important;background:linear-gradient(110deg,rgba(87,64,25,.92),rgba(20,27,56,.92))!important}
+.home-cards-entry-icon,.card-home-symbol,.card-home-link-icon{background:rgba(214,177,113,.17)!important;border:1px solid rgba(237,212,169,.25)!important}
+.home-cards-entry .dashboard-kicker{color:#e8d3b0!important}
+.home-cards-entry h2{color:#fefaf4!important}
+.home-cards-entry button{color:#fdf1dd!important;background:#6d5020!important}
+.card-home-head h1{color:#fffcf6!important}
+.card-home-kicker{color:#e7d2ae!important}
+.card-home-main{border:1px solid rgba(239,214,171,.3)!important;background:radial-gradient(circle at 84% 10%,rgba(210,169,100,.2),transparent 52%),#171e3c!important}
+.card-home-number b{color:#fef7eb!important}
+.card-home-primary{background:#fdedd2!important;color:#4d3916!important;border:1px solid #fdedd2!important}
+.card-home-link:hover{border-color:#e4cca2!important}
+.card-home-link-arrow{color:#e6cfa8!important}
+.card-home-star{color:#fceaca!important}
+.card-home-summon{border:1px solid #e5cea74d!important;background:radial-gradient(ellipse at 76% 44%,#d6b1715c,transparent 49%),linear-gradient(135deg,#62491d,#141c36 78%)!important}
+.card-home-summon-copy h2{color:#fefaf4!important}
+.card-home-summon-cta{background:#fdefd6!important;color:#503b17!important}
+.card-home-collection{border:1px solid #e3ca9f51!important;color:#fefaf3!important}
+.card-home-collection:hover,.card-home-shortcuts button:hover{border-color:#f2dab2!important}
+.card-home-collection-text b{color:#fefaf3!important}
+.card-home-shortcuts .ic{color:#e7d1ab!important}
+.card-home-shortcuts button>span{color:#ecd8b5!important}
+.top-bal .ic{color:#fbddab!important}
+.top-bal-half .ic{color:#fbddab!important}
+#cardHomeScreen .sk-door{color:#fef9f1!important}
+#cardHomeScreen .sk-door:hover{border-color:#f2dab2!important}
+#cardHomeScreen .sk-door>.ic{color:#e7d1ab!important}
+#cardHomeScreen .sk-door>span[aria-hidden]{color:#ecd8b5!important}
+#sakuContestPromo{background:linear-gradient(100deg,#25f4ee26,#c999463a 45%,#fe2c5526),#0c1730f5!important}
+.arena-abil{border-left:3px solid #f8cd83!important}
+#bottomBar .sk-arena-room .room-window-dot{background:#efdbb9!important;box-shadow:0 0 8px #f0cd91!important}
