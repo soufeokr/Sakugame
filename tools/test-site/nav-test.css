@@ -361,3 +361,13 @@ b.portal-result-new.mini{top:auto;bottom:0;transform:translate(-50%,50%);padding
 #cardHomeScreen .sk-door .ic,#cardHomeScreen .sk-door svg.ic{color:var(--saku-ocre-l)}
 /* Fond de la page Cartes : bleu nuit avec une lueur ocre au lieu du violet. */
 #sakuraBg::before{background:radial-gradient(900px 600px at 85% 0%,#f0b54d24,transparent 68%),linear-gradient(145deg,#0e1730,#16244a 55%,#121c3b)}
+
+/* Barres de progression (quêtes, niveau, profil, packs, amis…) : dégradé ocre du parrainage au lieu du bleu-violet. */
+:root{--saku-bar:linear-gradient(90deg,#e08a3c,#f0b54d 55%,#ffd98a);--saku-bar-glow:0 0 8px #f0b54d66}
+.progress-bar span,.quest-meter span,.player-pop-bar span,.ac-prog-bar span,.sk-id-xp i,.skf-bar i,.ref-track span{background:var(--saku-bar)!important;box-shadow:var(--saku-bar-glow)}
+.sk-draw-gauge i{background:linear-gradient(90deg,#5fb8ff,#9fd8ff);box-shadow:0 0 6px #9fd8ff88}
+/* Bouton des packs plein (5/5) : tout le bouton passe en ocre. */
+#topBalDraws.sk-draw-full{background:linear-gradient(120deg,#ffd98a,#f0b54d 60%,#e08a3c)!important;color:#2a1606!important;box-shadow:inset 0 0 0 1px #fff3cf66}
+#topBalDraws.sk-draw-full strong,#topBalDraws.sk-draw-full .ic{color:#2a1606!important}
+#topBalDraws.sk-draw-full .sk-draw-gauge{background:#2a160622}
+#topBalDraws.sk-draw-full .sk-draw-gauge i{background:#2a160699;box-shadow:none}

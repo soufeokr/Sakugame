@@ -276,7 +276,11 @@
       html += cardFace(d, { selectable: canPlace, selected: UI.mode === 'place' && UI.sel && UI.sel.index === i, dim: !canPlace,
         nom: A.displayName(st, c), thumb: fusionImg(c), attrs: 'data-act="hand" data-i="' + i + '"' });
     });
-    for (var k = p.hand.length; k < 3; k++) html += '<div class="slot-empty">main</div>';
+    // Les cases vides de la main servent de bouton Piocher (1 coup) quand c'est possible.
+    var canDraw = st.phase !== 'setup' && !st.over && !st.refill && st.turnOwner === ME && st.actionsLeft > 0 && p.deck.length > 0 && !UI.busy && !UI.anim && (!isOnline() || myMove());
+    for (var k = p.hand.length; k < 3; k++) html += canDraw
+      ? '<button class="slot-empty drawslot" data-act="draw" title="Piocher une carte (1 coup)" aria-label="Piocher une carte, 1 coup">' + icon('draw') + '<b>Piocher</b><small>' + p.deck.length + ' en pioche</small></button>'
+      : '<div class="slot-empty">main</div>';
     return '<div class="handwrap"><div class="zonehead"><div class="zname">Ta main <span class="tag">poser = 1 coup</span></div></div><div class="hand">' + html + '</div></div>';
   }
 
@@ -483,9 +487,38 @@
     return out;
   }
   function logPanel() {
-    var items = UI.st.log.slice(-50).map(function (l) { return '<div class="l-' + l.type + ' entry">' + esc(l.text) + '</div>'; }).join('');
-    return '<aside class="logbox" id="log"><div class="lt">Journal</div>' + (items || '<div class="sub">Aucun événement.</div>') + '</aside>';
+    var items = UI.st.log.slice(-30).map(function (l) { return '<div class="l-' + l.type + ' entry">' + esc(l.text) + '</div>'; }).join('');
+    return '<aside class="logbox small" id="log"><div class="lt">Journal</div>' + (items || '<div class="sub">Aucun événement.</div>') + '</aside>' + chatPanel();
   }
+  /* Chat des parties en ligne (classé, 2v2, Amical) : messages du salon, 200 caractères au plus. */
+  function chatMsgs() {
+    var c = UI.net && UI.net.room && UI.net.room.chat; if (!c || typeof c !== 'object') return [];
+    return Object.keys(c).map(function (k) { return c[k]; }).filter(function (m) { return m && m.text; })
+      .sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).slice(-40);
+  }
+  function chatPanel() {
+    if (!isOnline() || !UI.net) return '';
+    var my = UI.net.pid, list = chatMsgs().map(function (m) {
+      return '<div class="cmsg' + (m.pid === my ? ' me' : '') + '"><b>' + esc(m.pid === my ? 'Toi' : (m.name || 'Joueur')) + '</b><span>' + esc(m.text) + '</span></div>'; }).join('');
+    return '<aside class="chatbox"><div class="lt">Chat</div><div class="clist">' + (list || '<div class="sub">Dis bonjour à ton adversaire.</div>') + '</div>' +
+      '<form class="cform" data-chat="1"><input class="chatin" maxlength="200" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="primary" type="submit" aria-label="Envoyer">' + icon('send') + '</button></form></aside>';
+  }
+  /* Téléphone : le chat s'ouvre au-dessus de la main ; un compteur signale les messages non lus. */
+  function chatBtn() {
+    var msgs = chatMsgs(), my = UI.net && UI.net.pid, unread = UI.chatOpen ? 0 : msgs.filter(function (m) { return m.pid !== my && (m.at || 0) > (UI.chatSeen || 0); }).length;
+    return '<button class="ghostbtn hb hb-chat' + (UI.chatOpen ? ' on' : '') + '" data-act="chattoggle" title="Chat" aria-label="Chat' + (unread ? ', ' + unread + ' nouveau' + (unread > 1 ? 'x' : '') : '') + '">' + icon('chat') + '<span>Chat</span>' + (unread ? '<i class="cbadge">' + unread + '</i>' : '') + '</button>';
+  }
+  /* Le chat existe deux fois (colonne de droite et, sur téléphone, au-dessus de la main) : on garde celui qui est affiché. */
+  function visChat(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (l[i].offsetParent !== null) return l[i]; return null; }
+  function chatSend(text) {
+    var N = UI.net; text = String(text || '').trim().slice(0, 200); if (!N || !text) return;
+    var m = me(), key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    N.ref.child('chat/' + key).set({ pid: N.pid, name: String(m.name || 'Joueur').slice(0, 40), text: text, at: Date.now() }).catch(function () { toast('Message non envoyé.', true); });
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target; if (!f || !f.dataset || !f.dataset.chat) return;
+    e.preventDefault(); var inp = f.querySelector('input'); chatSend(inp.value); inp.value = ''; inp.focus();
+  });
 
   function renderGame() {
     var st = UI.st, T = currentTargets(), mine = st.turnOwner === ME;
@@ -494,11 +527,11 @@
         (st.over ? 'Terminé' : st.phase === 'setup' ? 'Mise en place' : mine ? 'À toi' : esc(st.players[OP].nom)) + '</span>' +
         '<span class="who">Tour <b>' + Math.ceil(st.turnNo / 2) + '</b></span>' + (st.mode === 'quick' ? '<span class="modetag">Rapide</span>' : '') + '</div>' +
       '<div class="coups" title="Coups restants ce tour">Coups<div class="pips">' + pipsHtml(st.actionsLeft) + '</div></div>' +
-      '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + hb('journal', 'log', 'Journal', ' hb-journal') + hb('rules', 'rules', 'Règles') +
+      '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + hb('journal', 'log', 'Journal', ' hb-journal') + (isOnline() ? chatBtn() : '') + hb('rules', 'rules', 'Règles') +
         '<button class="ghostbtn hb" data-act="go" data-s="menu" title="Menu Arena" aria-label="Menu Arena">' + icon('home') + '<span>Menu</span></button>' +
         (st.over ? '' : '<button class="ghostbtn hb danger" data-act="forfeit" title="Abandonner" aria-label="Abandonner">' + icon('flag') + '<span>Abandonner</span></button>') + '</div></div>';
     return '<div class="game"><div class="arena' + (st.mode === 'quick' ? ' mquick' : '') + '" id="arena" style="--cols:' + A.colsOf(st) + '">' + hud + zone(OP, true, T) + gameStrip() + zone(ME, false, T) +
-      '<div class="dock">' + handStrip() + actionBar() + '</div></div>' +
+      '<div class="dock">' + (UI.chatOpen && isOnline() ? '<div class="dockchat">' + chatPanel() + '</div>' : '') + handStrip() + actionBar() + '</div></div>' +
       '<div class="side">' + inspector() + logPanel() + '</div></div>';
   }
 
@@ -1229,6 +1262,9 @@
   /* Écrans                                                              */
   /* ================================================================== */
   var ICONS = {
+    chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+    send: '<path d="M4 12l16-8-6 16-2.5-6.5z"/>',
+    draw: '<rect x="6" y="3" width="12" height="17" rx="2"/><path d="M12 8v7M8.5 11.5h7"/>',
     tuto: '<path d="M2 7l10-4 10 4-10 4z"/><path d="M6 9v5c0 2 3 3.5 6 3.5s6-1.5 6-3.5V9"/><path d="M22 7v6"/>',
     rewards: '<path d="M20 12v9H4v-9"/><path d="M2 7h20v5H2zM12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/>',
     duel: '<path d="M5 3l7 7M3 5l2-2M12 10l2 2-2 2-2-2M19 3l-7 7M21 5l-2-2M12 10"/><path d="M4 20l5-5M20 20l-5-5M3 18l3 3M21 18l-3 3"/>',
@@ -1590,12 +1626,8 @@
   function rsec(id, title, body) { return '<section class="panel rsec" id="r-' + id + '"><h2>' + title + '</h2>' + body + '</section>'; }
   function rlist(items) { return '<ul class="rlist">' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'; }
   function reff(icon, name, text) { return '<div class="reff"><span class="reff-ic" aria-hidden="true">' + icon + '</span><div><b>' + name + '</b><p>' + text + '</p></div></div>'; }
-  function renderRules() {
-    var toc = [['but', 'Le but'], ['deck', 'Les decks'], ['debut', 'Le début'], ['tour', 'Ton tour'], ['attaque', 'Attaquer'], ['terrain', 'Le terrain'],
-      ['bonus', 'Bonus d’animé'], ['capacites', 'Capacités'], ['statuts', 'Statuts'], ['effets', 'Autres effets'], ['modes', 'Modes et points']];
-    return head('Règles', 'Comment se joue une partie d’Arena, du premier tour à la victoire.') +
-      '<div class="rgrid"><nav class="rtoc" aria-label="Sommaire des règles">' + toc.map(function (t) { return '<a href="#r-' + t[0] + '" data-act="rjump" data-id="' + t[0] + '">' + t[1] + '</a>'; }).join('') +
-        '<button class="ghostbtn" data-act="go" data-s="tuto">Revoir le tutoriel</button></nav><div class="rbody">' +
+  function rulesBody() {
+    return '' +
       rsec('but', 'Le but', '<p class="rlead">Élimine toutes les cartes de ton adversaire.</p>' +
         '<p>Un joueur perd quand il n’a plus aucune carte : terrain, main et pioche vides. Avoir un terrain vide ne suffit pas, tant qu’il reste des cartes en main ou dans la pioche. Si les deux joueurs tombent à zéro sur le même effet, la partie est nulle.</p>') +
       rsec('deck', 'Les decks', rlist([
@@ -1660,7 +1692,14 @@
         '<b>2v2</b> : chaque joueur apporte 10 cartes au deck de son équipe (7 en 2v2 Rapide). L’équipe a 2 coups par tour et chaque coéquipier en joue un, à tour de rôle ; celui qui commence change à chaque tour.',
         '<b>Partie classée</b> (1v1 ou 2v2) : un adversaire de ton niveau est cherché en ligne. Ta cote Elo monte quand tu gagnes et baisse quand tu perds. Battre plus fort que soi rapporte davantage.',
         '<b>Entraînement</b> contre l’IA et <b>Amical</b> entre amis ne changent pas ta cote.',
-        'Les points gagnés en classé débloquent les <b>récompenses de la semaine</b>, et ta cote décide de ta place dans le <b>classement du mois</b>.'])) +
+        'Les points gagnés en classé débloquent les <b>récompenses de la semaine</b>, et ta cote décide de ta place dans le <b>classement du mois</b>.']));
+  }
+  function renderRules() {
+    var toc = [['but', 'Le but'], ['deck', 'Les decks'], ['debut', 'Le début'], ['tour', 'Ton tour'], ['attaque', 'Attaquer'], ['terrain', 'Le terrain'],
+      ['bonus', 'Bonus d’animé'], ['capacites', 'Capacités'], ['statuts', 'Statuts'], ['effets', 'Autres effets'], ['modes', 'Modes et points']];
+    return head('Règles', 'Comment se joue une partie d’Arena, du premier tour à la victoire.') +
+      '<div class="rgrid"><nav class="rtoc" aria-label="Sommaire des règles">' + toc.map(function (t) { return '<a href="#r-' + t[0] + '" data-act="rjump" data-id="' + t[0] + '">' + t[1] + '</a>'; }).join('') +
+        '<button class="ghostbtn" data-act="go" data-s="tuto">Revoir le tutoriel</button></nav><div class="rbody">' + rulesBody() +
       '</div></div>';
   }
 
@@ -1844,7 +1883,13 @@
     syncIdentity();
     var root = document.getElementById('app');
     document.body.dataset.screen = UI.screen;
-    if (UI.screen === 'game' && UI.st) { root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight; reportRoom(); return; }
+    if (UI.screen === 'game' && UI.st) {
+      var ci = visChat('.chatin'), keep = ci ? { v: ci.value, f: document.activeElement === ci, s: ci.selectionStart } : null;
+      root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight;
+      document.querySelectorAll('.clist').forEach(function (cl) { cl.scrollTop = cl.scrollHeight; }); if (UI.chatOpen) UI.chatSeen = Date.now();
+      var ci2 = visChat('.chatin'); if (ci2 && keep) { ci2.value = keep.v; if (keep.f) { ci2.focus(); try { ci2.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+      reportRoom(); return;
+    }
     var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly() : UI.screen === 'search' ? renderSearch()
       : UI.screen === 'rules' ? renderRules() : UI.screen === 'tuto' ? renderTuto() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'rewards' ? renderRewards() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
     root.innerHTML = html;
@@ -2271,16 +2316,11 @@
     return base + '?arena=' + code;
   }
 
+  /* Règles en jeu : les mêmes que la page Règles, dans une fenêtre. */
   function openRules() {
-    var rows = A.RULES.filter(function (r) { return r.id !== 'familles'; }).map(function (r) {
-      return '<div class="row"><b>' + esc(r.titre) + '<span class="badge-etat ' + (r.etat === 'cahier' ? 'cahier' : 'proposition') + '">' + (r.etat === 'cahier' ? 'cahier' : 'proposition') + '</span></b><p>' + esc(r.texte) + '</p></div>';
-    }).join('');
-    var interp = A.INTERPRETATIONS.map(function (r) { return '<div class="row"><b>' + esc(r.sujet) + '</b><p>' + esc(r.texte) + '</p></div>'; }).join('');
+    removeModal('rulesmodal');
     var box0 = document.createElement('div'); box0.className = 'modal'; box0.id = 'rulesmodal';
-    box0.innerHTML = '<div class="box"><h2>Règles implémentées</h2><p class="sub">Les points non tranchés sont marqués <span class="badge-etat proposition">proposition</span>.</p>' + rows +
-      '<div class="rules">' + abilityLists() + '</div>' +
-      '<h2 style="margin-top:24px;font-size:21px">Interprétations</h2>' + interp +
-      '<div style="margin-top:20px;text-align:right"><button class="ghostbtn" data-act="closemodal">Fermer</button></div></div>';
+    box0.innerHTML = '<div class="box rulesbox"><div class="rbhead"><h2>Règles</h2><button class="ghostbtn" data-act="closemodal">Fermer</button></div><div class="rbody inmodal">' + rulesBody() + '</div></div>';
     document.body.appendChild(box0);
   }
 
@@ -2404,6 +2444,7 @@
 
     if (act === 'end') { resetSelection(); doAction({ type: 'endTurn' }); return; }
     if (act === 'draw') { doAction({ type: 'draw' }); return; }
+    if (act === 'chattoggle') { UI.chatOpen = !UI.chatOpen; UI.chatSeen = Date.now(); render(); if (UI.chatOpen) { var ci = visChat('.chatin'); if (ci) ci.focus(); } return; }
     if (act === 'deselect' || act === 'cancel') { resetSelection(); render(); return; }
 
     if (act === 'card' || act === 'cell') {

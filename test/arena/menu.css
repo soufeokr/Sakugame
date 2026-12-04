@@ -1127,3 +1127,36 @@ html.in-site ::-webkit-scrollbar-track{background:transparent}
 .tnav .primary,.tlast .primary{background:#f0b54d;color:#2a1606}
 .tlast{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:700px){.tstep{grid-template-columns:1fr;gap:14px}.trow{grid-template-columns:repeat(5,40px);gap:6px}.tcell{height:54px}.tnav{flex-direction:column-reverse;align-items:stretch}.tlast{flex-direction:column}}
+
+/* ===== En jeu : pioche dans la main, journal réduit, chat, règles ===== */
+.hand .slot-empty.drawslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1.5px dashed #f0b54d88;background:#f0b54d12;color:#ffd98a;font:inherit;letter-spacing:0;text-transform:none;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.hand .slot-empty.drawslot:hover{background:#f0b54d26;border-color:#f0b54d;transform:translateY(-2px)}
+.hand .slot-empty.drawslot:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}
+.hand .slot-empty.drawslot .ic{width:26px;height:26px}
+.hand .slot-empty.drawslot b{font-size:.8rem}
+.hand .slot-empty.drawslot small{font-size:.62rem;color:#d9b98a;font-weight:600}
+.side .logbox.small,.logbox.small{max-height:150px;min-height:0;font-size:11px;padding:10px 11px}
+.side .logbox.small{flex:0 0 auto}
+.chatbox{display:flex;flex-direction:column;gap:8px;background:#091123;border:1px solid var(--line,#ffffff1a);border-radius:var(--radius,14px);padding:10px 11px;min-height:0;flex:0 1 auto}
+.chatbox .lt{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted,#8fa9c0)}
+.clist{display:flex;flex-direction:column;gap:5px;max-height:170px;overflow:auto;font-size:12.5px}
+.cmsg{display:flex;flex-direction:column;align-self:flex-start;max-width:88%;padding:6px 9px;border-radius:10px 10px 10px 3px;background:#ffffff0c;color:#dbe8f4;line-height:1.35;word-break:break-word}
+.cmsg b{font-size:10.5px;color:#9fd8ff}
+.cmsg.me{align-self:flex-end;border-radius:10px 10px 3px 10px;background:#f0b54d22}
+.cmsg.me b{color:#ffd98a}
+.cform{display:flex;gap:6px}
+.cform input{flex:1;min-width:0;height:36px;padding:0 10px;border-radius:10px;border:1px solid #ffffff22;background:#050c1a;color:#fff;font:inherit;font-size:13px}
+.cform input:focus{outline:2px solid #f0b54d88;border-color:transparent}
+.cform button{flex:none;width:40px;height:36px;padding:0;display:grid;place-items:center;border-radius:10px;background:#f0b54d;color:#2a1606}
+.cform button .ic{width:18px;height:18px}
+.rulesbox{max-width:860px}
+.rbhead{position:sticky;top:-1px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-4px 0 12px;padding:4px 0 10px;background:inherit}
+.rbhead h2{margin:0}
+.rbody.inmodal .rsec{background:#ffffff05}
+@media(max-width:900px){.side .logbox.small{max-height:120px}.clist{max-height:140px}}
+.hb-chat{position:relative}
+.hb-chat.on{border-color:#f0b54d88;color:#ffd98a}
+.cbadge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:#f0b54d;color:#2a1606;font:800 10px/17px Outfit,system-ui,sans-serif;font-style:normal;text-align:center}
+.dockchat{display:none}
+@media(min-width:901px){.hb-chat{display:none}}
+@media(max-width:900px){.dockchat{display:block}.dockchat .chatbox{padding:8px}.dockchat .clist{max-height:110px}}
