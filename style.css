@@ -5153,6 +5153,7 @@ input::placeholder{text-overflow:ellipsis}
 .lb-seg button:focus-visible,.lb-pick:focus-visible,.lb-name:focus-visible,.lb-retry:focus-visible{outline:2px solid #a7dbf7;outline-offset:2px}
 .lb-picks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:18px}
 .lb-picks-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lb-picks-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lb-pick{--c:#a7dbf7;display:flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #9bc1dd26;border-radius:12px;background:#0b1a30;color:#cfe3f2;font:700 .82rem Outfit,system-ui,sans-serif;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
 .lb-pick span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-pick .ic{flex:none;width:20px;height:20px}
@@ -5192,6 +5193,7 @@ input::placeholder{text-overflow:ellipsis}
 @media(max-width:700px){
  .lb-picks{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lb-picks-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lb-picks-2{grid-template-columns:repeat(2,minmax(0,1fr))}
  .lb-picks-3 .lb-pick{justify-content:center;padding:8px 6px}
  .lb-podium{gap:6px}
  .lb-pod{padding:14px 4px 10px}.lb-pod-1{padding-top:18px;padding-bottom:14px}

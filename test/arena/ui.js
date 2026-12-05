@@ -339,7 +339,7 @@
     }
     var fiche = UI.inspect && st.cards[UI.inspect] ? '<button class="act fiche" data-act="sheet" data-uid="' + UI.inspect + '">Fiche</button>' : '';
     if (st.turnOwner !== ME) return '<div class="actionbar">' + info + fiche + '</div>';
-    if (!teamMayAct()) return '<div class="actionbar">' + info + fiche + (st.actionsLeft <= 0 && !st.refill ? '<button class="act end" data-act="end">Terminer le tour</button>' : '') + '</div>';
+    if (!teamMayAct()) return '<div class="actionbar">' + info + fiche + '</div>';
     if (st.refill) {
       var pp = st.players[ME];
       return '<div class="actionbar">' + info + '<button class="act go end" data-act="refilldeck"' + (pp.deck.length ? '' : ' disabled') + '>Prendre dans la pioche (' + pp.deck.length + ')</button></div>';
@@ -366,8 +366,7 @@
     } else {
       btn.push('<button class="act" data-act="draw"' + (st.players[ME].deck.length && st.actionsLeft ? '' : ' disabled') + '>Piocher <b>1 coup</b></button>');
     }
-    return '<div class="actionbar">' + info + '<div class="acts">' + btn.join('') + fiche + '</div>' +
-      '<button class="act end" data-act="end">Terminer le tour</button></div>';
+    return '<div class="actionbar">' + info + '<div class="acts">' + btn.join('') + fiche + '</div></div>';
   }
 
   function inspector() {
@@ -872,6 +871,52 @@
     });
   }
   function turnBanner() { banner(UI.st.turnOwner === ME ? (teamMatch() ? (myMove() ? 'À vous de jouer' : 'Tour de ton équipe') : 'À vous de jouer') : 'Tour adverse', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
+
+  /* Fin de tour automatique : plus de bouton « Terminer le tour ». Le tour passe à l'adversaire dès que les coups sont joués,
+     ou dès qu'il ne reste aucune action possible. En 2v2, seul le coéquipier dont c'est le coup s'en charge ; l'autre n'intervient
+     qu'en secours, si l'état n'a pas bougé après quelques secondes (coéquipier déconnecté, par exemple). */
+  function hasAnyAction(st) {
+    var p = st.players[ME], cols = A.colsOf(st), terr = p.terrain, free = false, movable = 0;
+    if (p.deck.length) return true;                                             // piocher est toujours possible
+    for (var s = 0; s < cols; s++) if (!terr[s]) free = true;
+    if (p.hand.length && free) return true;                                     // poser
+    for (var i = 0; i < terr.length; i++) {
+      var u = terr[i]; if (!u) continue;
+      var c = st.cards[u];
+      if (!c.faceUp) { if (A.canReveal(st, u)) return true; continue; }         // révéler
+      if (p.hand.length && A.canMove(st, u)) return true;                       // remplacer
+      if (A.canAct(st, u)) {
+        if (A.legalTargetsForAttack(st, u).length) return true;                 // attaquer
+        var abs = A.abilitiesOf(st, u);
+        for (var k = 0; k < abs.length; k++) {
+          var ab = abs[k];
+          if (ab.key === 'janedoe' || ab.key === 'mimetisme') continue;
+          if ((c.usedAbil[ab.key] || 0) < ab.uses && !A.abilityBlocked(st, u, ab.key) && !A.sealed(st, c) &&
+            !(ab.key === 'clonage' && c.clone) && !(A.imprisoned(st, c) && c.prison.full) &&
+            !((ab.key === 'combo' || ab.key === 'fureur') && !A.legalTargetsForAttack(st, u).length)) return true;   // capacité
+        }
+      }
+      if (A.canMove(st, u)) movable++;
+    }
+    return movable > 0 && (free || movable > 1);                                // déplacer
+  }
+  function turnOver(st) {
+    if (!st || st.over || st.phase !== 'play' || st.turnOwner !== ME || st.refill) return false;
+    return st.actionsLeft <= 0 || !hasAnyAction(st);
+  }
+  function scheduleAutoEnd() {
+    var st = UI.st;
+    if (UI.autoEndT || UI.screen !== 'game' || !turnOver(st)) return;
+    var sig = st.turnNo + ':' + st.actionsLeft + ':' + st.log.length, mine = myMove() || !teamMatch();
+    UI.autoEndT = setTimeout(function () {
+      UI.autoEndT = null;
+      var s = UI.st;
+      if (!s || UI.screen !== 'game' || (s.turnNo + ':' + s.actionsLeft + ':' + s.log.length) !== sig || !turnOver(s)) return;
+      if (UI.anim) { scheduleAutoEnd(); return; }
+      resetSelection();
+      doAction({ type: 'endTurn' });
+    }, mine ? 650 : 5000);
+  }
 
   function doAction(action) {
     run(action).then(function (res) {
@@ -1640,7 +1685,7 @@
         'Chaque joueur place <b>5 cartes face cachée</b> sur sa rangée (4 en Rapide), garde <b>3 cartes en main</b> et met le reste dans sa pioche.',
         'Avant le premier tour, chacun choisit <b>2 cartes de son terrain à retourner</b>. Elles sont révélées en même temps des deux côtés.',
         'Le premier joueur est tiré au hasard. Pour compenser, il ne joue qu’<b>un seul coup</b> à son tout premier tour.'])) +
-      rsec('tour', 'Ton tour : deux coups', '<p>À chaque tour, tu as <b>2 coups</b>. Chaque action ci-dessous en coûte un, et tu peux faire deux fois la même.</p>' +
+      rsec('tour', 'Ton tour : deux coups', '<p>À chaque tour, tu as <b>2 coups</b>. Chaque action ci-dessous en coûte un, et tu peux faire deux fois la même. Quand tu as joué tes 2 coups, <b>le tour passe tout seul à l’adversaire</b>.</p>' +
         '<dl class="racts">' +
           '<dt>Révéler</dt><dd>Retourne une de tes cartes cachées. Une carte cachée ne peut ni attaquer ni être attaquée.</dd>' +
           '<dt>Poser</dt><dd>Place une carte de ta main sur une case vide de ta rangée, face visible.</dd>' +
@@ -1724,7 +1769,7 @@
       art: function () { return '<div class="tstats"><span><b>PV</b> sa vie</span><span><b>ATK</b> ses dégâts</span><span><b>Capacité</b> à partir d’épique</span></div>'; } },
     { t: 'La mise en place', p: ['Au début, <b>5 cartes</b> sont posées face cachée sur ta rangée, <b>3</b> vont dans ta main et le reste forme ta pioche.', 'Tu choisis <b>2 cartes à retourner</b>. Ton adversaire fait pareil, et tout est révélé en même temps.'],
       art: function () { return tboard(['hvhvh', 'hvhhv'], 'Deux cartes retournées de chaque côté.'); } },
-    { t: 'Deux coups par tour', p: ['À ton tour, tu as <b>2 coups</b> : révéler une carte, en poser une depuis ta main, attaquer, utiliser une capacité, déplacer, remplacer ou piocher.', 'Le premier joueur n’a qu’un coup à son tout premier tour.'],
+    { t: 'Deux coups par tour', p: ['À ton tour, tu as <b>2 coups</b> : révéler une carte, en poser une depuis ta main, attaquer, utiliser une capacité, déplacer, remplacer ou piocher.', 'Quand ils sont joués, le tour passe tout seul à l’adversaire. Le premier joueur n’a qu’un coup à son tout premier tour.'],
       art: function () { return '<div class="tchips"><span>Révéler</span><span>Poser</span><span>Attaquer</span><span>Capacité</span><span>Déplacer</span><span>Remplacer</span><span>Piocher</span></div>'; } },
     { t: 'Attaquer', p: ['Une carte visible frappe une carte adverse visible <b>en face ou en diagonale</b>.', 'Elle inflige son ATK en dégâts, sans riposte, et ne peut attaquer <b>qu’une fois par tour</b>. Une carte cachée ne peut pas être visée : révèle-la ou attends que l’adversaire le fasse.'],
       art: function () { return tboard(['.vtv.', '..a..'], 'Ta carte peut viser les trois cartes au-dessus d’elle.'); } },
@@ -1889,7 +1934,7 @@
       root.innerHTML = renderGame(); var lg = document.getElementById('log'); if (lg) lg.scrollTop = lg.scrollHeight;
       document.querySelectorAll('.clist').forEach(function (cl) { cl.scrollTop = cl.scrollHeight; }); if (UI.chatOpen) UI.chatSeen = Date.now();
       var ci2 = visChat('.chatin'); if (ci2 && keep) { ci2.value = keep.v; if (keep.f) { ci2.focus(); try { ci2.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
-      reportRoom(); return;
+      reportRoom(); scheduleAutoEnd(); return;
     }
     var html = UI.screen === 'deck' ? renderDeck() : UI.screen === 'duel' ? renderDuel() : UI.screen === 'friendly' ? renderFriendly() : UI.screen === 'search' ? renderSearch()
       : UI.screen === 'rules' ? renderRules() : UI.screen === 'tuto' ? renderTuto() : UI.screen === 'ranks' ? renderRanks() : UI.screen === 'rewards' ? renderRewards() : UI.screen === 'history' ? renderHistory() : UI.screen === 'settings' ? renderSettings() : renderMenu();
@@ -2439,12 +2484,10 @@
       }
       return;
     }
-    if (act === 'end' && UI.st.turnOwner === ME && !UI.st.refill && (myMove() || UI.st.actionsLeft <= 0)) { resetSelection(); doAction({ type: 'endTurn' }); return; }
     if (act === 'card' && UI.mode === 'idle' && !myMove()) { UI.inspect = el.dataset.uid ? parseInt(el.dataset.uid, 10) : UI.inspect; render(); return; }
     if (UI.st.turnOwner !== ME) { toast('C’est au tour de l’adversaire.', true); return; }
     if (!myMove()) { toast('Ce coup est pour ' + mateName() + '.', true); return; }
 
-    if (act === 'end') { resetSelection(); doAction({ type: 'endTurn' }); return; }
     if (act === 'draw') { doAction({ type: 'draw' }); return; }
     if (act === 'chattoggle') { UI.chatOpen = !UI.chatOpen; UI.chatSeen = Date.now(); render(); if (UI.chatOpen) { var ci = visChat('.chatin'); if (ci) ci.focus(); } return; }
     if (act === 'deselect' || act === 'cancel') { resetSelection(); render(); return; }
