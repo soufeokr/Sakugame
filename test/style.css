@@ -5574,3 +5574,96 @@ html.motion-reduce .portal-zoom{animation:none}
 #summonScreen[data-portal=blue],.pi-v2[data-portal=blue],#portalPanel[data-portal=blue]{--pc:#8fd0ff;--pc-rgb:130,200,255;--pc-deep:#123a6b}
 .portal-tab[data-portal=blue]{--tc:#8fd0ff}
 .pp-gems-blue{border-color:rgba(130,200,255,.35);background:linear-gradient(120deg,rgba(42,123,212,.24),rgba(12,24,42,.6))}.pp-gems-blue svg{filter:drop-shadow(0 0 10px rgba(92,182,242,.7))}.pp-gems-blue small{color:#a9d3f2}.pp-gems-blue span{color:#c3dcef}.pp-blue-how{border-color:rgba(130,200,255,.35);color:#cfe3f2}.pp-blue-how .ic{color:#8fd0ff}.gm[data-theme=blue] .gm-hexgem polygon{filter:hue-rotate(-62deg) saturate(1.1)}.portal-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}.portal-tab .portal-tab-text b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* b357 — Échanges sur téléphone : plus compact, une colonne, rien qui se chevauche.
+   (Onglets Échanges et Mes affaires du marché ; la fenêtre de proposition est plus bas.) */
+@media(max-width:720px){
+  /* Onglet Échanges : on garde l'essentiel (choix Proposer/Chercher, bouton, recherche, annonces) */
+  #marketExchange{display:flex;flex-direction:column;gap:10px}
+  #marketExchange[hidden]{display:none}
+  .xb-head{gap:8px}.xb-head>div:first-child p,.xb-head .market-kicker{display:none}
+  .xb-head h2{margin:0;font-size:1.15rem}
+  .xb-seg{width:100%;padding:3px;border-radius:12px}
+  .xb-seg button{flex:1;min-width:0;padding:7px 10px;align-items:center;text-align:center}
+  .xb-seg button b{font-size:.88rem}.xb-seg button small{display:none}
+  .xb-bar{flex-direction:column;align-items:stretch;gap:8px;padding:0;border:0;background:none}
+  .xb-explain{flex:none;font-size:.74rem;line-height:1.4;color:#9fb8cc}
+  .xb-create{width:100%;min-height:40px;padding:8px 14px}
+  .xb-tools{flex-wrap:nowrap;flex-direction:column;align-items:stretch;gap:8px}
+  .xb-tools input[type=search]{flex:none;width:100%}
+  .xb-tools .trade-rar{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px;scrollbar-width:none}
+  .xb-tools .trade-rar::-webkit-scrollbar{display:none}
+  .xb-tools .trade-rar button{flex:none;white-space:nowrap}
+  .xb-only{font-size:.72rem}
+  .xb-grid{grid-template-columns:1fr;gap:8px}
+  .xb-post{grid-template-columns:64px minmax(0,1fr);gap:6px 10px;padding:9px;border-radius:12px;background:#0e1d33;transition:none}
+  .xb-post:hover{border-color:#9bc1dd2a}
+  .xb-flag{bottom:-5px;font-size:.52rem;padding:1px 6px;white-space:nowrap}
+  .xb-info{gap:5px}
+  .xb-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+  .xb-title b{font-size:.9rem}.xb-title small{font-size:.66rem}
+  .xb-tags{gap:5px}.xb-rar,.xb-lvl{padding:2px 7px;font-size:.66rem}
+  .xb-note{text-wrap:pretty;padding:4px 8px;font-size:.7rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .xb-meta{flex-wrap:nowrap;gap:8px}
+  .xb-owner{flex:1 1 auto;min-width:0}.xb-owner span{width:20px;height:20px;border-radius:7px;font-size:.62rem}
+  .xb-meta small{flex:none;white-space:nowrap}
+  .xb-actions{flex-wrap:nowrap;justify-content:stretch;gap:6px;margin-top:2px}
+  .xb-actions button{flex:1 1 0;min-width:0;min-height:36px;padding:6px 8px;font-size:.76rem;line-height:1.15;white-space:nowrap}
+  .xb-post.is-mine .xb-actions{flex-wrap:wrap}.xb-post.is-mine .xb-actions button{flex:1 1 40%}
+  .xb-mine{flex:none;margin-right:0;padding:3px 8px}
+
+  /* Mes affaires */
+  .deals-head{gap:8px}.deals-head .market-kicker,.deals-head p{display:none}.deals-head h2{margin:0;font-size:1.15rem}
+  .deals-stats{width:100%;gap:6px}.deals-stats span{flex:1;min-width:0;padding:6px 8px;border-radius:10px}
+  .deals-stats b{font-size:1.05rem}
+  .deals-howto{padding:8px 10px;font-size:.74rem}
+  .deals-block{padding:10px;border-radius:12px}
+  .deals-block h3{margin-bottom:8px;font-size:.7rem}
+  .deals-list{gap:8px;grid-template-columns:minmax(0,1fr)}
+  .deals-block,.deal,.deal-body,.deal-side,.deal-cards{min-width:0;max-width:100%}
+  .deal{gap:8px;padding:10px;border-radius:12px;background:#0e1d33}
+  .deal-head{flex-wrap:nowrap;gap:8px;align-items:flex-start}
+  .deal-who{min-width:0;flex:1}.deal-who>span:last-child{min-width:0}.deal-who b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .deal-avatar{width:30px;height:30px;flex:none}
+  .deal-state{flex:none;white-space:nowrap;padding:3px 8px;font-size:.64rem}
+  .deal-msg{padding:6px 9px;font-size:.76rem}
+  .deal-body{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:4px}
+  .deal-side{width:100%}
+  .deal-side h4{margin-bottom:5px}
+  .deal-arrow{align-self:center;padding:0;height:18px;display:flex;align-items:center}
+  .deal-arrow svg{width:18px;height:18px;transform:rotate(90deg)}
+  .deal-cards{gap:5px}
+  .deal-card{width:52px}
+  .deal-coins{padding:5px 9px;font-size:.8rem}.deal-coins img{width:16px;height:16px}
+  .deal-hint{font-size:.68rem}
+  .deal-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .deal-actions button{width:100%;min-width:0;min-height:38px;padding:6px 8px;font-size:.78rem}
+  .deal-actions .deal-counter{grid-column:1/-1;order:-1}
+  .deal-actions button:only-child{grid-column:1/-1}
+  .deals-listings{grid-template-columns:1fr;gap:6px}
+  .deal-listing{padding:7px 9px}
+
+  /* Fenêtres « Proposer un échange » et « Proposer / chercher une carte » */
+  .trade-shell{gap:10px;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}
+  .trade-top h2{margin:2px 0 1px;font-size:1.15rem}.trade-top .market-kicker{font-size:.6rem}
+  .trade-with{font-size:.76rem}.trade-x{width:34px;height:34px}
+  .trade-board{gap:6px}
+  .trade-side{padding:9px;border-radius:12px;background:#0e1d33}
+  .trade-side h3{margin-bottom:6px;font-size:.64rem}
+  .trade-swap{height:22px}.trade-swap svg{width:26px;height:26px;padding:5px}
+  .trade-slots{grid-template-columns:repeat(auto-fill,minmax(56px,64px));justify-content:start;gap:8px 6px;max-height:190px;padding:4px 4px 0 0}
+  .trade-slot-name{font-size:.58rem}.trade-slot-val{display:none}
+  .trade-slot-x{width:20px;height:20px;min-width:0;min-height:0;padding:0;top:-5px;right:-5px;font-size:.8rem;line-height:1;display:grid;place-items:center}
+  .trade-slots-empty{padding:12px 8px;font-size:.72rem}
+  .trade-limits{padding:8px 10px;gap:5px 6px;font-size:.7rem}
+  .trade-limits small{display:none}
+  .trade-limit{padding:1px 7px;gap:3px;font-size:.62rem}
+  .trade-limit-row{gap:4px 4px}
+  .trade-balance>small{font-size:.64rem}
+  .trade-grid{grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;padding:6px;max-height:240px}
+  .trade-tile{padding:3px 3px 5px}
+  .trade-msg textarea{min-height:40px}
+  .trade-foot{position:sticky;bottom:calc(-12px - env(safe-area-inset-bottom));z-index:2;margin:0 -12px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#0a1629;border-top:1px solid #9bc1dd22;flex-wrap:nowrap}
+  .trade-foot .market-button{flex:none;min-height:42px;padding:9px 16px}
+  .trade-foot .trade-note,.trade-foot .trade-error{flex:1;min-width:0;margin:0;font-size:.68rem}
+}
