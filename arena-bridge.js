@@ -7,7 +7,7 @@
   'use strict';
   const BUILD = ((document.querySelector('meta[name="saku-build"]') || {}).content) || '1';
   const SRC = 'arena/index.html?v=' + BUILD;
-  let pending = null, cardIndex = null;
+  let pending = null, cardIndex = null, photoMemo = null;
   const $ = id => document.getElementById(id);
   function frame() { return $('arenaFrame'); }
   function app() { try { const f = frame(); return f && f.contentWindow && f.contentWindow.ArenaApp; } catch (e) { return null; } }
@@ -28,6 +28,18 @@
     },
     owned() { try { return (typeof cardState !== 'undefined' && cardState && cardState.cards) || null; } catch (e) { return null; } },
     catalogue() { try { return window.sakuMarket ? window.sakuMarket.list() : []; } catch (e) { return []; } },
+    // Photos actuelles des cartes (id -> adresse), lues dans l'encyclopédie vivante : le catalogue du marché garde l'image
+    // qu'il avait à sa création, alors que les nouvelles photos arrivent plus tard (pic-sync).
+    photos() {
+      try {
+        const now = Date.now();
+        if (photoMemo && now - photoMemo.t < 3000) return photoMemo.map;
+        const map = new Map();
+        if (typeof ENCYCLOPEDIA !== 'undefined' && ENCYCLOPEDIA && ENCYCLOPEDIA.list) ENCYCLOPEDIA.list.forEach(g => (g.cards || []).forEach(c => { if (c && c.u) map.set(String(c.i), c.u); }));
+        photoMemo = { t: now, map };
+        return map;
+      } catch (e) { return new Map(); }
+    },
     db() { try { return typeof database !== 'undefined' ? database : null; } catch (e) { return null; } },
     // Visuels officiels des cartes (même rendu que la collection) : SVG avec l'image déjà chargée.
     cardSvg(id) {

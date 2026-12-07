@@ -1014,24 +1014,55 @@
   var KEY = (function () { var seen = {}; return POOL.map(function (d) { var k = d.name + '|' + d.series; if (seen[k]) k += '|' + d.rarity; seen[k] = 1; return k; }); })();
   var KEYIDX = {}; KEY.forEach(function (k, i) { if (!(k in KEYIDX)) KEYIDX[k] = i; });
   function keysToIdx(keys) { return (keys || []).map(function (k) { return KEYIDX[k]; }).filter(function (i) { return i != null; }); }
-  var SITEID = null;
+  var SITEID = null, SITEID_N = -1;
+  /* Rapprochement carte d'Arena -> carte du site. Passe 1 : nom + série (+ rareté), puis nom seul s'il est unique.
+     Passe 2, seulement pour les cartes restées sans correspondance (noms écrits autrement : Chouji/Choji, Doflamingo Donquixote/Donquixote
+     Doflamingo, Gokuu Son/Son Goku…) : numéro AniList de la photo, puis nom romanisé sans ordre, puis chemin de la photo.
+     Une carte du site n'est jamais attribuée à deux cartes d'Arena. */
+  function romName(s) { return norm(s).split(' ').filter(Boolean).map(function (t) { return t.length >= 3 ? t.replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o') : t; }).sort().join(' '); }
+  function anilistId(u) { var m = String(u || '').match(/character\/(?:large|medium)\/[a-z]?(\d+)-/); return m ? m[1] : null; }
+  function picPath(u) { try { return decodeURIComponent(String(u || '').split('?')[0]).toLowerCase().replace(/^.*sakugame-pics\/main\//, ''); } catch (e) { return ''; } }
   function siteIds() {
-    if (SITEID) return SITEID;
     var cat = [];
     try { cat = HOST ? (HOST.catalogue() || []) : []; } catch (e) { cat = []; }
     if (!cat.length) return [];
-    var byNSR = {}, byNS = {}, byN = {};
+    if (SITEID && SITEID_N === cat.length) return SITEID;
+    var byNSR = {}, byNS = {}, byN = {}, byId = {}, byPath = {}, byRomR = {}, byRom = {};
     cat.forEach(function (c) {
-      var k = norm(c.name) + '|' + norm(c.series); if (!byNS[k]) byNS[k] = String(c.id);
-      var kr = k + '|' + (c.rarity || ''); if (!byNSR[kr]) byNSR[kr] = String(c.id);
-      var n = norm(c.name); (byN[n] = byN[n] || []).push(String(c.id));
+      var id = String(c.id), n = norm(c.name), k = n + '|' + norm(c.series); if (!byNS[k]) byNS[k] = id;
+      var kr = k + '|' + (c.rarity || ''); if (!byNSR[kr]) byNSR[kr] = id;
+      (byN[n] = byN[n] || []).push(id); byId[id] = true;
+      var pp = picPath(c.image); if (pp && !byPath[pp]) byPath[pp] = id;
+      var r = romName(c.name); (byRomR[r + '|' + (c.rarity || '')] = byRomR[r + '|' + (c.rarity || '')] || []).push(id); (byRom[r] = byRom[r] || []).push(id);
     });
-    SITEID = POOL.map(function (d) {
+    var res = new Array(POOL.length).fill(null), claimed = {};
+    POOL.forEach(function (d, i) {
       var id = byNSR[norm(d.name) + '|' + norm(d.series) + '|' + d.rarity] || byNS[norm(d.name) + '|' + norm(d.series)];
       if (!id) { var l = byN[norm(d.name)]; if (l && l.length === 1) id = l[0]; }
-      return id || null;
+      if (id) { res[i] = id; claimed[id] = true; }
     });
+    function take(i, id) { if (id && !claimed[id]) { res[i] = id; claimed[id] = true; return true; } return false; }
+    POOL.forEach(function (d, i) {
+      if (res[i]) return;
+      var a = anilistId(d.image); if (a && byId[a] && take(i, a)) return;
+      var r = romName(d.name), l = byRomR[r + '|' + d.rarity]; if (l && l.length === 1 && take(i, l[0])) return;
+      l = byRom[r]; if (l && l.length === 1 && take(i, l[0])) return;
+      var pp = picPath(d.image); if (pp) take(i, byPath[pp]);
+    });
+    SITEID = res; SITEID_N = cat.length;
     return SITEID;
+  }
+  /* Nouvelles photos : on reprend l'image actuelle du site pour chaque carte d'Arena reconnue (pic-sync les change après coup). */
+  var PHOTO_AT = 0;
+  function applySitePhotos() {
+    var now = Date.now(); if (now - PHOTO_AT < 3000) return; PHOTO_AT = now;
+    var ids = siteIds(), ph = null;
+    try { ph = HOST && HOST.photos ? HOST.photos() : null; } catch (e) { ph = null; }
+    if (!ph || !ids.length) return;
+    for (var i = 0; i < POOL.length; i++) {
+      var id = ids[i], u = id && ph.get(id);
+      if (u && u !== POOL[i].image) { POOL[i].image = u; POOL[i].thumb = thumbUrl(u); }
+    }
   }
   function ownedMap() { try { return HOST ? HOST.owned() : null; } catch (e) { return null; } }
   function isOwned(i, om) { if (!om) return true; var id = siteIds()[i]; return !!(id && om[id] > 0); }
@@ -1070,7 +1101,9 @@
       d.decks = d.decks.slice(0, 3);
       d.decks.forEach(function (x, n) { x.name = String(x.name || (DECK_NAME[f] + (n + 1))).slice(0, 24); x.cards = (x.cards || []).filter(function (k) { return k in KEYIDX; }).slice(0, N); });
       if (!(d.active >= 0 && d.active < 3)) d.active = 0;
+      d.ts = +d.ts > 0 ? +d.ts : 0;
       if (fresh) {
+        d.auto = true;   // deck composé automatiquement : jamais envoyé au serveur tant que le joueur n'y a pas touché
         var first;
         if (f === 'classic') { var om = ownedMap(), mine = om ? autoDeckN(true, 20) : []; first = mine.length === 20 ? mine : starterDeck(); }
         else first = keysToIdx(UI.store[f === 'teamq' ? 'quick' : 'classic'].decks[0].cards).sort(function (a, b) { return power(b) - power(a); }).slice(0, N);   // le meilleur du Deck 1
@@ -1079,13 +1112,61 @@
       UI.store[f] = d; if (fresh) save(deckStoreKey(f), d);
     });
   }
-  function saveDecks() { save(deckStoreKey(), UI.decks); }
+  function saveDecks() { UI.decks.ts = Date.now(); delete UI.decks.auto; save(deckStoreKey(), UI.decks); pushDecksSoon(); }
+
+  /* ---------- synchronisation des decks entre appareils (PC, téléphone) ----------
+     Chaque mode a une date de dernière modification (ts) ; le plus récent gagne, mode par mode. Un deck enregistré avant la mise à jour
+     (sans date) est envoyé une seule fois avec une date minimale : si le serveur en a déjà un, c'est celui du serveur qui est repris,
+     et l'ancien deck de l'appareil est gardé de côté (sakuArena:decksbackup:…). Un deck composé automatiquement n'est jamais envoyé. */
+  var DECK_FMTS = ['classic', 'quick', 'team', 'teamq'], DSYNC = { busy: false, t: null, last: 0 };
+  function decksPayload() {
+    var o = {};
+    DECK_FMTS.forEach(function (f) {
+      var d = UI.store && UI.store[f]; if (!d) return;
+      var has = d.decks.some(function (x) { return x.cards.length; });
+      var ts = d.ts > 0 ? d.ts : (d.auto || !has ? 0 : 1);
+      o[f] = { ts: ts, active: d.active, decks: d.decks.map(function (x) { return { name: x.name, cards: x.cards }; }) };
+    });
+    return o;
+  }
+  function pushDecksSoon() { if (DSYNC.t) clearTimeout(DSYNC.t); DSYNC.t = setTimeout(function () { DSYNC.t = null; syncDecks(true); }, 1500); }
+  function syncDecks(force) {
+    var m = me(), now = Date.now();
+    if (!m.signedIn || !UI.store || !HOST || !HOST.rpc || DSYNC.busy) return;
+    if (!force && now - DSYNC.last < 20000) return;
+    DSYNC.busy = true; DSYNC.last = now;
+    var who = UI.who;
+    HOST.rpc('arena_decks_sync', { p_data: decksPayload() }).then(function (r) {
+      DSYNC.busy = false;
+      if (who !== UI.who || !r || typeof r !== 'object') return;
+      var changed = false;
+      DECK_FMTS.forEach(function (f) {
+        var sd = r[f], cur = UI.store[f];
+        if (!sd || !Array.isArray(sd.decks) || !cur || !(sd.ts > (cur.ts || 0))) return;
+        var nd = { active: sd.active >= 0 && sd.active < 3 ? sd.active : 0, ts: +sd.ts, decks: [] }, maxN = FMT[f].n;
+        for (var k = 0; k < 3; k++) {
+          var x = sd.decks[k] || {};
+          nd.decks.push({ name: String(x.name || (DECK_NAME[f] + (k + 1))).slice(0, 24), cards: (x.cards || []).filter(function (c) { return c in KEYIDX; }).slice(0, maxN) });
+        }
+        var mine = cur.decks.some(function (x) { return x.cards.length; }), same = JSON.stringify(cur.decks) === JSON.stringify(nd.decks);
+        if (mine && !cur.auto && !same) save('sakuArena:decksbackup:' + (UI.who || 'guest') + ':' + f, { t: now, data: cur });
+        UI.store[f] = nd; save(deckStoreKey(f), nd); changed = true;
+      });
+      if (changed) {
+        if (!(UI.editing >= 0 && UI.editing < 3)) UI.editing = UI.decks.active;
+        var ae = document.activeElement;
+        if (!(ae && (ae.id === 'deckname' || /^(INPUT|TEXTAREA)$/.test(ae.tagName))) && UI.screen !== 'game') render();
+      }
+    }).catch(function () { DSYNC.busy = false; });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) syncDecks(false); });
+  window.addEventListener('focus', function () { syncDecks(false); });
   function setFmt(f, keep) { if (!FMT[f]) return; UI.fmt = f; if (!keep) { SET.mode = f; saveSet(); } }
   function deckIdx(n) { return keysToIdx(UI.decks.decks[n].cards); }
   function setDeckIdx(n, list) { UI.decks.decks[n].cards = list.map(function (i) { return KEY[i]; }); saveDecks(); }
   function syncIdentity() {
     var m = me(), who = m.uid || 'guest';
-    if (who !== UI.who) { UI.who = who; loadDecks(); UI.editing = UI.decks.active; }
+    if (who !== UI.who) { UI.who = who; loadDecks(); UI.editing = UI.decks.active; if (m.signedIn) setTimeout(function () { syncDecks(true); }, 800); }
     if (UI.colMode == null) { var om = ownedMap(); UI.colMode = om && ownedCount(om) >= 20 ? 'mine' : 'all'; }
     return m;
   }
@@ -1927,6 +2008,7 @@
   setInterval(reportRoom, 1500);
   function render() {
     syncIdentity();
+    applySitePhotos();
     var root = document.getElementById('app');
     document.body.dataset.screen = UI.screen;
     if (UI.screen === 'game' && UI.st) {
