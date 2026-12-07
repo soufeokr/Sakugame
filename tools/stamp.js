@@ -14,6 +14,14 @@
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
+const crypto = require('crypto');
+// b355 : dans index.html, chaque ?v= est l'empreinte (hash) du fichier lui-même, plus le numéro de build.
+// Ainsi une mise à jour ne fait retélécharger que les fichiers réellement modifiés (avant : les ~60 fichiers,
+// soit ~2 Mo, à chaque version). Un fichier modifié sans relancer le stamper fait échouer --check.
+const TAG_RE = /([A-Za-z0-9_.\/-]+\.(?:js|css|json|webmanifest|ico|png|webp|svg|jpg))\?v=([0-9a-f]+)/g;
+const hashOf = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? crypto.createHash('sha1').update(fs.readFileSync(p)).digest('hex').slice(0, 8) : null; };
+const stampTags = h => h.replace(TAG_RE, (m, f, v) => { const x = hashOf(f); return x ? `${f}?v=${x}` : m; });
+const badTags = h => [...h.matchAll(TAG_RE)].filter(m => { const x = hashOf(m[1]); return x && x !== m[2]; }).map(m => `${m[1]}?v=${m[2]} (attendu ${hashOf(m[1])})`);
 
 const htmlPath = path.join(ROOT, 'index.html');
 const appPath = path.join(ROOT, 'app.js');
@@ -36,7 +44,7 @@ const BADGE_RE = /(<span id="betaBadge" title="Sakugame )[^"]*(" data-noi18n>)[^
 
 const metaMatch = html.match(/<meta name="saku-build" content="(\d+)">/);
 const appMatch = app.match(/const SAKU_BUILD = '(\d+)';/);
-const tags = [...html.matchAll(/\?v=(\d+)/g)].map(m => m[1]);
+const tags = [...html.matchAll(TAG_RE)];
 
 if (!metaMatch || !appMatch) { console.error('❌ could not find build stamps'); process.exit(2); }
 
@@ -51,7 +59,7 @@ if (arg === '--check') {
   if (!badge) bad.push('index.html : badge de version (#betaBadge) introuvable');
   else if (!badge[0].includes('Sakugame ' + versionOf(cur) + '"') || !badge[0].includes('>' + versionOf(cur) + '<')) bad.push(`index.html badge de version ≠ ${versionOf(cur)}`);
   if (appMatch[1] !== String(cur)) bad.push(`app.js SAKU_BUILD='${appMatch[1]}' ≠ meta '${cur}'`);
-  tags.forEach(t => { if (t !== String(cur)) bad.push(`index.html ?v=${t} ≠ meta '${cur}'`); });
+  badTags(html).forEach(t => bad.push('index.html ' + t + ' : relance node tools/stamp.js'));
   if (arena) [...arena.matchAll(/\?v=(\d+)/g)].forEach(m => { if (m[1] !== String(cur)) bad.push(`arena/index.html ?v=${m[1]} ≠ meta '${cur}'`); });
   const lm = (map.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/) || [])[1];
   if (!lm) bad.push('sitemap.xml has no <lastmod>');
@@ -65,14 +73,14 @@ const next = arg ? parseInt(arg, 10) : cur + 1;
 if (!Number.isFinite(next) || next <= 0) { console.error('❌ bad build number: ' + arg); process.exit(2); }
 
 html = html.replace(/(<meta name="saku-build" content=")\d+(">)/, `$1${next}$2`);
-html = html.replace(/\?v=\d+/g, `?v=${next}`);
 if (!BADGE_RE.test(html)) { console.error('❌ badge de version (#betaBadge) introuvable dans index.html'); process.exit(2); }
 html = html.replace(BADGE_RE, `$1${versionOf(next)}$2${versionOf(next)}$3`);
 app = app.replace(/const SAKU_BUILD = '\d+';/, `const SAKU_BUILD = '${next}';`);
 map = map.replace(/<lastmod>[^<]*<\/lastmod>/, `<lastmod>${today}</lastmod>`);
 
+fs.writeFileSync(appPath, app);   // app.js d'abord : son empreinte entre dans index.html
+html = stampTags(html);
 fs.writeFileSync(htmlPath, html);
-fs.writeFileSync(appPath, app);
 fs.writeFileSync(mapPath, map);
 if (arena) fs.writeFileSync(arenaPath, arena.replace(/\?v=\d+/g, `?v=${next}`));
 console.log(`✅ build ${cur} → ${next} · version ${versionOf(next)} · ${tags.length} cache-busters · sitemap lastmod=${today}`);
