@@ -1,6 +1,7 @@
 /* Sakugame — module branché sur Supabase (V1). Aucune écriture économique depuis le navigateur : tout passe par des fonctions serveur. */
 (function(){'use strict';
 const keys=['basic','strongest','retro','cinema','gem','blue'], names=['Basic','The Strongest','Retro','Cinéma','Grimoire spécial','Grimoire rare'], $=id=>document.getElementById(id);
+Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
 window.sakuInfiniteCoins=()=>false;
 // Prix par défaut côté client (Basic et Retro : 200 x1 / 1000 x5)
 const PORTAL_PRICE={[0]:{1:200,5:1000},[2]:{1:200,5:1000}};
@@ -196,6 +197,7 @@ function viewKey(){return 'saku-portal-view-'+session+'-'+pending.id}
 function saveView(v){try{localStorage.setItem(viewKey(),JSON.stringify(v))}catch(e){}}
 function loadView(total){try{let v=JSON.parse(localStorage.getItem(viewKey())||'null');if(v&&Number.isInteger(v.index)&&v.index>=0&&v.index<=total)return {index:v.index,flipped:!!v.flipped}}catch(e){}return {index:0,flipped:false}}
 function renderResults(body){
+ if(window.sakuHoshiOpen)window.sakuHoshiOpen(true); // une carte Hoshi tirée avant l'heure locale d'ouverture doit quand même s'afficher
  let entries=pending.packs.flat(),pool=window.sakuPortalPool(pending.portal)||[],byId=new Map(pool.map(c=>[String(c.id),c])),view=loadView(entries.length);
  // The catalogue may change after purchase. Previously purchased cards still reveal normally.
  if(typeof ENCYCLOPEDIA!=='undefined'){const missing=new Set(entries.map(e=>String(e.id)).filter(id=>!byId.has(id)));if(missing.size)ENCYCLOPEDIA.list.forEach(g=>(g.cards||[]).forEach(c=>{const id=String(c.i);if(missing.has(id)){byId.set(id,{id:id,name:c.m,series:c.series||g.label,image:c.u,rarity:c.r,card:c});missing.delete(id)}}));}

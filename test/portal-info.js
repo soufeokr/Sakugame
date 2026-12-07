@@ -53,6 +53,9 @@
       names:['Común','Poco común','Rara','Épica','Legendaria','Mítica','Especial']}};
   const L=()=>(window.SAKU_I18N||{}).lang||'en', get=()=>words[L()]||words.en;
   const names=['Basic','The Strongest','Retro','Cinéma','Grimoire spécial','Grimoire rare'], keys=['basic','strongest','retro','cinema','gem','blue'], desc=['basic','strong','retro','cinema','gem','blue'];
+  Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
+  const SUPER_TXT={fr:'Super Cinéma : le portail Cinéma prolongé jusqu’au 14 décembre, avec dix nouvelles cartes Hoshi et cinq fois plus de chances d’obtenir une spéciale.',en:'Super Cinema: the Cinema portal, extended until December 14, with ten new Hoshi cards and five times the chance of a special card.',es:'Super Cine: el portal Cine, ampliado hasta el 14 de diciembre, con diez cartas Hoshi nuevas y cinco veces más probabilidad de conseguir una especial.'};
+  const descOf=(i,w)=>i===3&&window.sakuSuperCinema&&window.sakuSuperCinema()?(SUPER_TXT[L()]||SUPER_TXT.en):w[desc[i]];
   const TOTAL=names.length,GEM=4;
   const GEM_SVG='<svg viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-44 38,-22 17,-10 0,-20" fill="#e6ccff"/><polygon points="38,-22 38,22 17,10 17,-10" fill="#b17cf0"/><polygon points="38,22 0,44 0,20 17,10" fill="#7a3fd0"/><polygon points="0,44 -38,22 -17,10 0,20" fill="#3e1a7a"/><polygon points="-38,22 -38,-22 -17,-10 -17,10" fill="#7a3fd0"/><polygon points="-38,-22 0,-44 0,-20 -17,-10" fill="#b17cf0"/><polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="#d9b8ff"/><polygon points="-11,-8 -4,-15 3,-12 -7,-2" fill="#fff" opacity=".7"/></svg>';
   const RARITIES=['common','uncommon','rare','epic','legendary','mythic','special'];
@@ -92,7 +95,7 @@
     return records;
   }
   window.sakuPortalPool=pool;
-  function cachedPool(i){const k=i+':'+(typeof ENCYCLOPEDIA!=='undefined'&&ENCYCLOPEDIA.list?ENCYCLOPEDIA.list.length:0)+':'+Object.keys(window.SAKU_REMOTE_RARITIES||{}).length;if(!poolCache[k])poolCache[k]=pool(i);return poolCache[k];}
+  function cachedPool(i){const k=i+':'+(typeof ENCYCLOPEDIA!=='undefined'&&ENCYCLOPEDIA.list?ENCYCLOPEDIA.list.length+'.'+(ENCYCLOPEDIA.total||0):0)+':'+Object.keys(window.SAKU_REMOTE_RARITIES||{}).length;if(!poolCache[k])poolCache[k]=pool(i);return poolCache[k];}
   const ownedCount=id=>typeof cardState!=='undefined'&&cardState&&cardState.cards?Number(cardState.cards[String(id)])||0:0;
   const wished=id=>typeof cardState!=='undefined'&&cardState&&!!((cardState.flags||{})[String(id)]||{}).wishlist;
   const signed=()=>!!window.sakuSecureUserId;
@@ -149,7 +152,7 @@
     const pending=window.sakuPortalPending&&window.sakuPortalPending(i),bal=balance();
     box.dataset.portal=keys[i];
     box.innerHTML=
-      '<header class="pp-head"><span class="pp-kicker">'+String(i+1).padStart(2,'0')+' / '+String(TOTAL).padStart(2,'0')+' · '+esc(w.tags[i])+'</span><h2 data-noi18n>'+esc(names[i])+'</h2><p>'+esc(w[desc[i]])+'</p>'+(window.sakuPortalTimer?window.sakuPortalTimer.chip(i):'')+'</header>'+
+      '<header class="pp-head"><span class="pp-kicker">'+String(i+1).padStart(2,'0')+' / '+String(TOTAL).padStart(2,'0')+' · '+esc(w.tags[i])+'</span><h2 data-noi18n>'+esc(names[i])+'</h2><p>'+esc(descOf(i,w))+'</p>'+(window.sakuPortalTimer?window.sakuPortalTimer.chip(i):'')+'</header>'+
       '<div class="pp-stats"><div><b>'+(total===null?'—':num(total))+'</b><span>'+esc(w.chars)+'</span></div>'+
         '<div><b>'+(signed()?num(ownedN):'—')+'</b><span>'+esc(w.owned)+'</span></div>'+
         '<div><b>'+(signed()?num(wishN):'—')+'</b><span>'+esc(w.wish)+'</span></div></div>'+
@@ -233,7 +236,7 @@
     const keepQ=document.getElementById('portalInfoSearch')?document.getElementById('portalInfoSearch').value:'';
     card.dataset.portal=keys[i];
     card.innerHTML='<header class="pi-hero"><div class="pi-hero-text"><span class="pi-kicker">'+String(i+1).padStart(2,'0')+' / '+String(TOTAL).padStart(2,'0')+' · '+esc(w.tags[i])+'</span>'+
-        '<h2 id="portalInfoTitle" data-noi18n>'+esc(names[i])+'</h2><p>'+esc(w[desc[i]])+'</p></div>'+
+        '<h2 id="portalInfoTitle" data-noi18n>'+esc(names[i])+'</h2><p>'+esc(descOf(i,w))+'</p></div>'+
         (i>=GEM?(i===5?BLUE_SVG:GEM_SVG).replace('<svg ','<svg class="pi-pack pi-gem-hero" '):'<img class="pi-pack" src="summon-machines/pack-'+keys[i]+'.png" alt="" loading="lazy">')+
         '<button type="button" class="portal-info-close" aria-label="'+esc(w.close)+'" onclick="portalInfoClose()">'+ic('i-x')+'</button></header>'+
       '<nav class="pi-tabs" role="tablist">'+

@@ -7,5 +7,9 @@
   // Grimoire spécial (gemme d'invocation) : épique 50 %, légendaire 30 %, mythique 15 %, spéciale 5 %.
  const gem=Object.freeze([0,0,0,50000,30000,15000,5000]);
  const blue=Object.freeze([0,0,55000,25000,15000,4900,100]);
- window.sakuPortalRates=Object.freeze([ordinary,special,ordinary,special,gem,blue]);
+ // Super Cinéma (à partir du 08/12/2026 00:00, heure de Paris) : spéciale 0,05 % par carte, prise sur la commune.
+ const superSpecial=Object.freeze([44600,29800,18000,7000,500,50,50]);
+ const list=[ordinary,special,ordinary,special,gem,blue];
+ Object.defineProperty(list,3,{enumerable:true,get:function(){return window.sakuSuperCinema&&window.sakuSuperCinema()?superSpecial:special;}});
+ window.sakuPortalRates=Object.freeze(list);
 })();

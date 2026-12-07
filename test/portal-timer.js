@@ -3,8 +3,12 @@
 (function(){'use strict';
 const KEYS=['basic','strongest','retro','cinema','gem','blue'];
 // Repli si le serveur ne répond pas (mêmes dates que la migration 308, fin de journée heure de Paris).
-let ends={cinema:Date.parse('2026-12-07T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-21T22:59:59Z')};
+let ends={cinema:Date.parse('2026-12-14T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-21T22:59:59Z')};
 let skew=0;
+/* Super Cinéma : à partir du 08/12/2026 00:00 (Paris) le portail Cinéma change de nom, passe à 0,05 % de spéciale et accueille 10 cartes Hoshi de plus. */
+const SUPER_FROM=Date.parse('2026-12-07T23:00:00Z');
+window.sakuSuperCinema=()=>Date.now()+skew>=SUPER_FROM;
+window.sakuCinemaName=()=>window.sakuSuperCinema()?'Super Cinéma':'Cinéma';
 const L3=(fr,en,es)=>{const l=(window.SAKU_I18N||{}).lang;return l==='fr'?fr:l==='es'?es:en;};
 const now=()=>Date.now()+skew;
 function endOf(i){const k=typeof i==='number'?KEYS[i]:i;return ends[k]||0;}
@@ -36,6 +40,8 @@ function chip(i){
 window.sakuPortalTimer={endOf,left,closed,fmt,label,dateLabel,chip,keys:KEYS,reload:()=>load()};
 /* Badges sur les onglets des portails. */
 function paintTabs(){
+ const nm=window.sakuCinemaName();
+ document.querySelectorAll('#portalTabs .portal-tab[data-portal="cinema"] .portal-tab-text > b,.summon-caption[data-index="3"] h2').forEach(b=>{if(b.textContent!==nm)b.textContent=nm;});
  document.querySelectorAll('#portalTabs .portal-tab[data-portal]').forEach(tab=>{
   const k=tab.dataset.portal,ms=left(k);let b=tab.querySelector('.portal-tab-timer');
   if(!isFinite(ms)){if(b)b.remove();return;}
