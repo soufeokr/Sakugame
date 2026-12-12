@@ -1,6 +1,6 @@
 -- 325 — « Super Cinéma » : à la fin du portail Cinéma (07/12/2026, 23:59:59 heure de Paris),
 -- il devient Super Cinéma pour 7 jours de plus.
---   • fin du portail : 14/12/2026 23:59:59 (heure de Paris) ; la clé interne reste 'cinema'
+--   • fin du portail : 14/12/2026 23:59:59 (heure de Paris), prolongée au 21/12 par la migration 326 ; la clé interne reste 'cinema'
 --   • à partir du 08/12/2026 00:00 (Paris) : taux de la spéciale 0,010 % -> 0,050 % par carte
 --       [44640,29800,18000,7000,500,50,10] -> [44600,29800,18000,7000,500,50,50]  (total 100000)
 --     (la différence est prise sur la rareté commune, comme pour la migration 320)
