@@ -732,8 +732,46 @@
 
   var STATUS_FX = { para: ['ϟ Paralysie', '#ffe14d'], burn: ['♨ Brûlure', '#ff8a3d'], freeze: ['❄ Gel', '#8fe3ff'], venom: ['☣ Venin', '#8dff6a'] };
 
+  /* ---------- bruitages (arena-sfx.js) ---------- */
+  var SFX_STRIKE = { tireur: 'shot', electricite: 'zap', feu: 'fire', glace: 'ice', lame: 'slash', vitesse: 'whoosh', poison: 'poison', psychique: 'psy', explosifs: 'shot', vol: 'whoosh', clone: 'whoosh', assassin: 'slash' };
+  function sfx(name, p, delay) { if (window.ArenaSfx) window.ArenaSfx.play(name, p, delay); }
+  function sfxOld(ev) {
+    switch (ev.t) {
+      case 'cast': case 'wave': case 'tempo': sfx('cast'); break;
+      case 'strike': sfx(ev.riposte ? 'slash' : (SFX_STRIKE[ev.fam] || 'whoosh')); break;
+      case 'shot': sfx('aim'); sfx('shot', null, 0.26); break;
+      case 'chain': sfx('zap'); break;
+      case 'venom': sfx('poison'); break;
+      case 'slash': sfx('slash', { big: !!ev.exec }); break;
+      case 'psy': case 'project': sfx('psy'); break;
+      case 'dive': sfx('whoosh'); sfx('slash', null, 0.3); break;
+      case 'order': case 'taunt': sfx('horn'); break;
+      case 'firewall': sfx('fire'); break;
+      case 'boom': sfx('whoosh'); sfx('boom', null, 0.34); break;
+      case 'ice': sfx('ice', null, 0.25); break;
+      case 'shield': case 'barrier': case 'guard': case 'undying': sfx('shield'); break;
+      case 'powerup': sfx('powerup'); break;
+      case 'seal': sfx('seal'); break;
+      case 'clone': sfx('clone'); break;
+      case 'cloneko': sfx('seal'); break;
+      case 'cleanse': sfx('cleanse'); break;
+      case 'hit': sfx(!ev.n ? 'zero' : (ev.kind === 'effect' ? 'hitSoft' : 'hit'), { n: ev.n }); break;
+      case 'clonehit': case 'splash': sfx('hitSoft'); break;
+      case 'heal': sfx('heal'); break;
+      case 'status': case 'burntick': case 'venomtick': sfx('status'); break;
+      case 'dodge': sfx('dodge'); break;
+      case 'ambush': sfx('slash'); break;
+      case 'drain': sfx('whoosh'); break;
+      case 'bullet': sfx('shot'); break;
+      case 'mark': sfx('aim'); break;
+      case 'ko': sfx('ko'); break;
+      case 'reveal': sfx('flip'); break;
+    }
+  }
+
   /* Effets joués sur le plateau AVANT le nouveau rendu (l'ancien état reste affiché). */
   function playOld(ev, ghosts) {
+    sfxOld(ev);
     var c = ev.fam ? FAMC[ev.fam] : null;
     switch (ev.t) {
       case 'cast': label(ev.at, ev.nom, c || '#2b7fd6'); glow(ev.at, c || '#9fd8ff'); return 260;
@@ -805,8 +843,9 @@
   function playNew(evs) {
     evs.forEach(function (ev) {
       if (ev.t === 'reveal') { cardAnim(ev.at, 'fx-flip', 520); flash(ev.at, '#bfe6ff'); }
-      else if (ev.t === 'place') { cardAnim(ev.at, 'fx-drop', 480); ring(ev.at, '#9fd8ff', null, 120); }
+      else if (ev.t === 'place') { sfx('place'); cardAnim(ev.at, 'fx-drop', 480); ring(ev.at, '#9fd8ff', null, 120); }
       else if (ev.t === 'move' && ev.from) {
+        sfx('move');
         var a = box(ev.from), b = box(ev.at), el = cardEl(ev.at);
         if (a && b && el) el.animate([{ transform: 'translate(' + (a.cx - b.cx) + 'px,' + (a.cy - b.cy) + 'px)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.3,.8,.3,1)' });
       }
@@ -870,7 +909,7 @@
       return res;
     });
   }
-  function turnBanner() { banner(UI.st.turnOwner === ME ? (teamMatch() ? (myMove() ? 'À vous de jouer' : 'Tour de ton équipe') : 'À vous de jouer') : 'Tour adverse', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
+  function turnBanner() { if (UI.fxOn) sfx(UI.st.turnOwner === ME ? 'turnMine' : 'turnOpp'); banner(UI.st.turnOwner === ME ? (teamMatch() ? (myMove() ? 'À vous de jouer' : 'Tour de ton équipe') : 'À vous de jouer') : 'Tour adverse', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
 
   /* Fin de tour automatique : plus de bouton « Terminer le tour ». Le tour passe à l'adversaire dès que les coups sont joués,
      ou dès qu'il ne reste aucune action possible. En 2v2, seul le coéquipier dont c'est le coup s'en charge ; l'autre n'intervient
@@ -976,6 +1015,7 @@
         '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo' + (rk.bonus ? ' <small>dont +' + rk.bonus + ' série de ' + rk.streak + '</small>' : '') + '</em></div>' : '') +
       '<div class="endbtns">' + btns + '</div></div>';
     document.body.appendChild(box0);
+    if (res !== 'draw') sfx(res === 'win' ? 'win' : 'lose');
     if (UI.fxOn && res === 'win') {
       var colors = ['#9fd8ff', '#ffd47a', '#f28ab0', '#5fe0b0', '#c9b6f2'];
       for (var i = 0; i < 70; i++) {
@@ -1068,10 +1108,11 @@
   function isOwned(i, om) { if (!om) return true; var id = siteIds()[i]; return !!(id && om[id] > 0); }
   function ownedCount(om) { if (!om) return POOL.length; var n = 0; for (var i = 0; i < POOL.length; i++) if (isOwned(i, om)) n++; return n; }
 
-  var SET = Object.assign({ fx: true, speed: 'normal', fam: 'split', level: 'normal', mode: 'classic' }, load('sakuArena:settings', {}));
+  var SET = Object.assign({ fx: true, sfx: true, speed: 'normal', fam: 'split', level: 'normal', mode: 'classic' }, load('sakuArena:settings', {}));
   UI.fmt = FMT[SET.mode] ? SET.mode : 'classic';
   function saveSet() { save('sakuArena:settings', SET); }
   UI.fxOn = SET.fx !== false; A.SETTINGS.famMode = 'split';
+  if (window.ArenaSfx) window.ArenaSfx.enabled(SET.sfx !== false);
 
   var STARTER = ['Riza Hawkeye', 'Mikoto Misaka', 'Portgas D. Ace', 'Toushirou Hitsugaya', 'Byakuya Kuchiki', 'Franky', 'Tengen Uzui', 'Tsunade Senju', 'Erwin Smith', 'Orochimaru',
     'Suguru Getou', 'Ban', 'Hisoka Morow', 'Tatsumaki', 'Solf Kimblee', 'Himiko Toga', 'Keigo Takami', 'Ryomen Sukuna', 'Gokuu Son', 'Makima'];
@@ -1897,6 +1938,7 @@
     return head('Paramètres', 'Réglages enregistrés sur cet appareil.') +
       '<section class="panel setlist">' +
       '<div class="setrow"><div><b>Animations de combat</b><p class="sub">Frappes, éclairs, explosions… Désactive-les sur un appareil lent.</p></div>' + seg('fxset', [['1', 'Activées'], ['0', 'Désactivées']], UI.fxOn ? '1' : '0') + '</div>' +
+      '<div class="setrow"><div><b>Bruitages</b><p class="sub">Coups, éclairs, explosions, début de tour… Le volume se règle dans les préférences du site.</p></div>' + seg('sfxset', [['1', 'Activés'], ['0', 'Coupés']], SET.sfx !== false ? '1' : '0') + '</div>' +
       '<div class="setrow"><div><b>Vitesse de l’IA</b><p class="sub">Temps entre deux coups de l’IA en Duel.</p></div>' + seg('speed', [['normal', 'Normale'], ['fast', 'Rapide']], SET.speed) + '</div>' +
       '</section>';
   }
@@ -2497,6 +2539,7 @@
     if (act === 'todeck') { var dl = document.querySelector('.builder aside'); if (dl) dl.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     /* réglages */
     if (act === 'fxset') { UI.fxOn = SET.fx = el.dataset.v === '1'; saveSet(); render(); return; }
+    if (act === 'sfxset') { SET.sfx = el.dataset.v === '1'; if (window.ArenaSfx) window.ArenaSfx.enabled(SET.sfx); saveSet(); if (SET.sfx) sfx('click'); render(); return; }
     if (act === 'speed') { SET.speed = el.dataset.v; saveSet(); render(); return; }
     if (act === 'level') { SET.level = el.dataset.v; saveSet(); render(); return; }
     if (act === 'clearhist') { save(histKey(), []); render(); return; }
