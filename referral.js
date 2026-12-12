@@ -48,6 +48,15 @@
   // Copier ou partager son lien autorise la création de cette page (pseudo et photo visibles dans l'aperçu).
   let markedFor = null;
   window.sakuReferralMarkShared = () => markShared();
+  // Lien d'invitation pour d'autres écrans (ex. « Partager mon tirage ») ; vide si le code est indisponible.
+  window.sakuReferralUrl = async () => {
+    try {
+      if (status && status.code) return link(status.code);
+      if (!acct() || !window.sakuRpc) return '';
+      const s = await window.sakuRpc('referral_status', {});
+      return s && CODE_RE.test(s.code) ? link(s.code) : '';
+    } catch (e) { return ''; }
+  };
   function markShared() {
     const who = window.sakuSecureUserId || null;
     if (!who || markedFor === who || !window.sakuRpc) return;

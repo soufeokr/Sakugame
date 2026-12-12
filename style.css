@@ -5667,3 +5667,8 @@ html.motion-reduce .portal-zoom{animation:none}
   .trade-foot .market-button{flex:none;min-height:42px;padding:9px 16px}
   .trade-foot .trade-note,.trade-foot .trade-error{flex:1;min-width:0;margin:0;font-size:.68rem}
 }
+
+/* b360 — bouton « Partager mon tirage » (bilan d'ouverture) */
+.portal-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:12px auto 0;padding:10px 22px;border-radius:999px;border:1px solid #e8c46966;background:linear-gradient(180deg,#e8c469,#c99a45);color:#1a1205;font:800 .9rem Outfit,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px #c99a4533}
+.portal-share-btn:hover{filter:brightness(1.06)}.portal-share-btn:disabled{opacity:.65;cursor:wait}
+.portal-share-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
