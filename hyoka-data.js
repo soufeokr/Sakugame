@@ -15,12 +15,18 @@ function seedOf(id){var h=2166136261;for(var i=0;i<id.length;i++){h^=id.charCode
 /* Carte Hyōka : l'illustration finie, avec les étoiles de niveau remplies en or par-dessus les trois étoiles du cadre. */
 function render(c,mini){
   var id=String(c.id!=null?c.id:c.i),name=String(c.m||c.name||''),series=String(c.series||''),lev=levelOf(id),u='hyk'+(++serial);
+  /* Miniature : même gabarit que les autres cartes (languette de rareté en haut, nom et série, étoiles, sans numéro),
+     avec l'illustration seule (hyoka/arena/<slug>.jpg) au lieu de l'image finie. */
+  if(mini&&window.sakuCardV2){
+    var src=String(c.u||c.image||''),art=src.replace(/\/hyoka\/([^\/?#]+)\.webp/,'/hyoka/arena/$1.jpg');
+    return window.sakuCardV2({rarity:'special',ed:'hyoka',mini:true,name:name.toUpperCase(),series:series.toUpperCase(),url:art,initial:name.charAt(0).toUpperCase(),level:lev,label:name+' — '+series+' — Hyōka'});
+  }
   var st='';if(lev>0){STARS.forEach(function(s,k){if(k<lev)st+='<polygon points="'+star(s[0],s[1],s[2])+'" fill="url(#'+u+'g)" stroke="#6a52c2" stroke-width=".7" stroke-linejoin="round"/>';});}
   var svg='<svg class="card-svg card-v2 r-special sp-card ed-hyoka" data-v2="1" viewBox="0 0 260 372" width="260" height="372" role="img" aria-label="'+esc(name.toUpperCase()+' — '+series.toUpperCase()+' — Hyōka, édition limitée')+'">'+
     '<defs><linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset="1" stop-color="#e7a92a"/></linearGradient></defs>'+
     '<image href="'+esc(c.u||c.image)+'" x="0" y="0" width="260" height="372" preserveAspectRatio="xMidYMid slice"/>'+st+'</svg>';
-  var fx=window.sakuHyokaFxHtml?window.sakuHyokaFxHtml({seed:seedOf(id),flakes:mini?7:26,sparks:mini?5:12}):'';
-  return '<span class="hx-card">'+svg+fx+'</span>';
+  /* Aucun effet animé : une carte Hyōka se comporte comme les autres raretés. */
+  return svg;
 }
 var previousRender=window.sakuStrongestCard;
 window.sakuStrongestCard=function(c,mini){var id=String(c&&(c.id!=null?c.id:c.i)||'');if(!/^hyoka_/.test(id)&&!(c&&c.edition==='hyoka'))return previousRender?previousRender(c,mini):'';return render(c,mini);};
