@@ -37,7 +37,7 @@
     window.SAKU_REMOTE_RARITIES = map;
     window.dispatchEvent(new CustomEvent('saku-rarity-change'));
     if (typeof cardPool !== 'undefined' && cardPool) {
-      cardPool.forEach(function(card) { if ((card.edition!=='strongest' && card.edition!=='hoshi')) card.rarity = cardRarityFor(card, card.rank); });
+      cardPool.forEach(function(card) { if ((card.edition!=='strongest' && card.edition!=='hoshi'&&card.edition!=='hyoka')) card.rarity = cardRarityFor(card, card.rank); });
       try { if (typeof cardState !== 'undefined' && cardState) { if (typeof cardsRenderStats === 'function') cardsRenderStats(); if (typeof cardsRenderAlbum === 'function') cardsRenderAlbum(); } } catch(e) { console.warn('rarity album refresh:', e); }
     }
     try {

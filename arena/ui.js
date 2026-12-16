@@ -147,7 +147,7 @@
       rarity: def.rarity === 'special' || /^(common|uncommon|rare|epic|legendary|mythic)$/.test(def.rarity) ? def.rarity : 'common',
       name: String(nom || '?').toUpperCase(), series: String(def.series || '').toUpperCase(),
       url: opts.thumb || def.thumb || '', initial: String(nom || '?').charAt(0).toUpperCase(),
-      level: opts.level || 0, label: nom + ' — ' + def.series,
+      level: opts.level || 0, label: nom + ' — ' + def.series, ed: /\/hyoka\//.test(def.image || '') ? 'hyoka' : undefined,
       arena: { pv: pv, atk: atk, hp: battle ? pv / maxPv : null,
         pvState: pv > def.pv ? 'up' : '', atkState: atk > def.atk ? 'up' : (opts.atkDown ? 'down' : '') }
     });

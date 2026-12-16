@@ -49,7 +49,7 @@
         const c = cardIndex.map.get(String(id));
         if (!c) return null;
         let svg = '';
-        if ((c.edition === 'strongest' || c.edition === 'hoshi') && window.sakuStrongestCard) svg = window.sakuStrongestCard(c, true);
+        if ((c.edition === 'strongest' || (c.edition==='hoshi'||c.edition==='hyoka')) && window.sakuStrongestCard) svg = window.sakuStrongestCard(c, true);
         else if (window.sakuBasicCard) svg = window.sakuBasicCard(c, true, { image: typeof cardThumb === 'function' ? cardThumb(c.image) : c.image, level: 0 });
         return svg ? svg.replace(/data-saku-src=/g, 'href=') : null;
       } catch (e) { return null; }

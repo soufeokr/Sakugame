@@ -13,7 +13,7 @@ function fit(s,max,base,min,tracking,measureName){s=String(s||'').toUpperCase();
   if(width(s)>max){while(s.length>1 && width(s+'…')>max)s=Array.from(s).slice(0,-1).join('');s=s.trimEnd()+'…';}
   return {text:s,size:size};}
 function refs(){ if(index || typeof ENCYCLOPEDIA==='undefined' || !ENCYCLOPEDIA || !ENCYCLOPEDIA.list)return index;
- index={}; ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if((c.edition!=='strongest' && c.edition!=='hoshi'))index[String(c.i)]={card:c,series:block.label||''};});});return index; }
+ index={}; ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if((c.edition!=='strongest' && c.edition!=='hoshi'&&c.edition!=='hyoka'))index[String(c.i)]={card:c,series:block.label||''};});});return index; }
 window.sakuBasicCard=function(card,mini,settings){
   settings=settings||{}; var uid='basic'+(++serial), id=String(card.i!=null?card.i:card.id||''),
   key=card.r||card.rarity||'common', tpl=(templates[key]||templates.common)[mini?'mini':'full'],

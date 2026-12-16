@@ -49,7 +49,7 @@ let encRarEdits = {};
 const ENC_REMOTE_DRAFT_KEY = 'saku-remote-rarity-drafts';
 let encRemoteDrafts = {};
 function encRemoteRarity(card) {
-  if (!card || (card.edition==='strongest'||card.edition==='hoshi')) return '';
+  if (!card || (card.edition==='strongest'||(card.edition==='hoshi'||card.edition==='hyoka'))) return '';
   const v = window.SAKU_REMOTE_RARITIES && window.SAKU_REMOTE_RARITIES[String(card.i)];
   return ENC_EDITABLE_RARITIES.indexOf(v) >= 0 ? v : '';
 }
@@ -141,7 +141,7 @@ function encRarSave() {
 }
 function encRarOriginal(card) { return card.r0 || card.r; }
 function encRarityOf(card) {
-  if ((card.edition==='strongest'||card.edition==='hoshi')) return encRarOriginal(card);
+  if ((card.edition==='strongest'||(card.edition==='hoshi'||card.edition==='hyoka'))) return encRarOriginal(card);
   const o = encRarEdits[String(card.i)];
   if (o && ENC_EDITABLE_RARITIES.indexOf(o) >= 0) return o;
   return encRemoteRarity(card) || encRarOriginal(card);
@@ -217,7 +217,7 @@ function encBuild() {
   encSyncRarities();
   // Opening the encyclopedia can also migrate old number-keyed preferences.
   if (typeof cardPool !== 'undefined' && cardPool && typeof cardRarityFor === 'function') {
-    cardPool.forEach(c => { if ((c.edition !== 'strongest' && c.edition !== 'hoshi')) c.rarity = cardRarityFor(c, c.rank); });
+    cardPool.forEach(c => { if ((c.edition !== 'strongest' && c.edition!=='hoshi'&&c.edition!=='hyoka')) c.rarity = cardRarityFor(c, c.rank); });
   }
   return true;
 }
@@ -231,7 +231,7 @@ let encGroups = [];                 // [{ label, cards, special }]
 let encOpenSet = new Set();         // libellés des animés dépliés
 let encGroupShown = 0, encLastVisible = [];
 function encNormLabel(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-function encIsSpecial(c) { return c.edition === 'strongest' || c.edition === 'hoshi'; }
+function encIsSpecial(c) { return c.edition === 'strongest' || (c.edition==='hoshi'||c.edition==='hyoka'); }
 function encBuildGroups() {
   const main = [], byLabel = {}, byNorm = {};
   encData.list.forEach(b => { if (b.edition) return; const g = { label: b.label, cards: b.cards.slice(), special: 0 }; main.push(g); byLabel[b.label] = g; byNorm[encNormLabel(b.label)] = g; });
@@ -252,7 +252,7 @@ function encBuildGroups() {
 function encCardMatches(card, q, label) {
   if (card.m.toLowerCase().indexOf(q) >= 0) return true;
   if (encIsSpecial(card)) {
-    if ((card.edition === 'hoshi' ? 'hoshi' : 'the strongest').indexOf(q) >= 0) return true;
+    if ((card.edition === 'hoshi' ? 'hoshi' : card.edition === 'hyoka' ? 'hyoka hyōka hiver winter' : 'the strongest').indexOf(q) >= 0) return true;
     if (window.sakuSpecialNumber && (window.sakuSpecialNumber(card) || '').toLowerCase().indexOf(q) >= 0) return true;
     if (card.series && card.series.toLowerCase().indexOf(q) >= 0) return true;
   }
@@ -293,8 +293,8 @@ function encJump(i) { const el = document.querySelector('[data-enc-group="' + i 
 
 /* ---------------- the binder ---------------- */
 function encSlotHtml(card) {
-  if ((card.edition==='strongest'||card.edition==='hoshi') && typeof window.sakuStrongestCard === 'function') {
-    return '<div class="enc-slot strongest-tile" role="button" tabindex="0" data-enc-card="' + card.n + '" title="' + encEsc(card.m) + (card.edition==='hoshi'?' — Hoshi':' — The Strongest') + '">' +
+  if ((card.edition==='strongest'||(card.edition==='hoshi'||card.edition==='hyoka')) && typeof window.sakuStrongestCard === 'function') {
+    return '<div class="enc-slot strongest-tile" role="button" tabindex="0" data-enc-card="' + card.n + '" title="' + encEsc(card.m) + (card.edition==='hoshi'?' — Hoshi':card.edition==='hyoka'?' — Hyōka':' — The Strongest') + '">' +
       '<span class="strongest-art">' + window.sakuStrongestCard(card,true) + '</span></div>'; 
   }
   const meta = ENC_RARITY_META[card.r] || ENC_RARITY_META.common;
@@ -322,7 +322,7 @@ function encBlockHeadHtml(block, st) {
   const from = st ? st.from : block.from, to = st ? st.to : block.to;
   return '<div class="enc-block-head">' +
     '<h3>' + encEsc(encFranchiseLabel(block.label)) + '</h3>' +
-    '<span class="enc-block-nums">' + (block.edition==='strongest' ? 'S-001 – S-022' : block.edition==='hoshi' ? 'S-023 – S-044' : from ? encNum(from) + ' – ' + encNum(to) : '') + '</span>' +
+    '<span class="enc-block-nums">' + (block.edition==='strongest' ? 'S-001 – S-022' : block.edition==='hoshi' ? 'S-023 – S-054' : block.edition==='hyoka' ? 'S-055 – S-077' : from ? encNum(from) + ' – ' + encNum(to) : '') + '</span>' +
     '<span class="enc-block-tally">' + tally + '</span>' +
     '</div>';
 }
@@ -478,14 +478,14 @@ function encOpenCard(n) {
   if(!encFlat)return;const found=encFlat.find(x=>x.card.n===n);if(!found)return;
   const card=found.card,block=found.block,box=document.getElementById('encDetail');if(!box)return;
   if(!box.classList.contains('show'))encDetailFocus=document.activeElement;
-  const special=card.edition==='strongest'||card.edition==='hoshi',meta=ENC_RARITY_META[card.r]||ENC_RARITY_META.common,id=String(card.i),count=Number((cardState&&cardState.cards||{})[id])||0;
+  const special=card.edition==='strongest'||(card.edition==='hoshi'||card.edition==='hyoka'),meta=ENC_RARITY_META[card.r]||ENC_RARITY_META.common,id=String(card.i),count=Number((cardState&&cardState.cards||{})[id])||0;
   const number=special?(window.sakuSpecialNumber(card)||'—'):encNum(card.n),series=card.series||encFranchiseLabel(block.label)||'—';
   const art=special?'<div class="enc-detail-card strongest-detail"><span class="strongest-art">'+window.sakuStrongestCard(card)+'</span></div>':'<div class="enc-detail-card basic-rendered'+(card.r==='mythic'?' mythic':'')+'"><span class="basic-card-art">'+window.sakuBasicCard(card,false,{series})+'</span></div>';
   const row=(k,v)=>'<div class="card-detail-row"><dt>'+encEsc(k)+'</dt><dd>'+v+'</dd></div>';
   const link=/^\d+$/.test(id)?'<a class="card-detail-link" href="https://anilist.co/character/'+encodeURIComponent(id)+'" target="_blank" rel="noopener">'+encEsc(w.view)+' <span aria-hidden="true">↗</span></a>':'';
   const alt=card.a&&card.a.length?'<p class="enc-detail-alt"><strong>'+encEsc(w.also)+' :</strong> '+encEsc(card.a.join(' · '))+'</p>':'';
   const edit='';
-  box.innerHTML='<article class="card-detail-panel enc-info-panel"><button class="card-detail-close" type="button" onclick="encCloseDetail()" aria-label="'+encEsc(w.close)+'">×</button><div class="card-detail-visual"><span class="card-detail-eyebrow">SAKUGAME / CARDS</span>'+art+'<span class="card-detail-caption">'+encEsc(number)+'</span></div><section class="card-detail-info enc-detail-meta"><span class="card-detail-eyebrow">'+encEsc(w.label)+'</span><h2>'+encEsc(card.m)+'</h2><p class="card-detail-series">'+encEsc(series)+'</p><div class="card-detail-status '+(count?'owned':'missing')+'">'+encEsc(count?w.owned:w.missing)+'</div><dl>'+row(w.universe,encEsc(series))+row(w.rarity,'<strong style="color:'+encEsc(meta.color)+'">'+encEsc(encRarLabel(card.r))+'</strong>')+row(w.edition,encEsc(card.edition==='hoshi'?'Hoshi':card.edition==='strongest'?'The Strongest':w.ordinary))+row(w.number,encEsc(number))+row(w.copies,'× '+count)+(!special&&/^\d+$/.test(id)&&card.k<99999?row(w.rank,'#'+encEsc(card.k)):'')+'</dl>'+alt+link+edit+'</section></article>';
+  box.innerHTML='<article class="card-detail-panel enc-info-panel"><button class="card-detail-close" type="button" onclick="encCloseDetail()" aria-label="'+encEsc(w.close)+'">×</button><div class="card-detail-visual"><span class="card-detail-eyebrow">SAKUGAME / CARDS</span>'+art+'<span class="card-detail-caption">'+encEsc(number)+'</span></div><section class="card-detail-info enc-detail-meta"><span class="card-detail-eyebrow">'+encEsc(w.label)+'</span><h2>'+encEsc(card.m)+'</h2><p class="card-detail-series">'+encEsc(series)+'</p><div class="card-detail-status '+(count?'owned':'missing')+'">'+encEsc(count?w.owned:w.missing)+'</div><dl>'+row(w.universe,encEsc(series))+row(w.rarity,'<strong style="color:'+encEsc(meta.color)+'">'+encEsc(encRarLabel(card.r))+'</strong>')+row(w.edition,encEsc(card.edition==='hoshi'?'Hoshi':card.edition==='hyoka'?'Hyōka':card.edition==='strongest'?'The Strongest':w.ordinary))+row(w.number,encEsc(number))+row(w.copies,'× '+count)+(!special&&/^\d+$/.test(id)&&card.k<99999?row(w.rank,'#'+encEsc(card.k)):'')+'</dl>'+alt+link+edit+'</section></article>';
   box.classList.add('show');if(window.sakuDetailControls)window.sakuDetailControls(box,id,'encyclopedia');if(window.sakuCardLevelsRender)window.sakuCardLevelsRender(box.querySelector('.enc-detail-meta'),id);document.body.style.overflow='hidden';box.querySelector('.card-detail-close').focus({preventScroll:true});
 }
 /* ---------------- rarity editing ---------------- */
@@ -498,7 +498,7 @@ function encApplyEdits() {
   window.dispatchEvent(new CustomEvent('saku-rarity-change'));
   // Keep collection, owned statistics and future booster rolls in sync too.
   if (typeof cardPool !== 'undefined' && cardPool && typeof cardRarityFor === 'function') {
-    cardPool.forEach(c => { if ((c.edition !== 'strongest' && c.edition !== 'hoshi')) c.rarity = cardRarityFor(c, c.rank); });
+    cardPool.forEach(c => { if ((c.edition !== 'strongest' && c.edition!=='hoshi'&&c.edition!=='hyoka')) c.rarity = cardRarityFor(c, c.rank); });
     if (typeof cardState !== 'undefined' && cardState) { if (typeof cardsRenderStats === 'function') cardsRenderStats(); if (typeof cardsRenderAlbum === 'function') cardsRenderAlbum(); }
   }
   // repaint every slot / header that is already on screen
@@ -519,7 +519,7 @@ function encScrollToCard(n) {
 }
 function encSetRarity(n, r) {
   const found = encFind(n);
-  if (!found || (found.card.edition==='strongest'||found.card.edition==='hoshi') || ENC_EDITABLE_RARITIES.indexOf(r) < 0) return;
+  if (!found || (found.card.edition==='strongest'||(found.card.edition==='hoshi'||found.card.edition==='hyoka')) || ENC_EDITABLE_RARITIES.indexOf(r) < 0) return;
   const card = found.card;
   // Explicit selections remain local overrides, even if they currently match
   // the published/build value; Reset removes the override instead.

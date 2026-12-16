@@ -2,7 +2,7 @@
    Samples are drawn from each configured portal's catalogue, including Cinema. */
 (function(){'use strict';
   const selected=[['127691','40882','80243','40'],[],['17','246','27','14'],['2727','121514','80243','384']];
-  const special=['Son Goku','Satoru Gojo','Zaraki Kenpachi','Frieren'];
+  const special=['Kaoruko Waguri','Killua Zoldyck','Emilia','Eren Yeager'];
   function render(){
     if(!window.sakuPortalPool||!window.sakuBasicCard)return;
     if(document.querySelector('#summonScreen .summon-v2'))return; // le grimoire remplace la vitrine des machines

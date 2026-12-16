@@ -93,16 +93,16 @@ function cardEncyclopediaRecord(id) {
   if (typeof ENCYCLOPEDIA === 'undefined' || !ENCYCLOPEDIA || !Array.isArray(ENCYCLOPEDIA.list)) return null;
   if (!cardEncyclopediaRarityIndex || cardEncyclopediaIndexSource !== ENCYCLOPEDIA) {
     cardEncyclopediaRarityIndex = Object.create(null); cardEncyclopediaIndexSource = ENCYCLOPEDIA;
-    ENCYCLOPEDIA.list.forEach(g => { if (g.edition !== 'strongest' && g.edition !== 'hoshi') (g.cards || []).forEach(c => { cardEncyclopediaRarityIndex[String(c.i)] = c; }); });
+    ENCYCLOPEDIA.list.forEach(g => { if (g.edition !== 'strongest' && g.edition!=='hoshi'&&g.edition!=='hyoka') (g.cards || []).forEach(c => { cardEncyclopediaRarityIndex[String(c.i)] = c; }); });
   }
   return cardEncyclopediaRarityIndex[String(id)] || null;
 }
 /* Player overrides first, then the published sheet, then the shipped value. */
 function cardRarityFor(char, rank) {
-  if ((char.edition === 'strongest' || char.edition === 'hoshi')) return 'special';
-  const local = (char.edition !== 'strongest' && char.edition !== 'hoshi') && window.SAKU_LOCAL_RARITIES && window.SAKU_LOCAL_RARITIES[String(char.id)];
+  if ((char.edition === 'strongest' || (char.edition==='hoshi'||char.edition==='hyoka'))) return 'special';
+  const local = (char.edition !== 'strongest' && char.edition!=='hoshi'&&char.edition!=='hyoka') && window.SAKU_LOCAL_RARITIES && window.SAKU_LOCAL_RARITIES[String(char.id)];
   if (local && local !== 'special' && CARD_RARITY_BY_KEY[local]) return local;
-  const remote = (char.edition !== 'strongest' && char.edition !== 'hoshi') && window.SAKU_REMOTE_RARITIES && window.SAKU_REMOTE_RARITIES[String(char.id)];
+  const remote = (char.edition !== 'strongest' && char.edition!=='hoshi'&&char.edition!=='hyoka') && window.SAKU_REMOTE_RARITIES && window.SAKU_REMOTE_RARITIES[String(char.id)];
   if (remote && remote !== 'special' && CARD_RARITY_BY_KEY[remote]) return remote;
   const encyclopediaCard = cardEncyclopediaRecord(char.id != null ? char.id : char.i);
   if (encyclopediaCard) {
@@ -128,7 +128,7 @@ function cardBuildPool() {
   cardPoolBuiltWithBase = !!base.length;
   const extra = (typeof CARD_EXTRA_CHARACTERS !== 'undefined' && Array.isArray(CARD_EXTRA_CHARACTERS)) ? CARD_EXTRA_CHARACTERS : [];
   const special = (typeof CARD_STRONGEST !== 'undefined' && Array.isArray(CARD_STRONGEST)) ? CARD_STRONGEST : [];
-  const list = base.concat(extra, special, typeof CARD_HOSHI!=='undefined'?CARD_HOSHI:[]);
+  const list = base.concat(extra, special, typeof CARD_HOSHI!=='undefined'?CARD_HOSHI:[], typeof CARD_HYOKA!=='undefined'?CARD_HYOKA:[]);
   cardPool = [];
   cardPoolBySeries = {};
   cardPoolById = {};
@@ -361,7 +361,7 @@ function cardsRenderReveal() {
   grid.innerHTML = '';
   cardReveal.forEach((item, i) => {
     const slot = document.createElement('div');
-    slot.className = 'ac-slot' + (typeof window.sakuBasicBack === 'function' ? ' basic-rendered' : '') + (item.char.rarity === 'mythic' && (item.char.edition !== 'strongest' && item.char.edition !== 'hoshi') ? ' mythic' : '');
+    slot.className = 'ac-slot' + (typeof window.sakuBasicBack === 'function' ? ' basic-rendered' : '') + (item.char.rarity === 'mythic' && (item.char.edition !== 'strongest' && item.char.edition!=='hoshi'&&item.char.edition!=='hyoka') ? ' mythic' : '');
     slot.id = 'cardsSlot' + i;
     const meta = cardRarityMeta(item.char.rarity);
     slot.style.setProperty('--ac-edge', meta.edge);
@@ -418,7 +418,7 @@ function cardThumb(url) {
   return cardGfxLow() ? u.replace('/character/large/', '/character/medium/') : u;
 }
 function cardsCardFace(char, count, big, finish) {
-  if ((char.edition === 'strongest' || char.edition === 'hoshi') && typeof window.sakuStrongestCard === 'function') {
+  if ((char.edition === 'strongest' || (char.edition==='hoshi'||char.edition==='hyoka')) && typeof window.sakuStrongestCard === 'function') {
     return '<span class="strongest-art">' + window.sakuStrongestCard(char) + '</span>';
   }
   const meta = cardRarityMeta(char.rarity);
@@ -515,7 +515,7 @@ let cardAnimeCache = null;
 let cardPrefsLoaded = false;
 function cardTr(s) { return (typeof t === 'function') ? t(s) : s; }
 function cardAnimeLabel(raw) { try { return (typeof translateAnimeTitle === 'function') ? (translateAnimeTitle(raw) || raw) : raw; } catch (e) { return raw; } }
-function cardEditionLabel(p) { return p && p.edition === 'hoshi' ? 'hoshi' : p && p.edition === 'strongest' ? 'the strongest' : ''; }
+function cardEditionLabel(p) { return p && p.edition === 'hoshi' ? 'hoshi' : p && p.edition === 'hyoka' ? 'hyoka hyōka hiver winter' : p && p.edition === 'strongest' ? 'the strongest' : ''; }
 /* Cartes Hoshi dont la série n'a pas le même nom que l'animé de l'encyclopédie. */
 const CARD_SPECIAL_ANIME = {
   'evangelion': 'Neon Genesis Evangelion', 'le voyage de chihiro': 'Spirited Away', 'dragon ball super broly': 'Dragon Ball',
@@ -788,7 +788,7 @@ function cardsTileHtml(r) {
   {
     const meta = cardRarityMeta(r.p.rarity);
     const idArg = JSON.stringify(String(r.p.id)).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    if ((r.p.edition === 'strongest' || r.p.edition === 'hoshi') && typeof window.sakuStrongestCard === 'function') {
+    if ((r.p.edition === 'strongest' || (r.p.edition==='hoshi'||r.p.edition==='hyoka')) && typeof window.sakuStrongestCard === 'function') {
       return '<div class="ac-tile strongest-tile' + (r.count ? '' : ' missing') + '" role="button" tabindex="0" ' +
         'data-card-id="' + escapeHtml(String(r.p.id)) + '" onclick="cardsOpenDetail(' + idArg + ')" onkeydown="if(event.key===String.fromCharCode(13))cardsOpenDetail(' + idArg + ')">' +
         '<span class="strongest-art">' + window.sakuStrongestCard(r.p,true) + '</span>' +
@@ -821,14 +821,14 @@ function cardsOpenDetail(id) {
   const entry=cardPoolById&&cardPoolById[String(id)],box=document.getElementById('cardsDetail');
   if(!entry||!box)return;
   sakuCardDetailFocus=document.activeElement;
-  const count=Number((cardState&&cardState.cards[String(id)])||0), special=entry.edition==='strongest'||entry.edition==='hoshi',meta=cardRarityMeta(entry.rarity);
+  const count=Number((cardState&&cardState.cards[String(id)])||0), special=entry.edition==='strongest'||(entry.edition==='hoshi'||entry.edition==='hyoka'),meta=cardRarityMeta(entry.rarity);
   const lang=(window.SAKU_I18N||{}).lang||'en',words={fr:{label:'CARTE / COLLECTION',universe:'Univers',rarity:'Rareté',edition:'Édition',number:'Numéro',copies:'Dans ta collection',owned:'Possédée',missing:'Pas encore obtenue',close:'Fermer',rank:'Classement AniList',ordinary:'Classique',view:'Voir sur AniList'},en:{label:'CARD / COLLECTION',universe:'Universe',rarity:'Rarity',edition:'Edition',number:'Number',copies:'In your collection',owned:'Owned',missing:'Not yet owned',close:'Close',rank:'AniList rank',ordinary:'Basic',view:'View on AniList'},es:{label:'CARTA / COLECCIÓN',universe:'Universo',rarity:'Rareza',edition:'Edición',number:'Número',copies:'En tu colección',owned:'En posesión',missing:'Aún no conseguida',close:'Cerrar',rank:'Clasificación AniList',ordinary:'Básica',view:'Ver en AniList'}}[lang]||{};
   let record=null;if(typeof ENCYCLOPEDIA!=='undefined')for(const g of ENCYCLOPEDIA.list){record=(g.cards||[]).find(c=>String(c.i)===String(id));if(record)break;}
   const number=special?(window.sakuSpecialNumber(entry)||'—'):(record&&record.n?'#'+String(record.n).padStart(4,'0'):'—');
   const art=special?'<div class="ac-detail-card strongest-detail"><span class="strongest-art">'+window.sakuStrongestCard(entry)+'</span></div>':'<div class="ac-detail-card basic-rendered'+(entry.rarity==='mythic'?' mythic':'')+'" style="--ac-edge:'+meta.edge+';--ac-color:'+meta.color+'">'+cardsCardFace(entry,count,false,true)+'</div>';
   const item=(name,value)=>'<div class="card-detail-row"><dt>'+escapeHtml(name)+'</dt><dd>'+value+'</dd></div>';
   let link=/^\d+$/.test(String(entry.id))?'<a class="card-detail-link" href="https://anilist.co/character/'+encodeURIComponent(String(entry.id))+'" target="_blank" rel="noopener">'+escapeHtml(words.view)+' <span aria-hidden="true">↗</span></a>':'';
-  let label=entry.edition==='hoshi'?'Hoshi':entry.edition==='strongest'?'The Strongest':words.ordinary;
+  let label=entry.edition==='hoshi'?'Hoshi':entry.edition==='hyoka'?'Hyōka':entry.edition==='strongest'?'The Strongest':words.ordinary;
   box.innerHTML='<article class="card-detail-panel"><button class="card-detail-close" type="button" onclick="cardsCloseDetail()" aria-label="'+escapeHtml(words.close)+'">×</button><div class="card-detail-visual"><span class="card-detail-eyebrow">SAKUGAME / CARDS</span>'+art+'<span class="card-detail-caption">'+escapeHtml(number)+'</span></div><section class="card-detail-info"><span class="card-detail-eyebrow">'+escapeHtml(words.label)+'</span><h2>'+escapeHtml(entry.name)+'</h2><p class="card-detail-series">'+escapeHtml(entry.series||'—')+'</p><div class="card-detail-status '+(count?'owned':'missing')+'">'+escapeHtml(count?words.owned:words.missing)+'</div><dl>'+item(words.universe,escapeHtml(entry.series||'—'))+item(words.rarity,'<strong style="color:'+escapeHtml(meta.color)+'">'+escapeHtml(cardRarityLabel(entry.rarity))+'</strong>')+item(words.edition,escapeHtml(label))+item(words.number,escapeHtml(number))+item(words.copies,'<strong>× '+count+'</strong>')+(!special&&/^\d+$/.test(String(entry.id))?item(words.rank,'#'+escapeHtml(entry.rank)):'')+'</dl>'+link+'</section></article>';
   box.classList.add('show');if(window.sakuDetailControls)window.sakuDetailControls(box,String(id),'collection');if(window.sakuCardLevelsRender)window.sakuCardLevelsRender(box.querySelector('.card-detail-info'),String(id));document.body.style.overflow='hidden';box.querySelector('.card-detail-close').focus({preventScroll:true});
 }

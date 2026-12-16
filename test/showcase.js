@@ -32,7 +32,7 @@ function myCards(){if(!ensurePool())return [];if(!cardState)cardsLoad();const ow
 function collectionStats(){if(!accountData||!accountData.cards||!ensurePool())return null;const ids=new Set(Object.keys(catalog()));cardPool.forEach(c=>ids.add(String(c.id)));const owned=accountData.cards.cards||{};let count=0;ids.forEach(id=>{if(Number(owned[id])>0)count++;});return {owned:count,total:ids.size};}
 function identity(){const d=lastData||{},url=String(myAvatar()||'');return {name:String(d.name||playerName||'').slice(0,60),avatar:/^https:\/\/[^\s"'<>]+$/i.test(url)?url.slice(0,1200):'',level:d.level==null?null:d.level,showDiscord:privacy.discord,showAni:privacy.anilist,discord:privacy.discord?String(d.name||playerName||'').slice(0,80)||null:null,anilist:privacy.anilist?String(currentAccount&&currentAccount.anilist||'').slice(0,80)||null:null,gameStats:d.gameStats||{games:{}},collectionStats:d.collectionStats||null};}
 function theme(data){const screen=$('showcaseScreen'),root=document.documentElement;[['--show-bg',color(data.background,'#141d3d')],['--show-bg2',color(data.secondary,'#272047')],['--show-accent',color(data.accent,'#9fd8ff')]].forEach(([key,value])=>{screen.style.setProperty(key,value);root.style.setProperty(key,value);});}
-function cardHTML(c){return (c.edition==='strongest'||c.edition==='hoshi')&&window.sakuStrongestCard?window.sakuStrongestCard(c,true):window.sakuBasicCard?window.sakuBasicCard(c,true,c.level==null?{finish:true}:{level:Math.max(0,Math.min(3,Number(c.level)||0)),finish:true}):'';}
+function cardHTML(c){return (c.edition==='strongest'||(c.edition==='hoshi'||c.edition==='hyoka'))&&window.sakuStrongestCard?window.sakuStrongestCard(c,true):window.sakuBasicCard?window.sakuBasicCard(c,true,c.level==null?{finish:true}:{level:Math.max(0,Math.min(3,Number(c.level)||0)),finish:true}):'';}
 let viewed=null;window.sakuShowcaseViewed=()=>viewed;
 function buildView(data){
  {const tb=$('showcaseTradeBtn'),other=!!(data&&data.isOwner===false&&data.id&&myId());viewed=other?data:null;if(tb)tb.hidden=!other;$('showcaseHero').classList.toggle('can-trade',other);}
@@ -43,7 +43,7 @@ function buildView(data){
  const cs=data.collectionStats, total=cs?num(cs.total):0,owned=cs?Math.min(total,num(cs.owned)):0,pct=total?Math.round(1000*owned/total)/10:0;
  txt('showcaseOwned',cs?String(owned):'—');txt('showcaseTotal',cs?' / '+total:'');txt('showcasePercent',cs?pct+'%':'—');if(cs)$('showcaseProgress').setAttribute('aria-valuenow',String(pct));else $('showcaseProgress').removeAttribute('aria-valuenow');$('showcaseProgress').querySelector('.showcase-ring-value').style.strokeDashoffset=String(100-pct);
  const grid=$('showcaseCards');clear(grid);let count=0;
- if(ensurePool()&&Array.isArray(data.cards)){data.cards.slice(0,10).forEach(item=>{const id=String(item&&item.id||''),source=publicCard(id);if(!source)return;const c=Object.assign({},source,{rarity:(source.edition==='strongest'||source.edition==='hoshi')?'special':(/^(common|uncommon|rare|epic|legendary|mythic)$/.test(item.rarity)?item.rarity:source.rarity),level:item.level==null?null:Number(item.level)||0});const el=document.createElement('div');el.className='showcase-card';el.setAttribute('aria-label',c.name);el.innerHTML=cardHTML(c);grid.appendChild(el);count++;});}
+ if(ensurePool()&&Array.isArray(data.cards)){data.cards.slice(0,10).forEach(item=>{const id=String(item&&item.id||''),source=publicCard(id);if(!source)return;const c=Object.assign({},source,{rarity:(source.edition==='strongest'||(source.edition==='hoshi'||source.edition==='hyoka'))?'special':(/^(common|uncommon|rare|epic|legendary|mythic)$/.test(item.rarity)?item.rarity:source.rarity),level:item.level==null?null:Number(item.level)||0});const el=document.createElement('div');el.className='showcase-card';el.setAttribute('aria-label',c.name);el.innerHTML=cardHTML(c);grid.appendChild(el);count++;});}
  txt('showcaseCount',count+' / 10');$('showcaseEmpty').hidden=count>0;document.querySelector('.showcase-swipe-note').hidden=count===0;if(window.sakuBasicObserve)window.sakuBasicObserve(grid);
 }
 /* ===== Éditeur (fenêtre) : brouillon, aperçu, enregistrement explicite ===== */
@@ -60,7 +60,7 @@ function inputsState(){return {selected:selected.slice(),bg:$('showcaseBg').valu
 function applyState(st){selected=st.selected.slice();$('showcaseBg').value=st.bg;$('showcaseBg2').value=st.bg2;$('showcaseAccent').value=st.accent;$('showcaseShowDiscord').checked=st.discord;$('showcaseShowAni').checked=st.anilist;privacy={discord:st.discord,anilist:st.anilist};}
 function setDirty(on){dirty=on;txt('showcaseSaveStatus',on?tr('Unsaved changes'):'');$('showcaseSave').disabled=saving;}
 const RARITY_WEIGHT={special:7,mythic:6,legendary:5,epic:4,rare:3,uncommon:2,common:1};
-function shownRarity(c){try{return (c.edition==='strongest'||c.edition==='hoshi')?'special':cardRarityFor(c.testOnlyNinja?{id:c.id}:c,c.rank);}catch(e){return c.rarity||'common';}}
+function shownRarity(c){try{return (c.edition==='strongest'||(c.edition==='hoshi'||c.edition==='hyoka'))?'special':cardRarityFor(c.testOnlyNinja?{id:c.id}:c,c.rank);}catch(e){return c.rarity||'common';}}
 function sortedCards(){
  const flags=(typeof cardState!=='undefined'&&cardState&&cardState.flags)||{};
  return myCards().map((c,i)=>({c,i,fav:!!(flags[String(c.id)]&&flags[String(c.id)].favorite),w:RARITY_WEIGHT[shownRarity(c)]||0}))
@@ -101,7 +101,7 @@ function renderOrder(){
 function refreshChoiceMarks(){$('showcaseChoices').querySelectorAll('button[data-id]').forEach(b=>{const on=selected.includes(b.dataset.id);b.setAttribute('aria-pressed',String(on));b.querySelector('.showcase-choice-mark').textContent=on?'✓':'+';});}
 function preferenceSnapshot(){const map=cardsById();
  return {background:color($('showcaseBg').value,'#141d3d'),secondary:color($('showcaseBg2').value,'#272047'),accent:color($('showcaseAccent').value,'#9fd8ff'),
-  cards:selected.filter(id=>map.has(id)).map(id=>{const c=map.get(id);return {id,rarity:(c.edition==='strongest'||c.edition==='hoshi')?'special':cardRarityFor(c.testOnlyNinja?{id:c.id}:c,c.rank)};}),
+  cards:selected.filter(id=>map.has(id)).map(id=>{const c=map.get(id);return {id,rarity:(c.edition==='strongest'||(c.edition==='hoshi'||c.edition==='hyoka'))?'special':cardRarityFor(c.testOnlyNinja?{id:c.id}:c,c.rank)};}),
   showDiscord:privacy.discord,showAni:privacy.anilist,avatar:identity().avatar,discord:privacy.discord?String(playerName||'').slice(0,80)||null:null,
   anilist:privacy.anilist?String((currentAccount&&currentAccount.anilist)||'').slice(0,80)||null:null};}
 function previewDraft(){if(!myId()||ownerId!==myId())return;buildView(Object.assign(identity(),preferenceSnapshot()));}

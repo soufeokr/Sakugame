@@ -1,0 +1,10 @@
+/* Portail Hiver (Hyōka) : emplacement 1 des portails. Couleurs de l'onglet, du panneau et du fond. */
+#summonScreen[data-portal=winter],.pi-v2[data-portal=winter],#portalPanel[data-portal=winter]{--pc:#9fd0ff;--pc-rgb:159,208,255;--pc-deep:#1b2f58}
+.portal-tab[data-portal=winter]{--tc:#9fd0ff}
+.bg-winter{background:radial-gradient(ellipse at 50% 46%,#2c4f86 0%,transparent 52%),linear-gradient(135deg,#091125,#16234a)}
+.bg-winter::after{content:"";position:absolute;inset:-20% 0 0;pointer-events:none;opacity:.55;
+  background:radial-gradient(circle 2px at 12% 18%,#fff 98%,transparent),radial-gradient(circle 1.6px at 31% 62%,#fff 98%,transparent),radial-gradient(circle 2.4px at 47% 28%,#fff 98%,transparent),
+    radial-gradient(circle 1.6px at 66% 76%,#fff 98%,transparent),radial-gradient(circle 2px at 83% 34%,#fff 98%,transparent),radial-gradient(circle 1.4px at 92% 70%,#fff 98%,transparent);
+  background-size:340px 300px;animation:bgWinterSnow 26s linear infinite}
+@keyframes bgWinterSnow{from{background-position:0 0}to{background-position:-60px 300px}}
+@media (prefers-reduced-motion:reduce){.bg-winter::after{animation:none}}

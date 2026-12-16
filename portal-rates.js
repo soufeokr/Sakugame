@@ -9,7 +9,9 @@
  const blue=Object.freeze([0,0,55000,25000,15000,4900,100]);
  // Super Cinéma (à partir du 08/12/2026 00:00, heure de Paris) : spéciale 0,05 % par carte, prise sur la commune.
  const superSpecial=Object.freeze([44600,29800,18000,7000,500,50,50]);
- const list=[ordinary,special,ordinary,special,gem,blue];
+ // Portail Hiver (Hyōka) : spéciale 0,1 % par carte (dix fois The Strongest), prise sur la commune.
+ const winter=Object.freeze([44550,29800,18000,7000,500,50,100]);
+ const list=[ordinary,winter,ordinary,special,gem,blue];
  Object.defineProperty(list,3,{enumerable:true,get:function(){return window.sakuSuperCinema&&window.sakuSuperCinema()?superSpecial:special;}});
  window.sakuPortalRates=Object.freeze(list);
 })();

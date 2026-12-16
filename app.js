@@ -15,7 +15,7 @@
     // If a stale index.html pairs with a fresh app.js (browser/Pages cache
     // mix after an update), the new code would crash on missing elements —
     // so we shout a loud "hard refresh!" warning instead of failing quietly.
-    const SAKU_BUILD = '363';
+    const SAKU_BUILD = '364';
     document.addEventListener('DOMContentLoaded', () => {
       const m = document.querySelector('meta[name="saku-build"]');
       const htmlBuild = m ? m.getAttribute('content') : null;
@@ -9760,7 +9760,7 @@ function sakuCardHomeRefresh(){
    // Shuffle within each rarity; fill the second slot from the next tier if necessary.
    const buckets={}; owned.map(id=>cardPoolById[id]).forEach(c=>{const r=CARD_RARITY_ORDER.indexOf(c.rarity);(buckets[r]||(buckets[r]=[])).push(c);});
    const cards=[];Object.keys(buckets).map(Number).sort((a,b)=>b-a).forEach(r=>{const a=buckets[r];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}for(const c of a){if(cards.length<2)cards.push(c);}});
-   preview.innerHTML=cards.map(c=>'<span class="card-home-preview-card">'+((c.edition==='strongest'||c.edition==='hoshi')&&window.sakuStrongestCard?window.sakuStrongestCard(c,true):window.sakuBasicCard(c,true,{image:cardThumb(c.image)}))+'</span>').join('');
+   preview.innerHTML=cards.map(c=>'<span class="card-home-preview-card">'+((c.edition==='strongest'||(c.edition==='hoshi'||c.edition==='hyoka'))&&window.sakuStrongestCard?window.sakuStrongestCard(c,true):window.sakuBasicCard(c,true,{image:cardThumb(c.image)}))+'</span>').join('');
    if(window.sakuBasicObserve)window.sakuBasicObserve(preview);
    preview.classList.toggle('empty',!cards.length);
   }

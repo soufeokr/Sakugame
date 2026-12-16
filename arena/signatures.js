@@ -1333,7 +1333,24 @@
     'Kurama|Yuu☆Yuu☆Hakusho|epic': ['incisif', 'Fouet de rose'],
     'Sherlock Holmes|Yuukoku no Moriarty|epic': ['marque', 'Déduction de Holmes'],
     'William Moriarty|Yuukoku no Moriarty|legendary': ['strategie', 'Seigneur du crime'],
-    'Twelve|Zankyou no Terror|epic': ['sceau', 'Piratage de Twelve']
+    'Twelve|Zankyou no Terror|epic': ['sceau', 'Piratage de Twelve'],
+    /* Hyōka (portail Hiver) : capacités de niveau Spéciale, deux par carte (au plus une passive). */
+    "Stark|Frieren: Beyond Journey's End|special": [['frappe', "Coup de hache"], ['inebranlable', "Bravoure d'Eisen"]],
+    "Shouto Todoroki|My Hero Academia|special": [['prison', 'Mur de glace'], ['brasier', 'Flammes du côté gauche']],
+    "Rukia Kuchiki|Bleach|special": [['blizzard', 'Tsugi no Mai : Hakuren'], ['incisif', 'San no Mai : Shirafune']],
+    "Gray Fullbuster|FAIRY TAIL|special": [['blizzard', 'Ice Make : Lance'], ['pression', 'Iced Shell']],
+    "Thorfinn Karlsefni|Vinland Saga|special": [['combo', 'Dagues de Thorfinn'], ['insaisissable', 'Sang du Troll de Jom']],
+    "Ken Kaneki|Tokyo Ghoul|special": [['eveil', 'Éveil du Roi borgne'], ['drain', 'Kakuja mille-pattes']],
+    "Light Yagami|DEATH NOTE|special": [['execution', 'Death Note'], ['strategie', 'Plan de Kira']],
+    "Eren Yeager|Attack on Titan|special": [['deferlante', 'Grand Terrassement'], ['regen', 'Régénération du Titan']],
+    "Megumin|KonoSuba: God's Blessing on This Wonderful World!|special": [['bigboom', 'Explosion !'], ['explosif', "Archimage de l'Explosion"]],
+    "Esdeath|Akame ga Kill!|special": [['tempo', 'Mahapadma'], ['presence', "Générale de l'Empire"]],
+    "Emilia|Re:ZERO -Starting Life in Another World-|special": [['blizzard', 'El Huma'], ['familier', 'Puck, esprit gardien']],
+    "Illyasviel von Einzbern|Fate|special": [['clonage', 'Berserker'], ['soigneurregen', 'Pouvoir du Petit Graal']],
+    "Weather Report|JoJo's Bizarre Adventure|special": [['deferlante', 'Weather Report'], ['decharge', 'Foudre de Weather Report']],
+    "Killua Zoldyck|Hunter x Hunter (2011)|special": [['tempo', 'Godspeed'], ['paralysie', 'Narukami']],
+    "Toushirou Hitsugaya|Bleach|special": [['blizzard', 'Hyōten Hyakkasō'], ['eveil', 'Bankai : Daiguren Hyōrinmaru']],
+    "Edward Elric|Fullmetal Alchemist|special": [['incisif', "Lame d'alchimie"], ['bouclier', 'Mur de transmutation']]
   };
   Object.keys(SIG_SITE).forEach(function (k) { SIG[k] = SIG_SITE[k]; });
   global.ARENA_SIG = SIG;

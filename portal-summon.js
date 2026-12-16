@@ -1,12 +1,13 @@
 /* Sakugame — module branché sur Supabase (V1). Aucune écriture économique depuis le navigateur : tout passe par des fonctions serveur. */
 (function(){'use strict';
-const keys=['basic','strongest','retro','cinema','gem','blue'], names=['Basic','The Strongest','Retro','Cinéma','Grimoire spécial','Grimoire rare'], $=id=>document.getElementById(id);
+/* Emplacement 1 : portail Hiver (Hyōka). The Strongest est retiré de l'affichage ; ses données, son serveur et son visuel (summon-machines/strongest*.svg) restent en place : pour le remettre, voir PORTAIL-HIVER.md. */
+const keys=['basic','winter','retro','cinema','gem','blue'], names=['Basic','Hiver','Retro','Cinéma','Grimoire spécial','Grimoire rare'], $=id=>document.getElementById(id);
 Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
 window.sakuInfiniteCoins=()=>false;
 // Prix par défaut côté client (Basic et Retro : 200 x1 / 1000 x5)
 const PORTAL_PRICE={[0]:{1:200,5:1000},[2]:{1:200,5:1000}};
 let busy=false,pity={},pending=null,modal=null,session=null,fallTimer=0,revealTimer=0,autoTimer=0,freeDraws=0,bonusDraws=0;
-function updateFreeArtwork(){const stems=['basic','strongest','retro','cinema'];document.querySelectorAll('.summon-slide[data-index]').forEach(slide=>{const i=Number(slide.dataset.index),stem=stems[i];if(!stem)return;const totalFree=freeDraws+bonusDraws,freeSuffix=totalFree>=5?'-free5':totalFree>0?'-free':'';slide.querySelectorAll('.summon-machine-button img').forEach(img=>{const isStill=img.classList.contains('summon-still');const suffix=isStill&&i!==1?'-static':'';const src='summon-machines/'+stem+suffix+freeSuffix+'.svg';if(!img.src.endsWith('/'+src))img.src=src;});});}
+function updateFreeArtwork(){const stems=['basic','winter','retro','cinema'];document.querySelectorAll('.summon-slide[data-index]').forEach(slide=>{const i=Number(slide.dataset.index),stem=stems[i];if(!stem)return;const totalFree=freeDraws+bonusDraws,freeSuffix=totalFree>=5?'-free5':totalFree>0?'-free':'';slide.querySelectorAll('.summon-machine-button img').forEach(img=>{const isStill=img.classList.contains('summon-still');const suffix=isStill&&i!==1?'-static':'';const src='summon-machines/'+stem+suffix+freeSuffix+'.svg';if(!img.src.endsWith('/'+src))img.src=src;});});}
 function applyFreeStatus(s){if(!s)return;const n=Number(s.available),b=Number(s.bonus);if(Number.isInteger(n))freeDraws=Math.max(0,Math.min(5,n));if(Number.isInteger(b))bonusDraws=Math.max(0,b);updateFreeArtwork();refreshDashboard();}
 // Tirages gratuits normaux (5 max, recharge) + tirages bonus du parrainage (sans plafond ni recharge).
 window.sakuPortalFreeCount=()=>uid()?freeDraws+bonusDraws:0;

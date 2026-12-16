@@ -63,6 +63,11 @@ function theme(rarity,ed){
     t.ano=['#1b150c','#070504'];t.anoText='#f0d690';t.anoBorder=['#f3d27e','#a8781f','#f3d27e'];
     t.alet=['#f6dc93','#a8781f'];t.aletText='#120c04';t.aletHoriz=false;t.letter='強';
     t.tab=['#fbe7a8','#b8862a'];t.tabText='#120c04';t.tag='STRONGEST';
+  }else if(ed==='hyoka'){
+    t.r1='#eaf4ff';t.r2='#7d8fe6';t.inner='#101a3c';t.fade='#101a3c';t.name='#f2f8ff';t.series='#a9bdf2';t.nameWeight=900;t.nameSpacing=.06;t.seriesSpacing=.16;
+    t.ano=['#1a2a5c','#0a1230'];t.anoText='#eaf4ff';t.anoBorder=['#eaf4ff','#7d8fe6','#eaf4ff'];
+    t.alet=['#a9bcff','#5a52c2'];t.aletText='#0b1230';t.aletHoriz=false;t.letter='氷';
+    t.tab=['#d3e6ff','#6a72d8'];t.tabText='#0b1230';t.tag='HYŌKA';
   }else if(ed==='hoshi'){
     t.inner='#3b0b16';t.fade='#3b0b16';t.name='#f6e3b0';t.series='#d9a94a';t.nameFont="Georgia,'Times New Roman',serif";t.nameWeight=700;t.nameSpacing=.1;t.seriesSpacing=.18;
     t.ano=['#2a060d','#150206'];t.anoText='#f3dca2';t.anoBorder=['#f3d27e','#a8781f','#f3d27e'];
@@ -77,6 +82,7 @@ function frame(u,t){
   var pad=t.ed==='strongest'?3.1:t.ed==='hoshi'?3.6:6.76,d='',b='';
   var grad=t.ed==='strongest'?['#fff0c0',['#b8862a',.22],['#4a3410',.5],['#b8862a',.78],['#fff0c0',1]]:
     t.ed==='hoshi'?['#fff1c4',['#c9962e',.25],['#7a5414',.5],['#c9962e',.75],['#fff1c4',1]]:
+    t.ed==='hyoka'?['#f4faff',['#a9c8ff',.25],['#5a52c2',.5],['#a9c8ff',.75],['#f4faff',1]]:
     t.rarity==='mythic'?RAINBOW.concat(['#ff4d6d']):
     t.rarity==='special'?['#fff3d1',['#7d5a1e',.3],['#1c140a',.5],['#7d5a1e',.7],['#fff3d1',1]]:
     [t.r1,[t.r2,.5],[t.r1,1]];
@@ -258,7 +264,7 @@ function render(o){
 
 var index=null;
 function refs(){if(index||typeof ENCYCLOPEDIA==='undefined'||!ENCYCLOPEDIA||!ENCYCLOPEDIA.list)return index;
-  index={};ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if(c.edition!=='strongest'&&c.edition!=='hoshi')index[String(c.i)]={card:c,series:block.label||''};});});return index;}
+  index={};ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if(c.edition!=='strongest'&&c.edition!=='hoshi'&&c.edition!=='hyoka')index[String(c.i)]={card:c,series:block.label||''};});});return index;}
 /* Fiches d'info : pas de fond, d'arrondi ni d'ombre rectangulaire derrière une carte v2 (l'ombre suit la forme). */
 (function(){if(typeof document==='undefined'||document.getElementById('sakuCardV2Css'))return;var st=document.createElement('style');st.id='sakuCardV2Css';
   st.textContent='svg.card-v2{box-shadow:none!important}.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2),.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2) :is(.strongest-art,.basic-card-art,.ac-face,.ac-card){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}'+

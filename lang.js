@@ -691,6 +691,7 @@ var I18N = {
   "Cinema": { fr: "Cinéma", es: "Cine" },
   "The classic collection": { fr: "La collection classique", es: "La colección clásica" },
   "A legendary edition": { fr: "Une édition légendaire", es: "Una edición legendaria" },
+  "A frosted special edition": { fr: "Une édition spéciale givrée", es: "Una edición especial helada" },
   "Anime from before 2000": { fr: "Les animés d’avant 2000", es: "Anime anterior al año 2000" },
   "Stories on the big screen": { fr: "Des histoires sur grand écran", es: "Historias en la gran pantalla" },
   "Visual concepts only — summoning is not active yet.": { fr: "Concepts visuels uniquement — les invocations ne sont pas encore actives.", es: "Solo conceptos visuales — las invocaciones aún no están activas." },
