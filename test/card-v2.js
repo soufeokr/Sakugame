@@ -64,8 +64,8 @@ function theme(rarity,ed){
     t.alet=['#f6dc93','#a8781f'];t.aletText='#120c04';t.aletHoriz=false;t.letter='強';
     t.tab=['#fbe7a8','#b8862a'];t.tabText='#120c04';t.tag='STRONGEST';
   }else if(ed==='hyoka'){
-    t.r1='#eaf4ff';t.r2='#7d8fe6';t.inner='#101a3c';t.fade='#101a3c';t.name='#f2f8ff';t.series='#a9bdf2';t.nameWeight=900;t.nameSpacing=.06;t.seriesSpacing=.16;
-    t.ano=['#1a2a5c','#0a1230'];t.anoText='#eaf4ff';t.anoBorder=['#eaf4ff','#7d8fe6','#eaf4ff'];
+    t.r1='#eaf4ff';t.r2='#7d8fe6';t.inner='#f1f5ff';t.fade='#f1f5ff';t.name='#1b2552';t.series='#6a52c2';t.nameWeight=900;t.nameSpacing=.06;t.seriesSpacing=.16;
+    t.ano=['#ffffff','#dfe7ff'];t.anoText='#1b2552';t.anoBorder=['#eaf4ff','#7d8fe6','#eaf4ff'];
     t.alet=['#a9bcff','#5a52c2'];t.aletText='#0b1230';t.aletHoriz=false;t.letter='氷';
     t.tab=['#d3e6ff','#6a72d8'];t.tabText='#0b1230';t.tag='HYŌKA';
   }else if(ed==='hoshi'){
@@ -152,6 +152,7 @@ function sepBar(u,t,box,y,level,mini){
   var size=mini?20.8:16.6,gap=mini?1.3:1.3,on=level===3?t.r1:mix(t.r1,t.r2,.7),offFill=mix(t.r2,'#05070c',.45),offStroke=t.r1;
   if(!t.ed&&t.rarity==='mythic'&&level<3)on='#ffe45e';
   var halo=mix(t.inner,'#000000',.8),onStroke=t.r2;
+  if(t.ed==='hyoka'){on='#f6c744';offFill='#d5ddf7';offStroke='#8e9ad8';onStroke='#6a52c2';halo='#f1f5ff';}
   var total=size*3+gap*2+size*.12,sx=W/2-total/2;
   d+='<radialGradient id="sh'+u+'" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="'+halo+'"/><stop offset="1" stop-color="'+halo+'" stop-opacity="0"/></radialGradient>';
   b+='<ellipse cx="'+W/2+'" cy="'+y+'" rx="'+(total/2+size*.75)+'" ry="'+(size*.85)+'" fill="url(#sh'+u+')"/>';
