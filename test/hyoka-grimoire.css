@@ -1,0 +1,61 @@
+/* Hyōka — grimoire d'invocation aux couleurs du portail (non publié).
+   À charger après style.css. Le moteur d'animation (portal-grimoire.js) n'est pas modifié dans son déroulé :
+   seules les variables de couleur, le médaillon (flocon) et quelques détails de givre sont propres au thème. */
+
+.gm[data-theme=hyoka]{
+  --leather:
+    radial-gradient(120% 70% at 28% 0%,rgba(196,226,255,.34),transparent 58%),
+    repeating-linear-gradient(60deg,rgba(255,255,255,.05) 0 .3em,transparent .3em 1.15em),
+    repeating-linear-gradient(-60deg,rgba(255,255,255,.032) 0 .3em,transparent .3em 1.15em),
+    linear-gradient(140deg,#3b4da0,#1b2766 52%,#2f3d8e);
+  --metal:#eaf2ff;--metal2:#8d93da;--title:#f6faff;--tint:160,210,255}
+/* Un tirage « spécial » prend ici le bleu glacier plutôt que l'or des autres portails. */
+.gm[data-theme=hyoka].r-special{--rar:#a9d8ff;--rar-rgb:169,216,255}
+.gm[data-theme=hyoka] .gm-medal{background:radial-gradient(circle at 40% 35%,rgba(190,225,255,.22),rgba(10,16,50,.5) 70%);
+  animation:hy-medal 3.4s ease-in-out infinite}
+.gm[data-theme=hyoka] .gm-medal svg{left:.75em;top:.75em;width:5.5em;height:5.5em;animation:hy-turn 40s linear infinite}
+@keyframes hy-medal{50%{box-shadow:0 0 0 .2em var(--metal),0 0 0 .4em rgba(0,0,0,.35),0 0 0 .5em var(--metal2),0 0 2.4em rgba(190,225,255,.85)}}
+@keyframes hy-turn{to{transform:rotate(360deg)}}
+
+/* Givre qui remonte depuis le bas de la couverture, et scintillements. */
+.gm[data-theme=hyoka] .gm-front::before{content:"";position:absolute;left:0;right:0;bottom:0;height:5.8em;border-radius:0 0 .9em .4em;pointer-events:none;
+  background:linear-gradient(0deg,rgba(232,244,255,.92),rgba(192,222,255,.4) 55%,transparent);
+  clip-path:polygon(0 100%,0 50%,4% 66%,8% 30%,13% 60%,18% 42%,24% 72%,30% 36%,36% 62%,42% 20%,48% 58%,54% 40%,60% 68%,66% 28%,72% 60%,78% 38%,84% 66%,90% 24%,95% 54%,100% 40%,100% 100%)}
+.gm[data-theme=hyoka] .gm-front::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:
+    radial-gradient(circle at 21% 23%,#fff 0 .11em,rgba(255,255,255,0) .5em),
+    radial-gradient(circle at 80% 29%,#fff 0 .09em,rgba(255,255,255,0) .42em),
+    radial-gradient(circle at 71% 70%,#fff 0 .11em,rgba(255,255,255,0) .5em),
+    radial-gradient(circle at 26% 64%,#fff 0 .08em,rgba(255,255,255,0) .4em);
+  animation:hy-twinkle 3.2s ease-in-out infinite}
+@keyframes hy-twinkle{0%,100%{opacity:.25}45%{opacity:1}70%{opacity:.5}}
+/* Fine bande de lumière qui traverse la reliure de temps en temps. */
+.gm[data-theme=hyoka] .gm-frame{overflow:hidden}
+.gm[data-theme=hyoka] .gm-frame::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-40%;width:30%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-14deg);animation:hy-sweep 6s ease-in-out infinite}
+@keyframes hy-sweep{0%,62%{left:-40%}100%{left:130%}}
+.gm[data-theme=hyoka] .gm-frame{opacity:.9}
+
+/* Tranche et pages : blanc bleuté, encre indigo plutôt que sépia. */
+.gm[data-theme=hyoka] .gm-edges{background:repeating-linear-gradient(90deg,#f3f9ff 0 .1em,#c3d5ee .1em .2em)}
+.gm[data-theme=hyoka] .gm-thick{background:repeating-linear-gradient(0deg,#f0f7ff 0 .1em,#bfd2ec .1em .2em)}
+.gm[data-theme=hyoka] .gm-paper{background:linear-gradient(90deg,#c4d3ee,#eef5ff 12%,#e5efff 88%,#cddaf2)}
+.gm[data-theme=hyoka] .gm-pg{background:linear-gradient(270deg,#c4d3ee,#eef5ff 12%,#e5efff 88%,#cddaf2);box-shadow:inset -1em 0 1.4em -.6em rgba(70,90,170,.3)}
+.gm[data-theme=hyoka] .gm-block{box-shadow:inset 1em 0 1.4em -.6em rgba(70,90,170,.3)}
+.gm[data-theme=hyoka] .gm-lines{background:repeating-linear-gradient(180deg,rgba(60,80,160,.42) 0 .12em,transparent .12em .7em)}
+.gm[data-theme=hyoka] .gm-sketch,.gm[data-theme=hyoka] .gm-sketch::after{border-color:rgba(60,80,160,.5)}
+.gm[data-theme=hyoka] .gm-ink,.gm[data-theme=hyoka] .gm-pg-medal{stroke:#4658ae}
+.gm[data-theme=hyoka] .gm-pg-title{color:#5f6fb8}
+.gm[data-theme=hyoka] .gm-pg-name{color:#222f78}
+.gm[data-theme=hyoka] .gm-legend i{border-color:rgba(60,80,160,.5)}
+
+/* Fermoir : cristal de glace au lieu de la gemme ronde. */
+.gm[data-theme=hyoka] .gm-clasp{background:linear-gradient(90deg,#8d93da,#eaf2ff 50%,#8d93da)}
+.gm[data-theme=hyoka] .gm-clasp>.gm-gem:first-child{border-radius:0;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  background:linear-gradient(135deg,#fff,#a9d8ff 50%,#5d7be0);box-shadow:none;filter:drop-shadow(0 0 .5em #a9d8ff)}
+
+/* Dos de la carte qui sort du grimoire (tirage spécial Hyōka). */
+.gm-card .hy-back{display:block;width:100%;height:100%}
+
+html.motion-reduce .gm[data-theme=hyoka] :is(.gm-medal,.gm-medal svg,.gm-front::after,.gm-frame::after){animation:none}
+@media (prefers-reduced-motion:reduce){.gm[data-theme=hyoka] :is(.gm-medal,.gm-medal svg,.gm-front::after,.gm-frame::after){animation:none}}

@@ -1,0 +1,51 @@
+/* Hyōka — animation des cartes spéciales du portail (non publié). Couche posée par sakuHyokaFx() (hyoka-fx.js).
+   Repères en % d'une carte 1020 × 1461 : fenêtre d'illustration x 5,9 % · y 4,1 % · 88,2 % × 66,7 %. */
+.hx-card{position:relative;display:block;aspect-ratio:1020/1461;container-type:inline-size;isolation:isolate}
+.hx-card>img{display:block;width:100%;height:100%}
+.hx-fx{position:absolute;inset:0;pointer-events:none;container-type:inline-size;
+  --cut:polygon(8% 0,92% 0,100% 5.6%,100% 94.4%,92% 100%,8% 100%,0 94.4%,0 5.6%)}
+
+/* Neige : petits grains flous et quelques cristaux à six branches, qui oscillent en tombant. */
+.hx-snow{position:absolute;left:5.9%;top:4.1%;width:88.2%;height:66.7%;overflow:hidden;container-type:size}
+.hx-flake{position:absolute;top:-8cqh;width:var(--s);height:var(--s);animation:hx-fall var(--d) linear var(--dl) infinite;will-change:transform}
+.hx-flake b{display:block;width:100%;height:100%;border-radius:50%;opacity:var(--o);
+  background:radial-gradient(circle,#fff 0 38%,rgba(255,255,255,.35) 58%,rgba(255,255,255,0) 74%);
+  animation:hx-sway calc(var(--d) * .42) ease-in-out var(--dl) infinite alternate}
+.hx-crystal b{border-radius:0;background:var(--flake) center/contain no-repeat;filter:drop-shadow(0 0 .5cqw rgba(190,225,255,.9));
+  animation:hx-sway calc(var(--d) * .42) ease-in-out var(--dl) infinite alternate,hx-spin var(--d) linear var(--dl) infinite}
+@keyframes hx-fall{0%{transform:translateY(0);opacity:0}8%{opacity:1}86%{opacity:1}100%{transform:translateY(calc(100cqh + 16cqh));opacity:0}}
+@keyframes hx-sway{from{translate:calc(var(--sw) * -1) 0}to{translate:var(--sw) 0}}
+@keyframes hx-spin{to{rotate:var(--rot)}}
+
+/* Brume givrée qui dérive au pied de l'illustration, là où l'image se fond dans le panneau. */
+.hx-mist{position:absolute;left:5.9%;top:50%;width:88.2%;height:21%;overflow:hidden}
+.hx-mist::before{content:"";position:absolute;inset:0 -30%;
+  background:radial-gradient(38% 58% at 18% 72%,rgba(255,255,255,.55),transparent),radial-gradient(34% 52% at 52% 88%,rgba(236,246,255,.5),transparent),radial-gradient(40% 60% at 84% 76%,rgba(214,234,255,.55),transparent);
+  animation:hx-mist 16s ease-in-out infinite alternate}
+@keyframes hx-mist{from{transform:translateX(-12%)}to{transform:translateX(12%)}}
+
+/* Étincelles en forme d'étoile à quatre branches : coins du cadre et quelques points de l'illustration. */
+.hx-spark{position:absolute;display:block;width:calc(var(--ss) * 7cqw);height:calc(var(--ss) * 7cqw);margin:calc(var(--ss) * -3.5cqw) 0 0 calc(var(--ss) * -3.5cqw);
+  background:#fff;clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);
+  opacity:0;transform:scale(0);animation:hx-tw var(--sd) ease-in-out var(--sl) infinite}
+.hx-spark::after{content:"";position:absolute;inset:-60%;background:radial-gradient(circle,rgba(220,240,255,.65),transparent 62%)}
+@keyframes hx-tw{0%,100%{opacity:0;transform:scale(0) rotate(0)}38%{opacity:1;transform:scale(1) rotate(40deg)}58%{opacity:.85;transform:scale(.78) rotate(60deg)}}
+
+/* Reflet de glace : une bande de lumière traverse la carte, avec une longue pause entre deux passages. */
+.hx-glint{position:absolute;inset:0;overflow:hidden;clip-path:var(--cut);mix-blend-mode:screen}
+.hx-glint::before{content:"";position:absolute;top:-25%;bottom:-25%;left:-60%;width:36%;transform:skewX(-18deg);
+  background:linear-gradient(100deg,rgba(214,236,255,0),rgba(214,236,255,.22) 28%,rgba(255,255,255,.7) 50%,rgba(214,236,255,.22) 72%,rgba(214,236,255,0));
+  animation:hx-glint 7.5s cubic-bezier(.45,.05,.3,1) infinite}
+@keyframes hx-glint{0%,54%{left:-60%}92%,100%{left:135%}}
+
+/* Le cadre respire : léger halo glacé sur le pourtour. */
+.hx-fx::before{content:"";position:absolute;inset:0;clip-path:var(--cut);box-shadow:inset 0 0 6cqw rgba(196,228,255,.8);opacity:.35;animation:hx-rim 4.6s ease-in-out infinite}
+@keyframes hx-rim{50%{opacity:.8}}
+
+html.motion-reduce .hx-fx *,html.motion-reduce .hx-fx::before{animation:none!important}
+html.motion-reduce .hx-flake,html.motion-reduce .hx-glint{display:none}
+@media (prefers-reduced-motion:reduce){.hx-fx *,.hx-fx::before{animation:none!important}.hx-flake,.hx-glint{display:none}}
+
+/* Carte Hyōka rendue par hyoka-data.js : l'illustration finie (SVG) et la couche d'effets, dans un cadre au ratio de la carte. */
+.hx-card>svg{display:block;width:100%;height:auto;aspect-ratio:260/372}
+.hx-card>svg.card-svg{box-shadow:none}
