@@ -123,7 +123,7 @@
     const n=[0,2,4,8,10,14,22][k];
     gm.querySelector('.gm-sparks').innerHTML=Array.from({length:n},(_,j)=>{const a=(j/n)*Math.PI*2+.3,r=110+(j*41)%90;
       return '<i class="gm-spark" style="--sx:'+(Math.cos(a)*r*1.3-60)/10+'em;--sy:'+(Math.sin(a)*r*.8-60)/10+'em;animation-delay:'+((j%6)*.06).toFixed(2)+'s"></i>';}).join('');
-    gm.querySelector('.gm-card').innerHTML=window.sakuRarityBack?window.sakuRarityBack(gm.dataset.theme==='hyoka'?'hyoka':ORDER[k]):'';
+    gm.querySelector('.gm-card').innerHTML=window.sakuRarityBack?window.sakuRarityBack(gm.dataset.theme==='hyoka'&&ORDER[k]==='special'?'hyoka':ORDER[k]):'';
     const dot=gm.querySelector('.gm-legend i[data-r="'+ORDER[k]+'"]');if(dot)dot.classList.add('on');
     gm.querySelector('.gm-skip').textContent=tx('skip');
     void gm.offsetWidth;
