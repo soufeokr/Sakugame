@@ -18,6 +18,9 @@
 .skf-results{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:320px;overflow:auto}
 .skf-results[hidden]{display:none}
 .skf-res{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:14px;background:#0a1630;border:1px solid #9fd8ff14}
+.skf-res-open{display:flex;align-items:center;gap:12px;flex:1;min-width:0;padding:0;margin:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:10px}
+.skf-res-open:hover .skf-res-name b{text-decoration:underline}
+.skf-res-open:focus-visible{outline:2px solid #9fd8ff;outline-offset:3px}
 .skf-res-name{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .skf-res-name b,.skf-row-name b,.skf-card-name b{color:#fff;font:800 .95rem/1.15 Outfit,system-ui,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skf-res-name small,.skf-row-name small,.skf-card-name small{color:#7f98b0;font:600 .74rem/1.2 Outfit,system-ui,sans-serif}

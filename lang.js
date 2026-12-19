@@ -464,6 +464,7 @@ var I18N = {
 
   "Showcase": { fr: "Vitrine", es: "Escaparate" },
   "View showcase": { fr: "Voir la vitrine", es: "Ver escaparate" },
+  "View profile": { fr: "Voir le profil", es: "Ver perfil" },
   "Your public profile": { fr: "Ton profil public", es: "Tu perfil público" },
   "Public player profile": { fr: "Profil public du joueur", es: "Perfil público del jugador" },
   "PLAYER PROFILE": { fr: "PROFIL DU JOUEUR", es: "PERFIL DEL JUGADOR" },

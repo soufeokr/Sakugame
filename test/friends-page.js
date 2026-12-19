@@ -70,6 +70,7 @@
     'This player cannot receive requests right now.': { fr: 'Ce joueur ne peut pas recevoir de demande pour le moment.', es: 'Este jugador no puede recibir solicitudes ahora.' },
     'wants to be your friend': { fr: 'veut devenir ton ami', es: 'quiere ser tu amigo' },
     'waiting for an answer': { fr: 'en attente de réponse', es: 'esperando respuesta' },
+    'View profile': { fr: 'Voir le profil', es: 'Ver perfil' },
     'More actions': { fr: 'Plus d’actions', es: 'Más acciones' }
   };
   const GAMES = { classic: 'Detective', undercover: 'Undercover', battle: 'Wanted!', race: 'Race', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Code Names', snapshot: 'Snapshot!' };
@@ -202,7 +203,7 @@
       else if (rel === 'outgoing') act = '<span class="skf-pill">' + esc(L('Request sent')) + '</span>';
       else if (rel === 'incoming') act = '<button type="button" class="skf-btn primary sm" data-skf="act" data-a="accept" data-id="' + id + '">' + esc(L('Accept')) + '</button>';
       else act = '<button type="button" class="skf-btn primary sm" data-skf="act" data-a="request" data-id="' + id + '"' + (busy.has(id) ? ' disabled' : '') + '>+ ' + esc(L('Add')) + '</button>';
-      return '<div class="skf-res">' + ava(c, 'sm') + '<span class="skf-res-name"><b>' + esc(c.name) + '</b><small>' + tag(id) + '</small></span>' + act + '</div>';
+      return '<div class="skf-res"><button type="button" class="skf-res-open" data-skf="pick" data-id="' + id + '" aria-label="' + esc(L('View profile') + ' : ' + c.name) + '">' + ava(c, 'sm') + '<span class="skf-res-name"><b>' + esc(c.name) + '</b><small>' + tag(id) + '</small></span></button>' + act + '</div>';
     }).join('');
   }
 
@@ -243,7 +244,8 @@
 
   /* ---------- fiche d'un ami ---------- */
   function detailHtml() {
-    const c = picked && social.friends.find(x => x.id === picked);
+    const isFriend = !!(picked && social.friends.find(x => x.id === picked));
+    const c = picked && (social.friends.find(x => x.id === picked) || results.find(x => x.id === picked) || social.incoming.find(x => x.id === picked) || social.outgoing.find(x => x.id === picked));
     if (!c) return '<div class="skf-side-empty">' + icon('i-users') + '<p>' + esc(L('Pick a friend to see their profile.')) + '</p></div>';
     const p = profiles.get(c.id), inRoom = (() => { try { return typeof roomCode === 'string' && /^[A-Z0-9]{4}$/.test(roomCode) && typeof currentRoom !== 'undefined' && currentRoom; } catch (e) { return false; } })();
     let stats = '<p class="skf-empty-line">' + esc(L('Loading…')) + '</p>', cards = '';
@@ -264,7 +266,11 @@
       '<button type="button" class="skf-x" data-skf="unpick" aria-label="' + esc(L('Close')) + '">×</button>' +
       '<header>' + ava(p && typeof p === 'object' && p.avatar ? { name: c.name, avatar: p.avatar } : c, 'lg') + '<div><h2>' + esc(c.name) + (c.favorite ? ' <span class="skf-star">★</span>' : '') + '</h2><small>' + tag(c.id) + '</small></div></header>' +
       stats + cards +
-      '<div class="skf-acts">' +
+      (isFriend ? friendActs(c, inRoom) : strangerActs(c)) +
+      '</div></article>';
+  }
+  function friendActs(c, inRoom) {
+    return '<div class="skf-acts">' +
         '<button type="button" class="skf-btn primary" data-skf="act" data-a="showcase" data-id="' + c.id + '">' + icon('i-star') + esc(L('View showcase')) + '</button>' +
         '<button type="button" class="skf-btn" data-skf="act" data-a="trade" data-id="' + c.id + '">' + icon('i-cards') + esc(L('Propose a trade')) + '</button>' +
         (inRoom ? '<button type="button" class="skf-btn" data-skf="act" data-a="invite" data-id="' + c.id + '">' + icon('i-door') + esc(L('Invite to my room')) + '</button>' : '') +
@@ -273,7 +279,20 @@
         '<button type="button" class="skf-btn ghost" data-skf="act" data-a="' + (c.favorite ? 'unfavorite' : 'favorite') + '" data-id="' + c.id + '">' + (c.favorite ? '★ ' + esc(L('Remove from favorites')) : '☆ ' + esc(L('Add to favorites'))) + '</button>' +
         '<button type="button" class="skf-btn ghost" data-skf="act" data-a="remove" data-id="' + c.id + '">' + esc(L('Remove from friends')) + '</button>' +
         '<button type="button" class="skf-btn ghost danger" data-skf="act" data-a="block" data-id="' + c.id + '">' + blockIc + esc(L('Block')) + '</button>' +
-      '</div></article>';
+      '</div>';
+  }
+  /* Joueur trouvé par la recherche (pas encore ami) : on peut voir sa fiche et sa vitrine, l'ajouter ou le bloquer. */
+  function strangerActs(c) {
+    const rel = c.relation || (social.incoming.some(x => x.id === c.id) ? 'incoming' : social.outgoing.some(x => x.id === c.id) ? 'outgoing' : '');
+    const rb = rel === 'outgoing' ? '<span class="skf-pill">' + esc(L('Request sent')) + '</span>'
+      : rel === 'incoming' ? '<button type="button" class="skf-btn" data-skf="act" data-a="accept" data-id="' + c.id + '">' + esc(L('Accept')) + '</button>'
+      : '<button type="button" class="skf-btn" data-skf="act" data-a="request" data-id="' + c.id + '"' + (busy.has(c.id) ? ' disabled' : '') + '>+ ' + esc(L('Add')) + '</button>';
+    return '<div class="skf-acts">' +
+        '<button type="button" class="skf-btn primary" data-skf="act" data-a="showcase" data-id="' + c.id + '">' + icon('i-star') + esc(L('View showcase')) + '</button>' + rb +
+      '</div>' +
+      '<div class="skf-acts minor">' +
+        '<button type="button" class="skf-btn ghost danger" data-skf="act" data-a="block" data-id="' + c.id + '">' + blockIc + esc(L('Block')) + '</button>' +
+      '</div>';
   }
   function miniCard(it) {
     try {
