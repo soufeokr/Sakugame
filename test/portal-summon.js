@@ -72,6 +72,8 @@ async function refreshCollection(){
  if(currentAccount)currentAccount.cards=cardState;
  cardBuildPool();sakuIncludeOwnedCards();if(typeof cardsRenderStats==='function')cardsRenderStats();
 }
+/* Message générique + petit code, pour identifier la cause sur une capture d'écran. */
+function noticeError(e){const m=String(e&&(e.code||e.message||e.name)||'?').slice(0,48);if(typeof showNotification==='function')showNotification(tr('error')+' ['+m+']');}
 async function enter(){
  if(!window.sakuBackend||!uid()){pity={};pending=null;refreshDashboard();return;}
  const who=uid();try{
@@ -80,8 +82,10 @@ async function enter(){
   
   const request=await window.sakuBackend.pendingSummon();if(!request||who!==uid()){pending=null;refreshDashboard();return;}
   const result=await window.sakuBackend.summon(request.portal,request.count);if(who!==uid())return;
+  // Portail retiré de l'affichage (The Strongest) : les cartes sont déjà créditées, on libère l'ouverture en attente.
+  if(!keys.includes(result.portal)){await window.sakuBackend.acknowledgeSummon(request.request);pending=null;refreshDashboard();await refreshCollection();return;}
   window.__sakuResume=1;try{setServerResult(result)}finally{window.__sakuResume=0}await refreshCollection();resumeOpening();
- }catch(e){console.warn('Reprise invocation',e);notice('error')}
+ }catch(e){console.warn('Reprise invocation',e);if(!e||e.message!=='portal_closed')noticeError(e)}
 }
 window.sakuPortalSummonEnter=enter;
 /* Écran de validation avant un achat (pièces ou gemme). Un achat entièrement couvert par les tirages gratuits passe sans question. */
@@ -142,7 +146,7 @@ async function buy(i,n){
   // Le grimoire s'ouvre sur place (couleur de la meilleure carte), puis on passe directement à la révélation des cartes.
   const after=()=>{if(uid()===who&&pending&&pending.id===result.request_id){pending.phase='reveal';openModal()}};
   if(window.sakuGrimoirePlay)window.sakuGrimoirePlay(i,bestRarity(result.packs),after);else animateDrop(i,result.packs.length,after);
- }catch(e){console.warn('Invocation sécurisée',e);if(e&&e.message==='portal_closed'){if(typeof showNotification==='function')showNotification(L3('Ce portail est terminé.','This portal has ended.','Este portal ha terminado.'));refreshDashboard();}else notice(e&&e.message==='insufficient_coins'?'funds':e&&e.message==='no_gem'?(i===5?'noblue':'nogem'):'error');if(i>=4)refreshGems().catch(()=>{})}finally{busy=false}}
+ }catch(e){console.warn('Invocation sécurisée',e);if(e&&e.message==='pending_other'){notice('wait');setTimeout(enter,0);return}if(e&&e.message==='portal_closed'){if(typeof showNotification==='function')showNotification(L3('Ce portail est terminé.','This portal has ended.','Este portal ha terminado.'));refreshDashboard();}else if(e&&e.message==='insufficient_coins')notice('funds');else if(e&&e.message==='no_gem')notice(i===5?'noblue':'nogem');else noticeError(e);if(i>=4)refreshGems().catch(()=>{})}finally{busy=false}}
 window.sakuPortalBuy=buy;
 function animateDrop(i,n,done){let slide=document.querySelector('.summon-slide[data-index="'+i+'"]');if(!slide){done();return}let tray=document.createElement('div');tray.className='portal-falling';tray.setAttribute('aria-hidden','true');for(let x=0;x<n;x++){let img=document.createElement('img');img.src='summon-machines/pack-'+keys[i]+'.png';img.style.setProperty('--pack-n',x);img.style.setProperty('--pack-total',n);tray.appendChild(img)}slide.appendChild(tray);clearTimeout(fallTimer);let ms=(window.sakuReducedMotion?window.sakuReducedMotion():false)?120:1250;fallTimer=setTimeout(()=>{if(window.SakuSfx)SakuSfx.play('drop');tray.remove();done()},ms)}
 function modalEl(){if(modal)return modal;modal=document.createElement('div');modal.id='portalOpenModal';modal.className='portal-open-modal';modal.hidden=true;modal.innerHTML='<div class="portal-open-panel" role="dialog" aria-modal="true" aria-labelledby="portalOpenTitle"><header><div><span>SAKUGAME / PORTALS</span><h2 id="portalOpenTitle"></h2></div><button type="button" class="portal-open-dismiss" aria-label="Close">×</button></header><div id="portalOpenBody"></div></div>';document.body.appendChild(modal);modal.querySelector('.portal-open-dismiss').onclick=closeModal;return modal;}
