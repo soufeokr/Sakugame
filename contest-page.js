@@ -31,8 +31,8 @@
     'Ends on': { fr: 'Fin le', es: 'Termina el' },
     'End date announced on Discord': { fr: 'Date de fin annoncée sur le Discord', es: 'Fecha de fin anunciada en Discord' },
     'Contest over': { fr: 'Concours terminé', es: 'Concurso terminado' },
-    'TikTok contest: the 3 most viewed videos win a summoning gem': { fr: 'Concours TikTok : les 3 vidéos les plus vues gagnent une gemme d’invocation', es: 'Concurso de TikTok: los 3 vídeos más vistos ganan una gema de invocación' },
-    'Enter': { fr: 'Participer', es: 'Participar' },
+    'Which character do you want as a special in the next promo? Send it to {h} on Discord.': { fr: 'Quel personnage veux-tu en spéciale dans la prochaine promo ? Envoie-le à {h} sur Discord.', es: '¿Qué personaje quieres como especial en la próxima promo? Envíaselo a {h} por Discord.' },
+    'Player ideas': { fr: 'Idées des joueurs', es: 'Ideas de los jugadores' },
     'Close': { fr: 'Fermer', es: 'Cerrar' },
     'left': { fr: 'restants', es: 'restantes' }
   };
@@ -90,8 +90,9 @@
     if (typeof showScreen === 'function') showScreen('sakuContestScreen');
     window.scrollTo(0, 0);
   }
-  /* ---------- Bandeau de pub du concours : se ferme avec la croix, reste fermé sur cet appareil ---------- */
-  const PROMO_KEY = 'sakuContestPromo1';
+  /* ---------- Bandeau « propose un personnage » pour la prochaine promo (remplace celui du concours TikTok, dont la page reste dans le menu).
+     Un clic copie le pseudo Discord. Se ferme avec la croix, reste fermé sur cet appareil ---------- */
+  const PROMO_KEY = 'sakuIdeasPromo1', IDEAS_TO = '@soufiane_jv';
   function promoClosed() { try { return localStorage.getItem(PROMO_KEY) === 'closed'; } catch (e) { return false; } }
   function promo() {
     let bar = $('sakuContestPromo');
@@ -100,12 +101,15 @@
       bar = document.createElement('div'); bar.id = 'sakuContestPromo'; bar.setAttribute('role', 'region');
       bar.addEventListener('click', e => {
         if (e.target.closest('.skp-x')) { try { localStorage.setItem(PROMO_KEY, 'closed'); } catch (err) {} bar.remove(); return; }
-        if (e.target.closest('.skp-go')) { if (window.sakuNavGo) window.sakuNavGo('contest'); else open(); }
+        if (e.target.closest('.skp-go')) {
+          const b = bar.querySelector('.skp-go b'), say = t => { b.textContent = t; setTimeout(() => { if (b.isConnected) b.textContent = L('Copy'); }, 1800); };
+          try { navigator.clipboard.writeText(IDEAS_TO).then(() => say(L('Copied')), () => say(IDEAS_TO)); } catch (err) { say(IDEAS_TO); }
+        }
       });
       document.body.appendChild(bar);
     }
-    bar.setAttribute('aria-label', L('Contest'));
-    bar.innerHTML = '<button type="button" class="skp-go">' + TT + '<span class="skp-text">' + L('TikTok contest: the 3 most viewed videos win a summoning gem') + '</span>' + GEM + '<b>' + L('Enter') + '</b></button>' +
+    bar.setAttribute('aria-label', L('Player ideas'));
+    bar.innerHTML = '<button type="button" class="skp-go"><span class="skp-dc">' + icon('i-discord') + '</span><span class="skp-text">' + L('Which character do you want as a special in the next promo? Send it to {h} on Discord.').replace('{h}', '<strong data-noi18n>' + IDEAS_TO + '</strong>') + '</span><b aria-live="polite">' + L('Copy') + '</b></button>' +
       '<button type="button" class="skp-x" aria-label="' + L('Close') + '"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>';
   }
   function promoScreen(id) { const bar = $('sakuContestPromo'); if (bar) bar.hidden = id === 'sakuContestScreen'; }
