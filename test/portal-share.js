@@ -12,9 +12,9 @@ const NAMES={
  es:{common:['común','comunes'],uncommon:['poco común','poco comunes'],rare:['rara','raras'],epic:['épica','épicas'],legendary:['legendaria','legendarias'],mythic:['mítica','míticas'],special:['especial','especiales']}
 };
 const TXT={
- fr:{btn:'Partager mon tirage',busy:'Création de l’image…',saved:'Image enregistrée, colle ton lien dans ta publication.',copied:'Texte copié.',fail:'Impossible de créer l’image.',title:'Mon tirage',opened:(n,p)=>n+' '+(n>1?'boosters':'booster')+' ouvert'+(n>1?'s':'')+' · '+p,cards:n=>n+' cartes',free:'Gratuit · sans pub',shareText:(c,name,url)=>'J’ai tiré '+c+' sur Sakugame ! '+name+(url?'\n'+url:'')},
- en:{btn:'Share my pull',busy:'Creating the image…',saved:'Image saved, paste your link in your post.',copied:'Text copied.',fail:'Could not create the image.',title:'My pull',opened:(n,p)=>n+' '+(n>1?'boosters':'booster')+' opened · '+p,cards:n=>n+' cards',free:'Free · no ads',shareText:(c,name,url)=>'I pulled '+c+' on Sakugame! '+name+(url?'\n'+url:'')},
- es:{btn:'Compartir mi tirada',busy:'Creando la imagen…',saved:'Imagen guardada, pega tu enlace en tu publicación.',copied:'Texto copiado.',fail:'No se pudo crear la imagen.',title:'Mi tirada',opened:(n,p)=>n+' '+(n>1?'sobres abiertos':'sobre abierto')+' · '+p,cards:n=>n+' cartas',free:'Gratis · sin anuncios',shareText:(c,name,url)=>'¡He sacado '+c+' en Sakugame! '+name+(url?'\n'+url:'')}
+ fr:{btn:'Partager mon tirage',busy:'Création de l’image…',saved:'Image enregistrée, colle ton lien dans ta publication.',copied:'Texte copié.',fail:'Impossible de créer l’image.',title:'Mon tirage',opened:(n,p)=>n+' '+(n>1?'boosters':'booster')+' ouvert'+(n>1?'s':'')+' · '+p,cards:n=>n+' cartes',free:'Gratuit · sans pub',shareText:(c,name,url)=>'J’ai tiré une carte '+c+' sur Sakugame ! '+name+(url?'\n'+url:'')},
+ en:{btn:'Share my pull',busy:'Creating the image…',saved:'Image saved, paste your link in your post.',copied:'Text copied.',fail:'Could not create the image.',title:'My pull',opened:(n,p)=>n+' '+(n>1?'boosters':'booster')+' opened · '+p,cards:n=>n+' cards',free:'Free · no ads',shareText:(c,name,url)=>'I pulled '+(/^[aeiou]/i.test(c)?'an ':'a ')+c+' card on Sakugame! '+name+(url?'\n'+url:'')},
+ es:{btn:'Compartir mi tirada',busy:'Creando la imagen…',saved:'Imagen guardada, pega tu enlace en tu publicación.',copied:'Texto copiado.',fail:'No se pudo crear la imagen.',title:'Mi tirada',opened:(n,p)=>n+' '+(n>1?'sobres abiertos':'sobre abierto')+' · '+p,cards:n=>n+' cartas',free:'Gratis · sin anuncios',shareText:(c,name,url)=>'¡He sacado una carta '+c+' en Sakugame! '+name+(url?'\n'+url:'')}
 };
 const lang=()=>{const l=(window.SAKU_I18N||{}).lang;return TXT[l]?l:'en'};
 const T=()=>TXT[lang()];
@@ -121,15 +121,22 @@ async function build(items,portalName,packs){
  ctx.fillStyle='#fff';ctx.font='800 44px Outfit, system-ui, sans-serif';ctx.fillText('Sakugame',W/2,1296);
  ctx.fillStyle='#9fb7cc';ctx.font='600 26px Outfit, system-ui, sans-serif';ctx.fillText(t.free,W/2,1330);
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
- return {blob,hero};
+ return {blob,hero,complete:real.every(Boolean)};
 }
 
+/* L'image est préparée dès l'affichage du bouton : sur téléphone, le menu de partage doit s'ouvrir juste après le clic. */
+function prepare(d){
+ if(d.ready&&d.readyLang===lang())return d.ready;
+ d.readyLang=lang();
+ const items=d.entries.map(e=>{const rec=d.byId.get(String(e.id))||{};return {id:e.id,rarity:e.rarity,name:rec.name||String(e.id),image:rec.image||(rec.card&&rec.card.u)||'',svg:d.artwork?mini=>d.artwork(e,mini):null}});
+ const p=d.ready=items.length?build(items,d.portalName,d.packs):Promise.reject(Error('empty'));
+ p.then(v=>{if(!v.complete&&d.ready===p)d.ready=null},()=>{if(d.ready===p)d.ready=null}); // incomplète ou ratée : refaite au prochain clic
+ return p;
+}
 async function share(btn,ctxData){
  if(btn.dataset.busy)return;btn.dataset.busy='1';const label=btn.textContent;btn.textContent=T().busy;btn.disabled=true;
  try{
-  const items=ctxData.entries.map(e=>{const rec=ctxData.byId.get(String(e.id))||{};return {id:e.id,rarity:e.rarity,name:rec.name||String(e.id),image:rec.image||(rec.card&&rec.card.u)||'',svg:ctxData.artwork?mini=>ctxData.artwork(e,mini):null}});
-  if(!items.length)throw Error('empty');
-  const {blob,hero}=await build(items,ctxData.portalName,ctxData.packs);
+  const {blob,hero}=await prepare(ctxData);
   if(!blob)throw Error('blob');
   let url='';try{if(window.sakuReferralUrl)url=await window.sakuReferralUrl()}catch(e){}
   const withRef=!!url;if(!url)url=siteUrl();
@@ -146,7 +153,7 @@ async function share(btn,ctxData){
 }
 
 window.sakuShareDrawButton=function(ctxData){
- const b=document.createElement('button');b.type='button';b.className='portal-share-btn';b.textContent=T().btn;b.onclick=()=>share(b,ctxData);return b;
+ const b=document.createElement('button');b.type='button';b.className='portal-share-btn';b.textContent=T().btn;b.onclick=()=>share(b,ctxData);setTimeout(()=>prepare(ctxData).catch(()=>{}),300);return b;
 };
 window.sakuShareDrawBuild=build; // utilisé par les tests
 })();
