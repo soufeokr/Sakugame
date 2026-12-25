@@ -5672,3 +5672,18 @@ html.motion-reduce .portal-zoom{animation:none}
 .portal-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:12px auto 0;padding:10px 22px;border-radius:999px;border:1px solid #e8c46966;background:linear-gradient(180deg,#e8c469,#c99a45);color:#1a1205;font:800 .9rem Outfit,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 22px #c99a4533}
 .portal-share-btn:hover{filter:brightness(1.06)}.portal-share-btn:disabled{opacity:.65;cursor:wait}
 .portal-share-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+/* Cadeau offert à tous (gift-notice.js) */
+.gn-dialog{width:min(440px,calc(100vw - 24px));background:radial-gradient(90% 60% at 50% 0%,#7a3fd04d,transparent 70%),#0b1730}
+.gn-shell{align-items:center;text-align:center;gap:18px;padding-top:34px}
+.gn-snow{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gn-snow i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:#fff;opacity:var(--o)}
+.gn-gift{position:relative}
+.gn-gem{display:block;width:104px;height:104px;filter:drop-shadow(0 0 22px #a46bffaa)}
+.gn-gift b{position:absolute;right:-20px;bottom:4px;padding:3px 10px;border-radius:999px;background:#f0be5a;color:#2a1d05;font:900 1rem Outfit,system-ui,sans-serif}
+.gn-head{position:relative}.gn-head h2{margin:6px 0 10px}.gn-by{display:block;margin-top:10px;color:#f0c46a;font-weight:800;font-size:.9rem}
+.gn-shell .ln-actions{position:relative;width:100%}
+.notif-ava-gift .gn-gem{width:26px;height:26px;filter:none}
+.gn-dialog .gn-head{display:block;width:100%;padding:0;border:0;background:none}
+.gn-dialog .gn-head h2{margin:6px 0 10px}.gn-dialog .gn-head p{max-width:34ch;margin:0 auto}
+.gn-dialog .ln-x{display:grid;place-items:center;padding:0;z-index:1}

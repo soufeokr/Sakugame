@@ -36,11 +36,12 @@
   }
   const okAvatar = a => a && /^https:\/\/[^\s"'<>]+$/i.test(String(a));
   function avatarHtml(n) {
+    if (n.kind === 'gift') return '<span class="notif-ava notif-ava-icon notif-ava-gift" aria-hidden="true">' + (window.sakuGiftGem || '') + '</span>';
     if (n.kind === 'quest') return '<span class="notif-ava notif-ava-icon notif-ava-quest" aria-hidden="true"><svg class="ic"><use href="#i-trophy"/></svg></span>';
     const name = String(n.actor_name || '?');
     return '<span class="notif-ava" aria-hidden="true">' + (okAvatar(n.actor_avatar) ? '<img src="' + esc(n.actor_avatar) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<b>' + esc(name.trim().charAt(0).toUpperCase() || '?') + '</b></span>';
   }
-  const ICON = {sale: 'coin', auction_won: 'coin', outbid: 'coin', friend_request: 'user', friend_accept: 'user', trade_request: 'trade', trade_counter: 'trade', trade_accepted: 'trade', referral: 'gift', room_invite: 'game', quest: 'quest'};
+  const ICON = {sale: 'coin', auction_won: 'coin', outbid: 'coin', friend_request: 'user', friend_accept: 'user', trade_request: 'trade', trade_counter: 'trade', trade_accepted: 'trade', referral: 'gift', gift: 'gift', room_invite: 'game', quest: 'quest'};
 
   /* ---------- texte de chaque notification ---------- */
   function text(n) {
@@ -62,6 +63,7 @@
       case 'quest': return d.n > 1
         ? L3('<b>' + d.n + ' quêtes terminées</b> : récupère tes récompenses.', '<b>' + d.n + ' quests completed</b>: claim your rewards.', '<b>' + d.n + ' misiones completadas</b>: reclama tus recompensas.')
         : L3('<b>Quête terminée</b> : récupère ta récompense.', '<b>Quest completed</b>: claim your reward.', '<b>Misión completada</b>: reclama tu recompensa.');
+      case 'gift': return L3('<b>Joyeux Noël !</b> Un petit cadeau pour toi : 1 gemme violette.', '<b>Merry Christmas!</b> A little gift for you: 1 purple gem.', '<b>¡Feliz Navidad!</b> Un pequeño regalo para ti: 1 gema violeta.');
       default: return L3('Nouvelle notification.', 'New notification.', 'Nueva notificación.');
     }
   }
@@ -75,6 +77,7 @@
       if (n.kind === 'sale' || n.kind === 'auction_won' || n.kind === 'outbid' || /^trade_/.test(n.kind)) { if (window.showMarket) window.showMarket({tab: 'deals'}); }
       else if (n.kind === 'friend_request' || n.kind === 'friend_accept') { if (window.sakuNavOpen) window.sakuNavOpen(); if (window.sakuSocialTab) window.sakuSocialTab('friends'); }
       else if (n.kind === 'referral') { if (window.sakuReferralOpen) window.sakuReferralOpen(); }
+      else if (n.kind === 'gift') { if (window.sakuGiftOpen) window.sakuGiftOpen(); }
       else if (n.kind === 'quest') { if (typeof showQuests === 'function') showQuests(); }
       else if (n.kind === 'room_invite' && d.code) joinRoom(d.code, d.game);
     } catch (e) { console.warn(e); }
@@ -158,6 +161,7 @@
       items.forEach(n => { if (Number(n.id) > maxId) maxId = Number(n.id); });
       unread = Math.max(0, Number(r.unread) || 0);
       render();
+      const gift = items.find(n => n.kind === 'gift'); if (gift && window.sakuGiftNotice) window.sakuGiftNotice(gift);
     } catch (e) { /* hors ligne ou session expirée : on réessaiera */ }
     finally { busy = false; }
   }
