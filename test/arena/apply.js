@@ -2,13 +2,14 @@
 (function (global) {
   'use strict';
   var A = global.Arena;
+  var $t = global.ArenaI18n ? global.ArenaI18n.token : function (s) { return s; };
 
   function apply(st, action) {
-    if (!action) return { ok: false, error: 'Action vide.' };
+    if (!action) return { ok: false, error: $t('Action vide.') };
     if (action.type === 'setup') return A.actions.setupReveal(st, action.player, action.uids);
-    if (st.phase === 'setup') return { ok: false, error: 'Choisissez d’abord les cartes à retourner.' };
+    if (st.phase === 'setup') return { ok: false, error: $t('Choisissez d’abord les cartes à retourner.') };
     if (action.type === 'refill') return A.actions.refill(st, action.slot, action.from, action.handIndex);
-    if (st.refill) return { ok: false, error: 'Remplissez d’abord vos cases vides (main ou pioche).' };
+    if (st.refill) return { ok: false, error: $t('Remplissez d’abord vos cases vides (main ou pioche).') };
     switch (action.type) {
       case 'replace': return A.actions.replaceFromHand(st, action.handIndex, action.slot);
       case 'attack': return A.actions.attack(st, action.attacker, action.target);
@@ -19,7 +20,7 @@
       case 'draw': return A.actions.drawAction(st);
       case 'ability': return A.actions.useAbility(st, action.uid, action.key, action.target, action.cell, action.target2);
       case 'endTurn': return A.actions.endTurn(st);
-      default: return { ok: false, error: 'Action inconnue : ' + action.type };
+      default: return { ok: false, error: $t('Action inconnue : ') + action.type };
     }
   }
 

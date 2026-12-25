@@ -55,6 +55,7 @@
   const names=['Basic','Hiver','Retro','Cinéma','Grimoire spécial','Grimoire rare'], keys=['basic','winter','retro','cinema','gem','blue'], desc=['basic','winter','retro','cinema','gem','blue'];
   Object.defineProperty(names,1,{enumerable:true,get:function(){return window.sakuWinterName?window.sakuWinterName():'Hiver';}});
   Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
+  [4,5].forEach(function(k){var fr=names[k];Object.defineProperty(names,k,{enumerable:true,get:function(){return window.sakuGemName?window.sakuGemName(k===5):fr;}});});
   const SUPER_TXT={fr:'Super Cinéma : le portail Cinéma prolongé jusqu’au 28 décembre, avec dix nouvelles cartes Hoshi et cinq fois plus de chances d’obtenir une spéciale.',en:'Super Cinema: the Cinema portal, extended until December 28, with ten new Hoshi cards and five times the chance of a special card.',es:'Super Cine: el portal Cine, ampliado hasta el 28 de diciembre, con diez cartas Hoshi nuevas y cinco veces más probabilidad de conseguir una especial.'};
   const descOf=(i,w)=>i===3&&window.sakuSuperCinema&&window.sakuSuperCinema()?(SUPER_TXT[L()]||SUPER_TXT.en):w[desc[i]];
   const TOTAL=names.length,GEM=4;

@@ -10,6 +10,10 @@
   const THEMES=['basic','hyoka','retro','cinema','gem','blue'];
   const NAMES={basic:'Basic',strongest:'The Strongest',retro:'Retro',cinema:'Cinéma',gem:'Grimoire spécial',blue:'Grimoire rare',hyoka:'Hyōka'};
   const TITLES={basic:'BASIC',strongest:'STRONGEST',retro:'RETRO',cinema:'CINÉMA',gem:'SPÉCIAL',blue:'RARE',hyoka:'HYŌKA'};
+  // Nom et titre de couverture selon la langue (les noms propres ne changent pas).
+  const LOC={cinema:{en:['Cinema','CINEMA'],es:['Cine','CINE']},gem:{en:['Special grimoire','SPECIAL'],es:['Grimorio especial','ESPECIAL']},blue:{en:['Rare grimoire','RARE'],es:['Grimorio raro','RARO']}};
+  const locOf=t=>(LOC[t]||{})[(window.SAKU_I18N||{}).lang];
+  const nameOf=t=>(locOf(t)||[NAMES[t]])[0], titleOf=t=>(locOf(t)||[0,TITLES[t]])[1];
   const T=7000, DONE=6150;
   const PETAL='M0 -6 C-15 -14 -16 -32 -6 -42 L0 -36 L6 -42 C16 -32 15 -14 0 -6 Z';
   const BIG='M0 -27 C-67.5 -63 -72 -144 -27 -189 L0 -162 L27 -189 C72 -144 67.5 -63 0 -27 Z';
@@ -67,12 +71,12 @@
         '<span class="gm-flip gm-paper k1"><i class="gm-lines" style="top:1.6em"></i><i class="gm-sketch" style="left:4.8em;top:8em"></i><i class="gm-lines" style="top:14em"></i><i class="gm-lines" style="bottom:1.6em"></i></span>'+
         '<span class="gm-flip gm-paper k0"><i class="gm-lines" style="top:1.6em"></i><i class="gm-lines" style="top:5em"></i><i class="gm-sketch" style="left:6em;top:10em"></i><i class="gm-lines" style="bottom:1.6em"></i></span>'+
         '<span class="gm-cover">'+
-          '<span class="gm-face gm-inside"><span class="gm-pg"><b class="gm-pg-title">'+tx('title')+'</b><b class="gm-pg-name">'+NAMES[theme]+'</b>'+
+          '<span class="gm-face gm-inside"><span class="gm-pg"><b class="gm-pg-title">'+tx('title')+'</b><b class="gm-pg-name">'+nameOf(theme)+'</b>'+
             '<svg class="gm-pg-medal" viewBox="-50 -50 100 100" fill="none" stroke="#6b4a1e" stroke-width="2"><circle r="46"/><circle r="38" stroke-dasharray="3 4"/>'+R(PETAL)+'</svg>'+
             '<i class="gm-lines" style="top:11.2em"></i><i class="gm-lines" style="top:14em;right:4em"></i><span class="gm-legend">'+legend+'</span></span></span>'+
           '<span class="gm-face gm-front"><i class="gm-frame"></i><i class="gm-frame2"></i>'+film+
             '<i class="gm-corner gm-c1"></i><i class="gm-corner gm-c2"></i><i class="gm-corner gm-c3"></i><i class="gm-corner gm-c4"></i>'+
-            '<b class="gm-ttl">'+TITLES[theme]+'</b><span class="gm-medal">'+medal(theme)+'</span></span>'+
+            '<b class="gm-ttl">'+titleOf(theme)+'</b><span class="gm-medal">'+medal(theme)+'</span></span>'+
         '</span>'+
         '<span class="gm-clasp"><i class="gm-gem" style="--g:'+COL[0]+'"></i><span class="gm-tiers"></span></span>'+
       '</span></span></span>'+

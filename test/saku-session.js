@@ -104,7 +104,7 @@
 
   async function hydrate() {
     var run = ++sequence;
-    if (!window.sakuBackend) throw new Error('Service de compte indisponible');
+    if (!window.sakuBackend) throw new Error((l=>l==='fr'?'Service de compte indisponible':l==='es'?'Servicio de cuenta no disponible':'Account service unavailable')((window.SAKU_I18N||{}).lang));
     var user;
     try { user = await currentUserOrNull(); } catch (e) { if (run === sequence) hydratingId = null; throw e; }
     if (run !== sequence) return;
@@ -172,10 +172,10 @@
   // fonction serveur delete_my_account(), puis efface les données locales.
   async function deleteAccount() {
     var id = window.sakuSecureUserId;
-    if (!id) throw new Error('Connexion requise');
+    if (!id) throw new Error((l=>l==='fr'?'Connexion requise':l==='es'?'Inicia sesión':'Sign in required')((window.SAKU_I18N||{}).lang));
     var token = null;
     try { token = JSON.parse(localStorage.getItem(STORAGE) || 'null').access_token; } catch (e) {}
-    if (!token) throw new Error('Session expirée : reconnecte-toi puis réessaie.');
+    if (!token) throw new Error((l=>l==='fr'?'Session expirée : reconnecte-toi puis réessaie.':l==='es'?'Sesión caducada: vuelve a iniciar sesión e inténtalo de nuevo.':'Session expired: sign in again, then retry.')((window.SAKU_I18N||{}).lang));
     var res = await fetch(PROJECT + '/rest/v1/rpc/delete_my_account', {
       method: 'POST',
       headers: { apikey: PUBLIC_KEY, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
@@ -197,7 +197,7 @@
     start: start,
     refresh: hydrate,
     signIn: function () {
-      if (!window.sakuBackend) throw new Error('Service de compte indisponible');
+      if (!window.sakuBackend) throw new Error((l=>l==='fr'?'Service de compte indisponible':l==='es'?'Servicio de cuenta no disponible':'Account service unavailable')((window.SAKU_I18N||{}).lang));
       return window.sakuBackend.login();
     },
     signOut: signOut,

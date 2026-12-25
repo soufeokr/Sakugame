@@ -2,6 +2,8 @@
    règles, historique, paramètres. Intégrée au site dans une iframe (pont : window.parent.sakuArenaBridge). */
 (function () {
   'use strict';
+  /* $v : texte dans la langue du joueur ; $t : texte neutre rangé dans la partie (voir i18n.js). */
+  var $v = window.ArenaI18n.text, $t = window.ArenaI18n.token, $r = window.ArenaI18n.resolve, LOC = window.ArenaI18n.locale;
   var A = window.Arena, AI = window.ArenaAI, APPLY = window.ArenaApply.apply;
   var RARITY_FR = A.RARITY_FR;
   var FAM = A.FAMILIES;
@@ -16,17 +18,17 @@
   };
   var ST_ICON = { para: 'ϟ', burn: '♨', freeze: '❄', venom: '☣', venom2: '☣²', prison: '◆', prison2: '◆', taunt: '⛨', seal: '⊘', mark: '◎', counter: '⚔' };
   var ST_TXT = {
-    para: 'Paralysie : ne peut pas attaquer à son prochain tour.',
-    burn: 'Brûlure : perd des PV à la fin de chacun de ses tours ; ni déplacement ni remplacement.',
-    freeze: 'Gel : ATK réduite jusqu’à la fin de son prochain tour.',
-    venom: 'Venin : perd un % de ses PV max à chaque tour (doublé ou triplé) ; soins bloqués.',
-    venom2: 'Venin ×2 : deux poisons cumulés ; soins bloqués.',
-    prison: 'Entrave : ne peut pas attaquer (cachée : ne peut pas être retournée).',
-    prison2: 'Entrave : ni attaque, ni capacité, ni déplacement.',
-    taunt: 'Dur à cuire : subira la prochaine attaque adverse, dégâts réduits.',
-    mark: 'Point faible : subit plus de dégâts de toutes les sources.',
-    counter: 'Contre-attaque : dégâts réduits et riposte à chaque coup direct reçu.',
-    seal: 'Annulation : pas de capacité active et passive suspendue.'
+    para: $v('Paralysie : ne peut pas attaquer à son prochain tour.'),
+    burn: $v('Brûlure : perd des PV à la fin de chacun de ses tours ; ni déplacement ni remplacement.'),
+    freeze: $v('Gel : ATK réduite jusqu’à la fin de son prochain tour.'),
+    venom: $v('Venin : perd un % de ses PV max à chaque tour (doublé ou triplé) ; soins bloqués.'),
+    venom2: $v('Venin ×2 : deux poisons cumulés ; soins bloqués.'),
+    prison: $v('Entrave : ne peut pas attaquer (cachée : ne peut pas être retournée).'),
+    prison2: $v('Entrave : ni attaque, ni capacité, ni déplacement.'),
+    taunt: $v('Dur à cuire : subira la prochaine attaque adverse, dégâts réduits.'),
+    mark: $v('Point faible : subit plus de dégâts de toutes les sources.'),
+    counter: $v('Contre-attaque : dégâts réduits et riposte à chaque coup direct reçu.'),
+    seal: $v('Annulation : pas de capacité active et passive suspendue.')
   };
 
   /* Pool : tableaux compacts -> objets. */
@@ -48,8 +50,8 @@
   };
   /* Modes de jeu : Classique (deck 20, 5 cases), Rapide (deck 14, 4 cases), et en 2v2 chaque joueur apporte la moitié
      du deck de son équipe : 10 cartes (2v2) ou 7 (2v2 Rapide). Chaque mode a ses 3 decks. */
-  var FMT = { classic: { n: 20, cols: 5, nom: 'Classique', base: 'classic', mm: 'duel' }, quick: { n: 14, cols: 4, nom: 'Rapide', base: 'quick', mm: 'duelq' },
-    team: { n: 10, cols: 5, nom: '2v2', base: 'classic', mm: 'team', team: true }, teamq: { n: 7, cols: 4, nom: '2v2 Rapide', base: 'quick', mm: 'teamq', team: true } };
+  var FMT = { classic: { n: 20, cols: 5, nom: $v('Classique'), base: 'classic', mm: 'duel' }, quick: { n: 14, cols: 4, nom: $v('Rapide'), base: 'quick', mm: 'duelq' },
+    team: { n: 10, cols: 5, nom: '2v2', base: 'classic', mm: 'team', team: true }, teamq: { n: 7, cols: 4, nom: $v('2v2 Rapide'), base: 'quick', mm: 'teamq', team: true } };
   var MM_FMT = { duel: 'classic', duelq: 'quick', team: 'team', teamq: 'teamq' };
   function isTeamFmt(f) { return !!(FMT[f] && FMT[f].team); }
   function fmt() { return FMT[UI.fmt] ? UI.fmt : 'classic'; }
@@ -61,7 +63,10 @@
   var FAM_KEYS = Object.keys(FAM);
 
   /* ---------- utilitaires ---------- */
-  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  function esc(s) { return $r(deckLabel(s == null ? '' : s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+  /* Noms de deck par défaut (« Rapide 1 ») : enregistrés en français, affichés dans la langue du joueur. */
+  function deckLabel(s) { s = String(s); var m = /^(?:(D)eck|(R)apide|2v2 R\.) (\d)$/.exec(s); return m ? (m[1] ? $v('Deck ') : m[2] ? $v('Rapide ') : '2v2 R. ') + m[3] : s; }
+  function ord(n) { var l = window.ArenaI18n.lang(); return l === 'fr' ? n + (n === 1 ? 'er' : 'e') : l === 'es' ? n + '.º' : n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'); }
   function toast(msg, isErr) {
     var old = document.querySelector('.toast'); if (old) old.remove();
     var t = document.createElement('div'); t.className = 'toast' + (isErr ? ' err' : ''); t.textContent = msg;
@@ -74,13 +79,13 @@
   /* ---------- carte Arena ----------
      Inspirée du cadre Sakugame (coins coupés, liseré de rareté, plaque de nom), mais pensée pour le combat :
      jauge de PV sous l'image, étiquettes PV / ATK intégrées au cadre, repère de capacité, statuts lisibles. */
-  var RGEM = { uncommon: 'U', rare: 'R', epic: 'É', legendary: 'L', mythic: 'M', special: 'S' };
+  var RGEM = { uncommon: 'U', rare: 'R', epic: $v('É'), legendary: 'L', mythic: 'M', special: 'S' };
   var ICO_PV = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.2 2.6 9.1A3.4 3.4 0 0 1 8 4.6a3.4 3.4 0 0 1 5.4 4.5z" fill="currentColor"/></svg>';
   var ICO_ATK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.6 1.6 7.4 7.8l-1.2-.4-.9.9 1.1 1.1-3.1 3.1.8.8 3.1-3.1 1.1 1.1.9-.9-.4-1.2 6.2-6.2V1.6z" fill="currentColor"/></svg>';
   function abilityMark(def) {
     var a = A.abilitiesFor(def).length, p = A.passivesFor(def).length;
     if (!a && !p) return '';
-    var t = a && p ? 'Capacité active et passive' : a ? 'Capacité active' : 'Capacité passive';
+    var t = a && p ? $v('Capacité active et passive') : a ? $v('Capacité active') : $v('Capacité passive');
     return '<span class="amark' + (a ? ' actv' : '') + '" title="' + t + '">' + (a && p ? '✦✦' : a ? '✦' : '◆') + '</span>';
   }
   /* barre de séparation photo / infos des cartes classiques, avec les étoiles de niveau au centre
@@ -129,7 +134,7 @@
           '<span class="satk' + atkCls + '">' + ICO_ATK + '<b>' + atk + '</b></span></div>') +
       (ed ? EDITIONS[ed].deco : '') +
       '</div></div>' +
-      '<span class="agem">' + (ed && !opts.mini ? EDITIONS[ed].tag : opts.classic && opts.mini ? (ed ? EDITIONS[ed].let : ({ common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', special: 'S' }[def.rarity] || '')) : opts.classic ? 'SG·' + ({ common: 'COMMUNE', uncommon: 'PEU COMMUNE', rare: 'RARE', epic: 'ÉPIQUE', legendary: 'LÉGENDAIRE', mythic: 'MYTHIQUE', special: 'SPÉCIALE' }[def.rarity] || '') : (RGEM[def.rarity] || '')) + '</span>' + (opts.classic ? '' : abilityMark(def)) + status + '</div>';
+      '<span class="agem">' + (ed && !opts.mini ? EDITIONS[ed].tag : opts.classic && opts.mini ? (ed ? EDITIONS[ed].let : ({ common: 'C', uncommon: 'U', rare: 'R', epic: 'E', legendary: 'L', mythic: 'M', special: 'S' }[def.rarity] || '')) : opts.classic ? 'SG·' + ({ common: $v('COMMUNE'), uncommon: $v('PEU COMMUNE'), rare: $v('RARE'), epic: $v('ÉPIQUE'), legendary: $v('LÉGENDAIRE'), mythic: $v('MYTHIQUE'), special: $v('SPÉCIALE') }[def.rarity] || '') : (RGEM[def.rarity] || '')) + '</span>' + (opts.classic ? '' : abilityMark(def)) + status + '</div>';
   }
   /* Carte Arena = carte Sakugame (cadre, photo, barre d'étoiles, nom) + plaque de combat PV | ATK | rareté
      à la place de la plaque numéro / rareté, et une jauge de PV au bas de la photo. Les états (sélection,
@@ -203,8 +208,8 @@
       var uid = p.terrain[s], pos = pi + ':' + s;
       var flamed = (st.flames || []).some(function (f) { return f.owner === pi && f.slot === s; });
       var fire = fires.filter(function (f) { return f.owner === pi && f.slot === s; });
-      var deco = (flamed ? '<div class="flame" title="Amaterasu : 25 dégâts à la fin de chaque tour">🔥</div>' : '') +
-        (fire.length ? '<div class="fire" title="Mur de flammes"><b>' + fire.reduce(function (a, f) { return a + f.dmg; }, 0) + ' × ' + Math.max.apply(null, fire.map(function (f) { return f.left; })) + '</b></div>' : '');
+      var deco = (flamed ? $v('<div class="flame" title="Amaterasu : 25 dégâts à la fin de chaque tour">🔥</div>') : '') +
+        (fire.length ? $v('<div class="fire" title="Mur de flammes"><b>') + fire.reduce(function (a, f) { return a + f.dmg; }, 0) + ' × ' + Math.max.apply(null, fire.map(function (f) { return f.left; })) + '</b></div>' : '');
       var cellT = T.cells.has(pos);
       if (!uid) {
         var refillHere = !isOpp && st.refill && st.refill.owner === ME && st.turnOwner === ME && st.refill.slots[0] === s;
@@ -223,7 +228,7 @@
       var setupPick = st.phase === 'setup' && !isOpp;
       if (!c.faceUp && !(isOpp && see.hidden) && !setupPick) {
         cells += '<div class="' + slotCls + '" data-pos="' + pos + '"' + cellAttrs + '>' +
-          cardBack(attrs + ' data-hidden="1"', isOpp ? 'adversaire' : (A.canReveal(st, uid) ? 'à révéler' : 'prise dans la glace'), tg ? ' targetable' : '') + deco + '</div>';
+          cardBack(attrs + ' data-hidden="1"', isOpp ? $v('adversaire') : (A.canReveal(st, uid) ? $v('à révéler') : $v('prise dans la glace')), tg ? ' targetable' : '') + deco + '</div>';
         continue;
       }
       var targetable = tg, selectable = false, dim = false, picked = false;
@@ -244,7 +249,7 @@
         if (UI.mode === 'attack' || UI.mode === 'ability') dim = !tg && !cellT;
         else selectable = true;
       }
-      var clone = c.clone ? '<div class="clonep" title="Clone : encaisse 50 % des coups, attaque avec sa carte">✦<span> clone</span> ' + Math.max(0, c.clone.pv) + '<span> PV · ' + c.clone.atk + ' ATK</span></div>' : '';
+      var clone = c.clone ? $v('<div class="clonep" title="Clone : encaisse 50 % des coups, attaque avec sa carte">✦<span> clone</span> ') + Math.max(0, c.clone.pv) + $v('<span> PV · ') + c.clone.atk + ' ATK</span></div>' : '';
       cells += '<div class="' + slotCls + '" data-pos="' + pos + '"' + cellAttrs + '>' + cardFace(d, {
         pv: stt.pv, atk: stt.atk, maxPv: stt.maxPv, nom: A.displayName(st, c),
         thumb: fusionImg(c),
@@ -257,14 +262,14 @@
       }) + clone + deco + '</div>';
     }
     var spy = function (who, title) {
-      return '<span class="cnt spy" title="' + title + '">prochaine pioche <b>' + esc(A.def(st, st.cards[who.deck[who.deck.length - 1]]).name) + '</b></span>';
+      return '<span class="cnt spy" title="' + title + $v('">prochaine pioche <b>') + esc(A.def(st, st.cards[who.deck[who.deck.length - 1]]).name) + '</b></span>';
     };
-    var counters = '<div class="counters"><span class="cnt" title="Cartes restantes : terrain, main et pioche"><b>' + A.totalCards(st, pi) + '</b> restantes</span>' +
-      '<span class="cnt"><b>' + p.hand.length + '</b> en main</span><span class="cnt"><b>' + p.deck.length + '</b> en pioche</span>' +
-      (isOpp ? (see.oppNext && p.deck.length ? spy(p, 'Stratège Légendaire') : '') : (see.myNext && p.deck.length ? spy(p, 'Stratège') : '')) + '</div>';
-    var peekHand = isOpp && see.oppHand ? '<div class="peekhand">👁 main adverse : ' + (p.hand.length ? p.hand.map(function (u) { return '<span>' + esc(A.def(st, st.cards[u]).name) + '</span>'; }).join('') : '<span>vide</span>') + '</div>' : '';
-    return '<section class="zone ' + (isOpp ? 'opp' : 'me') + '"><div class="zonehead"><div class="zname">' + (isOpp ? esc(p.nom) : 'Toi') +
-      (isOpp && see.hidden ? '<span class="tag">cartes cachées vues (Stratège)</span>' : '') + '</div>' + counters + '</div>' +
+    var counters = $v('<div class="counters"><span class="cnt" title="Cartes restantes : terrain, main et pioche"><b>') + A.totalCards(st, pi) + $v('</b> restantes</span>') +
+      '<span class="cnt"><b>' + p.hand.length + $v('</b> en main</span><span class="cnt"><b>') + p.deck.length + $v('</b> en pioche</span>') +
+      (isOpp ? (see.oppNext && p.deck.length ? spy(p, $v('Stratège Légendaire')) : '') : (see.myNext && p.deck.length ? spy(p, $v('Stratège')) : '')) + '</div>';
+    var peekHand = isOpp && see.oppHand ? $v('<div class="peekhand">👁 main adverse : ') + (p.hand.length ? p.hand.map(function (u) { return '<span>' + esc(A.def(st, st.cards[u]).name) + '</span>'; }).join('') : $v('<span>vide</span>')) + '</div>' : '';
+    return '<section class="zone ' + (isOpp ? 'opp' : 'me') + '"><div class="zonehead"><div class="zname">' + (isOpp ? esc(p.nom) : $v('Toi')) +
+      (isOpp && see.hidden ? $v('<span class="tag">cartes cachées vues (Stratège)</span>') : '') + '</div>' + counters + '</div>' +
       peekHand + '<div class="board">' + cells + '</div></section>';
   }
 
@@ -279,9 +284,9 @@
     // Les cases vides de la main servent de bouton Piocher (1 coup) quand c'est possible.
     var canDraw = st.phase !== 'setup' && !st.over && !st.refill && st.turnOwner === ME && st.actionsLeft > 0 && p.deck.length > 0 && !UI.busy && !UI.anim && (!isOnline() || myMove());
     for (var k = p.hand.length; k < 3; k++) html += canDraw
-      ? '<button class="slot-empty drawslot" data-act="draw" title="Piocher une carte (1 coup)" aria-label="Piocher une carte, 1 coup">' + icon('draw') + '<b>Piocher</b><small>' + p.deck.length + ' en pioche</small></button>'
-      : '<div class="slot-empty">main</div>';
-    return '<div class="handwrap"><div class="zonehead"><div class="zname">Ta main <span class="tag">poser = 1 coup</span></div></div><div class="hand">' + html + '</div></div>';
+      ? $v('<button class="slot-empty drawslot" data-act="draw" title="Piocher une carte (1 coup)" aria-label="Piocher une carte, 1 coup">') + icon('draw') + $v('<b>Piocher</b><small>') + p.deck.length + $v(' en pioche</small></button>')
+      : $v('<div class="slot-empty">main</div>');
+    return $v('<div class="handwrap"><div class="zonehead"><div class="zname">Ta main <span class="tag">poser = 1 coup</span></div></div><div class="hand">') + html + '</div></div>';
   }
 
   /* Dernier événement du journal (hors annonces de tour). */
@@ -294,77 +299,77 @@
   function gameStrip() {
     var st = UI.st, cls = 'strip', t = '', x = '';
     var mine = st.turnOwner === ME;
-    if (st.over) { cls += ' over'; t = st.over.winner === ME ? 'Victoire' : 'Défaite'; x = esc(st.over.reason || 'Partie terminée.'); }
+    if (st.over) { cls += ' over'; t = st.over.winner === ME ? $v('Victoire') : $v('Défaite'); x = esc(st.over.reason || $v('Partie terminée.')); }
     else if (st.phase === 'setup') {
-      cls += ' todo'; t = 'Mise en place';
-      x = setupDone() ? 'Cartes choisies. En attente de ' + esc(st.players[OP].nom) + '…' : 'Touche 2 cartes de ton terrain à retourner face visible (' + UI.setupSel.length + '/2).';
-    } else if (!mine) { cls += ' opp'; t = 'Tour de ' + esc(st.players[OP].nom); x = st.refill ? 'Remplissage des cases vides…' : 'Coup en cours…'; }
-    else if (!teamMayAct()) { cls += ' opp'; t = 'Coup de ' + esc(mateName()); x = 'Ton équipe joue : ' + esc(mateName()) + ' choisit ce coup, tu joues le suivant.'; }
+      cls += ' todo'; t = $v('Mise en place');
+      x = setupDone() ? $v('Cartes choisies. En attente de ') + esc(st.players[OP].nom) + '…' : $v('Touche 2 cartes de ton terrain à retourner face visible (') + UI.setupSel.length + '/2).';
+    } else if (!mine) { cls += ' opp'; t = $v('Tour de ') + esc(st.players[OP].nom); x = st.refill ? $v('Remplissage des cases vides…') : $v('Coup en cours…'); }
+    else if (!teamMayAct()) { cls += ' opp'; t = $v('Coup de ') + esc(mateName()); x = $v('Ton équipe joue : ') + esc(mateName()) + $v(' choisit ce coup, tu joues le suivant.'); }
     else if (st.refill) {
-      cls += ' todo'; t = 'Case vide à remplir';
-      x = 'Touche une carte de ta main pour la poser face cachée, ou prends la carte du dessus de ta pioche. Gratuit.' + (st.refill.slots.length > 1 ? ' Encore ' + (st.refill.slots.length - 1) + ' après.' : '');
-    } else if (UI.mode === 'attack') { cls += ' todo'; t = 'Attaque'; x = 'Touche la cible en surbrillance rouge.'; }
-    else if (UI.mode === 'move') { cls += ' todo'; t = 'Déplacement'; x = 'Touche une de tes cartes visibles pour échanger, ou une case vide.'; }
-    else if (UI.mode === 'place') { cls += ' todo'; t = 'Poser une carte'; x = 'Touche une case vide, ou une de tes cartes visibles pour la remplacer (elle part au fond de ta pioche).'; }
+      cls += ' todo'; t = $v('Case vide à remplir');
+      x = $v('Touche une carte de ta main pour la poser face cachée, ou prends la carte du dessus de ta pioche. Gratuit.') + (st.refill.slots.length > 1 ? $v(' Encore ') + (st.refill.slots.length - 1) + $v(' après.') : '');
+    } else if (UI.mode === 'attack') { cls += ' todo'; t = $v('Attaque'); x = $v('Touche la cible en surbrillance rouge.'); }
+    else if (UI.mode === 'move') { cls += ' todo'; t = $v('Déplacement'); x = $v('Touche une de tes cartes visibles pour échanger, ou une case vide.'); }
+    else if (UI.mode === 'place') { cls += ' todo'; t = $v('Poser une carte'); x = $v('Touche une case vide, ou une de tes cartes visibles pour la remplacer (elle part au fond de ta pioche).'); }
     else if (UI.mode === 'ability' && UI.pending) {
       var T = currentTargets();
-      var quoi = T.kind === 'any' ? 'une carte visible à copier' : T.kind === 'cell' ? 'une case adverse' : (T.kind === 'ally' ? (UI.pending.cible === 'allie-puis-ennemi' ? 'une alliée qui a déjà attaqué' : 'une alliée') : (UI.pending.stage1 ? 'la cible de son attaque' : 'une cible ennemie'));
-      cls += ' todo'; t = esc(UI.pending.nom); x = 'Choisis ' + quoi + (T.uids.size + T.cells.size ? ' en surbrillance.' : ' (aucune cible possible).');
+      var quoi = T.kind === 'any' ? $v('une carte visible à copier') : T.kind === 'cell' ? $v('une case adverse') : (T.kind === 'ally' ? (UI.pending.cible === 'allie-puis-ennemi' ? $v('une alliée qui a déjà attaqué') : $v('une alliée')) : (UI.pending.stage1 ? $v('la cible de son attaque') : $v('une cible ennemie')));
+      cls += ' todo'; t = esc(UI.pending.nom); x = $v('Choisis ') + quoi + (T.uids.size + T.cells.size ? $v(' en surbrillance.') : $v(' (aucune cible possible).'));
     } else if (UI.sel && UI.sel.uid && st.cards[UI.sel.uid] && st.cards[UI.sel.uid].owner === ME) {
       var sc = st.cards[UI.sel.uid];
-      t = esc(A.displayName(st, sc)); x = sc.faceUp ? 'Choisis une action : attaquer, capacité ou déplacer.' : 'Carte face cachée : la révéler coûte 1 coup.';
+      t = esc(A.displayName(st, sc)); x = sc.faceUp ? $v('Choisis une action : attaquer, capacité ou déplacer.') : $v('Carte face cachée : la révéler coûte 1 coup.');
     } else {
-      t = 'À toi de jouer';
-      x = 'Touche une carte de ton terrain pour agir, ou une carte de ta main pour la poser. ' + st.actionsLeft + ' coup' + (st.actionsLeft > 1 ? 's' : '') + ' restant' + (st.actionsLeft > 1 ? 's' : '') + '.';
+      t = $v('À toi de jouer');
+      x = $v('Touche une carte de ton terrain pour agir, ou une carte de ta main pour la poser. ') + st.actionsLeft + $v(' coup') + (st.actionsLeft > 1 ? 's' : '') + (st.actionsLeft > 1 ? $v(' restants') : $v(' restant')) + '.';
     }
     var last = lastEvent();
     return '<div class="' + cls + '"><div class="prompt"><b>' + t + '</b><span>' + x + '</span></div>' +
-      (last ? '<button class="lastev" data-act="journal" title="Ouvrir le journal">' + esc(last) + '</button>' : '') + '</div>';
+      (last ? $v('<button class="lastev" data-act="journal" title="Ouvrir le journal">') + esc(last) + '</button>' : '') + '</div>';
   }
   /* Résumé de la carte regardée (téléphone : l'inspecteur n'est pas affiché). */
   function selInfo() {
     var st = UI.st, u = UI.inspect, c = u && st.cards[u];
     if (!c || (!c.faceUp && c.owner !== ME && !A.insight(st, ME).hidden)) return '';
     var s = A.stats(st, c);
-    return '<button class="selinfo" data-act="sheet" data-uid="' + u + '" title="Voir la fiche"><b>' + esc(A.displayName(st, c)) + '</b><span class="pv">' + s.pv + '</span><span class="atk">' + s.atk + '</span><i>Fiche</i></button>';
+    return '<button class="selinfo" data-act="sheet" data-uid="' + u + $v('" title="Voir la fiche"><b>') + esc(A.displayName(st, c)) + '</b><span class="pv">' + s.pv + '</span><span class="atk">' + s.atk + $v('</span><i>Fiche</i></button>');
   }
 
   function actionBar() {
     var st = UI.st, info = selInfo();
-    if (st.over) return '<div class="actionbar">' + (isOnline() && UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm ? '<button class="act go" data-act="mmagain">Rejouer</button>' : isOnline() ? '<button class="act go" data-act="go" data-s="friendly">Salon</button>' : '<button class="act go" data-act="again">Rejouer</button>') + '<button class="act" data-act="go" data-s="menu">Menu Arena</button></div>';
+    if (st.over) return '<div class="actionbar">' + (isOnline() && UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm ? $v('<button class="act go" data-act="mmagain">Rejouer</button>') : isOnline() ? $v('<button class="act go" data-act="go" data-s="friendly">Salon</button>') : $v('<button class="act go" data-act="again">Rejouer</button>')) + $v('<button class="act" data-act="go" data-s="menu">Menu Arena</button></div>');
     if (st.phase === 'setup') {
       if (setupDone()) return '<div class="actionbar">' + info + '</div>';
       var n = UI.setupSel.length;
-      return '<div class="actionbar">' + info + '<button class="act go end" data-act="setupok"' + (n === 2 ? '' : ' disabled') + '>Retourner ces cartes (' + n + '/2)</button></div>';
+      return '<div class="actionbar">' + info + '<button class="act go end" data-act="setupok"' + (n === 2 ? '' : ' disabled') + $v('>Retourner ces cartes (') + n + '/2)</button></div>';
     }
-    var fiche = UI.inspect && st.cards[UI.inspect] ? '<button class="act fiche" data-act="sheet" data-uid="' + UI.inspect + '">Fiche</button>' : '';
+    var fiche = UI.inspect && st.cards[UI.inspect] ? '<button class="act fiche" data-act="sheet" data-uid="' + UI.inspect + $v('">Fiche</button>') : '';
     if (st.turnOwner !== ME) return '<div class="actionbar">' + info + fiche + '</div>';
     if (!teamMayAct()) return '<div class="actionbar">' + info + fiche + '</div>';
     if (st.refill) {
       var pp = st.players[ME];
-      return '<div class="actionbar">' + info + '<button class="act go end" data-act="refilldeck"' + (pp.deck.length ? '' : ' disabled') + '>Prendre dans la pioche (' + pp.deck.length + ')</button></div>';
+      return '<div class="actionbar">' + info + '<button class="act go end" data-act="refilldeck"' + (pp.deck.length ? '' : ' disabled') + $v('>Prendre dans la pioche (') + pp.deck.length + ')</button></div>';
     }
     var btn = [], sel = UI.sel && UI.sel.uid ? st.cards[UI.sel.uid] : null;
     if (UI.mode === 'attack' || UI.mode === 'move' || UI.mode === 'place' || (UI.mode === 'ability' && UI.pending)) {
-      btn.push('<button class="act" data-act="cancel">Annuler</button>');
+      btn.push($v('<button class="act" data-act="cancel">Annuler</button>'));
     } else if (sel && sel.owner === ME) {
       if (!sel.faceUp) {
-        btn.push('<button class="act go" data-act="reveal"' + (st.actionsLeft > 0 && A.canReveal(st, sel.uid) ? '' : ' disabled') + '>Révéler <b>1 coup</b></button>');
+        btn.push('<button class="act go" data-act="reveal"' + (st.actionsLeft > 0 && A.canReveal(st, sel.uid) ? '' : ' disabled') + $v('>Révéler <b>1 coup</b></button>'));
       } else {
         var canAct = A.canAct(st, sel.uid) && st.actionsLeft > 0, targets = A.legalTargetsForAttack(st, sel.uid);
-        btn.push('<button class="act atk" data-act="toattack"' + (canAct && targets.length ? '' : ' disabled') + '>Attaquer' + (targets.length ? ' <b>' + targets.length + ' cible' + (targets.length > 1 ? 's' : '') + '</b>' : '') + '</button>');
+        btn.push('<button class="act atk" data-act="toattack"' + (canAct && targets.length ? '' : ' disabled') + $v('>Attaquer') + (targets.length ? ' <b>' + targets.length + $v(' cible') + (targets.length > 1 ? 's' : '') + '</b>' : '') + '</button>');
         A.abilitiesOf(st, sel.uid).forEach(function (ab) {
           if (ab.key === 'janedoe') return;
           var used = sel.usedAbil[ab.key] || 0, blk = A.abilityBlocked(st, sel.uid, ab.key), free = ab.key === 'mimetisme', dis = (used >= ab.uses) || !!blk || (st.actionsLeft <= 0 && !free) || (ab.key === 'clonage' && sel.clone) || (A.imprisoned(st, sel) && sel.prison.full) || A.sealed(st, sel) ||
             ((ab.key === 'combo' || ab.key === 'fureur') && !(canAct && targets.length));
           btn.push('<button class="act' + (ab.fam ? ' ab' : '') + '"' + famStyle(ab.fam) + ' data-act="ability" data-key="' + ab.key + '"' + (dis ? ' disabled' : '') + ' title="' + esc(blk || ab.desc) + '">' +
-            esc(ab.nom) + ' <b>' + (free ? '∞' : (ab.uses - used) + '/' + ab.uses) + '</b>' + (ab.copied ? '<i class="ctrlleft">copiée de ' + esc(ab.copied) + '</i>' : '') + (free ? '<i class="ctrlleft">sans coup</i>' : '') + (ab.key === 'controle' ? '<i class="ctrlleft">' + A.ctrlLeft(st, sel.owner) + '/' + A.CTRL_MAX + ' manip.</i>' : '') + '</button>');
+            esc(ab.nom) + ' <b>' + (free ? '∞' : (ab.uses - used) + '/' + ab.uses) + '</b>' + (ab.copied ? $v('<i class="ctrlleft">copiée de ') + esc(ab.copied) + '</i>' : '') + (free ? $v('<i class="ctrlleft">sans coup</i>') : '') + (ab.key === 'controle' ? '<i class="ctrlleft">' + A.ctrlLeft(st, sel.owner) + '/' + A.CTRL_MAX + ' manip.</i>' : '') + '</button>');
         });
-        btn.push('<button class="act" data-act="tomove"' + (st.actionsLeft > 0 && A.canMove(st, sel.uid) ? '' : ' disabled') + '>Déplacer</button>');
+        btn.push('<button class="act" data-act="tomove"' + (st.actionsLeft > 0 && A.canMove(st, sel.uid) ? '' : ' disabled') + $v('>Déplacer</button>'));
       }
-      btn.push('<button class="act ghost" data-act="deselect" title="Désélectionner" aria-label="Désélectionner">✕</button>');
+      btn.push($v('<button class="act ghost" data-act="deselect" title="Désélectionner" aria-label="Désélectionner">✕</button>'));
     } else {
-      btn.push('<button class="act" data-act="draw"' + (st.players[ME].deck.length && st.actionsLeft ? '' : ' disabled') + '>Piocher <b>1 coup</b></button>');
+      btn.push('<button class="act" data-act="draw"' + (st.players[ME].deck.length && st.actionsLeft ? '' : ' disabled') + $v('>Piocher <b>1 coup</b></button>'));
     }
     return '<div class="actionbar">' + info + '<div class="acts">' + btn.join('') + fiche + '</div></div>';
   }
@@ -372,68 +377,68 @@
   function inspector() {
     var st = UI.st;
     if (!UI.inspect || !st.cards[UI.inspect]) {
-      return '<aside class="inspector"><h3>Détails</h3><p class="sub" style="margin-top:8px">Touchez une carte du plateau ou de la main pour voir ses stats, ses capacités et ses statuts. Appui long (ou clic droit) sur n’importe quelle carte : sa fiche complète.</p>' +
-        '<p class="sub" style="margin-top:14px"><b style="color:#fff">Statuts</b><br>' + Object.keys(ST_TXT).filter(function (k) { return k !== 'venom2' && k !== 'prison2'; }).map(function (k) { return ST_ICON[k] + ' ' + esc(ST_TXT[k]); }).join('<br>') + '</p></aside>';
+      return $v('<aside class="inspector"><h3>Détails</h3><p class="sub" style="margin-top:8px">Touchez une carte du plateau ou de la main pour voir ses stats, ses capacités et ses statuts. Appui long (ou clic droit) sur n’importe quelle carte : sa fiche complète.</p>') +
+        $v('<p class="sub" style="margin-top:14px"><b style="color:#fff">Statuts</b><br>') + Object.keys(ST_TXT).filter(function (k) { return k !== 'venom2' && k !== 'prison2'; }).map(function (k) { return ST_ICON[k] + ' ' + esc(ST_TXT[k]); }).join('<br>') + '</p></aside>';
     }
     var c = st.cards[UI.inspect], d = A.def(st, c), s = A.stats(st, c);
     var see = A.insight(st, ME);
     if (!c.faceUp && c.owner !== ME && !see.hidden) {
-      return '<aside class="inspector"><span class="tag" style="color:var(--muted)">Adversaire</span><h3 style="margin-top:10px">Carte face cachée</h3>' +
-        '<p class="sub">Son identité, ses stats et ses capacités restent inconnues tant qu’elle n’a pas été révélée.</p></aside>';
+      return $v('<aside class="inspector"><span class="tag" style="color:var(--muted)">Adversaire</span><h3 style="margin-top:10px">Carte face cachée</h3>') +
+        $v('<p class="sub">Son identité, ses stats et ses capacités restent inconnues tant qu’elle n’a pas été révélée.</p></aside>');
     }
     var nom = A.displayName(st, c), thumb = fusionImg(c);
     var pct = Math.max(0, Math.min(100, Math.round(s.pv / s.maxPv * 100)));
     var f = A.familyOfDef(d), abs = A.abilitiesOf(st, c.uid), pass = A.passivesFor(d), blocks = '';
-    if (pass.length) blocks += '<div class="psec">Passives</div>' + pass.map(function (p) {
-      return '<div class="abil passive"><div class="t"><span>' + esc(p.nom) + '</span><em>' + (p.eff ? esc(p.eff) + ' · ' : '') + 'passif' + (A.sealed(st, c) && p.eff ? ' · suspendu' : '') + '</em></div><div class="d">' + esc(p.desc) + '</div></div>';
+    if (pass.length) blocks += $v('<div class="psec">Passives</div>') + pass.map(function (p) {
+      return '<div class="abil passive"><div class="t"><span>' + esc(p.nom) + '</span><em>' + (p.eff ? esc(p.eff) + ' · ' : '') + $v('passif') + (A.sealed(st, c) && p.eff ? $v(' · suspendu') : '') + '</em></div><div class="d">' + esc(p.desc) + '</div></div>';
     }).join('');
-    if (abs.length) blocks += '<div class="psec">Actives</div>' + abs.map(function (ab) {
+    if (abs.length) blocks += $v('<div class="psec">Actives</div>') + abs.map(function (ab) {
       var used = c.usedAbil[ab.key] || 0;
-      return '<div class="abil"><div class="t"><span>' + esc(ab.nom) + '</span><em>' + (ab.eff ? esc(ab.eff) + ' · ' : '') + (ab.uses >= 99 ? 'illimitée, sans coup' : (ab.uses - used) + '/' + ab.uses + ' restante(s)') + (ab.copied ? ' · copiée de ' + esc(ab.copied) : '') + '</em></div><div class="d">' + esc(ab.desc) + '</div></div>';
+      return '<div class="abil"><div class="t"><span>' + esc(ab.nom) + '</span><em>' + (ab.eff ? esc(ab.eff) + ' · ' : '') + (ab.uses >= 99 ? $v('illimitée, sans coup') : (ab.uses - used) + '/' + ab.uses + $v(' restante(s)')) + (ab.copied ? $v(' · copiée de ') + esc(ab.copied) : '') + '</em></div><div class="d">' + esc(ab.desc) + '</div></div>';
     }).join('');
-    if (!abs.length && !pass.length) blocks = '<p class="sub">Aucune capacité (Rare et Uncommon).</p>';
+    if (!abs.length && !pass.length) blocks = $v('<p class="sub">Aucune capacité (Rare et Uncommon).</p>');
     var sts = A.statusList(st, c);
     if (sts.length || c.clone) {
-      blocks += '<div class="psec">En jeu</div>' + sts.map(function (k) { return '<div class="abil statusx"><div class="t"><span>' + ST_ICON[k] + ' ' + esc(ST_TXT[k].split(' : ')[0]) + '</span></div><div class="d">' + esc(ST_TXT[k].split(' : ')[1] || '') + '</div></div>'; }).join('') +
-        (c.clone ? '<div class="abil passive"><div class="t"><span>✦ Clone</span><em>' + Math.max(0, c.clone.pv) + '/' + c.clone.maxPv + ' PV · ' + c.clone.atk + ' ATK</em></div><div class="d">Encaisse 50 % des coups reçus et attaque avec sa carte.</div></div>' : '');
+      blocks += $v('<div class="psec">En jeu</div>') + sts.map(function (k) { return '<div class="abil statusx"><div class="t"><span>' + ST_ICON[k] + ' ' + esc(ST_TXT[k].split($v(' : '))[0]) + '</span></div><div class="d">' + esc(ST_TXT[k].split($v(' : '))[1] || '') + '</div></div>'; }).join('') +
+        (c.clone ? $v('<div class="abil passive"><div class="t"><span>✦ Clone</span><em>') + Math.max(0, c.clone.pv) + '/' + c.clone.maxPv + $v(' PV · ') + c.clone.atk + $v(' ATK</em></div><div class="d">Encaisse 50 % des coups reçus et attaque avec sa carte.</div></div>') : '');
     }
     return '<aside class="inspector"><div class="preview">' + cardFace(d, { nom: nom, pv: s.pv, atk: s.atk, maxPv: s.maxPv, thumb: thumb, cls: ['static'], big: true, status: sts }) + '</div>' +
       '<span class="tag" style="color:var(--' + d.rarity + ')">' + RARITY_FR[d.rarity] + '</span>' +
-      '<h3>' + esc(nom) + '</h3><div class="s">' + esc(d.series) + ' · profil ' + esc(profilFr(d.profil)) + (c.faceUp ? '' : ' · face cachée') + '</div>' +
-      '<div class="statline"><div><span>PV</span><b>' + s.pv + ' / ' + s.maxPv + '</b></div><div><span>ATK</span><b>' + s.atk + '</b></div></div>' +
+      '<h3>' + esc(nom) + '</h3><div class="s">' + esc(d.series) + $v(' · profil ') + esc(profilFr(d.profil)) + (c.faceUp ? '' : $v(' · face cachée')) + '</div>' +
+      $v('<div class="statline"><div><span>PV</span><b>') + s.pv + ' / ' + s.maxPv + '</b></div><div><span>ATK</span><b>' + s.atk + '</b></div></div>' +
       '<div class="pvbar"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="sub" style="margin:10px 0 0">Base ' + d.pv + ' PV / ' + d.atk + ' ATK' + (c.bonus ? ' · <span style="color:var(--pv)">+' + c.bonus + ' bonus d’animé</span>' : '') +
-      (c.atkBoost ? ' · <span style="color:var(--sky)">+' + Math.round(c.atkBoost * 100) + ' % ATK (Incisif)</span>' : '') +
-      (c.awaken ? ' · <span style="color:#ffb020">+' + Math.round(c.awaken * 100) + ' % ATK et PV (Éveil)</span>' : '') + '</p>' + blocks +
-      (c.attacked ? '<p class="sub" style="color:#ffc9a8;margin-top:10px">A déjà attaqué ce tour.</p>' : '') + '</aside>';
+      $v('<p class="sub" style="margin:10px 0 0">Base ') + d.pv + $v(' PV / ') + d.atk + ' ATK' + (c.bonus ? ' · <span style="color:var(--pv)">+' + c.bonus + $v(' bonus d’animé</span>') : '') +
+      (c.atkBoost ? ' · <span style="color:var(--sky)">+' + Math.round(c.atkBoost * 100) + $v(' % ATK (Incisif)</span>') : '') +
+      (c.awaken ? ' · <span style="color:#ffb020">+' + Math.round(c.awaken * 100) + $v(' % ATK et PV (Éveil)</span>') : '') + '</p>' + blocks +
+      (c.attacked ? $v('<p class="sub" style="color:#ffc9a8;margin-top:10px">A déjà attaqué ce tour.</p>') : '') + '</aside>';
   }
 
   /* ---------- fiche d'une carte : lire ses stats et ses capacités ----------
      Bouton ⓘ (deck), bouton « Fiche » (partie), appui long ou clic droit sur n'importe quelle carte. */
-  var PROFIL_FR = { equilibre: 'équilibré', resistant: 'résistant', regeneration: 'régénération' };
+  var PROFIL_FR = { equilibre: $v('équilibré'), resistant: $v('résistant'), regeneration: $v('régénération') };
   function profilFr(p) { return PROFIL_FR[p] || p || '—'; }
   function sheetBlocks(d) {
     var pass = A.passivesFor(d), abs = A.abilitiesFor(d), out = '';
-    if (pass.length) out += '<div class="psec">' + (pass.length > 1 ? 'Passives' : 'Passive') + '</div>' + pass.map(function (p) {
-      return '<div class="abil passive"><div class="t"><span>' + esc(p.nom) + '</span><em>' + (p.eff ? esc(p.eff) + ' · ' : '') + 'passif</em></div><div class="d">' + esc(p.desc) + '</div></div>';
+    if (pass.length) out += '<div class="psec">' + (pass.length > 1 ? $v('Passives') : $v('Passive')) + '</div>' + pass.map(function (p) {
+      return '<div class="abil passive"><div class="t"><span>' + esc(p.nom) + '</span><em>' + (p.eff ? esc(p.eff) + ' · ' : '') + $v('passif</em></div><div class="d">') + esc(p.desc) + '</div></div>';
     }).join('');
-    if (abs.length) out += '<div class="psec">' + (abs.length > 1 ? 'Actives' : 'Active') + '</div>' + abs.map(function (ab) {
-      return '<div class="abil"><div class="t"><span>' + esc(ab.nom) + '</span><em>' + (ab.eff ? esc(ab.eff) + ' · ' : '') + ab.uses + ' utilisation' + (ab.uses > 1 ? 's' : '') + ' par partie</em></div><div class="d">' + esc(ab.desc) + '</div></div>';
+    if (abs.length) out += '<div class="psec">' + (abs.length > 1 ? $v('Actives') : $v('Active')) + '</div>' + abs.map(function (ab) {
+      return '<div class="abil"><div class="t"><span>' + esc(ab.nom) + '</span><em>' + (ab.eff ? esc(ab.eff) + ' · ' : '') + ab.uses + $v(' utilisation') + (ab.uses > 1 ? 's' : '') + $v(' par partie</em></div><div class="d">') + esc(ab.desc) + '</div></div>';
     }).join('');
-    return out || '<p class="sub">Aucune capacité : les cartes Rare et Uncommon n’en ont pas.</p>';
+    return out || $v('<p class="sub">Aucune capacité : les cartes Rare et Uncommon n’en ont pas.</p>');
   }
   function sheetDef(d) {
     return '<aside class="inspector sheet"><div class="preview">' + cardFace(d, { cls: ['static'], big: true }) + '</div>' +
       '<span class="tag" style="color:var(--' + d.rarity + ')">' + RARITY_FR[d.rarity] + '</span>' +
-      '<h3>' + esc(d.name) + '</h3><div class="s">' + esc(d.series) + ' · profil ' + esc(profilFr(d.profil)) + '</div>' +
-      '<div class="statline"><div><span>PV</span><b>' + d.pv + '</b></div><div><span>ATK</span><b>' + d.atk + '</b></div></div>' +
+      '<h3>' + esc(d.name) + '</h3><div class="s">' + esc(d.series) + $v(' · profil ') + esc(profilFr(d.profil)) + '</div>' +
+      $v('<div class="statline"><div><span>PV</span><b>') + d.pv + '</b></div><div><span>ATK</span><b>' + d.atk + '</b></div></div>' +
       sheetBlocks(d) + '</aside>';
   }
   function openSheet(html) {
     removeModal('sheetmodal');
     var m = document.createElement('div'); m.className = 'modal'; m.id = 'sheetmodal';
-    m.innerHTML = '<div class="box sheetbox" role="dialog" aria-label="Fiche de la carte">' + html +
-      '<div class="sheetbtns"><button class="ghostbtn" data-act="closesheet">Fermer</button></div></div>';
+    m.innerHTML = $v('<div class="box sheetbox" role="dialog" aria-label="Fiche de la carte">') + html +
+      $v('<div class="sheetbtns"><button class="ghostbtn" data-act="closesheet">Fermer</button></div></div>');
     document.body.appendChild(m);
     var b = m.querySelector('[data-act="closesheet"]'); if (b) b.focus({ preventScroll: true });
   }
@@ -487,7 +492,7 @@
   }
   function logPanel() {
     var items = UI.st.log.slice(-30).map(function (l) { return '<div class="l-' + l.type + ' entry">' + esc(l.text) + '</div>'; }).join('');
-    return '<aside class="logbox small" id="log"><div class="lt">Journal</div>' + (items || '<div class="sub">Aucun événement.</div>') + '</aside>' + chatPanel();
+    return $v('<aside class="logbox small" id="log"><div class="lt">Journal</div>') + (items || $v('<div class="sub">Aucun événement.</div>')) + '</aside>' + chatPanel();
   }
   /* Chat des parties en ligne (classé, 2v2, Amical) : messages du salon, 200 caractères au plus. */
   function chatMsgs() {
@@ -498,14 +503,14 @@
   function chatPanel() {
     if (!isOnline() || !UI.net) return '';
     var my = UI.net.pid, list = chatMsgs().map(function (m) {
-      return '<div class="cmsg' + (m.pid === my ? ' me' : '') + '"><b>' + esc(m.pid === my ? 'Toi' : (m.name || 'Joueur')) + '</b><span>' + esc(m.text) + '</span></div>'; }).join('');
-    return '<aside class="chatbox"><div class="lt">Chat</div><div class="clist">' + (list || '<div class="sub">Dis bonjour à ton adversaire.</div>') + '</div>' +
-      '<form class="cform" data-chat="1"><input class="chatin" maxlength="200" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="primary" type="submit" aria-label="Envoyer">' + icon('send') + '</button></form></aside>';
+      return '<div class="cmsg' + (m.pid === my ? ' me' : '') + '"><b>' + esc(m.pid === my ? $v('Toi') : (m.name || $v('Joueur'))) + '</b><span>' + esc(m.text) + '</span></div>'; }).join('');
+    return '<aside class="chatbox"><div class="lt">Chat</div><div class="clist">' + (list || $v('<div class="sub">Dis bonjour à ton adversaire.</div>')) + '</div>' +
+      $v('<form class="cform" data-chat="1"><input class="chatin" maxlength="200" autocomplete="off" placeholder="Écris un message…" aria-label="Message"><button class="primary" type="submit" aria-label="Envoyer">') + icon('send') + '</button></form></aside>';
   }
   /* Téléphone : le chat s'ouvre au-dessus de la main ; un compteur signale les messages non lus. */
   function chatBtn() {
     var msgs = chatMsgs(), my = UI.net && UI.net.pid, unread = UI.chatOpen ? 0 : msgs.filter(function (m) { return m.pid !== my && (m.at || 0) > (UI.chatSeen || 0); }).length;
-    return '<button class="ghostbtn hb hb-chat' + (UI.chatOpen ? ' on' : '') + '" data-act="chattoggle" title="Chat" aria-label="Chat' + (unread ? ', ' + unread + ' nouveau' + (unread > 1 ? 'x' : '') : '') + '">' + icon('chat') + '<span>Chat</span>' + (unread ? '<i class="cbadge">' + unread + '</i>' : '') + '</button>';
+    return '<button class="ghostbtn hb hb-chat' + (UI.chatOpen ? ' on' : '') + '" data-act="chattoggle" title="Chat" aria-label="Chat' + (unread ? ', ' + unread + (unread > 1 ? $v(' nouveaux') : $v(' nouveau')) : '') + '">' + icon('chat') + '<span>Chat</span>' + (unread ? '<i class="cbadge">' + unread + '</i>' : '') + '</button>';
   }
   /* Le chat existe deux fois (colonne de droite et, sur téléphone, au-dessus de la main) : on garde celui qui est affiché. */
   function visChat(sel) { var l = document.querySelectorAll(sel); for (var i = 0; i < l.length; i++) if (l[i].offsetParent !== null) return l[i]; return null; }
@@ -513,7 +518,7 @@
     var N = UI.net; text = String(text || '').trim().slice(0, 200); if (!N || !text) return;
     var m = me(), key = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     // Format imposé par les règles Firebase des salons : senderId, senderName (30 caractères max), text (250 max).
-    N.ref.child('chat/' + key).set({ senderId: N.pid, senderName: String(m.name || 'Joueur').slice(0, 30), text: text, at: Date.now() }).catch(function () { toast('Message non envoyé.', true); });
+    N.ref.child('chat/' + key).set({ senderId: N.pid, senderName: String(m.name || $v('Joueur')).slice(0, 30), text: text, at: Date.now() }).catch(function () { toast($v('Message non envoyé.'), true); });
   }
   document.addEventListener('submit', function (e) {
     var f = e.target; if (!f || !f.dataset || !f.dataset.chat) return;
@@ -524,12 +529,12 @@
     var st = UI.st, T = currentTargets(), mine = st.turnOwner === ME;
     var hb = function (act, ic, label, extra) { return '<button class="ghostbtn hb' + (extra || '') + '" data-act="' + act + '" title="' + label + '" aria-label="' + label + '">' + icon(ic) + '<span>' + label + '</span></button>'; };
     var hud = '<div class="hud"><div class="turnline"><span class="turnbadge' + (mine || st.phase === 'setup' ? '' : ' opp') + '"><i class="dot"></i>' +
-        (st.over ? 'Terminé' : st.phase === 'setup' ? 'Mise en place' : mine ? 'À toi' : esc(st.players[OP].nom)) + '</span>' +
-        '<span class="who">Tour <b>' + Math.ceil(st.turnNo / 2) + '</b></span>' + (st.mode === 'quick' ? '<span class="modetag">Rapide</span>' : '') + '</div>' +
-      '<div class="coups" title="Coups restants ce tour">Coups<div class="pips">' + pipsHtml(st.actionsLeft) + '</div></div>' +
-      '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + hb('journal', 'log', 'Journal', ' hb-journal') + (isOnline() ? chatBtn() : '') + hb('rules', 'rules', 'Règles') +
-        '<button class="ghostbtn hb" data-act="go" data-s="menu" title="Menu Arena" aria-label="Menu Arena">' + icon('home') + '<span>Menu</span></button>' +
-        (st.over ? '' : '<button class="ghostbtn hb danger" data-act="forfeit" title="Abandonner" aria-label="Abandonner">' + icon('flag') + '<span>Abandonner</span></button>') + '</div></div>';
+        (st.over ? $v('Terminé') : st.phase === 'setup' ? $v('Mise en place') : mine ? $v('À toi') : esc(st.players[OP].nom)) + '</span>' +
+        $v('<span class="who">Tour <b>') + Math.ceil(st.turnNo / 2) + '</b></span>' + (st.mode === 'quick' ? $v('<span class="modetag">Rapide</span>') : '') + '</div>' +
+      $v('<div class="coups" title="Coups restants ce tour">Coups<div class="pips">') + pipsHtml(st.actionsLeft) + '</div></div>' +
+      '<div class="hudbtns">' + (isOnline() ? oppStatus() : '') + hb('journal', 'log', $v('Journal'), ' hb-journal') + (isOnline() ? chatBtn() : '') + hb('rules', 'rules', $v('Règles')) +
+        $v('<button class="ghostbtn hb" data-act="go" data-s="menu" title="Menu Arena" aria-label="Menu Arena">') + icon('home') + $v('<span>Menu</span></button>') +
+        (st.over ? '' : $v('<button class="ghostbtn hb danger" data-act="forfeit" title="Abandonner" aria-label="Abandonner">') + icon('flag') + $v('<span>Abandonner</span></button>')) + '</div></div>';
     return '<div class="game"><div class="arena' + (st.mode === 'quick' ? ' mquick' : '') + '" id="arena" style="--cols:' + A.colsOf(st) + '">' + hud + zone(OP, true, T) + gameStrip() + zone(ME, false, T) +
       '<div class="dock">' + (UI.chatOpen && isOnline() ? '<div class="dockchat">' + chatPanel() + '</div>' : '') + handStrip() + actionBar() + '</div></div>' +
       '<div class="side">' + inspector() + logPanel() + '</div></div>';
@@ -730,7 +735,7 @@
     d.firstChild.style.setProperty('--c', color); document.body.appendChild(d); kill(d, 1300);
   }
 
-  var STATUS_FX = { para: ['ϟ Paralysie', '#ffe14d'], burn: ['♨ Brûlure', '#ff8a3d'], freeze: ['❄ Gel', '#8fe3ff'], venom: ['☣ Venin', '#8dff6a'] };
+  var STATUS_FX = { para: [$v('ϟ Paralysie'), '#ffe14d'], burn: [$v('♨ Brûlure'), '#ff8a3d'], freeze: [$v('❄ Gel'), '#8fe3ff'], venom: [$v('☣ Venin'), '#8dff6a'] };
 
   /* ---------- bruitages (arena-sfx.js) ---------- */
   var SFX_STRIKE = { tireur: 'shot', electricite: 'zap', feu: 'fire', glace: 'ice', lame: 'slash', vitesse: 'whoosh', poison: 'poison', psychique: 'psy', explosifs: 'shot', vol: 'whoosh', clone: 'whoosh', assassin: 'slash' };
@@ -799,21 +804,21 @@
       case 'slash': slashAt(ev.to, ev.exec ? '#ff4d6d' : '#e6ecff', true); lunge(ev.from, ev.to, 0.32); return 300;
       case 'psy': ring(ev.from, '#c060ff', null); return wait(140).then(function () { ring(ev.to, '#c060ff', null); ring(ev.to, '#f0d6ff', null, 140); var el = cardEl(ev.to); if (el) el.animate([{ transform: 'none' }, { transform: 'translateY(-14px) rotate(-3deg)' }, { transform: 'none' }], { duration: 420 }); return 260; });
       case 'dive': { var el2 = cardEl(ev.from); if (el2) el2.animate([{ transform: 'none' }, { transform: 'translateY(-26px) scale(1.08)', offset: .4 }, { transform: 'none' }], { duration: 360 }); return shoot(ev.from, ev.to, '#9cc4ff', 20, 300, 120).then(function () { slashAt(ev.to, '#cfe0ff', true); ring(ev.to, '#9cc4ff', null); return 60; }); }
-      case 'order': line(ev.from, ev.to, '#ffd47a', 2.5, 420, '6 6'); glow(ev.to, '#ffd47a'); label(ev.to, 'À l’attaque !', '#8e7cf0'); return 300;
+      case 'order': line(ev.from, ev.to, '#ffd47a', 2.5, 420, '6 6'); glow(ev.to, '#ffd47a'); label(ev.to, $v('À l’attaque !'), '#8e7cf0'); return 300;
       case 'firewall': return shoot(ev.from, ev.at, '#ff6a2b', 24, 340, 70).then(function () { burst(ev.at, '#ff8a3d', 22); ring(ev.at, '#ff6a2b', null); rise(ev.at, '#ffb36b', 10, ['♨', '•']); return 80; });
       case 'boom': return shoot(ev.from, ev.at, '#ff8a1f', 22, 340, 70).then(function () {
         var b0 = box(ev.at); flash(ev.at, '#fff2c0'); ring(ev.at, '#ffd166', b0 ? b0.w * 3 : 300); ring(ev.at, '#ff6a2b', b0 ? b0.w * 2.2 : 220, 80);
         burst(ev.at, '#ffb347', 30, b0 ? b0.w * 1.8 : 160, 7); shakeScreen(true); return 120; });
       case 'ice': return shoot(ev.from, ev.at, '#bfefff', 16, 260, 0, 'shard').then(function () { burst(ev.at, '#bfefff', 18); ring(ev.at, '#8fe3ff', null); glow(ev.at, '#8fe3ff'); return 60; });
-      case 'shield': glow(ev.at, '#ffd47a'); ring(ev.at, '#ffd47a', null); label(ev.at, ev.nom || 'Dur à cuire', '#c2873a'); return 240;
+      case 'shield': glow(ev.at, '#ffd47a'); ring(ev.at, '#ffd47a', null); label(ev.at, ev.nom || $v('Dur à cuire'), '#c2873a'); return 240;
       case 'barrier': glow(ev.at, '#bfefff'); ring(ev.at, '#7fd3ff', null); return 200;
       case 'powerup': glow(ev.at, '#ffd47a'); ring(ev.at, '#ffb020', null); rise(ev.at, '#ffd47a', 8, ['▲', '✦']); return 280;
       case 'wave': ring(ev.at, c || '#ff7ab6', null); burst(ev.at, c || '#ff7ab6', 12); return 90;
-      case 'seal': ring(ev.at, '#9aa3b8', null); label(ev.at, '⊘ Annulé', '#9aa3b8'); return 180;
-      case 'tempo': glow(ev.at, '#2ec4d6'); label(ev.at, '+1 coup', '#2ec4d6'); return 200;
-      case 'taunt': line(ev.from, ev.at, '#ffd47a', 3, 300, '4 5'); label(ev.at, 'Interception !', '#c2873a'); return 220;
+      case 'seal': ring(ev.at, '#9aa3b8', null); label(ev.at, $v('⊘ Annulé'), '#9aa3b8'); return 180;
+      case 'tempo': glow(ev.at, '#2ec4d6'); label(ev.at, $v('+1 coup'), '#2ec4d6'); return 200;
+      case 'taunt': line(ev.from, ev.at, '#ffd47a', 3, 300, '4 5'); label(ev.at, $v('Interception !'), '#c2873a'); return 220;
       case 'afterimage': { var el3 = cardEl(ev.at); if (el3) el3.animate([{ filter: 'none' }, { filter: 'blur(2px) drop-shadow(-18px 0 0 #22c7b488) drop-shadow(18px 0 0 #22c7b444)' }, { filter: 'none' }], { duration: 300 }); return 120; }
-      case 'clone': ring(ev.at, '#c9b6f2', null); burst(ev.at, '#e8deff', 16); label(ev.at, 'Clone !', '#b07cf5'); return 220;
+      case 'clone': ring(ev.at, '#c9b6f2', null); burst(ev.at, '#e8deff', 16); label(ev.at, $v('Clone !'), '#b07cf5'); return 220;
       case 'cleanse': ring(ev.at, '#ffffff', null); rise(ev.at, '#ffffff', 8, ['✧', '✦']); return 120;
       case 'hit':
         if (!ev.n) { num(ev.at, '0', 'zero'); return 80; }
@@ -822,17 +827,17 @@
       case 'clonehit': num(ev.at, '✦ −' + ev.n, 'clone', -40); return 60;
       case 'heal': setBadge(ev.at, ev.n); num(ev.at, '+' + ev.n, 'heal', 12); cardAnim(ev.at, 'fx-heal', 620); rise(ev.at, '#5fe0b0', 6, ['+']); return 120;
       case 'status': { var sf = STATUS_FX[ev.s] || [ev.s, '#fff']; label(ev.at || null, sf[0], sf[1]); return 140; }
-      case 'dodge': cardAnim(ev.at, 'fx-dodge', 520); num(ev.at, 'Esquive', 'word zero'); return 220;
-      case 'guard': ring(ev.at, '#b07cf5', null); label(ev.at, ev.nom || 'Familier gardien', '#b07cf5'); return 160;
-      case 'undying': glow(ev.at, '#ffd47a'); label(ev.at, ev.nom || 'Increvable', '#e0507f'); return 200;
-      case 'ambush': label(ev.at, ev.nom || 'Embuscade', '#c8364f'); flash(ev.at, '#ff4d6d'); return 140;
+      case 'dodge': cardAnim(ev.at, 'fx-dodge', 520); num(ev.at, $v('Esquive'), 'word zero'); return 220;
+      case 'guard': ring(ev.at, '#b07cf5', null); label(ev.at, ev.nom || $v('Familier gardien'), '#b07cf5'); return 160;
+      case 'undying': glow(ev.at, '#ffd47a'); label(ev.at, ev.nom || $v('Increvable'), '#e0507f'); return 200;
+      case 'ambush': label(ev.at, ev.nom || $v('Embuscade'), '#c8364f'); flash(ev.at, '#ff4d6d'); return 140;
       case 'drain': return shoot(ev.from, ev.to, '#c060ff', 12, 280, 30).then(function () { num(ev.to, '+' + ev.n + ' ATK', 'word clone'); return 40; });
       case 'splash': ring(ev.at, '#ff8a1f', null); burst(ev.at, '#ffd166', 8); return 60;
       case 'bullet': line(ev.from, ev.to, '#ffe9a6', 3, 160); burst(ev.to, '#ffd47a', 7); return 110;
-      case 'mark': line(ev.from, ev.at, '#b388ff', 2, 220, '3 4'); ring(ev.at, '#b388ff', null); label(ev.at, '◎ Point faible', '#b388ff'); return 220;
+      case 'mark': line(ev.from, ev.at, '#b388ff', 2, 220, '3 4'); ring(ev.at, '#b388ff', null); label(ev.at, $v('◎ Point faible'), '#b388ff'); return 220;
       case 'burntick': rise(ev.at, '#ff8a3d', 7, ['♨', '•']); return 80;
       case 'venomtick': rise(ev.at, '#8dff6a', 7, ['○', '◦']); return 80;
-      case 'cloneko': ring(ev.at, '#c9b6f2', null); burst(ev.at, '#c9b6f2', 14); num(ev.at, 'Clone détruit', 'word clone', -30); return 160;
+      case 'cloneko': ring(ev.at, '#c9b6f2', null); burst(ev.at, '#c9b6f2', 14); num(ev.at, $v('Clone détruit'), 'word clone', -30); return 160;
       case 'ko': shatter(ev.at, ghosts[ev.uid]); return 320;
       case 'project': ghostFly(ev.at, ghosts[ev.uid], '#c060ff', ev.at && ev.at.owner === OP ? -300 : 300); return 300;
       case 'reveal': { var el4 = cardEl(ev.at); if (el4) el4.animate([{ transform: 'none' }, { transform: 'perspective(600px) rotateY(90deg)' }], { duration: 180, fill: 'forwards' }); return 160; }
@@ -889,7 +894,7 @@
     if (isOnline()) {
       var N = UI.net; if (!N) return;
       UI.setupSent = true; render();
-      N.ref.child('arena/match/setup/' + ME).set(uids).catch(function () { UI.setupSent = false; render(); toast('Choix non envoyé : vérifie ta connexion.', true); });
+      N.ref.child('arena/match/setup/' + ME).set(uids).catch(function () { UI.setupSent = false; render(); toast($v('Choix non envoyé : vérifie ta connexion.'), true); });
       return;
     }
     doAction({ type: 'setup', player: ME, uids: uids });
@@ -909,7 +914,7 @@
       return res;
     });
   }
-  function turnBanner() { if (UI.fxOn) sfx(UI.st.turnOwner === ME ? 'turnMine' : 'turnOpp'); banner(UI.st.turnOwner === ME ? (teamMatch() ? (myMove() ? 'À vous de jouer' : 'Tour de ton équipe') : 'À vous de jouer') : 'Tour adverse', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
+  function turnBanner() { if (UI.fxOn) sfx(UI.st.turnOwner === ME ? 'turnMine' : 'turnOpp'); banner(UI.st.turnOwner === ME ? (teamMatch() ? (myMove() ? $v('À vous de jouer') : $v('Tour de ton équipe')) : $v('À vous de jouer')) : $v('Tour adverse'), UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a'); }
 
   /* Fin de tour automatique : plus de bouton « Terminer le tour ». Le tour passe à l'adversaire dès que les coups sont joués,
      ou dès qu'il ne reste aucune action possible. En 2v2, seul le coéquipier dont c'est le coup s'en charge ; l'autre n'intervient
@@ -998,21 +1003,21 @@
     if (!UI.st || !UI.st.over || UI.endShown) return;
     UI.endShown = true;
     var w = UI.st.over.winner, res = w === -1 ? 'draw' : (w === ME ? 'win' : 'loss');
-    var titre = res === 'draw' ? 'Match nul' : (res === 'win' ? 'Victoire' : 'Défaite');
+    var titre = res === 'draw' ? $v('Match nul') : (res === 'win' ? $v('Victoire') : $v('Défaite'));
     var rk = recordResult(res);
     var ranked = isOnline() && UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm;
-    var btns = ranked ? '<button class="primary" data-act="mmagain">Rejouer une partie classée</button><button class="ghostbtn" data-act="netleave">Menu Arena</button>'
+    var btns = ranked ? $v('<button class="primary" data-act="mmagain">Rejouer une partie classée</button><button class="ghostbtn" data-act="netleave">Menu Arena</button>')
       : isOnline()
-      ? '<button class="primary" data-act="rematch">' + (UI.net && UI.net.wantRematch ? 'En attente de l’adversaire…' : 'Revanche') + '</button><button class="ghostbtn" data-act="netleave">Quitter le salon</button>'
-      : '<button class="primary" data-act="again">Rejouer</button><button class="ghostbtn" data-act="go" data-s="deck">Changer de deck</button><button class="ghostbtn" data-act="go" data-s="menu">Menu Arena</button>';
+      ? '<button class="primary" data-act="rematch">' + (UI.net && UI.net.wantRematch ? $v('En attente de l’adversaire…') : $v('Revanche')) + $v('</button><button class="ghostbtn" data-act="netleave">Quitter le salon</button>')
+      : $v('<button class="primary" data-act="again">Rejouer</button><button class="ghostbtn" data-act="go" data-s="deck">Changer de deck</button><button class="ghostbtn" data-act="go" data-s="menu">Menu Arena</button>');
     var box0 = document.createElement('div'); box0.className = 'modal'; box0.id = 'endmodal';
-    box0.innerHTML = '<div class="box endbox' + (res === 'loss' ? ' lose' : '') + '"><span class="tag" style="color:var(--sky)">' + (isOnline() ? (rk ? (teamMatch() ? '2v2 classé' : 'Duel classé') : 'Amical') : 'Entraînement') + ' terminé</span><div class="res">' + titre + '</div>' +
+    box0.innerHTML = '<div class="box endbox' + (res === 'loss' ? ' lose' : '') + '"><span class="tag" style="color:var(--sky)">' + (isOnline() ? (rk ? (teamMatch() ? $v('2v2 classé') : $v('Duel classé')) : $v('Amical')) : $v('Entraînement')) + $v(' terminé</span><div class="res">') + titre + '</div>' +
       '<p class="sub">' + esc(UI.st.over.reason) + '</p><div class="statline">' +
-      '<div><span>Dégâts infligés</span><b>' + UI.st.stats.degats[OP] + '</b></div><div><span>Dégâts subis</span><b>' + UI.st.stats.degats[ME] + '</b></div>' +
-      '<div><span>Éliminations</span><b>' + UI.st.stats.eliminations[ME] + '</b></div><div><span>Tours</span><b>' + Math.ceil(UI.st.turnNo / 2) + '</b></div></div>' +
-      (rk ? '<div class="rankgain' + (rk.up ? ' promo' : '') + '">' + rankLogo(rk.after.t, 62, '', divPips(rk.after)) + '<div><span>' + (rk.up && rk.after.t > rk.before.t ? 'Nouveau rang !' : rk.up ? 'Niveau supérieur !' : 'Rang') + '</span>' +
-        '<b>' + esc(rk.after.name) + '</b><div class="rbar2"><i style="width:' + rk.after.pct + '%"></i></div><small>' + rk.after.pts + ' Elo' + (rk.after.hi != null ? ' / ' + rk.after.hi : '') + ' · ' + (teamMatch() ? 'équipe adverse ' : 'adversaire ') + rk.opp + '</small></div>' +
-        '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo' + (rk.bonus ? ' <small>dont +' + rk.bonus + ' série de ' + rk.streak + '</small>' : '') + '</em></div>' : '') +
+      $v('<div><span>Dégâts infligés</span><b>') + UI.st.stats.degats[OP] + $v('</b></div><div><span>Dégâts subis</span><b>') + UI.st.stats.degats[ME] + '</b></div>' +
+      $v('<div><span>Éliminations</span><b>') + UI.st.stats.eliminations[ME] + $v('</b></div><div><span>Tours</span><b>') + Math.ceil(UI.st.turnNo / 2) + '</b></div></div>' +
+      (rk ? '<div class="rankgain' + (rk.up ? ' promo' : '') + '">' + rankLogo(rk.after.t, 62, '', divPips(rk.after)) + '<div><span>' + (rk.up && rk.after.t > rk.before.t ? $v('Nouveau rang !') : rk.up ? $v('Niveau supérieur !') : $v('Rang')) + '</span>' +
+        '<b>' + esc(rk.after.name) + '</b><div class="rbar2"><i style="width:' + rk.after.pct + '%"></i></div><small>' + rk.after.pts + ' Elo' + (rk.after.hi != null ? ' / ' + rk.after.hi : '') + ' · ' + (teamMatch() ? $v('équipe adverse ') : $v('adversaire ')) + rk.opp + '</small></div>' +
+        '<em class="' + (rk.delta > 0 ? 'up' : rk.delta < 0 ? 'dn' : '') + '">' + (rk.delta > 0 ? '+' : '') + rk.delta + ' Elo' + (rk.bonus ? $v(' <small>dont +') + rk.bonus + $v(' série de ') + rk.streak + '</small>' : '') + '</em></div>' : '') +
       '<div class="endbtns">' + btns + '</div></div>';
     document.body.appendChild(box0);
     if (res !== 'draw') sfx(res === 'win' ? 'win' : 'lose');
@@ -1047,7 +1052,7 @@
   }
   function me() {
     try { if (HOST) { var m = HOST.me(); if (m && m.pid) return m; } } catch (e) {}
-    return { pid: guestId(), uid: null, name: 'Invité', avatar: '', signedIn: false };
+    return { pid: guestId(), uid: null, name: $v('Invité'), avatar: '', signedIn: false };
   }
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   /* Clé de deck : nom|série ; la rareté s'ajoute seulement pour départager deux cartes (Gojo Mythique / Gojo Spéciale). */
@@ -1213,7 +1218,7 @@
   }
 
   /* ---------- historique ---------- */
-  var LEVEL_FR = { easy: 'Facile', normal: 'Normal', hard: 'Difficile' };
+  var LEVEL_FR = { easy: $v('Facile'), normal: 'Normal', hard: $v('Difficile') };
   function recordResult(res) {
     var h = load(histKey(), []);
     var m = UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.match;
@@ -1247,13 +1252,13 @@
   /* Rangs classiques, du Bronze à la Légende (mêmes seuils Elo qu'avant). Palette de chaque rang :
      clair (l), principal (m), sombre (d), fond (f), accent (a). role = la description de son emblème. */
   var TIERS = [
-    { key: 'bronze', role: 'Pierre ronde, taille brillant',  nom: 'Bronze',  min: 0,  div: 3, l: '#f3c9a0', m: '#b8743a', d: '#4a2710', f: '#1c0f07' },
-    { key: 'argent', role: 'Octogone taillé à degrés',  nom: 'Argent',  min: 300,  div: 3, l: '#ffffff', m: '#b8c4d2', d: '#4a5666', f: '#151b24' },
-    { key: 'or', role: 'Taille princesse',      nom: 'Or',      min: 600, div: 3, l: '#fff2b8', m: '#e6b53a', d: '#6b480c', f: '#1e1404' },
-    { key: 'platine', role: 'Hexagone facetté', nom: 'Platine', min: 900, div: 3, l: '#eafffb', m: '#86d6cc', d: '#255a5e', f: '#0a1a1c' },
-    { key: 'diamant', role: 'Étoile à huit branches', nom: 'Diamant', min: 1200, div: 3, l: '#eaf8ff', m: '#5cc6ff', d: '#123f73', f: '#06142a' },
-    { key: 'maitre', role: 'Taille rose, cadre d’or',  nom: 'Maître',  min: 1500, div: 3, l: '#e8d9ff', m: '#9a6cff', d: '#2a1458', f: '#0f0820', a: '#f2c45a' },
-    { key: 'legende', role: 'Fleur de Sakugame, couronne de flammes', nom: 'Légende', min: 1800, div: 1, l: '#fff3c4', m: '#ffad2e', d: '#7a2508', f: '#1a0804', a: '#ff4f5e' }
+    { key: 'bronze', role: $v('Pierre ronde, taille brillant'),  nom: $v('Bronze'),  min: 0,  div: 3, l: '#f3c9a0', m: '#b8743a', d: '#4a2710', f: '#1c0f07' },
+    { key: 'argent', role: $v('Octogone taillé à degrés'),  nom: $v('Argent'),  min: 300,  div: 3, l: '#ffffff', m: '#b8c4d2', d: '#4a5666', f: '#151b24' },
+    { key: 'or', role: $v('Taille princesse'),      nom: $v('Or'),      min: 600, div: 3, l: '#fff2b8', m: '#e6b53a', d: '#6b480c', f: '#1e1404' },
+    { key: 'platine', role: $v('Hexagone facetté'), nom: $v('Platine'), min: 900, div: 3, l: '#eafffb', m: '#86d6cc', d: '#255a5e', f: '#0a1a1c' },
+    { key: 'diamant', role: $v('Étoile à huit branches'), nom: $v('Diamant'), min: 1200, div: 3, l: '#eaf8ff', m: '#5cc6ff', d: '#123f73', f: '#06142a' },
+    { key: 'maitre', role: $v('Taille rose, cadre d’or'),  nom: $v('Maître'),  min: 1500, div: 3, l: '#e8d9ff', m: '#9a6cff', d: '#2a1458', f: '#0f0820', a: '#f2c45a' },
+    { key: 'legende', role: $v('Fleur de Sakugame, couronne de flammes'), nom: $v('Légende'), min: 1800, div: 1, l: '#fff3c4', m: '#ffad2e', d: '#7a2508', f: '#1a0804', a: '#ff4f5e' }
   ];
 
   var ROMAN = ['I', 'II', 'III'];
@@ -1382,7 +1387,7 @@
         '<path d="M28 97H92V116H28Z" fill="' + M + '" stroke="' + T.f + '" stroke-width="1.3" stroke-linejoin="round"/><path d="M28 97H92V103H28Z" fill="#fff" opacity=".25"/>' +
         '<text x="60" y="106.5" dy=".36em" text-anchor="middle" fill="' + T.f + '" style="font:900 16px Outfit,system-ui,sans-serif;letter-spacing:1px">' + ['', 'III', 'II', 'I'][div] + '</text>';
     }
-    return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 124" width="' + size + '" height="' + size + '" role="img" aria-label="Rang ' + T.nom + (lv && T.div > 1 ? ' ' + ['', 'III', 'II', 'I'][div] : '') + '"><defs>' + defs + '</defs>' +
+    return '<svg class="rlogo' + (extraCls ? ' ' + extraCls : '') + '" viewBox="0 0 120 124" width="' + size + '" height="' + size + $v('" role="img" aria-label="Rang ') + T.nom + (lv && T.div > 1 ? ' ' + ['', 'III', 'II', 'I'][div] : '') + '"><defs>' + defs + '</defs>' +
       '<g style="filter:drop-shadow(0 ' + Math.max(1, size / 50).toFixed(1) + 'px 0 #0009)">' + b + '</g></svg>';
   }
   function divPips(R) { return R.tier.div > 1 ? R.tier.div - ROMAN.indexOf(R.div) : 0; }
@@ -1408,21 +1413,21 @@
     var nextName = me0.hi == null ? '' : (me0.tier.div > 1 && me0.div !== 'I' ? T0.nom + ' ' + ROMAN[ROMAN.indexOf(me0.div) - 1] : (nextT ? nextT.nom + (nextT.div > 1 ? ' III' : '') : ''));
     var cur = '<section class="rkme" style="--rk:' + T0.m + ';--rkl:' + T0.l + ';--rkd:' + T0.d + '">' +
       '<div class="rkme-logo">' + rankLogo(me0.t, 150, '', divPips(me0)) + '</div>' +
-      '<div class="rkme-tx"><span class="rkme-kick">Ton rang</span><h2>' + esc(me0.name) + '</h2><p class="rkme-role">' + esc(T0.role) + '</p>' +
-        '<div class="rkme-elo"><b>' + rr.pts + '</b><span>Elo</span><small>Meilleure cote : ' + (rr.best || rr.pts) + '</small></div>' +
+      $v('<div class="rkme-tx"><span class="rkme-kick">Ton rang</span><h2>') + esc(me0.name) + '</h2><p class="rkme-role">' + esc(T0.role) + '</p>' +
+        '<div class="rkme-elo"><b>' + rr.pts + $v('</b><span>Elo</span><small>Meilleure cote : ') + (rr.best || rr.pts) + '</small></div>' +
         (me0.hi != null ? '<div class="rkme-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + me0.pct + '"><i style="width:' + Math.max(3, me0.pct) + '%"></i></div>' +
-          '<p class="rkme-next">Encore <b>' + toNext + ' Elo</b> pour passer ' + esc(nextName) + '</p>'
-          : '<p class="rkme-next">Tu es au sommet : il n’y a pas plus haut que Légende.</p>') +
+          $v('<p class="rkme-next">Encore <b>') + toNext + $v(' Elo</b> pour passer ') + esc(nextName) + '</p>'
+          : $v('<p class="rkme-next">Tu es au sommet : il n’y a pas plus haut que Légende.</p>')) +
       '</div></section>';
     /* L'échelle : les sept métiers, du premier dessin au sommet. */
     var steps = TIERS.map(function (T, t) {
-      var nx = TIERS[t + 1], range = t === 0 ? 'moins de ' + nx.min : T.min + (nx ? '–' + (nx.min - 1) : '+');
+      var nx = TIERS[t + 1], range = t === 0 ? $v('moins de ') + nx.min : T.min + (nx ? '–' + (nx.min - 1) : '+');
       return '<li class="rkstep' + (t === me0.t ? ' cur' : '') + (t > me0.t ? ' locked' : '') + '" style="--rk:' + T.m + '">' + rankLogo(t, 74) +
         '<b>' + esc(T.nom) + '</b><span class="rkstep-role">' + esc(T.role) + '</span><span class="rkstep-elo">' + range + ' Elo' + (T.div > 1 ? ' · III, II, I' : '') + '</span>' +
-        (t === me0.t ? '<em>Toi</em>' : '') + '</li>';
+        (t === me0.t ? $v('<em>Toi</em>') : '') + '</li>';
     }).join('');
-    var ladder = '<section class="panel rkladder"><h2>Les sept rangs</h2><p class="sub">Chaque rang a sa pierre et trois niveaux (III, II puis I), sauf la Légende. Tout le monde part de 100 Elo.</p><ol class="rksteps">' + steps + '</ol></section>';
-    return head('Rangs', 'Ta cote Elo monte après chaque victoire en Duel classé ou en 2v2, et baisse après chaque défaite.') + cur + ladder;
+    var ladder = $v('<section class="panel rkladder"><h2>Les sept rangs</h2><p class="sub">Chaque rang a sa pierre et trois niveaux (III, II puis I), sauf la Légende. Tout le monde part de 100 Elo.</p><ol class="rksteps">') + steps + '</ol></section>';
+    return head($v('Rangs'), $v('Ta cote Elo monte après chaque victoire en Duel classé ou en 2v2, et baisse après chaque défaite.')) + cur + ladder;
   }
 
 
@@ -1449,7 +1454,7 @@
   };
   function icon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + '</svg>'; }
   function head(title, sub) {
-    return '<header class="ahead"><button class="backbtn" data-act="go" data-s="menu" aria-label="Retour au menu Arena">' + icon('back') + '</button>' +
+    return $v('<header class="ahead"><button class="backbtn" data-act="go" data-s="menu" aria-label="Retour au menu Arena">') + icon('back') + '</button>' +
       '<div><span class="kicker">SAKUGAME / ARENA</span><h1>' + esc(title) + '</h1>' + (sub ? '<p class="sub">' + esc(sub) + '</p>' : '') + '</div></header>';
   }
   function deckSummary(n) {
@@ -1460,15 +1465,15 @@
   function deckPicker(act) {
     return '<div class="deckpick">' + UI.decks.decks.map(function (d, n) {
       var s = deckSummary(n);
-      return '<button class="dpk' + (UI.decks.active === n ? ' on' : '') + (s.ok ? '' : ' bad') + '" data-act="' + act + '" data-n="' + n + '"><b>' + esc(d.name) + '</b><span>' + s.n + '/' + NEED() + ' cartes</span>' +
-        (s.out ? '<em>' + s.out + ' hors collection</em>' : '') + '</button>';
+      return '<button class="dpk' + (UI.decks.active === n ? ' on' : '') + (s.ok ? '' : ' bad') + '" data-act="' + act + '" data-n="' + n + '"><b>' + esc(d.name) + '</b><span>' + s.n + '/' + NEED() + $v(' cartes</span>') +
+        (s.out ? '<em>' + s.out + $v(' hors collection</em>') : '') + '</button>';
     }).join('') + '</div>';
   }
 
   function modeSeg(cls, keys, cur) {
     keys = keys || ['classic', 'quick']; cur = cur || fmt();
-    return '<div class="seg modeseg' + (cls ? ' ' + cls : '') + '" role="group" aria-label="Mode de jeu">' + keys.map(function (k) {
-      return '<button data-act="fmt" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k) + '">' + FMT[k].nom + '<small>' + (FMT[k].team ? FMT[k].n + ' cartes chacun · ' : FMT[k].n + ' cartes · ') + FMT[k].cols + ' cases</small></button>';
+    return '<div class="seg modeseg' + (cls ? ' ' + cls : '') + $v('" role="group" aria-label="Mode de jeu">') + keys.map(function (k) {
+      return '<button data-act="fmt" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k) + '">' + FMT[k].nom + '<small>' + (FMT[k].team ? FMT[k].n + $v(' cartes chacun · ') : FMT[k].n + $v(' cartes · ')) + FMT[k].cols + $v(' cases</small></button>');
     }).join('') + '</div>';
   }
   /* Mode choisi dans chaque bloc du menu (Duel classé / IA : Classique ou Rapide ; 2v2 : normal ou Rapide). */
@@ -1484,7 +1489,7 @@
     var h = load(histKey(), []), ranked = h.filter(function (x) { return x.kind === 'ranked' || x.kind === 'team'; }), wins = ranked.filter(function (x) { return x.res === 'win'; }).length;
     var SV = UI.srv && UI.srv.who === UI.who && !UI.srv.err && typeof UI.srv.games === 'number' ? UI.srv : null;
     if (SV) { ranked = { length: SV.games }; wins = SV.wins || 0; }
-    var rate = ranked.length ? Math.round(wins / ranked.length * 100) + ' %' : '—', RK = rankInfo(rankLoad().pts);
+    var rate = ranked.length ? Math.round(wins / ranked.length * 100) + $v(' %') : '—', RK = rankInfo(rankLoad().pts);
     var counts = {}; list.forEach(function (i) { var r = POOL[i].rarity; counts[r] = (counts[r] || 0) + 1; });
     var bar = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NEED() * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
     // Aperçu du deck : les cartes Arena en miniature, rangées par rareté.
@@ -1496,61 +1501,61 @@
       return '<button class="mlink" data-act="go" data-s="' + key + '"><span class="ti">' + icon(key) + '</span><span class="tx"><b>' + title + '</b><span>' + desc + '</span></span><span class="arr" aria-hidden="true">›</span></button>';
     }
     function seg(g, keys, cur) {
-      return '<div class="seg modeseg" role="group" aria-label="Mode">' + keys.map(function (k) {
-        return '<button data-act="mmfmt" data-g="' + g + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k) + '">' + FMT[k].nom + '<small>' + (FMT[k].team ? FMT[k].n + ' cartes chacun · ' : FMT[k].n + ' cartes · ') + FMT[k].cols + ' cases</small></button>'; }).join('') + '</div>';
+      return $v('<div class="seg modeseg" role="group" aria-label="Mode">') + keys.map(function (k) {
+        return '<button data-act="mmfmt" data-g="' + g + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k) + '">' + FMT[k].nom + '<small>' + (FMT[k].team ? FMT[k].n + $v(' cartes chacun · ') : FMT[k].n + $v(' cartes · ')) + FMT[k].cols + $v(' cases</small></button>'); }).join('') + '</div>';
     }
     function playBtn(act, f2, label, extra) {
       var ok = deckOk(f2), dis = !online || !ok;
-      return '<button class="primary bigplay" data-act="' + act + '" data-v="' + f2 + '"' + (dis ? ' disabled' : '') + '>' + (!online ? 'Connecte-toi pour jouer en ligne' : !ok ? 'Ton deck ' + FMT[f2].nom + ' doit compter ' + FMT[f2].n + ' cartes' : label + ' <small>avec ' + esc(deckName(f2)) + '</small>') + '</button>' + (extra || '');
+      return '<button class="primary bigplay" data-act="' + act + '" data-v="' + f2 + '"' + (dis ? ' disabled' : '') + '>' + (!online ? $v('Connecte-toi pour jouer en ligne') : !ok ? $v('Ton deck ') + FMT[f2].nom + $v(' doit compter ') + FMT[f2].n + $v(' cartes') : label + $v(' <small>avec ') + esc(deckName(f2)) + '</small>') + '</button>' + (extra || '');
     }
-    var levels = '<div class="seg lvseg" role="group" aria-label="Difficulté">' + ['easy', 'normal', 'hard'].map(function (k) {
+    var levels = $v('<div class="seg lvseg" role="group" aria-label="Difficulté">') + ['easy', 'normal', 'hard'].map(function (k) {
       return '<button data-act="level" data-v="' + k + '" class="' + (lvk === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>';
-    var ftabs = '<div class="dtabs mtabs ftabs" role="group" aria-label="Mode du deck">' + ['classic', 'quick', 'team', 'teamq'].map(function (k) {
+    var ftabs = $v('<div class="dtabs mtabs ftabs" role="group" aria-label="Mode du deck">') + ['classic', 'quick', 'team', 'teamq'].map(function (k) {
       return '<button class="' + (k === f ? 'on' : '') + '" data-act="fmt" data-v="' + k + '">' + FMT[k].nom + '</button>'; }).join('') + '</div>';
-    var tabs = '<div class="dtabs mtabs" role="group" aria-label="Deck">' + UI.decks.decks.map(function (d, k) {
+    var tabs = $v('<div class="dtabs mtabs" role="group" aria-label="Deck">') + UI.decks.decks.map(function (d, k) {
       var sk = deckSummary(k);
       return '<button class="' + (k === n ? 'on' : '') + '" data-act="pickactive" data-n="' + k + '">' + esc(d.name) + ' <small' + (sk.ok ? '' : ' class="bad"') + '>' + sk.n + '/' + NEED() + '</small></button>'; }).join('') + '</div>';
     return '<div class="amenu">' +
-      '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA' + (/\/test\//.test(location.pathname) ? ' <i class="testtag">version test</i>' : '') + '</span><h1>Arena</h1>' +
-        '<p class="sub">Parties classées en 1v1 ou en 2v2, ou parties libres contre l’IA et entre amis. Élimine toutes les cartes adverses.</p></div>' +
-        '<button class="herorank" data-act="go" data-s="ranks" style="--rk:' + RK.tier.m + ';--rkl:' + RK.tier.l + '">' + rankLogo(RK.t, 64, '', divPips(RK)) + '<span class="hrk"><span class="kicker">Rang · ' + (m.signedIn ? esc(m.name) : 'invité') + '</span><b>' + esc(RK.name) + '</b>' +
-          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + ' partie' + (ranked.length > 1 ? 's' : '') + ' classée' + (ranked.length > 1 ? 's' : '') + ', ' + rate + ' de victoires</small></span></button></section>' +
-      (tutoDone() ? '' : '<div class="tbanner"><span><b>Première fois dans Arena ?</b> Le tutoriel t’explique les bases en 9 étapes.</span><button class="primary" data-act="go" data-s="tuto">Suivre le tutoriel</button><button class="linkbtn" data-act="tutoquit">Plus tard</button></div>') +
-      (UI.mm ? '<button class="resume" data-act="go" data-s="search">Recherche en cours · ' + esc(FMT[UI.mm.fmt].nom) + ' — revenir</button>' : '') +
-      (UI.net && !UI.mm ? '<button class="resume" data-act="go" data-s="friendly">' + (UI.net.room && UI.net.room.arena && UI.net.room.arena.party ? 'Équipe 2v2' : 'Salon Amical') + ' en cours · ' + esc(UI.net.code) + ' — revenir</button>' : '') +
-      (UI.st && !UI.st.over ? '<button class="resume" data-act="resume">Partie en cours — reprendre</button>' : '') +
+      '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA' + (/\/test\//.test(location.pathname) ? $v(' <i class="testtag">version test</i>') : '') + '</span><h1>Arena</h1>' +
+        $v('<p class="sub">Parties classées en 1v1 ou en 2v2, ou parties libres contre l’IA et entre amis. Élimine toutes les cartes adverses.</p></div>') +
+        '<button class="herorank" data-act="go" data-s="ranks" style="--rk:' + RK.tier.m + ';--rkl:' + RK.tier.l + '">' + rankLogo(RK.t, 64, '', divPips(RK)) + $v('<span class="hrk"><span class="kicker">Rang · ') + (m.signedIn ? esc(m.name) : $v('invité')) + '</span><b>' + esc(RK.name) + '</b>' +
+          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + $v(' partie') + (ranked.length > 1 ? 's' : '') + (ranked.length > 1 ? $v(' classées') : $v(' classée')) + ', ' + rate + $v(' de victoires</small></span></button></section>') +
+      (tutoDone() ? '' : $v('<div class="tbanner"><span><b>Première fois dans Arena ?</b> Le tutoriel t’explique les bases en 9 étapes.</span><button class="primary" data-act="go" data-s="tuto">Suivre le tutoriel</button><button class="linkbtn" data-act="tutoquit">Plus tard</button></div>')) +
+      (UI.mm ? $v('<button class="resume" data-act="go" data-s="search">Recherche en cours · ') + esc(FMT[UI.mm.fmt].nom) + $v(' — revenir</button>') : '') +
+      (UI.net && !UI.mm ? '<button class="resume" data-act="go" data-s="friendly">' + (UI.net.room && UI.net.room.arena && UI.net.room.arena.party ? $v('Équipe 2v2') : $v('Salon Amical')) + $v(' en cours · ') + esc(UI.net.code) + $v(' — revenir</button>') : '') +
+      (UI.st && !UI.st.over ? $v('<button class="resume" data-act="resume">Partie en cours — reprendre</button>') : '') +
       '<div class="mgrid2"><div class="mcol">' +
         (function () {
           var rf = rankedFmt(), F = FMT[rf], ok = deckOk(rf), cp = casualPick();
           var opts = ['classic', 'quick', 'team', 'teamq'].map(function (k) { return '<option value="' + k + '"' + (k === rf ? ' selected' : '') + '>' + FMT[k].nom + '</option>'; }).join('');
-          var copts = [['easy', 'Facile'], ['normal', 'Normal'], ['hard', 'Difficile']].map(function (o) {
+          var copts = [['easy', $v('Facile')], ['normal', 'Normal'], ['hard', $v('Difficile')]].map(function (o) {
             return '<option value="' + o[0] + '"' + (o[0] === cp ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('');
-          var hint = F.team ? 'Chacun apporte ' + F.n + ' cartes au deck de l’équipe et joue un des deux coups à chaque tour.' : F.n + ' cartes · ' + F.cols + ' cases, contre un joueur de cote proche.';
-          var label = !online ? 'Connecte-toi pour jouer' : !ok ? 'Deck ' + F.nom + ' incomplet' : 'Jouer';
+          var hint = F.team ? $v('Chacun apporte ') + F.n + $v(' cartes au deck de l’équipe et joue un des deux coups à chaque tour.') : F.n + $v(' cartes · ') + F.cols + $v(' cases, contre un joueur de cote proche.');
+          var label = !online ? $v('Connecte-toi pour jouer') : !ok ? $v('Deck ') + F.nom + $v(' incomplet') : $v('Jouer');
           if (cp === 'friendly') cp = SET.level || 'normal';
           var cf = duelFmt(), cok = deckOk(cf);
           return '<section class="mplay"><span class="bgico" aria-hidden="true">' + icon('duel') + '</span>' +
-            '<div class="mtop"><span class="ti">' + icon('duel') + '</span><span class="tx"><b>Partie classée</b><span>En ligne, contre des joueurs de ton niveau. Ta cote Elo change à la fin.</span></span></div>' +
-            '<div class="playrow"><button class="primary bigplay" data-act="mmstart" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>' + label + (online && ok ? ' <small>classé · ' + esc(deckName(rf)) + '</small>' : '') + '</button>' +
-            '<label class="msel"><span>Mode</span><select id="rankmode" aria-label="Mode de la partie classée">' + opts + '</select></label></div>' +
-            '<p class="mhint">' + hint + (ok ? '' : ' Ton deck ' + F.nom + ' doit compter ' + F.n + ' cartes.') + '</p>' +
-            (F.team ? '<button class="ghostbtn wide2" data-act="partycreate" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>Jouer avec un ami dans ton équipe</button>' : '') + '</section>' +
-            '<section class="mplay mcasual"><div class="mtop"><span class="ti">' + icon('friendly') + '</span><span class="tx"><b>Partie libre</b><span>Ne compte pas pour le classement.</span></span></div>' +
+            '<div class="mtop"><span class="ti">' + icon('duel') + $v('</span><span class="tx"><b>Partie classée</b><span>En ligne, contre des joueurs de ton niveau. Ta cote Elo change à la fin.</span></span></div>') +
+            '<div class="playrow"><button class="primary bigplay" data-act="mmstart" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>' + label + (online && ok ? $v(' <small>classé · ') + esc(deckName(rf)) + '</small>' : '') + '</button>' +
+            $v('<label class="msel"><span>Mode</span><select id="rankmode" aria-label="Mode de la partie classée">') + opts + '</select></label></div>' +
+            '<p class="mhint">' + hint + (ok ? '' : $v(' Ton deck ') + F.nom + $v(' doit compter ') + F.n + $v(' cartes.')) + '</p>' +
+            (F.team ? '<button class="ghostbtn wide2" data-act="partycreate" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + $v('>Jouer avec un ami dans ton équipe</button>') : '') + '</section>' +
+            '<section class="mplay mcasual"><div class="mtop"><span class="ti">' + icon('friendly') + $v('</span><span class="tx"><b>Partie libre</b><span>Ne compte pas pour le classement.</span></span></div>') +
             '<div class="casualgrid">' +
-              '<div class="chalf"><span class="kicker">Contre l’IA</span>' +
-                '<button class="primary bigplay casual" data-act="casualgo" data-v="train"' + (cok ? '' : ' disabled') + '>' + (cok ? 'Entraînement <small>' + FMT[cf].nom + ' · ' + esc(deckName(cf)) + '</small>' : 'Deck ' + FMT[cf].nom + ' incomplet') + '</button>' +
-                '<label class="msel"><span>Difficulté</span><select id="casualmode" aria-label="Difficulté de l’entraînement">' + copts + '</select></label></div>' +
-              '<div class="chalf"><span class="kicker">Entre amis</span>' +
-                '<button class="primary bigplay casual friend" data-act="casualgo" data-v="friendly">Amical <small>avec un code de salon</small></button>' +
-                '<p class="mhint">Crée un salon et donne le code à ton ami, ou rejoins le sien.</p></div>' +
+              $v('<div class="chalf"><span class="kicker">Contre l’IA</span>') +
+                '<button class="primary bigplay casual" data-act="casualgo" data-v="train"' + (cok ? '' : ' disabled') + '>' + (cok ? $v('Entraînement <small>') + FMT[cf].nom + ' · ' + esc(deckName(cf)) + '</small>' : $v('Deck ') + FMT[cf].nom + $v(' incomplet')) + '</button>' +
+                $v('<label class="msel"><span>Difficulté</span><select id="casualmode" aria-label="Difficulté de l’entraînement">') + copts + '</select></label></div>' +
+              $v('<div class="chalf"><span class="kicker">Entre amis</span>') +
+                $v('<button class="primary bigplay casual friend" data-act="casualgo" data-v="friendly">Amical <small>avec un code de salon</small></button>') +
+                $v('<p class="mhint">Crée un salon et donne le code à ton ami, ou rejoins le sien.</p></div>') +
             '</div></section>';
         })() +
-        '<nav class="mlinks">' + link('tuto', 'Tutoriel', 'Apprendre à jouer en 9 étapes') + link('rewards', 'Récompenses', 'Paliers de la semaine et top 500 du mois') + link('ranks', 'Rangs', 'Les 7 rangs et ta progression') + link('rules', 'Règles', 'Comment jouer, statuts et capacités') + link('history', 'Historique', 'Tes derniers combats et ton bilan') + link('settings', 'Paramètres', 'Animations et vitesse de l’IA') + '</nav>' +
+        '<nav class="mlinks">' + link('tuto', $v('Tutoriel'), $v('Apprendre à jouer en 9 étapes')) + link('rewards', $v('Récompenses'), $v('Paliers de la semaine et top 500 du mois')) + link('ranks', $v('Rangs'), $v('Les 7 rangs et ta progression')) + link('rules', $v('Règles'), $v('Comment jouer, statuts et capacités')) + link('history', $v('Historique'), $v('Tes derniers combats et ton bilan')) + link('settings', $v('Paramètres'), $v('Animations et vitesse de l’IA')) + '</nav>' +
       '</div><div class="mcol">' +
-        '<section class="mdeck"><span class="kicker">Decks · ' + FMT[f].nom + ' (' + NEED() + ' cartes' + (FMT[f].team ? ' par joueur' : '') + ')</span>' + ftabs + tabs +
+        $v('<section class="mdeck"><span class="kicker">Decks · ') + FMT[f].nom + ' (' + NEED() + $v(' cartes') + (FMT[f].team ? $v(' par joueur') : '') + ')</span>' + ftabs + tabs +
           '<div class="mminis">' + minis + '</div><span class="rbar">' + bar + '</span>' +
-          '<span class="mdfoot"><small>' + (s.out ? s.out + ' carte' + (s.out > 1 ? 's' : '') + ' hors collection' : (s.ok ? 'Prêt pour le combat' : 'Deck incomplet : ' + s.n + '/' + NEED())) + '</small>' +
-          '<button class="cta" data-act="go" data-s="deck">Modifier mes decks <span aria-hidden="true">→</span></button></span></section>' +
+          '<span class="mdfoot"><small>' + (s.out ? s.out + $v(' carte') + (s.out > 1 ? 's' : '') + $v(' hors collection') : (s.ok ? $v('Prêt pour le combat') : $v('Deck incomplet : ') + s.n + '/' + NEED())) + '</small>' +
+          $v('<button class="cta" data-act="go" data-s="deck">Modifier mes decks <span aria-hidden="true">→</span></button></span></section>') +
         rewardsCard() +
       '</div></div></div>';
   }
@@ -1581,8 +1586,8 @@
   }
   function poolCardHtml(o, chosen, om) {
     var own = isOwned(o.i, om);
-    return '<div class="poolcard' + (chosen.has(o.i) ? ' chosen' : '') + (own ? '' : ' unowned') + '" data-act="pick" data-i="' + o.i + '">' + cardFace(o.d, {}) + (own ? '' : '<span class="nown">non possédée</span>') +
-      '<button class="infob" data-act="sheet" data-i="' + o.i + '" title="Voir la fiche" aria-label="Voir la fiche de ' + esc(o.d.name) + '">i</button></div>';
+    return '<div class="poolcard' + (chosen.has(o.i) ? ' chosen' : '') + (own ? '' : ' unowned') + '" data-act="pick" data-i="' + o.i + '">' + cardFace(o.d, {}) + (own ? '' : $v('<span class="nown">non possédée</span>')) +
+      '<button class="infob" data-act="sheet" data-i="' + o.i + $v('" title="Voir la fiche" aria-label="Voir la fiche de ') + esc(o.d.name) + '">i</button></div>';
   }
   /* Ajoute la tranche suivante de cartes sans redessiner la page (défilement continu). */
   function poolMore() {
@@ -1592,7 +1597,7 @@
     UI.limit = Math.min(list.length, from + 120);
     g.insertAdjacentHTML('beforeend', list.slice(from, UI.limit).map(function (o) { return poolCardHtml(o, chosen, om); }).join(''));
     var mb = document.getElementById('poolmore');
-    if (mb) { if (UI.limit >= list.length) mb.remove(); else mb.textContent = 'Afficher ' + Math.min(120, list.length - UI.limit) + ' cartes de plus'; }
+    if (mb) { if (UI.limit >= list.length) mb.remove(); else mb.textContent = $v('Afficher ') + Math.min(120, list.length - UI.limit) + $v(' cartes de plus'); }
   }
   var poolObs = null;
   function watchPool() {
@@ -1611,142 +1616,142 @@
     var deckRows = deck.map(function (i, k) {
       var d = POOL[i], f = A.familyOfDef(d), own = isOwned(i, om);
       return '<div class="deckrow' + (own ? '' : ' out') + '" data-act="deckrow" data-p="' + i + '"><img src="' + esc(d.thumb) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">' +
-        '<span class="nm">' + esc(d.name) + (own ? '' : ' <small>hors collection</small>') + '</span>' + 
-        '<button class="infob" data-act="sheet" data-i="' + i + '" title="Voir la fiche" aria-label="Voir la fiche de ' + esc(d.name) + '">i</button>' +
-        '<button data-act="remove" data-i="' + k + '" title="Retirer">×</button></div>';
-    }).join('') || '<div class="sub" style="padding:10px 0">Aucune carte : choisis-en ' + NN + ' dans la liste.</div>';
+        '<span class="nm">' + esc(d.name) + (own ? '' : $v(' <small>hors collection</small>')) + '</span>' + 
+        '<button class="infob" data-act="sheet" data-i="' + i + $v('" title="Voir la fiche" aria-label="Voir la fiche de ') + esc(d.name) + '">i</button>' +
+        '<button data-act="remove" data-i="' + k + $v('" title="Retirer">×</button></div>');
+    }).join('') || $v('<div class="sub" style="padding:10px 0">Aucune carte : choisis-en ') + NN + $v(' dans la liste.</div>');
     var barSegs = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="width:' + (counts[r] / NN * 100) + '%;background:var(--' + r + ')"></span>'; }).join('');
     var countChips = RARITY_ORDER.filter(function (r) { return counts[r]; }).map(function (r) { return '<span style="color:var(--' + r + ')">' + RARITY_FR[r] + ' ' + counts[r] + '</span>'; }).join('');
     var list = poolList(chosen, om);
     var grid = list.slice(0, UI.limit).map(function (o) { return poolCardHtml(o, chosen, om); }).join('');
     var filtered = UI.search.trim() || UI.rarity !== 'all' || UI.series !== 'all' || UI.hideChosen;
-    var sorts = [['name', 'Nom (A → Z)'], ['rarity', 'Rareté'], ['power', 'Puissance (PV + ATK)'], ['series', 'Série']];
+    var sorts = [['name', $v('Nom (A → Z)')], ['rarity', $v('Rareté')], ['power', $v('Puissance (PV + ATK)')], ['series', $v('Série')]];
     var nOwned = om ? ownedCount(om) : 0;
-    return head('Deck', 'Compose tes decks de combat. Ils sont enregistrés automatiquement sur cet appareil.') +
-      '<div class="builder"><aside class="panel">' + modeSeg('fmtdeck', ['classic', 'quick', 'team', 'teamq']) + (FMT[fmt()].team ? '<p class="sub">En 2v2, ton deck est la moitié de celui de ton équipe : ' + NN + ' cartes.</p>' : '') +
+    return head($v('Deck'), $v('Compose tes decks de combat. Ils sont enregistrés automatiquement sur cet appareil.')) +
+      '<div class="builder"><aside class="panel">' + modeSeg('fmtdeck', ['classic', 'quick', 'team', 'teamq']) + (FMT[fmt()].team ? $v('<p class="sub">En 2v2, ton deck est la moitié de celui de ton équipe : ') + NN + $v(' cartes.</p>') : '') +
       '<div class="dtabs">' + UI.decks.decks.map(function (d, k) { return '<button class="' + (k === n ? 'on' : '') + '" data-act="editdeck" data-n="' + k + '">' + (UI.decks.active === k ? '★ ' : '') + esc(d.name) + '</button>'; }).join('') + '</div>' +
-      '<label class="dname"><span>Nom</span><input id="deckname" maxlength="24" value="' + esc(UI.decks.decks[n].name) + '"></label>' +
+      $v('<label class="dname"><span>Nom</span><input id="deckname" maxlength="24" value="') + esc(UI.decks.decks[n].name) + '"></label>' +
       '<div class="deckhead"><h2>' + deck.length + '<small>/' + NN + '</small></h2>' +
-        (UI.decks.active === n ? '<span class="activetag">Deck de combat</span>' : '<button class="ghostbtn" data-act="setactive" data-n="' + n + '">Utiliser pour combattre</button>') + '</div>' +
-      '<div class="sub">Personnages uniques · Uncommon minimum (pas de Common)</div>' +
-      '<div class="rbar">' + barSegs + '</div><div class="counts">' + (countChips || '<span>vide</span>') + '</div>' +
+        (UI.decks.active === n ? $v('<span class="activetag">Deck de combat</span>') : '<button class="ghostbtn" data-act="setactive" data-n="' + n + $v('">Utiliser pour combattre</button>')) + '</div>' +
+      $v('<div class="sub">Personnages uniques · Uncommon minimum (pas de Common)</div>') +
+      '<div class="rbar">' + barSegs + '</div><div class="counts">' + (countChips || $v('<span>vide</span>')) + '</div>' +
       '<div class="decklist">' + deckRows + '</div>' +
-      '<div class="dbtns"><button class="ghostbtn" data-act="autodeck">Auto (ma collection)</button><button class="ghostbtn" data-act="random">Aléatoire</button>' +
-        '<button class="ghostbtn" data-act="clear">Vider</button></div>' +
+      $v('<div class="dbtns"><button class="ghostbtn" data-act="autodeck">Auto (ma collection)</button><button class="ghostbtn" data-act="random">Aléatoire</button>') +
+        $v('<button class="ghostbtn" data-act="clear">Vider</button></div>') +
       '<div class="sticky-cta"><button class="primary" style="width:100%" data-act="go" data-s="menu" ' + (deck.length === NN ? '' : 'disabled') + '>' +
-        (deck.length === NN ? 'Deck prêt : retour au menu' : 'Encore ' + need + ' carte' + (need > 1 ? 's' : '')) + '</button></div>' +
+        (deck.length === NN ? $v('Deck prêt : retour au menu') : $v('Encore ') + need + $v(' carte') + (need > 1 ? 's' : '')) + '</button></div>' +
       '</aside><section class="poolsec">' +
       '<div class="pooltools">' +
         '<div class="decksum" aria-live="polite"><b>' + deck.length + '<small>/' + NN + '</small></b><span>' + esc(UI.decks.decks[n].name) + '</span>' +
-          '<button class="ghostbtn" data-act="totop">Filtres</button><button class="ghostbtn" data-act="todeck">Voir le deck</button></div>' +
-        '<div class="colseg"><button class="' + (UI.colMode === 'mine' ? 'on' : '') + '" data-act="colmode" data-v="mine"' + (om ? '' : ' disabled') + '>Ma collection' + (om ? ' <b>' + nOwned + '</b>' : '') + '</button>' +
-          '<button class="' + (UI.colMode !== 'mine' ? 'on' : '') + '" data-act="colmode" data-v="all">Toutes les cartes <b>' + POOL.length + '</b></button>' +
-          '<label class="chk"><input type="checkbox" id="hidechosen"' + (UI.hideChosen ? ' checked' : '') + '> Masquer les cartes du deck</label></div>' +
-        '<div class="filters"><label class="search"><span>⌕</span><input id="q" type="search" placeholder="Rechercher un personnage ou une série…" value="' + esc(UI.search) + '"></label>' +
-          '<select id="series" aria-label="Série"><option value="all">Toutes les séries (' + SERIES.length + ')</option>' +
+          $v('<button class="ghostbtn" data-act="totop">Filtres</button><button class="ghostbtn" data-act="todeck">Voir le deck</button></div>') +
+        '<div class="colseg"><button class="' + (UI.colMode === 'mine' ? 'on' : '') + '" data-act="colmode" data-v="mine"' + (om ? '' : ' disabled') + $v('>Ma collection') + (om ? ' <b>' + nOwned + '</b>' : '') + '</button>' +
+          '<button class="' + (UI.colMode !== 'mine' ? 'on' : '') + $v('" data-act="colmode" data-v="all">Toutes les cartes <b>') + POOL.length + '</b></button>' +
+          '<label class="chk"><input type="checkbox" id="hidechosen"' + (UI.hideChosen ? ' checked' : '') + $v('> Masquer les cartes du deck</label></div>') +
+        $v('<div class="filters"><label class="search"><span>⌕</span><input id="q" type="search" placeholder="Rechercher un personnage ou une série…" value="') + esc(UI.search) + '"></label>' +
+          $v('<select id="series" aria-label="Série"><option value="all">Toutes les séries (') + SERIES.length + ')</option>' +
             SERIES.map(function (s) { return '<option value="' + esc(s) + '"' + (UI.series === s ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>' +
-          '<select id="sortby" aria-label="Trier par">' + sorts.map(function (o) { return '<option value="' + o[0] + '"' + (sortKey() === o[0] ? ' selected' : '') + '>Trier : ' + o[1] + '</option>'; }).join('') + '</select>' +
+          $v('<select id="sortby" aria-label="Trier par">') + sorts.map(function (o) { return '<option value="' + o[0] + '"' + (sortKey() === o[0] ? ' selected' : '') + $v('>Trier : ') + o[1] + '</option>'; }).join('') + '</select>' +
         '</div>' +
-        '<div class="chips"><button class="chip' + (UI.rarity === 'all' ? ' active' : '') + '" data-act="rarity" data-r="all">Toutes raretés</button>' +
+        '<div class="chips"><button class="chip' + (UI.rarity === 'all' ? ' active' : '') + $v('" data-act="rarity" data-r="all">Toutes raretés</button>') +
           RARITY_ORDER.map(function (r) { return '<button class="chip' + (UI.rarity === r ? ' active' : '') + '" data-act="rarity" data-r="' + r + '">' + RARITY_FR[r] + '</button>'; }).join('') + '</div>' +
-        '<div class="poolcount"><span><b>' + list.length + '</b> carte' + (list.length > 1 ? 's' : '') + (filtered ? ' avec ces filtres' : '') + '</span>' +
-          (filtered ? '<button class="linkbtn" data-act="resetfilters">Effacer les filtres</button>' : '') +
-          '<span class="sub">Touche une carte pour l’ajouter ou la retirer · ⓘ pour sa fiche</span></div>' +
+        '<div class="poolcount"><span><b>' + list.length + $v('</b> carte') + (list.length > 1 ? 's' : '') + (filtered ? $v(' avec ces filtres') : '') + '</span>' +
+          (filtered ? $v('<button class="linkbtn" data-act="resetfilters">Effacer les filtres</button>') : '') +
+          $v('<span class="sub">Touche une carte pour l’ajouter ou la retirer · ⓘ pour sa fiche</span></div>') +
       '</div>' +
-      (list.length ? '<div class="poolgrid">' + grid + '</div>' : '<div class="poolempty"><b>Aucune carte ne correspond.</b><button class="ghostbtn" data-act="resetfilters">Effacer les filtres</button></div>') +
-      (list.length > UI.limit ? '<button class="ghostbtn morebtn" id="poolmore" data-act="more">Afficher ' + Math.min(120, list.length - UI.limit) + ' cartes de plus</button>' : '') +
-      '<button class="totop" data-act="totop" aria-label="Revenir en haut de la liste" hidden>↑</button>' +
+      (list.length ? '<div class="poolgrid">' + grid + '</div>' : $v('<div class="poolempty"><b>Aucune carte ne correspond.</b><button class="ghostbtn" data-act="resetfilters">Effacer les filtres</button></div>')) +
+      (list.length > UI.limit ? $v('<button class="ghostbtn morebtn" id="poolmore" data-act="more">Afficher ') + Math.min(120, list.length - UI.limit) + $v(' cartes de plus</button>') : '') +
+      $v('<button class="totop" data-act="totop" aria-label="Revenir en haut de la liste" hidden>↑</button>') +
       '</section></div>';
   }
 
   function renderDuel() {
     var lv = SET.level || 'normal', df = duelFmt();
-    var desc = { easy: 'L’IA joue un deck d’Uncommon, de Rare et de quelques Épiques, et se trompe de temps en temps.',
-      normal: 'L’IA joue un deck mélangé de toutes les raretés.',
-      hard: 'L’IA joue un deck d’Épiques, de Légendaires, de Mythiques et de Spéciales, et choisit toujours son meilleur coup.' };
-    return head('Entraînement', 'Un combat contre l’IA. Il ne compte pas pour le classement.') +
-      '<div class="setup"><section class="panel"><h2>1. Mode</h2>' + modeSeg('', ['classic', 'quick'], df).replace(/data-act="fmt"/g, 'data-act="mmfmt" data-g="duel"') +
-      '<p class="sub">Deck : ' + esc(deckName(df)) + '</p><button class="ghostbtn" data-act="go" data-s="deck">Modifier mes decks</button></section>' +
-      '<section class="panel"><h2>2. Difficulté</h2><div class="seg big">' + ['easy', 'normal', 'hard'].map(function (k) {
+    var desc = { easy: $v('L’IA joue un deck d’Uncommon, de Rare et de quelques Épiques, et se trompe de temps en temps.'),
+      normal: $v('L’IA joue un deck mélangé de toutes les raretés.'),
+      hard: $v('L’IA joue un deck d’Épiques, de Légendaires, de Mythiques et de Spéciales, et choisit toujours son meilleur coup.') };
+    return head($v('Entraînement'), $v('Un combat contre l’IA. Il ne compte pas pour le classement.')) +
+      $v('<div class="setup"><section class="panel"><h2>1. Mode</h2>') + modeSeg('', ['classic', 'quick'], df).replace(/data-act="fmt"/g, 'data-act="mmfmt" data-g="duel"') +
+      $v('<p class="sub">Deck : ') + esc(deckName(df)) + $v('</p><button class="ghostbtn" data-act="go" data-s="deck">Modifier mes decks</button></section>') +
+      $v('<section class="panel"><h2>2. Difficulté</h2><div class="seg big">') + ['easy', 'normal', 'hard'].map(function (k) {
         return '<button data-act="level" data-v="' + k + '" class="' + (lv === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>' +
       '<p class="sub">' + desc[lv] + '</p>' +
-      '<button class="primary wide" data-act="startduel"' + (deckOk(df) ? '' : ' disabled') + '>' + (deckOk(df) ? 'Lancer l’entraînement' + (df === 'quick' ? ' Rapide' : '') : 'Ton deck ' + FMT[df].nom + ' doit compter ' + FMT[df].n + ' cartes') + '</button></section></div>';
+      '<button class="primary wide" data-act="startduel"' + (deckOk(df) ? '' : ' disabled') + '>' + (deckOk(df) ? $v('Lancer l’entraînement') + (df === 'quick' ? $v(' Rapide') : '') : $v('Ton deck ') + FMT[df].nom + $v(' doit compter ') + FMT[df].n + $v(' cartes')) + '</button></section></div>';
   }
   function avatarOf(p) { return '<span class="ava">' + (p && p.avatar ? '<img src="' + esc(p.avatar) + '" alt="" onerror="this.remove()">' : '') + '<b>' + esc(String((p && p.name) || '?').charAt(0).toUpperCase()) + '</b></span>'; }
   function renderFriendly() {
     var m = me(), N = UI.net, D = db();
-    if (!D) return head('Amical', 'Combat en ligne contre un ami.') + '<section class="panel"><p class="sub">Le mode Amical n’est disponible que depuis le site Sakugame (version test).</p></section>';
+    if (!D) return head($v('Amical'), $v('Combat en ligne contre un ami.')) + $v('<section class="panel"><p class="sub">Le mode Amical n’est disponible que depuis le site Sakugame (version test).</p></section>');
     if (!N) {
       var cf = fmt() === 'quick' ? 'quick' : 'classic', s = deckSummary(UI.decks.active);
       if (fmt() !== cf) { setFmt(cf, true); s = deckSummary(UI.decks.active); }
-      return head('Amical', 'Combat en ligne contre un ami. Ne compte pas pour le classement.') +
-        '<div class="setup"><section class="panel"><h2>Mode et deck</h2>' + modeSeg() + '<p class="sub">Le mode choisi ici est celui du salon que tu crées. En rejoignant un salon, tu prends son mode.</p>' + deckPicker('pickactive') + '</section>' +
-        '<section class="panel"><h2>Créer un salon</h2><p class="sub">Tu reçois un code à 4 caractères à donner à ton ami' + (m.signedIn ? ', ou invite-le directement.' : '.') + '</p>' +
-        '<button class="primary wide" data-act="netcreate"' + (s.ok ? '' : ' disabled') + '>Créer un salon</button>' +
-        '<h2 style="margin-top:22px">Rejoindre</h2><div class="joinrow"><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" value="' + esc(UI.joinCode || '') + '">' +
-        '<button class="primary" data-act="netjoin">Rejoindre</button></div>' +
-        (s.ok ? '' : '<p class="sub warn">Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.</p>') +
-        (m.signedIn ? '' : '<p class="sub">Tu joues en invité : connecte-toi sur le site pour inviter tes amis.</p>') + '</section></div>';
+      return head($v('Amical'), $v('Combat en ligne contre un ami. Ne compte pas pour le classement.')) +
+        $v('<div class="setup"><section class="panel"><h2>Mode et deck</h2>') + modeSeg() + $v('<p class="sub">Le mode choisi ici est celui du salon que tu crées. En rejoignant un salon, tu prends son mode.</p>') + deckPicker('pickactive') + '</section>' +
+        $v('<section class="panel"><h2>Créer un salon</h2><p class="sub">Tu reçois un code à 4 caractères à donner à ton ami') + (m.signedIn ? $v(', ou invite-le directement.') : '.') + '</p>' +
+        '<button class="primary wide" data-act="netcreate"' + (s.ok ? '' : ' disabled') + $v('>Créer un salon</button>') +
+        $v('<h2 style="margin-top:22px">Rejoindre</h2><div class="joinrow"><input id="joincode" maxlength="4" placeholder="CODE" autocomplete="off" spellcheck="false" value="') + esc(UI.joinCode || '') + '">' +
+        $v('<button class="primary" data-act="netjoin">Rejoindre</button></div>') +
+        (s.ok ? '' : $v('<p class="sub warn">Ton deck ') + FMT[fmt()].nom + $v(' doit compter ') + NEED() + $v(' cartes.</p>')) +
+        (m.signedIn ? '' : $v('<p class="sub">Tu joues en invité : connecte-toi sur le site pour inviter tes amis.</p>')) + '</section></div>';
     }
     var room = N.room || {}, a = room.arena || {}, players = room.players || {}, ids = Object.keys(players), party = !!a.party;
     var decks = a.decks || {}, rmode = FMT[a.mode] ? a.mode : 'classic', F = FMT[rmode];
     var seats = ids.map(function (id) {
       var p = players[id] || {}, ready = decks[id] && decks[id].length === F.n;
       return '<div class="pl">' + avatarOf(p) +
-        '<span class="pn">' + esc(p.name || 'Joueur') + (id === N.pid ? ' <small>(toi)</small>' : '') + (room.host === id ? ' <small>' + (party ? 'chef d’équipe' : 'hôte') + '</small>' : '') + '</span>' + rankBadge(p.rank || 0, 22) +
-        '<span class="pr' + (ready ? ' ok' : '') + '">' + (ready ? 'deck prêt' : 'deck…') + '</span></div>';
+        '<span class="pn">' + esc(p.name || $v('Joueur')) + (id === N.pid ? $v(' <small>(toi)</small>') : '') + (room.host === id ? ' <small>' + (party ? $v('chef d’équipe') : $v('hôte')) + '</small>' : '') + '</span>' + rankBadge(p.rank || 0, 22) +
+        '<span class="pr' + (ready ? ' ok' : '') + '">' + (ready ? $v('deck prêt') : $v('deck…')) + '</span></div>';
     }).join('');
-    if (ids.length < 2) seats += '<div class="pl wait"><span class="ava"></span><span class="pn">' + (party ? 'En attente de ton coéquipier…' : 'En attente d’un adversaire…') + '</span></div>';
-    var modeBox = '<div class="rankedbox modebox' + (F.base === 'quick' ? ' on' : '') + '"><div><b>Mode ' + F.nom + '</b><span>' + (party ? F.n + ' cartes chacun · ' : F.n + ' cartes par deck · ') + F.cols + ' cases sur le terrain</span></div>' +
-      (N.isHost && room.state === 'lobby' && !a.searching ? '<button class="ghostbtn" data-act="roommode">Passer en ' + (party ? FMT[rmode === 'teamq' ? 'team' : 'teamq'].nom : rmode === 'quick' ? 'Classique' : 'Rapide') + '</button>' : '') + '</div>';
+    if (ids.length < 2) seats += '<div class="pl wait"><span class="ava"></span><span class="pn">' + (party ? $v('En attente de ton coéquipier…') : $v('En attente d’un adversaire…')) + '</span></div>';
+    var modeBox = '<div class="rankedbox modebox' + (F.base === 'quick' ? ' on' : '') + $v('"><div><b>Mode ') + F.nom + '</b><span>' + (party ? F.n + $v(' cartes chacun · ') : F.n + $v(' cartes par deck · ')) + F.cols + $v(' cases sur le terrain</span></div>') +
+      (N.isHost && room.state === 'lobby' && !a.searching ? $v('<button class="ghostbtn" data-act="roommode">Passer en ') + (party ? FMT[rmode === 'teamq' ? 'team' : 'teamq'].nom : rmode === 'quick' ? $v('Classique') : $v('Rapide')) + '</button>' : '') + '</div>';
     var allReady = ids.length === 2 && ids.every(function (id) { return decks[id] && decks[id].length === F.n; });
-    var deckBox = '<section class="panel"><h2>Ton deck ' + F.nom + '</h2>' + deckPicker('pickactive') + '<p class="sub">Change de deck avant le lancement : il est envoyé au salon.</p></section>';
-    var share = '<div class="dbtns">' + (m.signedIn && HOST && HOST.invite ? '<button class="ghostbtn" data-act="invite">Inviter un ami</button>' : '') +
-      '<button class="ghostbtn" data-act="copycode">Copier le code</button><button class="ghostbtn" data-act="copylink">Copier le lien</button></div>';
+    var deckBox = $v('<section class="panel"><h2>Ton deck ') + F.nom + '</h2>' + deckPicker('pickactive') + $v('<p class="sub">Change de deck avant le lancement : il est envoyé au salon.</p></section>');
+    var share = '<div class="dbtns">' + (m.signedIn && HOST && HOST.invite ? $v('<button class="ghostbtn" data-act="invite">Inviter un ami</button>') : '') +
+      $v('<button class="ghostbtn" data-act="copycode">Copier le code</button><button class="ghostbtn" data-act="copylink">Copier le lien</button></div>');
     if (party) {
       var mm = UI.mm, searching = !!a.searching;
       var go2 = N.isHost
-        ? (searching ? '<p class="sub">Recherche d’adversaires en cours…' + (mm ? ' ' + mmElapsed() : '') + '</p><button class="ghostbtn" data-act="mmcancel">Annuler la recherche</button>'
-          : '<button class="primary wide" data-act="partysearch"' + (allReady && canOnline() ? '' : ' disabled') + '>' + (ids.length < 2 ? 'Invite ton coéquipier pour commencer' : allReady ? 'Chercher des adversaires' : 'En attente des decks') + '</button>')
-        : '<p class="sub">' + (searching ? 'Recherche d’adversaires en cours…' : 'Ton chef d’équipe lance la recherche dès que vous êtes prêts.') + '</p>';
-      return head('2v2 avec un ami', 'Vous jouez dans la même équipe, contre deux joueurs de votre niveau. La partie est classée.') +
-        '<div class="setup"><section class="panel lobby"><span class="kicker">Code de l’équipe</span><div class="codebig">' + esc(N.code) + '</div>' + share +
+        ? (searching ? $v('<p class="sub">Recherche d’adversaires en cours…') + (mm ? ' ' + mmElapsed() : '') + $v('</p><button class="ghostbtn" data-act="mmcancel">Annuler la recherche</button>')
+          : '<button class="primary wide" data-act="partysearch"' + (allReady && canOnline() ? '' : ' disabled') + '>' + (ids.length < 2 ? $v('Invite ton coéquipier pour commencer') : allReady ? $v('Chercher des adversaires') : $v('En attente des decks')) + '</button>')
+        : '<p class="sub">' + (searching ? $v('Recherche d’adversaires en cours…') : $v('Ton chef d’équipe lance la recherche dès que vous êtes prêts.')) + '</p>';
+      return head($v('2v2 avec un ami'), $v('Vous jouez dans la même équipe, contre deux joueurs de votre niveau. La partie est classée.')) +
+        $v('<div class="setup"><section class="panel lobby"><span class="kicker">Code de l’équipe</span><div class="codebig">') + esc(N.code) + '</div>' + share +
         '<div class="players">' + seats + '</div>' + modeBox + go2 +
-        '<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter l’équipe</button></section>' + deckBox + '</div>';
+        $v('<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter l’équipe</button></section>') + deckBox + '</div>';
     }
     var canStart = N.isHost && room.state === 'lobby' && allReady;
-    var resume = UI.st && isOnline() ? '<button class="primary wide" data-act="resume">' + (UI.st.over ? 'Revoir la fin de partie' : 'Reprendre la partie') + '</button>' : '';
-    return head('Amical', 'Salon privé : seuls les joueurs qui ont le code peuvent entrer. Ne compte pas pour le classement.') +
-      '<div class="setup"><section class="panel lobby">' + resume + '<span class="kicker">Code du salon</span><div class="codebig">' + esc(N.code) + '</div>' + share +
+    var resume = UI.st && isOnline() ? '<button class="primary wide" data-act="resume">' + (UI.st.over ? $v('Revoir la fin de partie') : $v('Reprendre la partie')) + '</button>' : '';
+    return head($v('Amical'), $v('Salon privé : seuls les joueurs qui ont le code peuvent entrer. Ne compte pas pour le classement.')) +
+      '<div class="setup"><section class="panel lobby">' + resume + $v('<span class="kicker">Code du salon</span><div class="codebig">') + esc(N.code) + '</div>' + share +
       '<div class="players">' + seats + '</div>' + modeBox +
-      (room.state !== 'lobby' ? '' : N.isHost ? '<button class="primary wide" data-act="netstart"' + (canStart ? '' : ' disabled') + '>' + (canStart ? 'Lancer la partie' : 'En attente du deuxième joueur') + '</button>'
-        : '<p class="sub">L’hôte lance la partie dès que vous êtes deux.</p>') +
-      '<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter le salon</button></section>' + deckBox + '</div>';
+      (room.state !== 'lobby' ? '' : N.isHost ? '<button class="primary wide" data-act="netstart"' + (canStart ? '' : ' disabled') + '>' + (canStart ? $v('Lancer la partie') : $v('En attente du deuxième joueur')) + '</button>'
+        : $v('<p class="sub">L’hôte lance la partie dès que vous êtes deux.</p>')) +
+      $v('<button class="ghostbtn" data-act="netleave" style="margin-top:12px">Quitter le salon</button></section>') + deckBox + '</div>';
   }
 
   /* Recherche d'une partie classée (Duel classé ou 2v2). */
   function mmElapsed() { var t = UI.mm ? Math.max(0, Math.round((Date.now() - UI.mm.since) / 1000)) : 0; return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
   function renderSearch() {
     var mm = UI.mm, N = UI.net;
-    if (!mm) return head('Recherche', '') + '<section class="panel"><p class="sub">Aucune recherche en cours.</p><button class="primary wide" data-act="go" data-s="menu">Menu Arena</button></section>';
+    if (!mm) return head($v('Recherche'), '') + $v('<section class="panel"><p class="sub">Aucune recherche en cours.</p><button class="primary wide" data-act="go" data-s="menu">Menu Arena</button></section>');
     var F = FMT[mm.fmt], RK = rankInfo(mm.elo), body = '';
     if (mm.state === 'searching') {
-      body = '<div class="mmring" aria-hidden="true">' + rankLogo(RK.t, 92, '', divPips(RK)) + '</div><h2>Recherche ' + (F.team ? 'd’une partie 2v2' : 'd’un adversaire') + '…</h2>' +
-        '<p class="sub">' + esc(F.nom) + ' · ta cote : <b>' + mm.elo + ' Elo</b>' + (mm.mate ? ' (moyenne de l’équipe)' : '') + '</p>' +
-        '<div class="mmstats"><div><span>Temps</span><b id="mmtime">' + mmElapsed() + '</b></div><div><span>Écart accepté</span><b id="mmwin">± ' + (mm.window || 100) + '</b></div></div>' +
-        '<p class="sub">L’écart d’Elo accepté s’élargit tant que personne n’est trouvé.</p>' +
-        (mm.follower ? '<p class="sub">Ton chef d’équipe a lancé la recherche.</p>' : '<button class="ghostbtn" data-act="mmcancel">Annuler la recherche</button>');
+      body = '<div class="mmring" aria-hidden="true">' + rankLogo(RK.t, 92, '', divPips(RK)) + $v('</div><h2>Recherche ') + (F.team ? $v('d’une partie 2v2') : $v('d’un adversaire')) + '…</h2>' +
+        '<p class="sub">' + esc(F.nom) + $v(' · ta cote : <b>') + mm.elo + ' Elo</b>' + (mm.mate ? $v(' (moyenne de l’équipe)') : '') + '</p>' +
+        $v('<div class="mmstats"><div><span>Temps</span><b id="mmtime">') + mmElapsed() + $v('</b></div><div><span>Écart accepté</span><b id="mmwin">± ') + (mm.window || 100) + '</b></div></div>' +
+        $v('<p class="sub">L’écart d’Elo accepté s’élargit tant que personne n’est trouvé.</p>') +
+        (mm.follower ? $v('<p class="sub">Ton chef d’équipe a lancé la recherche.</p>') : $v('<button class="ghostbtn" data-act="mmcancel">Annuler la recherche</button>'));
     } else {
       var room = N && N.room, players = (room && room.players) || {}, teams = (mm.match && mm.match.teams) || [];
       var flat = teams.length ? teams[0].concat(teams[1]) : [];
       var who = flat.map(function (id, i) {
         var p = players[id];
-        return (i === teams[0].length ? '<div class="mmvs">contre</div>' : '') + '<div class="pl' + (p ? '' : ' wait') + '">' + avatarOf(p) + '<span class="pn">' + (p ? esc(p.name || 'Joueur') + (id === me().pid ? ' <small>(toi)</small>' : '') : 'Connexion…') + '</span>' + (p ? rankBadge(p.rank || 0, 22) : '') + '</div>';
+        return (i === teams[0].length ? $v('<div class="mmvs">contre</div>') : '') + '<div class="pl' + (p ? '' : ' wait') + '">' + avatarOf(p) + '<span class="pn">' + (p ? esc(p.name || $v('Joueur')) + (id === me().pid ? $v(' <small>(toi)</small>') : '') : $v('Connexion…')) + '</span>' + (p ? rankBadge(p.rank || 0, 22) : '') + '</div>';
       }).join('');
-      body = '<h2>' + (F.team ? 'Partie trouvée !' : 'Adversaire trouvé !') + '</h2><p class="sub">Connexion au salon de jeu…</p><div class="players mmplayers">' + who + '</div>' +
-        '<button class="ghostbtn" data-act="mmabort" style="margin-top:12px">Quitter</button>';
+      body = '<h2>' + (F.team ? $v('Partie trouvée !') : $v('Adversaire trouvé !')) + $v('</h2><p class="sub">Connexion au salon de jeu…</p><div class="players mmplayers">') + who + '</div>' +
+        $v('<button class="ghostbtn" data-act="mmabort" style="margin-top:12px">Quitter</button>');
     }
-    return head(F.team ? '2v2 classé' : 'Duel classé', 'Partie en ligne classée : ta cote Elo change à la fin.') + '<section class="panel mmpanel">' + body + '</section>';
+    return head(F.team ? $v('2v2 classé') : $v('Duel classé'), $v('Partie en ligne classée : ta cote Elo change à la fin.')) + '<section class="panel mmpanel">' + body + '</section>';
   }
 
   /* Effets des capacités de signature, par ordre alphabétique (valeurs Épique / Légendaire / Mythique / Spéciale). */
@@ -1767,25 +1772,25 @@
     var E = A.EFFECTS, ex = effectExamples(), pas = [], act = [];
     function uses(arr) {
       var u = arr.every(function (x) { return x === arr[0]; }) ? String(arr[0]) : arr.join(' / ');
-      return u + ' utilisation' + (u === '1' ? '' : 's');
+      return u + $v(' utilisation') + (u === '1' ? '' : 's');
     }
     Object.keys(E).forEach(function (k) {
       if (!ex[k]) return;   // effet porté par aucune carte
       var x = E[k];
-      (x.kind === 'passive' ? pas : act).push({ n: x.nom, t: x.kind === 'passive' ? 'passive' : 'active · ' + uses(x.uses), d: x.d(-1), f: x.fam, e: ex[k] });
+      (x.kind === $v('passive') ? pas : act).push({ n: $r(x.nom), t: x.kind === $v('passive') ? $v('passive') : $v('active · ') + uses(x.uses), d: x.d(-1), f: x.fam, e: ex[k] });
     });
     function rows(list) {
       return list.sort(function (a, b) { return a.n.localeCompare(b.n, 'fr'); }).map(function (x) {
         return '<div class="row"><b' + famStyle(x.f) + '>' + esc(x.n) + ' <em class="abt">' + esc(x.t) + '</em></b><p>' + esc(x.d) + '</p>' +
-          '<p class="sub abex">Ex. : ' + esc(x.e.join(', ')) + '</p></div>';
+          $v('<p class="sub abex">Ex. : ') + esc(x.e.join(', ')) + '</p></div>';
       }).join('');
     }
-    return '<h2>Capacités</h2><p class="sub">Chaque Épique, Légendaire, Mythique et Spéciale porte une vraie technique de son personnage (Getsuga Tenshō, The World, Gear Fifth…), reliée à l’un des effets ci-dessous. ' +
-      'Une seule capacité par carte, deux pour les Spéciales. Quand une valeur change avec la rareté, elle est donnée dans l’ordre Épique / Légendaire / Mythique / Spéciale ; touche une carte en jeu pour voir sa valeur exacte.</p>' +
-      '<p class="sub"><b style="color:#fff">Lire la capacité d’une carte</b> : bouton ⓘ dans Deck, bouton « Fiche » en partie, ou appui long (clic droit à la souris) sur n’importe quelle carte.</p>' +
-      '<h2>Effets passifs</h2><p class="sub">Aucun coup : ils s’appliquent tant que la carte est visible.</p>' + rows(pas) +
-      '<h2>Effets actifs</h2><p class="sub">Un coup par utilisation (sauf mention contraire).</p>' + rows(act) +
-      '<p class="sub" style="margin-top:12px">Quelques personnages ont des capacités uniques aux règles propres (Goku, Sukuna, Megumi, Makima, Lelouch, Reze, Angel Devil, Yoru, Gogeta, Itachi, Sasuke, Hohenheim, Denji, Pochita) : elles sont décrites sur leur carte. Rare et Uncommon n’ont pas de capacité.</p>';
+    return $v('<h2>Capacités</h2><p class="sub">Chaque Épique, Légendaire, Mythique et Spéciale porte une vraie technique de son personnage (Getsuga Tenshō, The World, Gear Fifth…), reliée à l’un des effets ci-dessous. ') +
+      $v('Une seule capacité par carte, deux pour les Spéciales. Quand une valeur change avec la rareté, elle est donnée dans l’ordre Épique / Légendaire / Mythique / Spéciale ; touche une carte en jeu pour voir sa valeur exacte.</p>') +
+      $v('<p class="sub"><b style="color:#fff">Lire la capacité d’une carte</b> : bouton ⓘ dans Deck, bouton « Fiche » en partie, ou appui long (clic droit à la souris) sur n’importe quelle carte.</p>') +
+      $v('<h2>Effets passifs</h2><p class="sub">Aucun coup : ils s’appliquent tant que la carte est visible.</p>') + rows(pas) +
+      $v('<h2>Effets actifs</h2><p class="sub">Un coup par utilisation (sauf mention contraire).</p>') + rows(act) +
+      $v('<p class="sub" style="margin-top:12px">Quelques personnages ont des capacités uniques aux règles propres (Goku, Sukuna, Megumi, Makima, Lelouch, Reze, Angel Devil, Yoru, Gogeta, Itachi, Sasuke, Hohenheim, Denji, Pochita) : elles sont décrites sur leur carte. Rare et Uncommon n’ont pas de capacité.</p>');
   }
   /* ================================================================== */
   /* Règles : comment se joue une partie et ce que font les effets.      */
@@ -1796,78 +1801,78 @@
   function reff(icon, name, text) { return '<div class="reff"><span class="reff-ic" aria-hidden="true">' + icon + '</span><div><b>' + name + '</b><p>' + text + '</p></div></div>'; }
   function rulesBody() {
     return '' +
-      rsec('but', 'Le but', '<p class="rlead">Élimine toutes les cartes de ton adversaire.</p>' +
-        '<p>Un joueur perd quand il n’a plus aucune carte : terrain, main et pioche vides. Avoir un terrain vide ne suffit pas, tant qu’il reste des cartes en main ou dans la pioche. Si les deux joueurs tombent à zéro sur le même effet, la partie est nulle.</p>') +
-      rsec('deck', 'Les decks', rlist([
-        'Un deck compte <b>20 personnages différents</b> (14 en mode Rapide). Une même personne ne peut y être qu’une fois, quelle que soit l’édition de sa carte.',
-        'Les cartes communes ne jouent pas : il faut au moins la rareté <b>peu commune</b>.',
-        'Chaque carte a des <b>PV</b> (sa vie) et une <b>ATK</b> (les dégâts de son attaque). Plus la rareté est haute, plus elles sont fortes, et à partir d’épique elles ont une capacité.',
-        'Tu peux préparer trois decks par mode et choisir lequel jouer avant chaque partie.'])) +
-      rsec('debut', 'Le début de la partie', rlist([
-        'Chaque joueur place <b>5 cartes face cachée</b> sur sa rangée (4 en Rapide), garde <b>3 cartes en main</b> et met le reste dans sa pioche.',
-        'Avant le premier tour, chacun choisit <b>2 cartes de son terrain à retourner</b>. Elles sont révélées en même temps des deux côtés.',
-        'Le premier joueur est tiré au hasard. Pour compenser, il ne joue qu’<b>un seul coup</b> à son tout premier tour.'])) +
-      rsec('tour', 'Ton tour : deux coups', '<p>À chaque tour, tu as <b>2 coups</b>. Chaque action ci-dessous en coûte un, et tu peux faire deux fois la même. Quand tu as joué tes 2 coups, <b>le tour passe tout seul à l’adversaire</b>.</p>' +
+      rsec('but', $v('Le but'), $v('<p class="rlead">Élimine toutes les cartes de ton adversaire.</p>') +
+        $v('<p>Un joueur perd quand il n’a plus aucune carte : terrain, main et pioche vides. Avoir un terrain vide ne suffit pas, tant qu’il reste des cartes en main ou dans la pioche. Si les deux joueurs tombent à zéro sur le même effet, la partie est nulle.</p>')) +
+      rsec('deck', $v('Les decks'), rlist([
+        $v('Un deck compte <b>20 personnages différents</b> (14 en mode Rapide). Une même personne ne peut y être qu’une fois, quelle que soit l’édition de sa carte.'),
+        $v('Les cartes communes ne jouent pas : il faut au moins la rareté <b>peu commune</b>.'),
+        $v('Chaque carte a des <b>PV</b> (sa vie) et une <b>ATK</b> (les dégâts de son attaque). Plus la rareté est haute, plus elles sont fortes, et à partir d’épique elles ont une capacité.'),
+        $v('Tu peux préparer trois decks par mode et choisir lequel jouer avant chaque partie.')])) +
+      rsec('debut', $v('Le début de la partie'), rlist([
+        $v('Chaque joueur place <b>5 cartes face cachée</b> sur sa rangée (4 en Rapide), garde <b>3 cartes en main</b> et met le reste dans sa pioche.'),
+        $v('Avant le premier tour, chacun choisit <b>2 cartes de son terrain à retourner</b>. Elles sont révélées en même temps des deux côtés.'),
+        $v('Le premier joueur est tiré au hasard. Pour compenser, il ne joue qu’<b>un seul coup</b> à son tout premier tour.')])) +
+      rsec('tour', $v('Ton tour : deux coups'), $v('<p>À chaque tour, tu as <b>2 coups</b>. Chaque action ci-dessous en coûte un, et tu peux faire deux fois la même. Quand tu as joué tes 2 coups, <b>le tour passe tout seul à l’adversaire</b>.</p>') +
         '<dl class="racts">' +
-          '<dt>Révéler</dt><dd>Retourne une de tes cartes cachées. Une carte cachée ne peut ni attaquer ni être attaquée.</dd>' +
-          '<dt>Poser</dt><dd>Place une carte de ta main sur une case vide de ta rangée, face visible.</dd>' +
-          '<dt>Remplacer</dt><dd>Une carte de ta main prend la place d’une de tes cartes visibles. L’ancienne repart au fond de ta pioche avec ses dégâts, sans ses statuts ni ses bonus, et tu pioches une carte gratuitement.</dd>' +
-          '<dt>Attaquer</dt><dd>Une de tes cartes visibles frappe une carte adverse visible (voir plus bas).</dd>' +
-          '<dt>Capacité</dt><dd>Utilise la capacité active d’une carte visible. Chaque capacité a un nombre d’utilisations par partie, indiqué sur la carte.</dd>' +
-          '<dt>Déplacer</dt><dd>Échange deux de tes cartes visibles, ou déplace une carte visible vers une case vide de ta rangée.</dd>' +
-          '<dt>Piocher</dt><dd>Prends la carte du dessus de ta pioche.</dd>' +
+          $v('<dt>Révéler</dt><dd>Retourne une de tes cartes cachées. Une carte cachée ne peut ni attaquer ni être attaquée.</dd>') +
+          $v('<dt>Poser</dt><dd>Place une carte de ta main sur une case vide de ta rangée, face visible.</dd>') +
+          $v('<dt>Remplacer</dt><dd>Une carte de ta main prend la place d’une de tes cartes visibles. L’ancienne repart au fond de ta pioche avec ses dégâts, sans ses statuts ni ses bonus, et tu pioches une carte gratuitement.</dd>') +
+          $v('<dt>Attaquer</dt><dd>Une de tes cartes visibles frappe une carte adverse visible (voir plus bas).</dd>') +
+          $v('<dt>Capacité</dt><dd>Utilise la capacité active d’une carte visible. Chaque capacité a un nombre d’utilisations par partie, indiqué sur la carte.</dd>') +
+          $v('<dt>Déplacer</dt><dd>Échange deux de tes cartes visibles, ou déplace une carte visible vers une case vide de ta rangée.</dd>') +
+          $v('<dt>Piocher</dt><dd>Prends la carte du dessus de ta pioche.</dd>') +
         '</dl>') +
-      rsec('attaque', 'Attaquer', rlist([
-        'Une carte attaque une carte adverse <b>en face ou en diagonale</b> : même colonne ou colonne voisine.',
-        'Elle inflige des dégâts égaux à son ATK, modifiés par les effets en jeu. La cible ne riposte pas, sauf si un effet le permet.',
-        'Chaque carte n’attaque <b>qu’une fois par tour</b>, même si tu as encore un coup.',
-        'Une carte qui tombe à 0 PV est éliminée et quitte le terrain.'])) +
-      rsec('terrain', 'Le terrain se remplit', rlist([
-        'Quand une de tes cartes est éliminée, sa case reste vide jusqu’au <b>début de ton tour suivant</b>.',
-        'Tu la remplis alors gratuitement, avec une carte de ta main ou la carte du dessus de ta pioche. Elle arrive <b>face cachée</b>.',
-        'Si ta main est vide, c’est ta pioche qui remplit la case.',
-        'Les cartes ne changent jamais de rangée : la tienne fait face à celle de l’adversaire, colonne contre colonne.'])) +
-      rsec('bonus', 'Bonus d’animé', '<p>Une carte visible qui a une <b>alliée visible de la même série</b> juste à côté (à gauche ou à droite) gagne <b>+10 ATK et +10 PV</b>. Avec deux voisines de la même série, c’est +20. Quand le bonus disparaît, la carte garde ses PV actuels, dans la limite de son nouveau maximum.</p>') +
-      rsec('capacites', 'Les capacités', rlist([
-        'Les cartes <b>épiques, légendaires et mythiques</b> ont une capacité. Les <b>spéciales</b> en ont deux. Les rares et peu communes n’en ont pas.',
-        'Chaque capacité porte le nom d’une vraie technique du personnage. Plus la carte est rare, plus l’effet est fort.',
-        'Une capacité <b>active</b> coûte un coup et a un nombre d’utilisations par partie. Elle ne se recharge pas.',
-        'Une capacité <b>passive</b> ne coûte rien : elle s’applique tant que la carte est face visible sur le terrain.',
-        'Pour savoir ce que fait une carte, touche-la puis le bouton <b>i</b> : sa fiche détaille ses capacités.'])) +
-      rsec('statuts', 'Les statuts', '<p>Certains effets laissent un statut sur une carte. Une carte ne peut avoir qu’un exemplaire de chaque statut, une carte cachée n’en subit aucun, et tous disparaissent quand la carte quitte le terrain.</p><div class="reffs">' +
-        reff(ST_ICON.para, 'Paralysie', 'La carte ne peut pas attaquer à son prochain tour.') +
-        reff(ST_ICON.burn, 'Brûlure', 'La carte perd des PV à la fin de chacun de ses tours, pendant quelques tours. Elle ne peut être ni déplacée ni remplacée.') +
-        reff(ST_ICON.freeze, 'Gel', 'L’ATK de la carte baisse jusqu’à la fin de son prochain tour.') +
-        reff(ST_ICON.venom, 'Venin', 'La carte perd une part de ses PV max à chaque tour, et la perte grossit d’un tour à l’autre. Elle ne peut plus être soignée. Deux venins peuvent se cumuler.') +
-        reff(ST_ICON.prison, 'Entrave', 'La carte ne peut pas attaquer. Une entrave plus forte bloque aussi ses capacités et ses déplacements. Cachée, elle ne peut pas être retournée.') +
-        reff(ST_ICON.seal, 'Annulation', 'La carte ne peut plus utiliser de capacité active, et ses passives sont suspendues jusqu’à la fin de son prochain tour.') +
-        reff(ST_ICON.mark, 'Point faible', 'La carte subit plus de dégâts, de toutes les sources.') +
-        reff(ST_ICON.taunt, 'Dur à cuire', 'La carte attire la prochaine attaque adverse et en subit moins de dégâts.') +
-        reff(ST_ICON.counter, 'Contre-attaque', 'La carte subit moins de dégâts et riposte à chaque coup direct reçu.') + '</div>') +
-      rsec('effets', 'Les autres effets', '<p>Les capacités combinent quelques familles d’effets. Les connaître suffit pour lire n’importe quelle fiche.</p><div class="reffs">' +
-        reff('✺', 'Dégâts de zone', 'L’effet touche aussi les cartes voisines de la cible, ou toute une rangée.') +
-        reff('◎', 'Portée libre', 'L’effet peut viser n’importe quelle carte adverse visible, pas seulement en face ou en diagonale.') +
-        reff('»', 'Esquive', 'Une chance que l’attaque rate complètement. Certaines frappes l’ignorent.') +
-        reff('⛨', 'Réduction de dégâts', 'La carte, ou ses alliées, subit un pourcentage de dégâts en moins.') +
-        reff('⚔', 'Riposte', 'La carte renvoie une partie des dégâts à celle qui l’a frappée.') +
-        reff('✚', 'Soins et régénération', 'La carte récupère des PV, au début de ton tour ou quand elle frappe. Jamais au-delà de son maximum, et pas sous Venin.') +
-        reff('▲', 'Renforcement', 'L’ATK ou les PV de la carte, ou de ses alliées, augmentent pour un temps ou pour la partie.') +
-        reff('▼', 'Affaiblissement', 'L’ATK des cartes adverses baisse pour un temps.') +
-        reff('♨', 'Case piégée', 'Une case adverse brûle à la fin de chaque tour : la carte qui s’y trouve, ou celle qui arrive, perd des PV.') +
-        reff('◉', 'Information', 'Tu vois des cartes cachées de l’adversaire, sa main ou sa prochaine pioche.') + '</div>') +
-      rsec('modes', 'Les modes et les points', rlist([
-        '<b>Classique</b> : 20 cartes et 5 cases. <b>Rapide</b> : 14 cartes et 4 cases, pour des parties plus courtes.',
-        '<b>2v2</b> : chaque joueur apporte 10 cartes au deck de son équipe (7 en 2v2 Rapide). L’équipe a 2 coups par tour et chaque coéquipier en joue un, à tour de rôle ; celui qui commence change à chaque tour.',
-        '<b>Partie classée</b> (1v1 ou 2v2) : un adversaire de ton niveau est cherché en ligne. Ta cote Elo monte quand tu gagnes et baisse quand tu perds. Battre plus fort que soi rapporte davantage.',
-        '<b>Entraînement</b> contre l’IA et <b>Amical</b> entre amis ne changent pas ta cote.',
-        'Les points gagnés en classé débloquent les <b>récompenses de la semaine</b>, et ta cote décide de ta place dans le <b>classement du mois</b>.']));
+      rsec('attaque', $v('Attaquer'), rlist([
+        $v('Une carte attaque une carte adverse <b>en face ou en diagonale</b> : même colonne ou colonne voisine.'),
+        $v('Elle inflige des dégâts égaux à son ATK, modifiés par les effets en jeu. La cible ne riposte pas, sauf si un effet le permet.'),
+        $v('Chaque carte n’attaque <b>qu’une fois par tour</b>, même si tu as encore un coup.'),
+        $v('Une carte qui tombe à 0 PV est éliminée et quitte le terrain.')])) +
+      rsec('terrain', $v('Le terrain se remplit'), rlist([
+        $v('Quand une de tes cartes est éliminée, sa case reste vide jusqu’au <b>début de ton tour suivant</b>.'),
+        $v('Tu la remplis alors gratuitement, avec une carte de ta main ou la carte du dessus de ta pioche. Elle arrive <b>face cachée</b>.'),
+        $v('Si ta main est vide, c’est ta pioche qui remplit la case.'),
+        $v('Les cartes ne changent jamais de rangée : la tienne fait face à celle de l’adversaire, colonne contre colonne.')])) +
+      rsec('bonus', $v('Bonus d’animé'), $v('<p>Une carte visible qui a une <b>alliée visible de la même série</b> juste à côté (à gauche ou à droite) gagne <b>+10 ATK et +10 PV</b>. Avec deux voisines de la même série, c’est +20. Quand le bonus disparaît, la carte garde ses PV actuels, dans la limite de son nouveau maximum.</p>')) +
+      rsec('capacites', $v('Les capacités'), rlist([
+        $v('Les cartes <b>épiques, légendaires et mythiques</b> ont une capacité. Les <b>spéciales</b> en ont deux. Les rares et peu communes n’en ont pas.'),
+        $v('Chaque capacité porte le nom d’une vraie technique du personnage. Plus la carte est rare, plus l’effet est fort.'),
+        $v('Une capacité <b>active</b> coûte un coup et a un nombre d’utilisations par partie. Elle ne se recharge pas.'),
+        $v('Une capacité <b>passive</b> ne coûte rien : elle s’applique tant que la carte est face visible sur le terrain.'),
+        $v('Pour savoir ce que fait une carte, touche-la puis le bouton <b>i</b> : sa fiche détaille ses capacités.')])) +
+      rsec('statuts', $v('Les statuts'), $v('<p>Certains effets laissent un statut sur une carte. Une carte ne peut avoir qu’un exemplaire de chaque statut, une carte cachée n’en subit aucun, et tous disparaissent quand la carte quitte le terrain.</p><div class="reffs">') +
+        reff(ST_ICON.para, $v('Paralysie'), $v('La carte ne peut pas attaquer à son prochain tour.')) +
+        reff(ST_ICON.burn, $v('Brûlure'), $v('La carte perd des PV à la fin de chacun de ses tours, pendant quelques tours. Elle ne peut être ni déplacée ni remplacée.')) +
+        reff(ST_ICON.freeze, $v('Gel'), $v('L’ATK de la carte baisse jusqu’à la fin de son prochain tour.')) +
+        reff(ST_ICON.venom, $v('Venin'), $v('La carte perd une part de ses PV max à chaque tour, et la perte grossit d’un tour à l’autre. Elle ne peut plus être soignée. Deux venins peuvent se cumuler.')) +
+        reff(ST_ICON.prison, $v('Entrave'), $v('La carte ne peut pas attaquer. Une entrave plus forte bloque aussi ses capacités et ses déplacements. Cachée, elle ne peut pas être retournée.')) +
+        reff(ST_ICON.seal, $v('Annulation'), $v('La carte ne peut plus utiliser de capacité active, et ses passives sont suspendues jusqu’à la fin de son prochain tour.')) +
+        reff(ST_ICON.mark, $v('Point faible'), $v('La carte subit plus de dégâts, de toutes les sources.')) +
+        reff(ST_ICON.taunt, $v('Dur à cuire'), $v('La carte attire la prochaine attaque adverse et en subit moins de dégâts.')) +
+        reff(ST_ICON.counter, $v('Contre-attaque'), $v('La carte subit moins de dégâts et riposte à chaque coup direct reçu.')) + '</div>') +
+      rsec('effets', $v('Les autres effets'), $v('<p>Les capacités combinent quelques familles d’effets. Les connaître suffit pour lire n’importe quelle fiche.</p><div class="reffs">') +
+        reff('✺', $v('Dégâts de zone'), $v('L’effet touche aussi les cartes voisines de la cible, ou toute une rangée.')) +
+        reff('◎', $v('Portée libre'), $v('L’effet peut viser n’importe quelle carte adverse visible, pas seulement en face ou en diagonale.')) +
+        reff('»', $v('Esquive'), $v('Une chance que l’attaque rate complètement. Certaines frappes l’ignorent.')) +
+        reff('⛨', $v('Réduction de dégâts'), $v('La carte, ou ses alliées, subit un pourcentage de dégâts en moins.')) +
+        reff('⚔', $v('Riposte'), $v('La carte renvoie une partie des dégâts à celle qui l’a frappée.')) +
+        reff('✚', $v('Soins et régénération'), $v('La carte récupère des PV, au début de ton tour ou quand elle frappe. Jamais au-delà de son maximum, et pas sous Venin.')) +
+        reff('▲', $v('Renforcement'), $v('L’ATK ou les PV de la carte, ou de ses alliées, augmentent pour un temps ou pour la partie.')) +
+        reff('▼', $v('Affaiblissement'), $v('L’ATK des cartes adverses baisse pour un temps.')) +
+        reff('♨', $v('Case piégée'), $v('Une case adverse brûle à la fin de chaque tour : la carte qui s’y trouve, ou celle qui arrive, perd des PV.')) +
+        reff('◉', $v('Information'), $v('Tu vois des cartes cachées de l’adversaire, sa main ou sa prochaine pioche.')) + '</div>') +
+      rsec('modes', $v('Les modes et les points'), rlist([
+        $v('<b>Classique</b> : 20 cartes et 5 cases. <b>Rapide</b> : 14 cartes et 4 cases, pour des parties plus courtes.'),
+        $v('<b>2v2</b> : chaque joueur apporte 10 cartes au deck de son équipe (7 en 2v2 Rapide). L’équipe a 2 coups par tour et chaque coéquipier en joue un, à tour de rôle ; celui qui commence change à chaque tour.'),
+        $v('<b>Partie classée</b> (1v1 ou 2v2) : un adversaire de ton niveau est cherché en ligne. Ta cote Elo monte quand tu gagnes et baisse quand tu perds. Battre plus fort que soi rapporte davantage.'),
+        $v('<b>Entraînement</b> contre l’IA et <b>Amical</b> entre amis ne changent pas ta cote.'),
+        $v('Les points gagnés en classé débloquent les <b>récompenses de la semaine</b>, et ta cote décide de ta place dans le <b>classement du mois</b>.')]));
   }
   function renderRules() {
-    var toc = [['but', 'Le but'], ['deck', 'Les decks'], ['debut', 'Le début'], ['tour', 'Ton tour'], ['attaque', 'Attaquer'], ['terrain', 'Le terrain'],
-      ['bonus', 'Bonus d’animé'], ['capacites', 'Capacités'], ['statuts', 'Statuts'], ['effets', 'Autres effets'], ['modes', 'Modes et points']];
-    return head('Règles', 'Comment se joue une partie d’Arena, du premier tour à la victoire.') +
-      '<div class="rgrid"><nav class="rtoc" aria-label="Sommaire des règles">' + toc.map(function (t) { return '<a href="#r-' + t[0] + '" data-act="rjump" data-id="' + t[0] + '">' + t[1] + '</a>'; }).join('') +
-        '<button class="ghostbtn" data-act="go" data-s="tuto">Revoir le tutoriel</button></nav><div class="rbody">' + rulesBody() +
+    var toc = [['but', $v('Le but')], ['deck', $v('Les decks')], ['debut', $v('Le début')], ['tour', $v('Ton tour')], ['attaque', $v('Attaquer')], ['terrain', $v('Le terrain')],
+      ['bonus', $v('Bonus d’animé')], ['capacites', $v('Capacités')], ['statuts', $v('Statuts')], ['effets', $v('Autres effets')], ['modes', $v('Modes et points')]];
+    return head($v('Règles'), $v('Comment se joue une partie d’Arena, du premier tour à la victoire.')) +
+      $v('<div class="rgrid"><nav class="rtoc" aria-label="Sommaire des règles">') + toc.map(function (t) { return '<a href="#r-' + t[0] + '" data-act="rjump" data-id="' + t[0] + '">' + t[1] + '</a>'; }).join('') +
+        $v('<button class="ghostbtn" data-act="go" data-s="tuto">Revoir le tutoriel</button></nav><div class="rbody">') + rulesBody() +
       '</div></div>';
   }
 
@@ -1885,61 +1890,61 @@
       (note ? '<p class="tnote">' + note + '</p>' : '') + '</div>';
   }
   var TUTO = [
-    { t: 'Bienvenue dans Arena', p: ['Arena est un combat de cartes au tour par tour avec les personnages de ta collection.', 'Le but est simple : <b>éliminer toutes les cartes de ton adversaire</b>, sur le terrain, dans sa main et dans sa pioche.'],
-      art: function () { return tboard(['vvvhh', 'hhvvv'], 'Ta rangée est en bas, celle de l’adversaire en haut.'); } },
-    { t: 'Ton deck', p: ['Tu joues avec un deck de <b>20 personnages différents</b>, de rareté peu commune ou mieux.', 'Chaque carte a des <b>PV</b>, sa vie, et une <b>ATK</b>, les dégâts qu’elle inflige. Les plus rares ont aussi une capacité.'],
-      art: function () { return '<div class="tstats"><span><b>PV</b> sa vie</span><span><b>ATK</b> ses dégâts</span><span><b>Capacité</b> à partir d’épique</span></div>'; } },
-    { t: 'La mise en place', p: ['Au début, <b>5 cartes</b> sont posées face cachée sur ta rangée, <b>3</b> vont dans ta main et le reste forme ta pioche.', 'Tu choisis <b>2 cartes à retourner</b>. Ton adversaire fait pareil, et tout est révélé en même temps.'],
-      art: function () { return tboard(['hvhvh', 'hvhhv'], 'Deux cartes retournées de chaque côté.'); } },
-    { t: 'Deux coups par tour', p: ['À ton tour, tu as <b>2 coups</b> : révéler une carte, en poser une depuis ta main, attaquer, utiliser une capacité, déplacer, remplacer ou piocher.', 'Quand ils sont joués, le tour passe tout seul à l’adversaire. Le premier joueur n’a qu’un coup à son tout premier tour.'],
-      art: function () { return '<div class="tchips"><span>Révéler</span><span>Poser</span><span>Attaquer</span><span>Capacité</span><span>Déplacer</span><span>Remplacer</span><span>Piocher</span></div>'; } },
-    { t: 'Attaquer', p: ['Une carte visible frappe une carte adverse visible <b>en face ou en diagonale</b>.', 'Elle inflige son ATK en dégâts, sans riposte, et ne peut attaquer <b>qu’une fois par tour</b>. Une carte cachée ne peut pas être visée : révèle-la ou attends que l’adversaire le fasse.'],
-      art: function () { return tboard(['.vtv.', '..a..'], 'Ta carte peut viser les trois cartes au-dessus d’elle.'); } },
-    { t: 'Remplir le terrain', p: ['Une carte à 0 PV est éliminée. Au début de ton tour suivant, tu remplis sa case gratuitement avec une carte de ta main ou de ta pioche, <b>face cachée</b>.', 'Tu peux aussi <b>remplacer</b> une carte abîmée : elle repart au fond de ta pioche et tu pioches une carte gratuitement.'],
-      art: function () { return tboard(['vvhvh', 'vvnvh'], 'La case vide se remplit avec une carte cachée.'); } },
-    { t: 'Le bonus d’animé', p: ['Place côte à côte des personnages de la <b>même série</b> : chaque voisine visible de la même série donne <b>+10 ATK et +10 PV</b>, jusqu’à +20.', 'Pense à tes séries quand tu construis ton deck.'],
-      art: function () { return tboard(['hvvhh', '.bbv.'], 'Deux cartes de la même série se renforcent.'); } },
-    { t: 'Capacités et statuts', p: ['Les cartes épiques et plus rares ont une capacité : <b>active</b> (un coup, un nombre d’utilisations limité) ou <b>passive</b> (toujours en marche).', 'Certaines laissent un <b>statut</b> comme Brûlure ' + ST_ICON.burn + ', Gel ' + ST_ICON.freeze + ' ou Paralysie ' + ST_ICON.para + '. Touche une carte puis <b>i</b> pour lire sa fiche.'],
-      art: function () { return tboard(['vsvhv', 'vvhva'], 'L’icône sur la carte montre son statut.'); } },
-    { t: 'Prêt à jouer', p: ['Commence par un <b>entraînement</b> contre l’IA : il ne compte pas pour ton rang.', 'Quand tu es à l’aise, lance une <b>partie classée</b> : tu gagnes des points, montes en rang et débloques des récompenses chaque semaine.'],
+    { t: $v('Bienvenue dans Arena'), p: [$v('Arena est un combat de cartes au tour par tour avec les personnages de ta collection.'), $v('Le but est simple : <b>éliminer toutes les cartes de ton adversaire</b>, sur le terrain, dans sa main et dans sa pioche.')],
+      art: function () { return tboard(['vvvhh', 'hhvvv'], $v('Ta rangée est en bas, celle de l’adversaire en haut.')); } },
+    { t: $v('Ton deck'), p: [$v('Tu joues avec un deck de <b>20 personnages différents</b>, de rareté peu commune ou mieux.'), $v('Chaque carte a des <b>PV</b>, sa vie, et une <b>ATK</b>, les dégâts qu’elle inflige. Les plus rares ont aussi une capacité.')],
+      art: function () { return $v('<div class="tstats"><span><b>PV</b> sa vie</span><span><b>ATK</b> ses dégâts</span><span><b>Capacité</b> à partir d’épique</span></div>'); } },
+    { t: $v('La mise en place'), p: [$v('Au début, <b>5 cartes</b> sont posées face cachée sur ta rangée, <b>3</b> vont dans ta main et le reste forme ta pioche.'), $v('Tu choisis <b>2 cartes à retourner</b>. Ton adversaire fait pareil, et tout est révélé en même temps.')],
+      art: function () { return tboard(['hvhvh', 'hvhhv'], $v('Deux cartes retournées de chaque côté.')); } },
+    { t: $v('Deux coups par tour'), p: [$v('À ton tour, tu as <b>2 coups</b> : révéler une carte, en poser une depuis ta main, attaquer, utiliser une capacité, déplacer, remplacer ou piocher.'), $v('Quand ils sont joués, le tour passe tout seul à l’adversaire. Le premier joueur n’a qu’un coup à son tout premier tour.')],
+      art: function () { return $v('<div class="tchips"><span>Révéler</span><span>Poser</span><span>Attaquer</span><span>Capacité</span><span>Déplacer</span><span>Remplacer</span><span>Piocher</span></div>'); } },
+    { t: $v('Attaquer'), p: [$v('Une carte visible frappe une carte adverse visible <b>en face ou en diagonale</b>.'), $v('Elle inflige son ATK en dégâts, sans riposte, et ne peut attaquer <b>qu’une fois par tour</b>. Une carte cachée ne peut pas être visée : révèle-la ou attends que l’adversaire le fasse.')],
+      art: function () { return tboard(['.vtv.', '..a..'], $v('Ta carte peut viser les trois cartes au-dessus d’elle.')); } },
+    { t: $v('Remplir le terrain'), p: [$v('Une carte à 0 PV est éliminée. Au début de ton tour suivant, tu remplis sa case gratuitement avec une carte de ta main ou de ta pioche, <b>face cachée</b>.'), $v('Tu peux aussi <b>remplacer</b> une carte abîmée : elle repart au fond de ta pioche et tu pioches une carte gratuitement.')],
+      art: function () { return tboard(['vvhvh', 'vvnvh'], $v('La case vide se remplit avec une carte cachée.')); } },
+    { t: $v('Le bonus d’animé'), p: [$v('Place côte à côte des personnages de la <b>même série</b> : chaque voisine visible de la même série donne <b>+10 ATK et +10 PV</b>, jusqu’à +20.'), $v('Pense à tes séries quand tu construis ton deck.')],
+      art: function () { return tboard(['hvvhh', '.bbv.'], $v('Deux cartes de la même série se renforcent.')); } },
+    { t: $v('Capacités et statuts'), p: [$v('Les cartes épiques et plus rares ont une capacité : <b>active</b> (un coup, un nombre d’utilisations limité) ou <b>passive</b> (toujours en marche).'), $v('Certaines laissent un <b>statut</b> comme Brûlure ') + ST_ICON.burn + $v(', Gel ') + ST_ICON.freeze + $v(' ou Paralysie ') + ST_ICON.para + $v('. Touche une carte puis <b>i</b> pour lire sa fiche.')],
+      art: function () { return tboard(['vsvhv', 'vvhva'], $v('L’icône sur la carte montre son statut.')); } },
+    { t: $v('Prêt à jouer'), p: [$v('Commence par un <b>entraînement</b> contre l’IA : il ne compte pas pour ton rang.'), $v('Quand tu es à l’aise, lance une <b>partie classée</b> : tu gagnes des points, montes en rang et débloques des récompenses chaque semaine.')],
       art: function () { return '<div class="tend">' + rankLogo(1, 88) + rankLogo(3, 88) + rankLogo(5, 88) + '</div>'; } }
   ];
   function tutoDone() { return !!load('sakuArena:tuto', false); }
   function renderTuto() {
     var k = Math.max(0, Math.min(TUTO.length - 1, UI.tuto || 0)), T = TUTO[k], last = k === TUTO.length - 1;
-    return '<div class="tuto"><header class="ahead"><button class="backbtn" data-act="tutoquit" aria-label="Quitter le tutoriel">' + icon('back') + '</button>' +
-      '<div><span class="kicker">TUTORIEL · ' + (k + 1) + ' / ' + TUTO.length + '</span><h1>' + esc(T.t) + '</h1></div></header>' +
+    return $v('<div class="tuto"><header class="ahead"><button class="backbtn" data-act="tutoquit" aria-label="Quitter le tutoriel">') + icon('back') + '</button>' +
+      $v('<div><span class="kicker">TUTORIEL · ') + (k + 1) + ' / ' + TUTO.length + '</span><h1>' + esc(T.t) + '</h1></div></header>' +
       '<section class="panel tstep"><div class="tart">' + T.art() + '</div><div class="ttx">' + T.p.map(function (x) { return '<p>' + x + '</p>'; }).join('') + '</div></section>' +
-      '<div class="tdots" role="tablist" aria-label="Étapes du tutoriel">' + TUTO.map(function (_, i) { return '<button data-act="tutogo" data-k="' + i + '" class="' + (i === k ? 'on' : i < k ? 'done' : '') + '" aria-label="Étape ' + (i + 1) + '"' + (i === k ? ' aria-current="step"' : '') + '></button>'; }).join('') + '</div>' +
-      '<div class="tnav">' + (k ? '<button class="ghostbtn" data-act="tutogo" data-k="' + (k - 1) + '">Précédent</button>' : '<button class="ghostbtn" data-act="tutoquit">Passer</button>') +
-        (last ? '<span class="tlast"><button class="ghostbtn" data-act="tutoend" data-v="rules">Lire les règles</button><button class="primary" data-act="tutoend" data-v="train">Lancer un entraînement facile</button></span>'
-          : '<button class="primary" data-act="tutogo" data-k="' + (k + 1) + '">Suivant</button>') + '</div></div>';
+      $v('<div class="tdots" role="tablist" aria-label="Étapes du tutoriel">') + TUTO.map(function (_, i) { return '<button data-act="tutogo" data-k="' + i + '" class="' + (i === k ? 'on' : i < k ? 'done' : '') + $v('" aria-label="Étape ') + (i + 1) + '"' + (i === k ? ' aria-current="step"' : '') + '></button>'; }).join('') + '</div>' +
+      '<div class="tnav">' + (k ? '<button class="ghostbtn" data-act="tutogo" data-k="' + (k - 1) + $v('">Précédent</button>') : $v('<button class="ghostbtn" data-act="tutoquit">Passer</button>')) +
+        (last ? $v('<span class="tlast"><button class="ghostbtn" data-act="tutoend" data-v="rules">Lire les règles</button><button class="primary" data-act="tutoend" data-v="train">Lancer un entraînement facile</button></span>')
+          : '<button class="primary" data-act="tutogo" data-k="' + (k + 1) + $v('">Suivant</button>')) + '</div></div>';
   }
 
-  var HIST_KIND = { ranked: 'Duel classé', team: '2v2', duel: 'Entraînement', online: 'Amical' };
+  var HIST_KIND = { ranked: $v('Duel classé'), team: '2v2', duel: $v('Entraînement'), online: $v('Amical') };
   function renderHistory() {
     var h = load(histKey(), []);
     function bilan(kind) {
       var l = h.filter(function (x) { return x.kind === kind; }), w = l.filter(function (x) { return x.res === 'win'; }).length;
-      return '<div><span>' + HIST_KIND[kind] + '</span><b>' + w + ' V · ' + (l.length - w) + ' D</b><small>' + (l.length ? Math.round(w / l.length * 100) + ' % de victoires' : 'aucun combat') + '</small></div>';
+      return '<div><span>' + HIST_KIND[kind] + '</span><b>' + w + $v(' V · ') + (l.length - w) + $v(' D</b><small>') + (l.length ? Math.round(w / l.length * 100) + $v(' % de victoires') : $v('aucun combat')) + '</small></div>';
     }
     var rows = h.slice(0, 25).map(function (x) {
-      var d = new Date(x.t), when = d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-      var r = x.res === 'win' ? 'Victoire' : (x.res === 'draw' ? 'Nul' : 'Défaite');
-      return '<div class="hrow ' + x.res + '"><b>' + r + '</b><span>' + (x.kind === 'duel' ? 'Entraînement ' + (LEVEL_FR[x.level] || '') : (HIST_KIND[x.kind] || 'Amical')) + (x.mode === 'quick' || x.mode === 'teamq' ? ' · Rapide' : '') + ' · contre ' + esc(x.opp || '?') + '</span><span>' + x.turns + ' tours · ' + (x.elim || 0) + ' élim.</span><small>' + when + '</small></div>';
-    }).join('') || '<p class="sub">Aucun combat pour l’instant.</p>';
-    return head('Historique', 'Tes 40 derniers combats sur cet appareil.') +
+      var d = new Date(x.t), when = d.toLocaleDateString(LOC, { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+      var r = x.res === 'win' ? $v('Victoire') : (x.res === 'draw' ? $v('Nul') : $v('Défaite'));
+      return '<div class="hrow ' + x.res + '"><b>' + r + '</b><span>' + (x.kind === 'duel' ? $v('Entraînement ') + (LEVEL_FR[x.level] || '') : (HIST_KIND[x.kind] || $v('Amical'))) + (x.mode === 'quick' || x.mode === 'teamq' ? $v(' · Rapide') : '') + $v(' · contre ') + esc(x.opp || '?') + '</span><span>' + x.turns + $v(' tours · ') + (x.elim || 0) + $v(' élim.</span><small>') + when + '</small></div>';
+    }).join('') || $v('<p class="sub">Aucun combat pour l’instant.</p>');
+    return head($v('Historique'), $v('Tes 40 derniers combats sur cet appareil.')) +
       '<section class="panel"><div class="statline hist">' + bilan('ranked') + bilan('team') + bilan('duel') + bilan('online') + '</div>' + rows +
-      (h.length ? '<button class="ghostbtn" data-act="clearhist" style="margin-top:14px">Effacer l’historique</button>' : '') + '</section>';
+      (h.length ? $v('<button class="ghostbtn" data-act="clearhist" style="margin-top:14px">Effacer l’historique</button>') : '') + '</section>';
   }
 
   function renderSettings() {
     function seg(act, opts, cur) { return '<div class="seg">' + opts.map(function (o) { return '<button data-act="' + act + '" data-v="' + o[0] + '" class="' + (cur === o[0] ? 'on' : '') + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
-    return head('Paramètres', 'Réglages enregistrés sur cet appareil.') +
+    return head($v('Paramètres'), $v('Réglages enregistrés sur cet appareil.')) +
       '<section class="panel setlist">' +
-      '<div class="setrow"><div><b>Animations de combat</b><p class="sub">Frappes, éclairs, explosions… Désactive-les sur un appareil lent.</p></div>' + seg('fxset', [['1', 'Activées'], ['0', 'Désactivées']], UI.fxOn ? '1' : '0') + '</div>' +
-      '<div class="setrow"><div><b>Bruitages</b><p class="sub">Coups, éclairs, explosions, début de tour… Le volume se règle dans les préférences du site.</p></div>' + seg('sfxset', [['1', 'Activés'], ['0', 'Coupés']], SET.sfx !== false ? '1' : '0') + '</div>' +
-      '<div class="setrow"><div><b>Vitesse de l’IA</b><p class="sub">Temps entre deux coups de l’IA en Duel.</p></div>' + seg('speed', [['normal', 'Normale'], ['fast', 'Rapide']], SET.speed) + '</div>' +
+      $v('<div class="setrow"><div><b>Animations de combat</b><p class="sub">Frappes, éclairs, explosions… Désactive-les sur un appareil lent.</p></div>') + seg('fxset', [['1', $v('Activées')], ['0', $v('Désactivées')]], UI.fxOn ? '1' : '0') + '</div>' +
+      $v('<div class="setrow"><div><b>Bruitages</b><p class="sub">Coups, éclairs, explosions, début de tour… Le volume se règle dans les préférences du site.</p></div>') + seg('sfxset', [['1', $v('Activés')], ['0', $v('Coupés')]], SET.sfx !== false ? '1' : '0') + '</div>' +
+      $v('<div class="setrow"><div><b>Vitesse de l’IA</b><p class="sub">Temps entre deux coups de l’IA en Duel.</p></div>') + seg('speed', [['normal', $v('Normale')], ['fast', $v('Rapide')]], SET.speed) + '</div>' +
       '</section>';
   }
 
@@ -1951,13 +1956,13 @@
   var COIN = '<svg class="rwcoin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f0b54d"/><circle cx="12" cy="12" r="7" fill="none" stroke="#2a1606" stroke-opacity=".35" stroke-width="1.6"/><path d="M12 8v8M9.5 10.5h5" stroke="#2a1606" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function prize(r, big) {
     if (!r) return '';
-    if (r.kind === 'blue_gem') return '<span class="rwprize blue">' + GEM_BLUE + (big ? '<b>Gemme bleue</b>' : '') + '</span>';
-    if (r.kind === 'summon_gem') return '<span class="rwprize violet">' + GEM_VIOLET + (big ? '<b>Gemme violette</b>' : '') + '</span>';
-    return '<span class="rwprize coins">' + COIN + '<b>' + Number(r.amount).toLocaleString('fr-FR') + '</b></span>';
+    if (r.kind === 'blue_gem') return '<span class="rwprize blue">' + GEM_BLUE + (big ? $v('<b>Gemme bleue</b>') : '') + '</span>';
+    if (r.kind === 'summon_gem') return '<span class="rwprize violet">' + GEM_VIOLET + (big ? $v('<b>Gemme violette</b>') : '') + '</span>';
+    return '<span class="rwprize coins">' + COIN + '<b>' + Number(r.amount).toLocaleString(LOC) + '</b></span>';
   }
   var MONTH_TABLE = [[1, 10, { kind: 'summon_gem', amount: 1 }], [11, 100, { kind: 'blue_gem', amount: 1 }], [101, 200, { kind: 'coins', amount: 5000 }], [201, 350, { kind: 'coins', amount: 3000 }], [351, 500, { kind: 'coins', amount: 1500 }]];
   function monthPrize(rank) { for (var i = 0; i < MONTH_TABLE.length; i++) if (rank >= MONTH_TABLE[i][0] && rank <= MONTH_TABLE[i][1]) return MONTH_TABLE[i][2]; return null; }
-  function untilTxt(ms) { var s = Math.max(0, Math.floor((ms - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? d + ' j ' + h + ' h' : h + ' h ' + Math.floor(s % 3600 / 60) + ' min'; }
+  function untilTxt(ms) { var s = Math.max(0, Math.floor((ms - Date.now()) / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600); return d ? d + $v(' j ') + h + $v(' h') : h + $v(' h ') + Math.floor(s % 3600 / 60) + ' min'; }
   var srvBusy = false, srvAt = 0;
   function srvRefresh(force) {
     if (!canOnline() || srvBusy || (!force && Date.now() - srvAt < 30000)) return;
@@ -1986,50 +1991,50 @@
     var w = S && S.week, ready = 0;
     if (w) (w.tiers || []).forEach(function (t, k) { if (w.gain >= t.need && (w.claimed || []).indexOf(k) < 0) ready++; });
     var lm = S && S.last_month && S.last_month.reward && !S.last_month.claimed;
-    return '<button class="mrew" data-act="go" data-s="rewards"><span class="kicker">Récompenses de la semaine' + (w ? ' · fin dans ' + untilTxt(w.ends) : '') + '</span>' +
-      (w ? '<span class="mrew-row"><b>' + (w.gain > 0 ? '+' : '') + w.gain + '</b><span>points gagnés en classé cette semaine</span>' + GEM_BLUE + '</span>' + weekBar(w) : '<span class="mrew-row"><span>Gagne des points en classé pour débloquer des pièces et une gemme bleue.</span>' + GEM_BLUE + '</span>') +
-      (ready || lm ? '<span class="mrew-ready">' + (ready ? ready + ' récompense' + (ready > 1 ? 's' : '') + ' à récupérer' : 'Ta récompense du mois t’attend') + '</span>' : '') + '</button>';
+    return $v('<button class="mrew" data-act="go" data-s="rewards"><span class="kicker">Récompenses de la semaine') + (w ? $v(' · fin dans ') + untilTxt(w.ends) : '') + '</span>' +
+      (w ? '<span class="mrew-row"><b>' + (w.gain > 0 ? '+' : '') + w.gain + $v('</b><span>points gagnés en classé cette semaine</span>') + GEM_BLUE + '</span>' + weekBar(w) : $v('<span class="mrew-row"><span>Gagne des points en classé pour débloquer des pièces et une gemme bleue.</span>') + GEM_BLUE + '</span>') +
+      (ready || lm ? '<span class="mrew-ready">' + (ready ? ready + $v(' récompense') + (ready > 1 ? 's' : '') + $v(' à récupérer') : $v('Ta récompense du mois t’attend')) + '</span>' : '') + '</button>';
   }
   function renderRewards() {
     var S = UI.srv && UI.srv.who === UI.who ? UI.srv : null;
     srvRefresh();
-    var intro = head('Récompenses', 'Chaque semaine, les points que tu gagnes en partie classée débloquent des paliers. Chaque mois, les 500 meilleurs joueurs sont récompensés.');
-    if (!canOnline()) return intro + '<section class="panel rwempty"><p>Connecte-toi sur le site pour voir tes récompenses.</p></section>';
-    if (!S) return intro + '<section class="panel rwempty"><p>Chargement…</p></section>';
-    if (S.err) return intro + '<section class="panel rwempty"><p>' + (S.err === 'closed' ? 'Les récompenses ne sont pas encore ouvertes sur le serveur.' : 'Impossible de charger tes récompenses. Vérifie ta connexion.') + '</p><button class="ghostbtn" data-act="rwreload">Réessayer</button></section>';
+    var intro = head($v('Récompenses'), $v('Chaque semaine, les points que tu gagnes en partie classée débloquent des paliers. Chaque mois, les 500 meilleurs joueurs sont récompensés.'));
+    if (!canOnline()) return intro + $v('<section class="panel rwempty"><p>Connecte-toi sur le site pour voir tes récompenses.</p></section>');
+    if (!S) return intro + $v('<section class="panel rwempty"><p>Chargement…</p></section>');
+    if (S.err) return intro + '<section class="panel rwempty"><p>' + (S.err === 'closed' ? $v('Les récompenses ne sont pas encore ouvertes sur le serveur.') : $v('Impossible de charger tes récompenses. Vérifie ta connexion.')) + $v('</p><button class="ghostbtn" data-act="rwreload">Réessayer</button></section>');
     var w = S.week, tiers = w.tiers || [], claimed = w.claimed || [];
     var rows = tiers.map(function (t, k) {
       var got = claimed.indexOf(k) >= 0, ok = w.gain >= t.need, last = k === tiers.length - 1;
       return '<li class="rwtier' + (ok ? ' ok' : '') + (got ? ' got' : '') + (last ? ' top' : '') + '"><span class="rwneed">+' + t.need + '</span>' + prize(t, last) +
-        (got ? '<span class="rwstate">Récupéré</span>' : ok ? '<button class="primary rwclaim" data-act="rwclaim" data-k="' + k + '">Récupérer</button>' : '<span class="rwstate">Encore ' + (t.need - Math.max(0, w.gain)) + '</span>') + '</li>';
+        (got ? $v('<span class="rwstate">Récupéré</span>') : ok ? '<button class="primary rwclaim" data-act="rwclaim" data-k="' + k + $v('">Récupérer</button>') : $v('<span class="rwstate">Encore ') + (t.need - Math.max(0, w.gain)) + '</span>') + '</li>';
     }).join('');
-    var week = '<section class="panel rwweek"><div class="rwhead"><h2>Cette semaine</h2><span class="rwends">Fin dans ' + untilTxt(w.ends) + ' · lundi 0 h</span></div>' +
-      '<div class="rwgain"><b>' + (w.gain > 0 ? '+' : '') + w.gain + '</b><span>points gagnés en classé (victoires moins défaites)</span></div>' + weekBar(w) +
-      '<ol class="rwtiers">' + rows + '</ol><p class="mhint">Les paliers se remettent à zéro chaque lundi. Une défaite fait baisser ton total de la semaine : récupère un palier dès que tu l’atteins.</p></section>';
+    var week = $v('<section class="panel rwweek"><div class="rwhead"><h2>Cette semaine</h2><span class="rwends">Fin dans ') + untilTxt(w.ends) + $v(' · lundi 0 h</span></div>') +
+      '<div class="rwgain"><b>' + (w.gain > 0 ? '+' : '') + w.gain + $v('</b><span>points gagnés en classé (victoires moins défaites)</span></div>') + weekBar(w) +
+      '<ol class="rwtiers">' + rows + $v('</ol><p class="mhint">Les paliers se remettent à zéro chaque lundi. Une défaite fait baisser ton total de la semaine : récupère un palier dès que tu l’atteins.</p></section>');
     var M = S.month || {}, mine = M.mine, mp = mine && monthPrize(mine.rank);
     var top = (M.top || []).map(function (p) {
-      return '<li class="' + (p.me ? 'me' : '') + '"><span class="rwrank">' + p.rank + '</span><span class="rwname">' + esc(p.name || 'Joueur') + '</span><span class="rwelo">' + p.elo + ' Elo</span></li>'; }).join('');
-    var table = MONTH_TABLE.map(function (r) { return '<li><span>' + (r[0] === r[1] ? r[0] : r[0] === 1 ? 'Top ' + r[1] : r[0] + 'e – ' + r[1] + 'e') + '</span>' + prize(r[2], true) + '</li>'; }).join('');
+      return '<li class="' + (p.me ? 'me' : '') + '"><span class="rwrank">' + p.rank + '</span><span class="rwname">' + esc(p.name || $v('Joueur')) + '</span><span class="rwelo">' + p.elo + ' Elo</span></li>'; }).join('');
+    var table = MONTH_TABLE.map(function (r) { return '<li><span>' + (r[0] === r[1] ? r[0] : r[0] === 1 ? 'Top ' + r[1] : ord(r[0]) + ' – ' + ord(r[1])) + '</span>' + prize(r[2], true) + '</li>'; }).join('');
     var lm = S.last_month, lmHtml = '';
-    if (lm && lm.reward) lmHtml = '<div class="rwlast"><span>Le mois dernier, tu as fini <b>' + lm.rank + (lm.rank === 1 ? 'er' : 'e') + '</b> avec ' + lm.elo + ' Elo.</span>' + prize(lm.reward, true) +
-      (lm.claimed ? '<span class="rwstate">Récupéré</span>' : '<button class="primary rwclaim" data-act="rwmonth">Récupérer</button>') + '</div>';
-    var month = '<section class="panel rwmonth"><div class="rwhead"><h2>Classement du mois</h2><span class="rwends">Fin dans ' + untilTxt(M.ends) + '</span></div>' + lmHtml +
-      '<div class="rwme">' + (mine ? '<span>Tu es <b>' + mine.rank + (mine.rank === 1 ? 'er' : 'e') + '</b> ce mois-ci avec ' + mine.elo + ' Elo.</span>' + (mp ? prize(mp, true) : '<small>Hors du top 500 pour l’instant.</small>')
-        : '<span>Joue au moins 5 parties classées ce mois-ci pour entrer au classement (' + (M.played || 0) + ' / 5).</span>') + '</div>' +
-      (top ? '<ol class="rwtop">' + top + '</ol>' : '<p class="mhint">Personne n’est encore classé ce mois-ci.</p>') +
-      '<h3>Récompenses de fin de mois</h3><ul class="rwtable">' + table + '</ul><p class="mhint">Classement selon ta cote Elo à la fin du mois. Les récompenses se récupèrent ici le mois suivant.</p></section>';
+    if (lm && lm.reward) lmHtml = $v('<div class="rwlast"><span>Le mois dernier, tu as fini <b>') + ord(lm.rank) + $v('</b> avec ') + lm.elo + ' Elo.</span>' + prize(lm.reward, true) +
+      (lm.claimed ? $v('<span class="rwstate">Récupéré</span>') : $v('<button class="primary rwclaim" data-act="rwmonth">Récupérer</button>')) + '</div>';
+    var month = $v('<section class="panel rwmonth"><div class="rwhead"><h2>Classement du mois</h2><span class="rwends">Fin dans ') + untilTxt(M.ends) + '</span></div>' + lmHtml +
+      '<div class="rwme">' + (mine ? $v('<span>Tu es <b>') + ord(mine.rank) + $v('</b> ce mois-ci avec ') + mine.elo + ' Elo.</span>' + (mp ? prize(mp, true) : $v('<small>Hors du top 500 pour l’instant.</small>'))
+        : $v('<span>Joue au moins 5 parties classées ce mois-ci pour entrer au classement (') + (M.played || 0) + ' / 5).</span>') + '</div>' +
+      (top ? '<ol class="rwtop">' + top + '</ol>' : $v('<p class="mhint">Personne n’est encore classé ce mois-ci.</p>')) +
+      $v('<h3>Récompenses de fin de mois</h3><ul class="rwtable">') + table + $v('</ul><p class="mhint">Classement selon ta cote Elo à la fin du mois. Les récompenses se récupèrent ici le mois suivant.</p></section>');
     return intro + '<div class="rwgrid">' + week + month + '</div>';
   }
   function rwClaim(kind, k) {
     var fn = kind === 'month' ? rpc('arena_claim_month') : rpc('arena_claim_week', { p_tier: Number(k) });
     fn.then(function (r) {
       if (r) UI.srv = Object.assign(r, { who: UI.who, err: null });
-      toast('Récompense récupérée.');
+      toast($v('Récompense récupérée.'));
       if (HOST && typeof HOST.refreshInventory === 'function') HOST.refreshInventory();
       render();
     }).catch(function (e) {
       var c = String(e && e.message || '');
-      toast(/already_claimed/.test(c) ? 'Déjà récupérée.' : /not_reached/.test(c) ? 'Palier pas encore atteint.' : /not_ranked/.test(c) ? 'Pas de récompense pour ce mois.' : 'Impossible de récupérer la récompense.', true);
+      toast(/already_claimed/.test(c) ? $v('Déjà récupérée.') : /not_reached/.test(c) ? $v('Palier pas encore atteint.') : /not_ranked/.test(c) ? $v('Pas de récompense pour ce mois.') : $v('Impossible de récupérer la récompense.'), true);
       srvRefresh(true);
     });
   }
@@ -2039,11 +2044,11 @@
   function reportRoom() {
     if (!HOST || typeof HOST.roomState !== 'function') return;
     var N = UI.net, st = UI.st, info = null;
-    if (UI.mm && UI.mm.state === 'searching') info = { label: 'Recherche ' + FMT[UI.mm.fmt].nom, code: '', live: false };
+    if (UI.mm && UI.mm.state === 'searching') info = { label: $v('Recherche ') + FMT[UI.mm.fmt].nom, code: '', live: false };
     else if (N && N.code) {
       var a = (N.room && N.room.arena) || {}, playing = !!(N.room && N.room.state === 'playing' && st && !st.over);
-      info = { label: playing ? (a.match && a.match.team ? '2v2' : a.mm ? 'Classé' : 'Amical') : a.party ? 'Équipe' : a.mm ? 'Classé' : 'Salon', code: N.code, live: playing };
-    } else if (st && !st.over && isDuel()) info = { label: 'Entraînement', code: '', live: true };
+      info = { label: playing ? (a.match && a.match.team ? '2v2' : a.mm ? $v('Classé') : $v('Amical')) : a.party ? $v('Équipe') : a.mm ? $v('Classé') : $v('Salon'), code: N.code, live: playing };
+    } else if (st && !st.over && isDuel()) info = { label: $v('Entraînement'), code: '', live: true };
     var sig = JSON.stringify(info); if (sig === lastRoomSig) return; lastRoomSig = sig;
     try { HOST.roomState(info); } catch (e) {}
   }
@@ -2094,12 +2099,12 @@
   function startDuel() {
     setFmt(duelFmt(), true);
     var deck = deckIdx(UI.decks.active);
-    if (deck.length !== NEED()) { toast('Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
+    if (deck.length !== NEED()) { toast($v('Ton deck ') + FMT[fmt()].nom + $v(' doit compter ') + NEED() + $v(' cartes.'), true); return; }
     var lv = SET.level || 'normal';
     AI.level = lv === 'easy' ? 'easy' : 'normal';
-    if (UI.mm) { toast('Annule d’abord ta recherche de partie.', true); return; }
+    if (UI.mm) { toast($v('Annule d’abord ta recherche de partie.'), true); return; }
     setSeat(0); UI.match = { kind: 'duel', level: lv, mode: fmt(), id: 'd' + Date.now().toString(36) }; UI.busy = false;
-    UI.st = A.newGame({ pool: POOL, mode: fmt(), deck0: deck, deck1: aiDeck(lv), nom0: 'Vous', nom1: 'IA ' + LEVEL_FR[lv] });
+    UI.st = A.newGame({ pool: POOL, mode: fmt(), deck0: deck, deck1: aiDeck(lv), nom0: $t('Vous'), nom1: $v('IA ') + LEVEL_FR[lv] });
     APPLY(UI.st, { type: 'setup', player: OP, uids: AI.chooseSetup(UI.st, OP) });
     UI.st.fx.length = 0;
     enterGame();
@@ -2108,8 +2113,8 @@
     removeModal('endmodal');
     UI.screen = 'game'; UI.endShown = false; resetSelection(); UI.inspect = null; UI.setupSel = []; UI.setupSent = false;
     render(); try { window.scrollTo(0, 0); } catch (e) {}
-    if (UI.st.phase === 'setup') banner('Choisis 2 cartes à retourner', '#2b7fd6');
-    else banner(UI.st.turnOwner === ME ? 'Vous commencez' : 'L’adversaire commence', UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a');
+    if (UI.st.phase === 'setup') banner($v('Choisis 2 cartes à retourner'), '#2b7fd6');
+    else banner(UI.st.turnOwner === ME ? $v('Vous commencez') : $v('L’adversaire commence'), UI.st.turnOwner === ME ? '#2b7fd6' : '#b0306a');
   }
 
   /* ================================================================== */
@@ -2133,18 +2138,18 @@
   }
   function deser(j) { var st = scrub(JSON.parse(j), 0); st.pool = POOL; st.rng = Math.random; st.fx = []; st.log = Array.isArray(st.log) ? st.log : []; return st; }
   function db() { try { return HOST && HOST.db(); } catch (e) { return null; } }
-  function seatPlayer(m) { return { id: m.pid, name: String(m.name || 'Joueur').slice(0, 30), avatar: m.avatar || '', uid: m.uid || null, ready: true, isHost: false, arena: true, online: true, rank: rankLoad().pts }; }
+  function seatPlayer(m) { return { id: m.pid, name: String(m.name || $v('Joueur')).slice(0, 30), avatar: m.avatar || '', uid: m.uid || null, ready: true, isHost: false, arena: true, online: true, rank: rankLoad().pts }; }
 
   function netAttach(code, ref, isHost) {
     var m = me();
     UI.net = { code: code, ref: ref, pid: m.pid, isHost: isHost, room: null, matchId: null, v: 0, q: Promise.resolve(), wantRematch: false };
-    UI.net.cb = ref.on('value', function (snap) { if (UI.net && UI.net.ref === ref) onRoom(snap.val()); }, function () { toast('Connexion au salon perdue.', true); });
+    UI.net.cb = ref.on('value', function (snap) { if (UI.net && UI.net.ref === ref) onRoom(snap.val()); }, function () { toast($v('Connexion au salon perdue.'), true); });
   }
   function netCreate(party) {
     var D = db(), m = me();
     if (party) setFmt(party, true);
     var deck = deckIdx(UI.decks.active);
-    if (!D) return; if (deck.length !== NEED()) { toast('Ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
+    if (!D) return; if (deck.length !== NEED()) { toast($v('Ton deck ') + FMT[fmt()].nom + $v(' doit compter ') + NEED() + $v(' cartes.'), true); return; }
     if (UI.net) netLeave();
     var tries = 0;
     (function attempt() {
@@ -2161,28 +2166,28 @@
           netAttach(code, ref, true); UI.screen = 'friendly'; render();
           if (party && HOST && HOST.invite) HOST.invite(code);
         });
-      }).catch(function () { toast('Impossible de créer le salon. Réessaie.', true); });
+      }).catch(function () { toast($v('Impossible de créer le salon. Réessaie.'), true); });
     })();
   }
   function netJoin(code) {
     var D = db(), m = me(), deck = deckIdx(UI.decks.active);
     code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!D) { toast('Mode Amical indisponible ici.', true); return; }
-    if (!/^[A-Z0-9]{4}$/.test(code)) { toast('Le code fait 4 caractères.', true); return; }
+    if (!D) { toast($v('Mode Amical indisponible ici.'), true); return; }
+    if (!/^[A-Z0-9]{4}$/.test(code)) { toast($v('Le code fait 4 caractères.'), true); return; }
     if (UI.net && UI.net.code === code) { go('friendly'); return; }
     if (UI.net) netLeave();
     var ref = D.ref('rooms/' + code);
     ref.once('value').then(function (snap) {
       var r = snap.val();
-      if (!r) { toast('Salon introuvable.', true); return; }
-      if (r.game !== 'arena') { toast('Ce code correspond à un autre jeu du site.', true); return; }
-      if (r.arena && r.arena.mm && !(r.players || {})[m.pid]) { toast('Ce salon est réservé à une partie classée.', true); return; }
+      if (!r) { toast($v('Salon introuvable.'), true); return; }
+      if (r.game !== 'arena') { toast($v('Ce code correspond à un autre jeu du site.'), true); return; }
+      if (r.arena && r.arena.mm && !(r.players || {})[m.pid]) { toast($v('Ce salon est réservé à une partie classée.'), true); return; }
       var players = r.players || {}, ids = Object.keys(players), inside = !!players[m.pid];
-      if (!inside && ids.length >= 2) { toast('Ce salon est complet.', true); return; }
+      if (!inside && ids.length >= 2) { toast($v('Ce salon est complet.'), true); return; }
       setFmt(r.arena && FMT[r.arena.mode] ? r.arena.mode : 'classic', true); deck = deckIdx(UI.decks.active);
-      if (r.arena && r.arena.party && !inside && !m.signedIn) { toast('Connecte-toi sur le site pour jouer en 2v2 classé.', true); return; }
-      if (!inside && r.state !== 'lobby') { toast('La partie a déjà commencé.', true); return; }
-      if (!inside && deck.length !== NEED()) { UI.joinCode = code; go('friendly'); toast('Ce salon est en mode ' + FMT[fmt()].nom + ' : ton deck ' + FMT[fmt()].nom + ' doit compter ' + NEED() + ' cartes.', true); return; }
+      if (r.arena && r.arena.party && !inside && !m.signedIn) { toast($v('Connecte-toi sur le site pour jouer en 2v2 classé.'), true); return; }
+      if (!inside && r.state !== 'lobby') { toast($v('La partie a déjà commencé.'), true); return; }
+      if (!inside && deck.length !== NEED()) { UI.joinCode = code; go('friendly'); toast($v('Ce salon est en mode ') + FMT[fmt()].nom + $v(' : ton deck ') + FMT[fmt()].nom + $v(' doit compter ') + NEED() + $v(' cartes.'), true); return; }
       var up = { lastActivity: Date.now() };
       if (!inside) { up['players/' + m.pid] = seatPlayer(m); up['arena/decks/' + m.pid] = deck.map(function (i) { return KEY[i]; }); }
       else up['players/' + m.pid + '/online'] = true;
@@ -2192,7 +2197,7 @@
         netAttach(code, ref, r.host === m.pid);
         UI.screen = 'friendly'; render();
       });
-    }).catch(function () { toast('Impossible de rejoindre ce salon.', true); });
+    }).catch(function () { toast($v('Impossible de rejoindre ce salon.'), true); });
   }
   function netSendDeck() {
     var N = UI.net; if (!N || !N.room || N.room.state !== 'lobby') return;
@@ -2205,8 +2210,8 @@
     var fk = FMT[a.mode] ? a.mode : 'classic', F = FMT[fk], decks = a.decks || {};
     var teams = a.teams && a.teams.length === 2 ? a.teams : [[host], [ids.filter(function (id) { return id !== host; })[0]]];
     var bad = teams.some(function (t) { return t.some(function (id) { return !id || keysToIdx(decks[id]).length !== F.n; }); });
-    if (bad) { toast('Chaque deck doit compter ' + F.n + ' cartes (mode ' + F.nom + ').', true); return; }
-    function nm(t) { return t.map(function (id) { return String((room.players[id] || {}).name || 'Joueur'); }).join(' & '); }
+    if (bad) { toast($v('Chaque deck doit compter ') + F.n + $v(' cartes (mode ') + F.nom + ').', true); return; }
+    function nm(t) { return t.map(function (id) { return String((room.players[id] || {}).name || $v('Joueur')); }).join(' & '); }
     function dk(t) { var out = []; t.forEach(function (id) { out = out.concat(keysToIdx(decks[id])); }); return out; }
     var st = A.newGame({ pool: POOL, mode: F.base, deck0: dk(teams[0]), deck1: dk(teams[1]), nom0: nm(teams[0]), nom1: nm(teams[1]) });
     st.fx.length = 0;
@@ -2214,7 +2219,7 @@
     teams.forEach(function (t, i) { t.forEach(function (id) { sides[id] = i; ratings[id] = Number((a.ratings || {})[id]) || Number((room.players[id] || {}).rank) || ELO_START; }); });
     var match = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), v: 1, st: ser(st), fx: '[]', by: N.pid, seats: [teams[0][0], teams[1][0]], sides: sides, teams: teams,
       team: !!F.team, fmt: fk, at: Date.now(), ranked: !!a.mm, ratings: ratings, sid: a.sid || null };
-    N.ref.update({ 'arena/match': match, 'arena/rematch': null, state: 'playing', lastActivity: Date.now() }).catch(function () { toast('Lancement impossible.', true); });
+    N.ref.update({ 'arena/match': match, 'arena/rematch': null, state: 'playing', lastActivity: Date.now() }).catch(function () { toast($v('Lancement impossible.'), true); });
   }
   function netPush(evs) {
     var N = UI.net; if (!N || !N.matchId) return;
@@ -2223,13 +2228,13 @@
     up['arena/match/v'] = N.v; up['arena/match/st'] = ser(UI.st); up['arena/match/fx'] = JSON.stringify(evs); up['arena/match/by'] = N.pid; up['arena/match/at'] = Date.now();
     up.lastActivity = Date.now();
     if (UI.st.over) up.state = 'ended';
-    N.ref.update(up).catch(function () { toast('Coup non envoyé : vérifie ta connexion.', true); });
+    N.ref.update(up).catch(function () { toast($v('Coup non envoyé : vérifie ta connexion.'), true); });
   }
   function onRoom(room) {
     var N = UI.net; if (!N) return;
     if (!room) {
-      if (UI.st && isOnline() && !UI.st.over) { UI.st.over = { winner: ME, reason: 'L’adversaire a quitté le salon.' }; render(); setTimeout(showEnd, 300); }
-      else if (!N.quiet) { toast(UI.mm ? 'Un joueur ne s’est pas connecté. Relance la recherche.' : 'Le salon a été fermé.', !!UI.mm); }
+      if (UI.st && isOnline() && !UI.st.over) { UI.st.over = { winner: ME, reason: $v('L’adversaire a quitté le salon.') }; render(); setTimeout(showEnd, 300); }
+      else if (!N.quiet) { toast(UI.mm ? $v('Un joueur ne s’est pas connecté. Relance la recherche.') : $v('Le salon a été fermé.'), !!UI.mm); }
       netReset(); if (UI.mm && UI.mm.state !== 'searching') mmClear();
       if (UI.screen === 'friendly' || UI.screen === 'search') { UI.screen = UI.screen === 'search' ? 'menu' : UI.screen; render(); }
       return;
@@ -2251,7 +2256,7 @@
     }
     if (m && m.id !== N.matchId) {
       var seat = m.sides && m.sides[N.pid] != null ? m.sides[N.pid] : m.seats && m.seats[0] === N.pid ? 0 : (m.seats && m.seats[1] === N.pid ? 1 : -1);
-      if (seat < 0) { toast('Tu ne fais pas partie de cette partie.', true); return; }
+      if (seat < 0) { toast($v('Tu ne fais pas partie de cette partie.'), true); return; }
       N.matchId = m.id; N.v = m.v; N.wantRematch = false;
       try { N.ref.onDisconnect().cancel(); N.ref.child('players/' + N.pid).onDisconnect().cancel(); N.ref.child('arena/decks/' + N.pid).onDisconnect().cancel(); } catch (e) {}
       try { N.ref.child('players/' + N.pid + '/online').onDisconnect().set(false); } catch (e) {}
@@ -2282,7 +2287,7 @@
     }
     if (m && m.forfeit && UI.st && !UI.st.over) {
       var loser = m.sides && m.sides[m.forfeit] != null ? m.sides[m.forfeit] : m.seats[0] === m.forfeit ? 0 : 1, quit = room.players && room.players[m.forfeit];
-      UI.st.over = { winner: 1 - loser, reason: (m.team && quit ? String(quit.name || 'Un joueur') + ' (' + UI.st.players[loser].nom + ')' : UI.st.players[loser].nom) + ' a abandonné.' };
+      UI.st.over = { winner: 1 - loser, reason: (m.team && quit ? String(quit.name || $v('Un joueur')) + ' (' + UI.st.players[loser].nom + ')' : UI.st.players[loser].nom) + $v(' a abandonné.') };
       resetSelection(); render(); setTimeout(showEnd, 300);
     }
     if (m && a.rematch && N.isHost && UI.st && UI.st.over && !a.mm) {
@@ -2311,12 +2316,12 @@
     var m = room && room.arena && room.arena.match;
     if (room && room.players && m && m.sides) {
       var off = Object.keys(m.sides).filter(function (id) { return id !== N.pid && (!room.players[id] || room.players[id].online === false); });
-      txt = off.length ? '<span class="oppst off">' + off.map(function (id) { var p = room.players[id]; return esc(String((p && p.name) || 'Joueur')); }).join(', ') + ' hors ligne</span>' : '<span class="oppst">' + (m.team ? 'tout le monde est en ligne' : 'adversaire en ligne') + '</span>';
+      txt = off.length ? '<span class="oppst off">' + off.map(function (id) { var p = room.players[id]; return esc(String((p && p.name) || $v('Joueur'))); }).join(', ') + $v(' hors ligne</span>') : '<span class="oppst">' + (m.team ? $v('tout le monde est en ligne') : $v('adversaire en ligne')) + '</span>';
     } else if (room && room.players) {
       var opp = Object.keys(room.players).filter(function (id) { return id !== N.pid; })[0], p = opp && room.players[opp];
-      if (!p) txt = '<span class="oppst off">adversaire parti</span>';
-      else if (p.online === false) txt = '<span class="oppst off">adversaire hors ligne</span>';
-      else txt = '<span class="oppst">adversaire en ligne</span>';
+      if (!p) txt = $v('<span class="oppst off">adversaire parti</span>');
+      else if (p.online === false) txt = $v('<span class="oppst off">adversaire hors ligne</span>');
+      else txt = $v('<span class="oppst">adversaire en ligne</span>');
     }
     return '<span id="oppstatus">' + txt + '</span>';
   }
@@ -2346,12 +2351,12 @@
   function mmClear() { if (UI.mm && UI.mm.timer) clearTimeout(UI.mm.timer); if (UI.mm && UI.mm.tick) clearInterval(UI.mm.tick); UI.mm = null; }
   function mmErr(e) {
     var c = String((e && e.message) || '');
-    return /not_authenticated/.test(c) ? 'Connecte-toi sur le site pour jouer en ligne.' : /unavailable/.test(c) ? 'Le jeu en ligne n’est pas disponible pour ton compte.'
-      : /Could not find|PGRST202|404/.test(c) ? 'La recherche de partie n’est pas encore ouverte.' : 'Recherche impossible : vérifie ta connexion.';
+    return /not_authenticated/.test(c) ? $v('Connecte-toi sur le site pour jouer en ligne.') : /unavailable/.test(c) ? $v('Le jeu en ligne n’est pas disponible pour ton compte.')
+      : /Could not find|PGRST202|404/.test(c) ? $v('La recherche de partie n’est pas encore ouverte.') : $v('Recherche impossible : vérifie ta connexion.');
   }
   function mmStart(f, mate, mateElo) {
-    if (!canOnline()) { toast('Connecte-toi sur le site pour jouer en ligne.', true); return; }
-    if (!deckOk(f)) { toast('Ton deck ' + FMT[f].nom + ' doit compter ' + FMT[f].n + ' cartes.', true); return; }
+    if (!canOnline()) { toast($v('Connecte-toi sur le site pour jouer en ligne.'), true); return; }
+    if (!deckOk(f)) { toast($v('Ton deck ') + FMT[f].nom + $v(' doit compter ') + FMT[f].n + $v(' cartes.'), true); return; }
     if (UI.mm) mmClear();
     setFmt(f, true);
     var mine = rankLoad().pts, elo = mate ? Math.round((mine + (Number(mateElo) || ELO_START)) / 2) : mine;
@@ -2417,7 +2422,7 @@
   }
   function mmEnter(mm, match) {
     var D = db(), m = me(), teams = match.teams || [], flat = teams.length === 2 ? teams[0].concat(teams[1]) : [];
-    if (!D || flat.indexOf(m.pid) < 0) { toast('Partie introuvable.', true); mmClear(); go('menu'); return; }
+    if (!D || flat.indexOf(m.pid) < 0) { toast($v('Partie introuvable.'), true); mmClear(); go('menu'); return; }
     mm.state = 'joining'; mm.match = match;
     var f = MM_FMT[match.mode] || 'classic'; setFmt(f, true);
     var deck = deckIdx(UI.decks.active).map(function (i) { return KEY[i]; });
@@ -2432,7 +2437,7 @@
       ref.set(room).then(function () {
         try { ref.onDisconnect().remove(); } catch (e) {}
         netAttach(code, ref, true); render();
-      }).catch(function () { toast('Impossible de créer le salon de jeu.', true); mmClear(); go('menu'); });
+      }).catch(function () { toast($v('Impossible de créer le salon de jeu.'), true); mmClear(); go('menu'); });
     } else {
       var tries = 0;
       (function attempt() {
@@ -2445,12 +2450,12 @@
             try { ref.child('players/' + m.pid + '/online').onDisconnect().set(false); } catch (e) {}
             netAttach(code, ref, false); render();
           });
-        }).catch(function () { if (UI.mm === mm) { toast('Le salon de jeu n’a pas pu être rejoint. Relance la recherche.', true); mmClear(); go('menu'); } });
+        }).catch(function () { if (UI.mm === mm) { toast($v('Le salon de jeu n’a pas pu être rejoint. Relance la recherche.'), true); mmClear(); go('menu'); } });
       })();
     }
     // Si un joueur ne vient pas, on abandonne le salon après 40 s.
     setTimeout(function () {
-      if (UI.mm === mm && mm.state === 'joining') { toast('Un joueur ne s’est pas connecté. Relance la recherche.', true); if (UI.net) netLeave(); mmClear(); go('menu'); }
+      if (UI.mm === mm && mm.state === 'joining') { toast($v('Un joueur ne s’est pas connecté. Relance la recherche.'), true); if (UI.net) netLeave(); mmClear(); go('menu'); }
     }, 40000);
   }
 
@@ -2460,7 +2465,7 @@
     var m = teamMatch(); if (!m) return null;
     var pid = UI.net.pid, t = m.teams[m.sides[pid]] || []; return { team: t, mate: t.filter(function (id) { return id !== pid; })[0] || null };
   }
-  function mateName() { var tm = teamMate(), p = tm && tm.mate && UI.net.room.players && UI.net.room.players[tm.mate]; return String((p && p.name) || 'ton coéquipier'); }
+  function mateName() { var tm = teamMate(), p = tm && tm.mate && UI.net.room.players && UI.net.room.players[tm.mate]; return String((p && p.name) || $v('ton coéquipier')); }
   function teamMayAct() {
     var tm = teamMate(), st = UI.st; if (!tm || !tm.mate || !st || st.phase !== 'play') return true;
     var p = UI.net.room.players && UI.net.room.players[tm.mate];
@@ -2491,7 +2496,7 @@
   function openRules() {
     removeModal('rulesmodal');
     var box0 = document.createElement('div'); box0.className = 'modal'; box0.id = 'rulesmodal';
-    box0.innerHTML = '<div class="box rulesbox"><div class="rbhead"><h2>Règles</h2><button class="ghostbtn" data-act="closemodal">Fermer</button></div><div class="rbody inmodal">' + rulesBody() + '</div></div>';
+    box0.innerHTML = $v('<div class="box rulesbox"><div class="rbhead"><h2>Règles</h2><button class="ghostbtn" data-act="closemodal">Fermer</button></div><div class="rbody inmodal">') + rulesBody() + '</div></div>';
     document.body.appendChild(box0);
   }
 
@@ -2511,7 +2516,7 @@
     /* decks */
     if (act === 'editdeck') { UI.editing = parseInt(el.dataset.n, 10); render(); return; }
     if (act === 'fmt') {
-      if (UI.net && UI.net.room && UI.net.room.state === 'lobby' && el.dataset.v !== fmt() && UI.screen !== 'deck') { toast('Dans un salon, c’est l’hôte qui choisit le mode.', true); return; }
+      if (UI.net && UI.net.room && UI.net.room.state === 'lobby' && el.dataset.v !== fmt() && UI.screen !== 'deck') { toast($v('Dans un salon, c’est l’hôte qui choisit le mode.'), true); return; }
       setFmt(el.dataset.v); render(); return;
     }
     if (act === 'roommode') { if (UI.net && UI.net.isHost && UI.net.room && UI.net.room.state === 'lobby') UI.net.ref.child('arena/mode').set({ classic: 'quick', quick: 'classic', team: 'teamq', teamq: 'team' }[fmt()] || 'classic').catch(function () {}); return; }
@@ -2519,14 +2524,14 @@
     if (act === 'pick') {
       var i = parseInt(el.dataset.i, 10), deck = deckIdx(UI.editing), pos = deck.indexOf(i);
       if (pos >= 0) deck.splice(pos, 1);
-      else if (deck.length >= NEED()) { toast(NEED() + ' cartes maximum en mode ' + FMT[fmt()].nom + ' : retire-en une d’abord.', true); return; }
-      else if (deck.some(function (k) { return norm(POOL[k].name) === norm(POOL[i].name); })) { toast('Ce personnage est déjà dans le deck.', true); return; }
+      else if (deck.length >= NEED()) { toast(NEED() + $v(' cartes maximum en mode ') + FMT[fmt()].nom + $v(' : retire-en une d’abord.'), true); return; }
+      else if (deck.some(function (k) { return norm(POOL[k].name) === norm(POOL[i].name); })) { toast($v('Ce personnage est déjà dans le deck.'), true); return; }
       else deck.push(i);
       setDeckIdx(UI.editing, deck); render(); return;
     }
     if (act === 'remove') { var d2 = deckIdx(UI.editing); d2.splice(parseInt(el.dataset.i, 10), 1); setDeckIdx(UI.editing, d2); render(); return; }
     if (act === 'clear') { setDeckIdx(UI.editing, []); render(); return; }
-    if (act === 'autodeck') { var ad = autoDeck(UI.colMode === 'mine'); if (ad.length < NEED()) toast('Pas assez de cartes éligibles : ' + ad.length + '/' + NEED() + '.', true); setDeckIdx(UI.editing, ad); render(); return; }
+    if (act === 'autodeck') { var ad = autoDeck(UI.colMode === 'mine'); if (ad.length < NEED()) toast($v('Pas assez de cartes éligibles : ') + ad.length + '/' + NEED() + '.', true); setDeckIdx(UI.editing, ad); render(); return; }
     if (act === 'random') {
       var om = UI.colMode === 'mine' ? ownedMap() : null;
       setDeckIdx(UI.editing, uniqueByName(shuffle(POOL.map(function (_, k) { return k; }).filter(function (k) { return isOwned(k, om); }))).slice(0, NEED())); render(); return;
@@ -2556,41 +2561,41 @@
     if (act === 'rwclaim') { rwClaim('week', el.dataset.k); return; }
     if (act === 'rwmonth') { rwClaim('month'); return; }
     if (act === 'rwreload') { srvRefresh(true); render(); return; }
-    if (act === 'mmstart') { if (UI.net) { toast('Quitte d’abord ton salon.', true); return; } mmStart(el.dataset.v); return; }
+    if (act === 'mmstart') { if (UI.net) { toast($v('Quitte d’abord ton salon.'), true); return; } mmStart(el.dataset.v); return; }
     if (act === 'mmcancel') { mmCancel(); return; }
     if (act === 'casualgo') { if (el.dataset.v === 'friendly') { go('friendly'); return; } SET.level = SET.level || 'normal'; startDuel(); return; }
     if (act === 'mmabort') { if (UI.net) netLeave(); mmClear(); go('menu'); return; }
     if (act === 'mmagain') { var lastF = fmt(); removeModal('endmodal'); if (UI.net) netLeave(); UI.st = null; UI.match = null; mmStart(lastF); return; }
-    if (act === 'partycreate') { if (UI.mm) { toast('Annule d’abord ta recherche.', true); return; } netCreate(el.dataset.v === 'teamq' ? 'teamq' : 'team'); return; }
+    if (act === 'partycreate') { if (UI.mm) { toast($v('Annule d’abord ta recherche.'), true); return; } netCreate(el.dataset.v === 'teamq' ? 'teamq' : 'team'); return; }
     if (act === 'partysearch') {
       var N2 = UI.net, rm2 = N2 && N2.room; if (!N2 || !N2.isHost || !rm2) return;
       var mate = Object.keys(rm2.players || {}).filter(function (id) { return id !== N2.pid; })[0];
-      if (!mate) { toast('Invite d’abord ton coéquipier.', true); return; }
+      if (!mate) { toast($v('Invite d’abord ton coéquipier.'), true); return; }
       mmStart(rm2.arena.mode, mate, (rm2.players[mate] || {}).rank); return;
     }
     if (act === 'netjoin') { var inp = document.getElementById('joincode'); netJoin(inp ? inp.value : ''); return; }
     if (act === 'netstart') { if (UI.net && UI.net.room) newMatch(UI.net.room); return; }
     if (act === 'netleave') { var wasMm = UI.net && UI.net.room && UI.net.room.arena && UI.net.room.arena.mm; if (UI.mm && UI.mm.party) mmCancel(); netLeave(); if (wasMm) { UI.st = null; UI.match = null; } go(wasMm ? 'menu' : 'friendly'); return; }
-    if (act === 'copycode') { if (UI.net) copy(UI.net.code, 'Code copié.'); return; }
-    if (act === 'copylink') { if (UI.net) copy(shareLink(UI.net.code), 'Lien copié.'); return; }
+    if (act === 'copycode') { if (UI.net) copy(UI.net.code, $v('Code copié.')); return; }
+    if (act === 'copylink') { if (UI.net) copy(shareLink(UI.net.code), $v('Lien copié.')); return; }
     if (act === 'invite') { if (UI.net && HOST && HOST.invite) HOST.invite(UI.net.code); return; }
     if (act === 'rematch') {
-      if (!UI.net) return; UI.net.wantRematch = true; el.textContent = 'En attente de l’adversaire…'; el.disabled = true;
+      if (!UI.net) return; UI.net.wantRematch = true; el.textContent = $v('En attente de l’adversaire…'); el.disabled = true;
       UI.net.ref.child('arena/rematch/' + UI.net.pid).set(true).catch(function () {}); return;
     }
     if (act === 'rules') { openRules(); return; }
     if (act === 'journal') {
       if (!UI.st) return;
       var jl = UI.st.log.slice(-80).map(function (l) { return '<div class="l-' + l.type + ' entry">' + esc(l.text) + '</div>'; }).join('');
-      openSheet('<h2>Journal</h2><div class="logbox journal">' + (jl || '<div class="sub">Aucun événement.</div>') + '</div>');
+      openSheet($v('<h2>Journal</h2><div class="logbox journal">') + (jl || $v('<div class="sub">Aucun événement.</div>')) + '</div>');
       var jb = document.querySelector('#sheetmodal .journal'); if (jb) jb.scrollTop = jb.scrollHeight;
       return;
     }
     if (act === 'forfeit') {
       if (!UI.st || UI.st.over) return;
-      if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = 'Confirmer l’abandon'; setTimeout(function () { if (el.isConnected) { el.classList.remove('confirm'); el.textContent = 'Abandonner'; } }, 3000); return; }
+      if (!el.classList.contains('confirm')) { el.classList.add('confirm'); el.textContent = $v('Confirmer l’abandon'); setTimeout(function () { if (el.isConnected) { el.classList.remove('confirm'); el.textContent = $v('Abandonner'); } }, 3000); return; }
       if (isOnline()) { netForfeit(); return; }
-      UI.st.over = { winner: OP, reason: 'Vous avez abandonné.' }; UI.busy = false; resetSelection(); render(); setTimeout(showEnd, 200); return;
+      UI.st.over = { winner: OP, reason: $v('Vous avez abandonné.') }; UI.busy = false; resetSelection(); render(); setTimeout(showEnd, 200); return;
     }
 
     if (!UI.st || UI.st.over || UI.screen !== 'game') return;
@@ -2610,8 +2615,8 @@
       return;
     }
     if (act === 'card' && UI.mode === 'idle' && !myMove()) { UI.inspect = el.dataset.uid ? parseInt(el.dataset.uid, 10) : UI.inspect; render(); return; }
-    if (UI.st.turnOwner !== ME) { toast('C’est au tour de l’adversaire.', true); return; }
-    if (!myMove()) { toast('Ce coup est pour ' + mateName() + '.', true); return; }
+    if (UI.st.turnOwner !== ME) { toast($v('C’est au tour de l’adversaire.'), true); return; }
+    if (!myMove()) { toast($v('Ce coup est pour ') + mateName() + '.', true); return; }
 
     if (act === 'draw') { doAction({ type: 'draw' }); return; }
     if (act === 'chattoggle') { UI.chatOpen = !UI.chatOpen; UI.chatSeen = Date.now(); render(); if (UI.chatOpen) { var ci = visChat('.chatin'); if (ci) ci.focus(); } return; }
@@ -2624,10 +2629,10 @@
       if (UI.mode === 'ability' && UI.pending) {
         if (T.kind === 'cell') {
           if (T.cells.has(owner + ':' + slot)) doAction({ type: 'ability', uid: UI.sel.uid, key: UI.pending.key, cell: { owner: owner, slot: slot } });
-          else toast('Case invalide.', true);
+          else toast($v('Case invalide.'), true);
           return;
         }
-        if (!uid || !T.uids.has(uid)) { toast('Cible invalide.', true); return; }
+        if (!uid || !T.uids.has(uid)) { toast($v('Cible invalide.'), true); return; }
         if (UI.pending.cible === 'allie-puis-ennemi' && !UI.pending.stage1) { UI.pending.stage1 = uid; render(); return; }
         if (UI.pending.stage1) doAction({ type: 'ability', uid: UI.sel.uid, key: UI.pending.key, target: UI.pending.stage1, target2: uid });
         else doAction({ type: 'ability', uid: UI.sel.uid, key: UI.pending.key, target: uid });
@@ -2640,15 +2645,15 @@
       }
       if (UI.mode === 'place' && UI.sel && UI.sel.index != null && owner === ME && uid) {
         if (UI.st.cards[uid].faceUp) doAction({ type: 'replace', handIndex: UI.sel.index, slot: slot });
-        else toast('Seule une carte visible peut être remplacée.', true);
+        else toast($v('Seule une carte visible peut être remplacée.'), true);
         return;
       }
       if (UI.mode === 'attack') {
-        if (T.uids.has(uid)) doAction({ type: 'attack', attacker: UI.sel.uid, target: uid }); else toast('Cible invalide.', true);
+        if (T.uids.has(uid)) doAction({ type: 'attack', attacker: UI.sel.uid, target: uid }); else toast($v('Cible invalide.'), true);
         return;
       }
       if (UI.mode === 'move') {
-        if (owner !== ME) { toast('Seules vos cartes se déplacent.', true); return; }
+        if (owner !== ME) { toast($v('Seules vos cartes se déplacent.'), true); return; }
         if (uid === UI.sel.uid) { resetSelection(); render(); return; }
         doAction({ type: 'moveSwap', a: UI.sel.uid, b: uid }); return;
       }
@@ -2659,7 +2664,7 @@
       if (act === 'hand') { doAction({ type: 'refill', slot: R2.slots[0], from: 'hand', handIndex: parseInt(el.dataset.i, 10) }); return; }
       if (act === 'refilldeck') { doAction({ type: 'refill', slot: R2.slots[0], from: 'deck' }); return; }
       if (act === 'card') { UI.inspect = parseInt(el.dataset.uid, 10); render(); return; }
-      toast('Remplis d’abord ta case vide : carte de ta main ou de la pioche.', true); return;
+      toast($v('Remplis d’abord ta case vide : carte de ta main ou de la pioche.'), true); return;
     }
     if (act === 'hand') {
       var hi = parseInt(el.dataset.i, 10);
@@ -2675,7 +2680,7 @@
       if (ab.cible === 'ennemi' || ab.cible === 'allie' || ab.cible === 'case' || ab.cible === 'ennemi-cache' || ab.cible === 'allie-puis-ennemi' || ab.cible === 'visible') {
         UI.pending = { key: key, nom: ab.nom, cible: ab.cible, stage1: null }; UI.mode = 'ability'; render();
         var T2 = currentTargets();
-        if (!T2.uids.size && !T2.cells.size) toast('Aucune cible possible pour ' + ab.nom + ' pour l’instant.', true);
+        if (!T2.uids.size && !T2.cells.size) toast($v('Aucune cible possible pour ') + ab.nom + $v(' pour l’instant.'), true);
       } else doAction({ type: 'ability', uid: UI.sel.uid, key: key });
       return;
     }
@@ -2695,7 +2700,7 @@
     if (e.target.id === 'hidechosen') { UI.hideChosen = e.target.checked; UI.limit = 60; render(); }
     if (e.target.id === 'rankmode' && FMT[e.target.value]) { SET.rankedMode = e.target.value; SET.duelMode = FMT[e.target.value].base; saveSet(); setFmt(e.target.value, true); render(); }
     if (e.target.id === 'casualmode') { SET.level = e.target.value; saveSet(); render(); }
-    if (e.target.id === 'deckname') { UI.decks.decks[UI.editing].name = (e.target.value.trim() || ('Deck ' + (UI.editing + 1))).slice(0, 24); saveDecks(); render(); }
+    if (e.target.id === 'deckname') { UI.decks.decks[UI.editing].name = (e.target.value.trim() || ($v('Deck ') + (UI.editing + 1))).slice(0, 24); saveDecks(); render(); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && document.getElementById('sheetmodal')) { removeModal('sheetmodal'); return; }
@@ -2706,11 +2711,13 @@
 
   /* ---------- API pour le site ---------- */
   window.ArenaApp = {
+    // Changement de langue : Arena se recharge, sauf pendant une partie, un salon ou une recherche.
+    canReload: function () { return !UI.net && !UI.mm && !(UI.st && !UI.st.over); },
     join: function (code) { syncIdentity(); netJoin(code); },
     open: function (screen) { go(screen || 'menu'); },
     refresh: function () { SITEID = null; if (UI.screen !== 'game') render(); }
   };
-  window.addEventListener('error', function (e) { toast('Erreur : ' + e.message, true); });
+  window.addEventListener('error', function (e) { toast($v('Erreur : ') + e.message, true); });
   UI.render = render;
   UI.rankLogo = rankLogo;
   UI.rankPoints = rankPoints;

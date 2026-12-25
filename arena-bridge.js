@@ -8,6 +8,8 @@
   const BUILD = ((document.querySelector('meta[name="saku-build"]') || {}).content) || '1';
   const SRC = 'arena/index.html?v=' + BUILD;
   let pending = null, cardIndex = null, photoMemo = null;
+  const lang = () => (window.SAKU_I18N || {}).lang || 'en';
+  const L3 = (fr, en, es) => ({ fr, en, es }[lang()] || en);
   const $ = id => document.getElementById(id);
   function frame() { return $('arenaFrame'); }
   function app() { try { const f = frame(); return f && f.contentWindow && f.contentWindow.ArenaApp; } catch (e) { return null; } }
@@ -24,7 +26,7 @@
       try { id = typeof sakuMyDcId === 'function' ? sakuMyDcId() : null; } catch (e) {}
       try { name = typeof playerName === 'string' ? playerName : ''; } catch (e) {}
       try { avatar = (typeof myAvatar === 'function' && myAvatar()) || ''; } catch (e) {}
-      return { pid: id || guestId(), uid: id, name: name || 'Joueur', avatar: avatar, signedIn: !!id };
+      return { pid: id || guestId(), uid: id, name: name || L3('Joueur', 'Player', 'Jugador'), avatar: avatar, signedIn: !!id };
     },
     owned() { try { return (typeof cardState !== 'undefined' && cardState && cardState.cards) || null; } catch (e) { return null; } },
     catalogue() { try { return window.sakuMarket ? window.sakuMarket.list() : []; } catch (e) { return []; } },
@@ -88,7 +90,7 @@
     b.classList.toggle('waiting', !arenaRoom.live);
     b.querySelector('.sk-arena-room-label').textContent = 'Arena · ' + arenaRoom.label + (arenaRoom.code ? ' · ' + arenaRoom.code : '');
     b.querySelector('.room-window-action').textContent = here ? '−' : '↗';
-    const hint = here ? 'Réduire l’Arena' : (arenaRoom.live ? 'Reprendre la partie Arena' : 'Revenir au salon Arena');
+    const hint = here ? L3('Réduire l’Arena', 'Minimize Arena', 'Minimizar Arena') : (arenaRoom.live ? L3('Reprendre la partie Arena', 'Resume the Arena game', 'Volver a la partida de Arena') : L3('Revenir au salon Arena', 'Back to the Arena room', 'Volver a la sala de Arena'));
     b.title = hint; b.setAttribute('aria-label', hint + ' : ' + arenaRoom.label + (arenaRoom.code ? ' ' + arenaRoom.code : ''));
   }
   document.addEventListener('saku-screen-show', paintRoomBtn);
@@ -132,6 +134,17 @@
   window.sakuArenaOpen = open;
   window.sakuArenaJoin = code => open(String(code || '').toUpperCase());
   window.addEventListener('resize', fit);
+  // Changement de langue : Arena se recharge dans la nouvelle langue (après la partie s'il y en a une en cours).
+  let reloadAsked = false;
+  function reloadArena() {
+    const f = frame(), a = app();
+    if (!f || !f.getAttribute('src')) return;
+    if (a && a.canReload && !a.canReload()) { reloadAsked = true; return; }
+    reloadAsked = false;
+    try { f.contentWindow.location.reload(); } catch (e) { f.setAttribute('src', SRC); }
+  }
+  window.addEventListener('saku-lang-change', () => { document.querySelectorAll('.arena-pane').forEach(p => { delete p.dataset.card; }); paintRoomBtn(); reloadArena(); });
+  document.addEventListener('saku-screen-show', () => { if (reloadAsked) reloadArena(); });
 
   const navGo = window.sakuNavGo;
   if (typeof navGo === 'function') {
@@ -145,19 +158,27 @@
   /* ---------- Onglet Arena dans la fiche des cartes (Collection et Encyclopédie) ---------- */
   const ARENA_V = BUILD;
   let engineP = null, arenaIdx = null, arenaTabOn = false;
-  const RAR_FR = { uncommon: 'Uncommon', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire', mythic: 'Mythique', special: 'Spéciale' };
+  const RAR = { uncommon: ['Uncommon', 'Uncommon', 'Poco común'], rare: ['Rare', 'Rare', 'Rara'], epic: ['Épique', 'Epic', 'Épica'], legendary: ['Légendaire', 'Legendary', 'Legendaria'], mythic: ['Mythique', 'Mythic', 'Mítica'], special: ['Spéciale', 'Special', 'Especial'] };
   const RAR_COL = { uncommon: '#6fd08c', rare: '#58a8ff', epic: '#b47cff', legendary: '#ffbf3c', mythic: '#ff5a8a', special: '#7ff3ff' };
-  const PROFIL_FR = { equilibre: 'équilibré', frappeur: 'frappeur', colosse: 'colosse', rapide: 'rapide', soutien: 'soutien', resistant: 'résistant', offensif: 'offensif', pilote: 'pilote', polyvalent: 'polyvalent', mage: 'mage', technique: 'technique', explosif: 'explosif', regeneration: 'régénération' };
-  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const PROFIL = { equilibre: ['équilibré', 'balanced', 'equilibrado'], frappeur: ['frappeur', 'striker', 'golpeador'], colosse: ['colosse', 'colossus', 'coloso'], rapide: ['rapide', 'fast', 'rápido'], soutien: ['soutien', 'support', 'apoyo'], resistant: ['résistant', 'resistant', 'resistente'], offensif: ['offensif', 'offensive', 'ofensivo'], pilote: ['pilote', 'pilot', 'piloto'], polyvalent: ['polyvalent', 'all-rounder', 'polivalente'], mage: ['mage', 'mage', 'mago'], technique: ['technique', 'technical', 'técnico'], explosif: ['explosif', 'explosive', 'explosivo'], regeneration: ['régénération', 'regeneration', 'regeneración'] };
+  const esc = s => (window.ArenaI18n ? window.ArenaI18n.resolve(s) : String(s == null ? '' : s)).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   function loadScript(src) {
     return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
   }
   // Moteur Arena chargé à la demande (premier clic sur l'onglet) : cartes, signatures, règles.
-  function arenaEngine() {
+  function arenaEngine() { return arenaScripts().then(A => arenaWords().then(() => A)); }
+  // Traductions des capacités, dans la langue choisie (le français est dans le moteur).
+  function arenaWords() {
+    const l = lang();
+    if (l === 'fr' || (window.ARENA_I18N || {})[l]) return Promise.resolve();
+    return loadScript('arena/i18n-' + l + '.js?v=' + ARENA_V).catch(() => {});
+  }
+  function arenaScripts() {
     if (window.Arena && window.Arena.passivesFor && window.ARENA_CARDS) return Promise.resolve(window.Arena);
     if (!engineP) {
-      engineP = loadScript('arena/cards.js?v=' + ARENA_V)
+      engineP = loadScript('arena/i18n.js?v=' + ARENA_V)
+        .then(() => loadScript('arena/cards.js?v=' + ARENA_V))
         .then(() => loadScript('arena/signatures.js?v=' + ARENA_V))
         .then(() => loadScript('arena/engine.js?v=' + ARENA_V))
         .then(() => { if (!window.Arena || !window.ARENA_CARDS) throw new Error('arena'); return window.Arena; })
@@ -286,7 +307,7 @@
     return { name: h ? h.textContent : '', series: sr ? sr.textContent : '' };
   }
   function abilHtml(x, active) {
-    const meta = active ? (x.eff ? esc(x.eff) + ' · ' : '') + x.uses + ' utilisation' + (x.uses > 1 ? 's' : '') + ' par partie' : (x.eff ? esc(x.eff) + ' · ' : '') + 'passive';
+    const meta = active ? (x.eff ? esc(x.eff) + ' · ' : '') + x.uses + L3(' utilisation', ' use', ' uso') + (x.uses > 1 ? 's' : '') + L3(' par partie', ' per game', ' por partida') : (x.eff ? esc(x.eff) + ' · ' : '') + L3('passive', 'passive', 'pasiva');
     return '<div class="arena-abil' + (active ? ' act' : '') + '"><div class="arena-abil-t"><b>' + esc(x.nom) + '</b><em>' + meta + '</em></div><p>' + esc(x.desc) + '</p></div>';
   }
   function paneHtml(A, d) {
@@ -294,25 +315,25 @@
     let col = RAR_COL[d.rarity] || '#9fd8ff';
     try { if (typeof cardRarityMeta === 'function') col = cardRarityMeta(d.rarity).color || col; } catch (e) {}
     let abil = '';
-    if (pass.length) abil += '<h3 class="arena-sec">' + (pass.length > 1 ? 'Passives' : 'Passive') + '</h3>' + pass.map(x => abilHtml(x, false)).join('');
-    if (acts.length) abil += '<h3 class="arena-sec">' + (acts.length > 1 ? 'Actives' : 'Active') + '</h3>' + acts.map(x => abilHtml(x, true)).join('');
-    if (!abil) abil = '<p class="arena-note">Aucune capacité : les cartes Rare et Uncommon n’en ont pas dans Arena.</p>';
-    return '<span class="card-detail-eyebrow">ARENA / COMBAT</span><h2>' + esc(d.name) + '</h2><p class="card-detail-series">' + esc(d.series) + '</p>' +
-      '<div class="arena-tagline"><span class="arena-rar" style="--rc:' + col + '">' + esc(RAR_FR[d.rarity] || d.rarity) + '</span><span>profil ' + esc(PROFIL_FR[d.profil] || d.profil || '—') + '</span></div>' +
-      '<div class="arena-stats"><div class="pv"><span>PV</span><b>' + d.pv + '</b></div><div class="atk"><span>ATK</span><b>' + d.atk + '</b></div></div>' +
+    if (pass.length) abil += '<h3 class="arena-sec">' + L3('Passive', 'Passive', 'Pasiva') + (pass.length > 1 ? 's' : '') + '</h3>' + pass.map(x => abilHtml(x, false)).join('');
+    if (acts.length) abil += '<h3 class="arena-sec">' + L3('Active', 'Active', 'Activa') + (acts.length > 1 ? 's' : '') + '</h3>' + acts.map(x => abilHtml(x, true)).join('');
+    if (!abil) abil = '<p class="arena-note">' + L3('Aucune capacité : les cartes Rare et Uncommon n’en ont pas dans Arena.', 'No ability: Rare and Uncommon cards don’t have any in Arena.', 'Sin habilidad: las cartas Raras y Poco comunes no tienen en Arena.') + '</p>';
+    return '<span class="card-detail-eyebrow">' + L3('ARENA / COMBAT', 'ARENA / BATTLE', 'ARENA / COMBATE') + '</span><h2>' + esc(d.name) + '</h2><p class="card-detail-series">' + esc(d.series) + '</p>' +
+      '<div class="arena-tagline"><span class="arena-rar" style="--rc:' + col + '">' + esc(RAR[d.rarity] ? L3(...RAR[d.rarity]) : d.rarity) + '</span><span>' + L3('profil ', 'profile: ', 'perfil ') + esc(PROFIL[d.profil] ? L3(...PROFIL[d.profil]) : d.profil || '—') + '</span></div>' +
+      '<div class="arena-stats"><div class="pv"><span>' + L3('PV', 'HP', 'PV') + '</span><b>' + d.pv + '</b></div><div class="atk"><span>ATK</span><b>' + d.atk + '</b></div></div>' +
       abil +
-      '<p class="arena-note">Stats de base en combat. La force d’une capacité dépend de la rareté Arena de la carte.</p>' +
-      '<button type="button" class="arena-open">Ouvrir Arena <span aria-hidden="true">→</span></button>';
+      '<p class="arena-note">' + L3('Stats de base en combat. La force d’une capacité dépend de la rareté Arena de la carte.', 'Base battle stats. An ability’s strength depends on the card’s Arena rarity.', 'Estadísticas base en combate. La fuerza de una habilidad depende de la rareza de la carta en Arena.') + '</p>' +
+      '<button type="button" class="arena-open">' + L3('Ouvrir Arena', 'Open Arena', 'Abrir Arena') + ' <span aria-hidden="true">→</span></button>';
   }
   function fillPane(pane, id, info) {
     if (pane.dataset.card === String(id)) return;
-    pane.innerHTML = '<p class="arena-note">Chargement d’Arena…</p>';
+    pane.innerHTML = '<p class="arena-note">' + L3('Chargement d’Arena…', 'Loading Arena…', 'Cargando Arena…') + '</p>';
     arenaEngine().then(A => {
       const sc = siteCard(id, info), d = arenaDefFor(sc.name, sc.series, sc.rarity, true) || arenaDefFor(sc.name, sc.series, sc.rarity, false);
       pane.dataset.card = String(id);
-      pane.innerHTML = d ? paneHtml(A, d) : '<span class="card-detail-eyebrow">ARENA / COMBAT</span><h2>' + esc(sc.name) + '</h2>' +
-        '<p class="arena-note">' + (sc.rarity === 'common' ? 'Les cartes Common ne sont pas jouables dans Arena.' : 'Ce personnage n’est pas jouable dans Arena.') + '</p>';
-    }).catch(() => { pane.innerHTML = '<p class="arena-note">Impossible de charger Arena pour le moment. Réessaie dans un instant.</p>'; });
+      pane.innerHTML = d ? paneHtml(A, d) : '<span class="card-detail-eyebrow">' + L3('ARENA / COMBAT', 'ARENA / BATTLE', 'ARENA / COMBATE') + '</span><h2>' + esc(sc.name) + '</h2>' +
+        '<p class="arena-note">' + (sc.rarity === 'common' ? L3('Les cartes Common ne sont pas jouables dans Arena.', 'Common cards can’t be played in Arena.', 'Las cartas Comunes no se pueden jugar en Arena.') : L3('Ce personnage n’est pas jouable dans Arena.', 'This character can’t be played in Arena.', 'Este personaje no se puede jugar en Arena.')) + '</p>';
+    }).catch(() => { pane.innerHTML = '<p class="arena-note">' + L3('Impossible de charger Arena pour le moment. Réessaie dans un instant.', 'Couldn’t load Arena right now. Try again in a moment.', 'No se pudo cargar Arena por ahora. Inténtalo de nuevo en un momento.') + '</p>'; });
   }
   function closeDetails() {
     try { if (typeof cardsCloseDetail === 'function') cardsCloseDetail(); } catch (e) {}
@@ -354,7 +375,7 @@
   function mount() {
     if (!$('sakuTestPill') && /\/test\//.test(location.pathname)) {
       const pill = document.createElement('div'); pill.id = 'sakuTestPill'; pill.className = 'saku-test-pill'; pill.setAttribute('data-noi18n', '');
-      pill.textContent = 'Version test'; document.body.appendChild(pill);
+      pill.textContent = L3('Version test', 'Test version', 'Versión de prueba'); document.body.appendChild(pill);
     }
     fit();
     if (!hookDetails()) { let n = 0; const t = setInterval(() => { if (hookDetails() || ++n > 40) clearInterval(t); }, 250); }

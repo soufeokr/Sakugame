@@ -29,7 +29,7 @@ function render(container,id){if(!container)return;const old=container.querySele
 window.sakuCardLevelsRender=render;
 async function upgrade(id,level,container){
  if(working||level<0||level>2)return;const actor=window.sakuSecureUserId;
- if(!actor||!window.sakuBackend){if(typeof showNotification==='function')showNotification('Connecte-toi pour améliorer cette carte.');return;}
+ if(!actor||!window.sakuBackend){if(typeof showNotification==='function')showNotification((l=>l==='fr'?'Connecte-toi pour améliorer cette carte.':l==='es'?'Inicia sesión para mejorar esta carta.':'Sign in to upgrade this card.')((window.SAKU_I18N||{}).lang));return;}
  working=true;render(container,id);
  try{
   const res=await window.sakuBackend.upgradeCard(String(id),level);

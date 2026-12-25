@@ -3,6 +3,8 @@
 /* Emplacement 1 : portail Hiver (Hyōka). The Strongest est retiré de l'affichage ; ses données, son serveur et son visuel (summon-machines/strongest*.svg) restent en place : pour le remettre, voir PORTAIL-HIVER.md. */
 const keys=['basic','winter','retro','cinema','gem','blue'], names=['Basic','Hiver','Retro','Cinéma','Grimoire spécial','Grimoire rare'], $=id=>document.getElementById(id);
 Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
+Object.defineProperty(names,1,{enumerable:true,get:function(){return window.sakuWinterName?window.sakuWinterName():'Hiver';}});
+[4,5].forEach(function(k){var fr=names[k];Object.defineProperty(names,k,{enumerable:true,get:function(){return window.sakuGemName?window.sakuGemName(k===5):fr;}});});
 window.sakuInfiniteCoins=()=>false;
 // Prix par défaut côté client (Basic et Retro : 200 x1 / 1000 x5)
 const PORTAL_PRICE={[0]:{1:200,5:1000},[2]:{1:200,5:1000}};
@@ -63,7 +65,7 @@ function generate(i,count,start,specialStart,bins,randoms){
 // ne crédite jamais de cartes et une reprise rejoue le même identifiant.
 function sakuMarkNew(p){let key='saku-portal-new-'+p.id,saved=null,flat=p.packs.flat();try{saved=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}if(!Array.isArray(saved)){if(window.__sakuResume||typeof cardState==='undefined'||!cardState||!cardState.cards)return;let seen=new Set();saved=[];flat.forEach((e,k)=>{let id=String(e.id);if(!cardState.cards[id]&&!seen.has(id))saved.push(k);seen.add(id)});try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){}}saved.forEach(k=>{if(flat[k])flat[k].isNew=true})}
 function setServerResult(result){
- const i=keys.indexOf(result.portal);if(i<0||!Array.isArray(result.packs))throw Error('Réponse invalide');
+ const i=keys.indexOf(result.portal);if(i<0||!Array.isArray(result.packs))throw Error('invalid_response');
  if(result.portal!=='gem'&&result.portal!=='blue')pity={shared:result.pity};pending={id:result.request_id,portal:i,count:result.packs.length,packs:result.packs,phase:'pack'};sakuMarkNew(pending);
  refreshDashboard();
 }

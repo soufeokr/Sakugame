@@ -5,10 +5,14 @@
 (function (global) {
   'use strict';
 
+  /* Textes : $t('…') marque un texte à traduire (voir i18n.js). Il reste neutre dans l'état de la partie, et chaque
+     joueur le lit dans sa langue ; $r('…') donne le texte dans la langue du joueur. Sans i18n.js (tests), tout est en français. */
+  var I18 = global.ArenaI18n, $t = I18 ? I18.token : function (s) { return s; }, $r = I18 ? I18.resolve : function (s) { return s; };
+
   var COLS = 5;          // Classique : 5 cases ; Rapide : 4 (st.cols)
   var MODES = {
-    classic: { cols: 5, deck: 20, nom: 'Classique' },
-    quick: { cols: 4, deck: 14, nom: 'Rapide' }
+    classic: { cols: 5, deck: 20, nom: $t('Classique') },
+    quick: { cols: 4, deck: 14, nom: $t('Rapide') }
   };
   function colsOf(st) { return (st && st.cols) || COLS; }
   /* Manipulation (Contrôle de Makima, Geass de Lelouch…) : 2 utilisations par joueur et par partie, tous personnages confondus. */
@@ -16,13 +20,13 @@
   function ctrlLeft(st, owner) { return CTRL_MAX - ((st.ctrlUsed || [0, 0])[owner] || 0); }
   function abilityBlocked(st, uid, key) {
     var c = st.cards[uid];
-    if (c && key === 'controle' && ctrlLeft(st, c.owner) <= 0) return 'Manipulation : déjà utilisée ' + CTRL_MAX + ' fois cette partie (tous personnages confondus).';
+    if (c && key === 'controle' && ctrlLeft(st, c.owner) <= 0) return $t('Manipulation : déjà utilisée ') + CTRL_MAX + $t(' fois cette partie (tous personnages confondus).');
     return null;
   }
   var RARITY_ORDER = { uncommon: 1, rare: 2, epic: 3, legendary: 4, mythic: 5, special: 6 };
   var RARITY_FR = {
-    uncommon: 'Uncommon', rare: 'Rare', epic: 'Épique',
-    legendary: 'Légendaire', mythic: 'Mythique', special: 'Spéciale'
+    uncommon: $t('Uncommon'), rare: $t('Rare'), epic: $t('Épique'),
+    legendary: $t('Légendaire'), mythic: $t('Mythique'), special: $t('Spéciale')
   };
 
   /* ------------------------------------------------------------------ */
@@ -85,7 +89,7 @@
     { sujet: 'Itachi', texte: "Amaterasu : une utilisation, cible une case du plateau. 25 dégâts à la carte présente sur cette case à la fin de chaque tour, alliée ou adverse ; les flammes ne disparaissent jamais et se cumulent si la case est visée plusieurs fois par des Itachi différents." },
     { sujet: 'Sasuke', texte: "Dernier des Uchiha (passif) : +10 % de stats (ATK et PV maximum) par carte alliée morte depuis le début de la partie ; les PV courants ne suivent pas automatiquement la hausse." },
     { sujet: 'Hohenheim', texte: "Vengeance (passif) : même mécanique que Sasuke, à +5 % par carte alliée morte." },
-    { sujet: 'Manipulation (Makima, Lelouch…)', texte: "Makima, Lelouch et les Mythiques au pouvoir de manipulation (Haumea, Aizen, Sinbad, Johan Liebert, Light Yagami, Ayanokoji, Tobi) ont la même capacité : elle place une carte ennemie au bas de ta pioche pour la partie, une fois par carte. Chaque joueur peut manipuler au plus 2 fois par partie, tous personnages confondus, et jamais une carte de rareté supérieure à celle du manipulateur. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
+    { sujet: $t('Manipulation (Makima, Lelouch…)'), texte: "Makima, Lelouch et les Mythiques au pouvoir de manipulation (Haumea, Aizen, Sinbad, Johan Liebert, Light Yagami, Ayanokoji, Tobi) ont la même capacité : elle place une carte ennemie au bas de ta pioche pour la partie, une fois par carte. Chaque joueur peut manipuler au plus 2 fois par partie, tous personnages confondus, et jamais une carte de rareté supérieure à celle du manipulateur. La propriété est rendue à la fin de la partie : l'effet ne transfère aucun inventaire réel." },
     { sujet: 'Soul et Maka', texte: "Résonance des âmes (passif de Soul) : dès que Soul et Maka sont tous les deux sur le terrain, ils fusionnent sur la case de Maka. La carte « Maka & Evans » additionne les PV et l'ATK des deux, garde les PV restants de chacun et la capacité de Maka. Soul est absorbé sans compter comme allié mort ; sa case se remplit au tour suivant." },
     { sujet: 'Mode Rapide', texte: "Deck de 14 cartes, 4 cases sur le terrain, 3 cartes en main, 7 en pioche. Toutes les autres règles sont celles du mode Classique (20 cartes, 5 cases)." },
     { sujet: 'Gogeta', texte: "« Stardust Breaker » inflige 100 % de l'ATK à une ennemie : elle et ses voisines ne peuvent pas attaquer à leur prochain tour. La version Mythique subit le contrecoup (15 % de ses PV max) et ne peut pas attaquer à son tour suivant. « SSJ Blue » est un PASSIF : à la révélation de Gogeta, +100 % des stats de base pendant trois tours." }
@@ -134,38 +138,38 @@
     var p = (profil || 'equilibre').toLowerCase();
     if (p === 'frappeur' || p === 'offensif' || p === 'explosif' || p === 'colosse') {
       return {
-        key: 'frappe', nom: 'Frappe lourde', cible: 'ennemi',
-        desc: weak ? 'Inflige 50 % de l’ATK à une carte ennemie visible adjacente.' :
-          'Inflige 80 % de l’ATK à une carte ennemie visible adjacente (hors attaque).',
+        key: 'frappe', nom: $t('Frappe lourde'), cible: 'ennemi',
+        desc: weak ? $t('Inflige 50 % de l’ATK à une carte ennemie visible adjacente.') :
+          $t('Inflige 80 % de l’ATK à une carte ennemie visible adjacente (hors attaque).'),
         uses: weak ? 1 : 2, mult: weak ? 0.5 : 0.8
       };
     }
     if (p === 'resistant' || p === 'colosse') {
       return {
-        key: 'garde', nom: 'Garde', cible: 'soi',
-        desc: weak ? 'Réduit de 30 % les dégâts subis jusqu’à votre prochain tour.' :
-          'Réduit de 60 % les dégâts subis jusqu’à votre prochain tour.',
+        key: 'garde', nom: $t('Garde'), cible: 'soi',
+        desc: weak ? $t('Réduit de 30 % les dégâts subis jusqu’à votre prochain tour.') :
+          $t('Réduit de 60 % les dégâts subis jusqu’à votre prochain tour.'),
         uses: weak ? 1 : 2, reduction: weak ? 0.3 : 0.6
       };
     }
     if (p === 'soutien' || p === 'regeneration') {
       return {
-        key: 'soin', nom: 'Second souffle', cible: 'allie',
-        desc: weak ? 'Rend 15 PV à une carte alliée visible adjacente.' :
-          'Rend 35 PV à une carte alliée visible adjacente (sans dépasser son maximum).',
+        key: 'soin', nom: $t('Second souffle'), cible: 'allie',
+        desc: weak ? $t('Rend 15 PV à une carte alliée visible adjacente.') :
+          $t('Rend 35 PV à une carte alliée visible adjacente (sans dépasser son maximum).'),
         uses: weak ? 1 : 2, soin: weak ? 15 : 35
       };
     }
     if (p === 'rapide' || p === 'pilote') {
       return {
-        key: 'esquive', nom: 'Esquive', cible: 'soi',
-        desc: weak ? '30 % d’esquive jusqu’à votre prochain tour.' : '50 % d’esquive jusqu’à votre prochain tour.',
+        key: 'esquive', nom: $t('Esquive'), cible: 'soi',
+        desc: weak ? $t('30 % d’esquive jusqu’à votre prochain tour.') : $t('50 % d’esquive jusqu’à votre prochain tour.'),
         uses: weak ? 1 : 2, esquive: weak ? 0.3 : 0.5
       };
     }
     return {
-      key: 'analyse', nom: 'Analyse', cible: 'soi',
-      desc: weak ? 'Pioche une carte.' : 'Pioche une carte sans consommer la pioche du tour.',
+      key: 'analyse', nom: $t('Analyse'), cible: 'soi',
+      desc: weak ? $t('Pioche une carte.') : $t('Pioche une carte sans consommer la pioche du tour.'),
       uses: weak ? 1 : 2
     };
   }
@@ -180,7 +184,7 @@
   /* ------------------------------------------------------------------ */
   var SIG = global.ARENA_SIG || (typeof require !== 'undefined' ? require('./signatures.js') : {});
   var TIER = { epic: 0, legendary: 1, mythic: 2, special: 3 };
-  var TIER_FR = ['Épique', 'Légendaire', 'Mythique', 'Spéciale'];
+  var TIER_FR = [$t('Épique'), $t('Légendaire'), $t('Mythique'), $t('Spéciale')];
   function tierOfDef(d) { var t = d ? TIER[d.rarity] : null; return t == null ? -1 : t; }
   function tierC(st, c) { return Math.max(0, tierOfDef(def(st, c))); }
   /* Valeur d'un paramètre d'effet pour la rareté de la carte. */
@@ -200,18 +204,18 @@
 
   /* Familles : couleur et icône des effets (badges, boutons, animations). */
   var FAMILIES = {
-    tireur: { nom: 'Tireur', icon: '◎' }, electricite: { nom: 'Électricité', icon: 'ϟ' }, feu: { nom: 'Feu', icon: '♨' },
-    glace: { nom: 'Glace et eau', icon: '❄' }, lame: { nom: 'Lame', icon: '⚔' }, rempart: { nom: 'Rempart', icon: '⛨' },
-    vitesse: { nom: 'Vitesse', icon: '»' }, soigneur: { nom: 'Soigneur', icon: '✚' }, stratege: { nom: 'Stratège', icon: '♜' },
-    poison: { nom: 'Poison', icon: '☣' }, invocateur: { nom: 'Invocateur', icon: '✦' }, regeneration: { nom: 'Régénération', icon: '❋' },
-    assassin: { nom: 'Assassin', icon: '✖' }, psychique: { nom: 'Psychique', icon: '◉' }, explosifs: { nom: 'Explosifs', icon: '✺' },
-    copie: { nom: 'Copie', icon: '⧉' }, vol: { nom: 'Vol', icon: '⌃' }, vampire: { nom: 'Vampirisme', icon: '♥' },
-    force: { nom: 'Force', icon: '✊' }, eveil: { nom: 'Éveil', icon: '▲' }, zone: { nom: 'Zone', icon: '◌' },
-    protection: { nom: 'Protection', icon: '◇' }, pression: { nom: 'Pression', icon: '▼' }, temps: { nom: 'Temps', icon: '⌛' },
-    sceau: { nom: 'Sceau', icon: '⊘' }
+    tireur: { nom: $t('Tireur'), icon: '◎' }, electricite: { nom: $t('Électricité'), icon: 'ϟ' }, feu: { nom: $t('Feu'), icon: '♨' },
+    glace: { nom: $t('Glace et eau'), icon: '❄' }, lame: { nom: $t('Lame'), icon: '⚔' }, rempart: { nom: $t('Rempart'), icon: '⛨' },
+    vitesse: { nom: $t('Vitesse'), icon: '»' }, soigneur: { nom: $t('Soigneur'), icon: '✚' }, stratege: { nom: $t('Stratège'), icon: '♜' },
+    poison: { nom: $t('Poison'), icon: '☣' }, invocateur: { nom: $t('Invocateur'), icon: '✦' }, regeneration: { nom: $t('Régénération'), icon: '❋' },
+    assassin: { nom: $t('Assassin'), icon: '✖' }, psychique: { nom: $t('Psychique'), icon: '◉' }, explosifs: { nom: $t('Explosifs'), icon: '✺' },
+    copie: { nom: $t('Copie'), icon: '⧉' }, vol: { nom: $t('Vol'), icon: '⌃' }, vampire: { nom: $t('Vampirisme'), icon: '♥' },
+    force: { nom: $t('Force'), icon: '✊' }, eveil: { nom: $t('Éveil'), icon: '▲' }, zone: { nom: $t('Zone'), icon: '◌' },
+    protection: { nom: $t('Protection'), icon: '◇' }, pression: { nom: $t('Pression'), icon: '▼' }, temps: { nom: $t('Temps'), icon: '⌛' },
+    sceau: { nom: $t('Sceau'), icon: '⊘' }
   };
 
-  function pc(x) { return Math.round(x * 100) + ' %'; }
+  function pc(x) { return Math.round(x * 100) + $t(' %'); }
   function nb(x) { return String(x); }
   function mul(x) { return '×' + String(x).replace('.', ','); }
   /* Valeur affichée : celle de la rareté (t >= 0) ou les quatre (É / L / M / S). */
@@ -225,164 +229,164 @@
   var EFFECTS = {
     /* ---------- passives ---------- */
     susanoo: { nom: 'Susanoo', fam: 'protection', kind: 'passive', r: [0.5, 0.5, 0.5, 0.5],
-      d: function (t) { return 'Tant qu’il est visible : −' + fv(this.r, t) + ' de dégâts pour lui-même et toutes les cartes alliées.'; } },
-    presence: { nom: 'Pression', fam: 'pression', kind: 'passive', pct: [0.15, 0.25, 0.3, 0.35],
-      d: function (t) { return 'Passif : pendant 2 tours après son entrée face visible (révélation ou pose), les ennemies visibles perdent ' + fv(this.pct, t) + ' d’ATK.'; } },
-    marzban: { nom: 'Garde impériale', fam: 'protection', kind: 'passive', red: [0.8, 0.8, 0.8, 0.8], p: [0.25, 0.25, 0.25, 0.25], rp: [1.1, 1.1, 1.1, 1.1],
-      d: function (t) { return 'Ne subit pas les dégâts de groupe (explosions, Déflagration, Déferlante…) ; −' + fv(this.red, t) + ' de dégâts sur les attaques venues d’une autre colonne (diagonales) ; ' + fv(this.p, t) + ' de chances de riposter à ' + fv(this.rp, t) + ' des dégâts initiaux de l’attaque.'; } },
-    mana: { nom: 'Dissimulation', fam: 'assassin', kind: 'passive', lo: [0.2, 0.2, 0.2, 0.2], hi: [1.05, 1.05, 1.05, 1.05],
-      d: function (t) { return 'Pendant son premier tour face visible : −' + fv(this.lo, t) + ' d’ATK ; ensuite, +' + fv(this.hi, t) + ' d’ATK pour le reste de la partie.'; } },
+      d: function (t) { return $t('Tant qu’il est visible : −') + fv(this.r, t) + $t(' de dégâts pour lui-même et toutes les cartes alliées.'); } },
+    presence: { nom: $t('Pression'), fam: 'pression', kind: 'passive', pct: [0.15, 0.25, 0.3, 0.35],
+      d: function (t) { return $t('Passif : pendant 2 tours après son entrée face visible (révélation ou pose), les ennemies visibles perdent ') + fv(this.pct, t) + $t(' d’ATK.'); } },
+    marzban: { nom: $t('Garde impériale'), fam: 'protection', kind: 'passive', red: [0.8, 0.8, 0.8, 0.8], p: [0.25, 0.25, 0.25, 0.25], rp: [1.1, 1.1, 1.1, 1.1],
+      d: function (t) { return $t('Ne subit pas les dégâts de groupe (explosions, Déflagration, Déferlante…) ; −') + fv(this.red, t) + $t(' de dégâts sur les attaques venues d’une autre colonne (diagonales) ; ') + fv(this.p, t) + $t(' de chances de riposter à ') + fv(this.rp, t) + $t(' des dégâts initiaux de l’attaque.'); } },
+    mana: { nom: $t('Dissimulation'), fam: 'assassin', kind: 'passive', lo: [0.2, 0.2, 0.2, 0.2], hi: [1.05, 1.05, 1.05, 1.05],
+      d: function (t) { return $t('Pendant son premier tour face visible : −') + fv(this.lo, t) + $t(' d’ATK ; ensuite, +') + fv(this.hi, t) + $t(' d’ATK pour le reste de la partie.'); } },
     blackflash: { nom: 'Kokusen', fam: 'force', kind: 'passive', p: [0.66, 0.66, 0.66, 0.66],
-      d: function (t) { return fv(this.p, t) + ' de chances que son attaque fasse le double de dégâts.'; } },
-    onepunch: { nom: 'Coup de poing', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
-      d: function (t) { return fv(this.p, t) + ' de chances que son attaque élimine à coup sûr la carte visée.'; } },
-    inebranlable: { nom: 'Inébranlable', fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
-      d: function (t) { return fv(this.p, t) + ' de chances de ne subir aucun dégât quand une attaque ou une capacité le touche.'; } },
-    fusionsoul: { nom: 'Résonance des âmes', fam: 'copie', kind: 'passive',
-      d: function () { return 'Si Soul et Maka sont tous les deux sur le terrain, ils fusionnent sur la case de Maka : leurs stats s’additionnent et la carte garde la capacité de Maka.'; } },
-    longueportee: { nom: 'Longue portée', fam: 'tireur', kind: 'passive',
-      d: function (t) { return 'Attaque jusqu’à 2 colonnes d’écart' + (t === 0 ? ' ; −25 % de dégâts au-delà de la colonne voisine.' : t > 0 ? ', sans pénalité.' : ' (Épique : −25 % au-delà de la colonne voisine).'); } },
-    paralysie: { nom: 'Paralysie', fam: 'electricite', kind: 'passive', hit: [0.2, 0.35, 0.45, 0.5], back: [0.4, 0.6, 0.7, 0.75],
-      d: function (t) { return fv(this.hit, t) + ' de chances de paralyser la cible touchée ; ' + fv(this.back, t) + ' de paralyser une carte qui lui inflige des dégâts.'; } },
-    brulure: { nom: 'Brûlure', fam: 'feu', kind: 'passive', dmg: [8, 12, 16, 20], tours: [2, 2, 3, 4],
-      d: function (t) { return 'La cible touchée brûle : ' + fv(this.dmg, t, nb) + ' PV par tour pendant ' + fv(this.tours, t, nb) + ' tours ; elle ne peut être ni déplacée ni remplacée.'; } },
-    gel: { nom: 'Gel', fam: 'glace', kind: 'passive', pct: [0.15, 0.25, 0.3, 0.35],
-      d: function (t) { return 'La cible touchée est gelée : −' + fv(this.pct, t) + ' d’ATK jusqu’à la fin de son prochain tour.'; } },
-    riposte: { nom: 'Riposte', fam: 'lame', kind: 'passive', r: [0.3, 0.5, 0.6, 0.7],
-      d: function (t) { return 'Si la carte survit à une attaque venue de la colonne d’en face, elle renvoie ' + fv(this.r, t) + ' de son ATK à l’attaquant.'; } },
-    invincible: { nom: 'Invincible', fam: 'rempart', kind: 'passive', r: [0.2, 0.3, 0.35, 0.4],
-      d: function (t) { return 'Réduit les dégâts subis de ' + fv(this.r, t) + '. Ne peut pas subir de statut.'; } },
-    insaisissable: { nom: 'Insaisissable', fam: 'vitesse', kind: 'passive', dd: [0.2, 0.3, 0.35, 0.4],
-      d: function (t) { return fv(this.dd, t) + ' d’esquive permanente.'; } },
-    aura: { nom: 'Aura apaisante', fam: 'soigneur', kind: 'passive', h: [5, 10, 15, 20],
-      d: function (t) { return 'Au début de votre tour, +' + fv(this.h, t, nb) + ' PV à ses alliées visibles voisines.'; } },
-    strategie: { nom: 'Stratège', fam: 'stratege', kind: 'passive',
+      d: function (t) { return fv(this.p, t) + $t(' de chances que son attaque fasse le double de dégâts.'); } },
+    onepunch: { nom: $t('Coup de poing'), fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
+      d: function (t) { return fv(this.p, t) + $t(' de chances que son attaque élimine à coup sûr la carte visée.'); } },
+    inebranlable: { nom: $t('Inébranlable'), fam: 'force', kind: 'passive', p: [0.5, 0.5, 0.5, 0.5],
+      d: function (t) { return fv(this.p, t) + $t(' de chances de ne subir aucun dégât quand une attaque ou une capacité le touche.'); } },
+    fusionsoul: { nom: $t('Résonance des âmes'), fam: 'copie', kind: 'passive',
+      d: function () { return $t('Si Soul et Maka sont tous les deux sur le terrain, ils fusionnent sur la case de Maka : leurs stats s’additionnent et la carte garde la capacité de Maka.'); } },
+    longueportee: { nom: $t('Longue portée'), fam: 'tireur', kind: 'passive',
+      d: function (t) { return $t('Attaque jusqu’à 2 colonnes d’écart') + (t === 0 ? $t(' ; −25 % de dégâts au-delà de la colonne voisine.') : t > 0 ? $t(', sans pénalité.') : $t(' (Épique : −25 % au-delà de la colonne voisine).')); } },
+    paralysie: { nom: $t('Paralysie'), fam: 'electricite', kind: 'passive', hit: [0.2, 0.35, 0.45, 0.5], back: [0.4, 0.6, 0.7, 0.75],
+      d: function (t) { return fv(this.hit, t) + $t(' de chances de paralyser la cible touchée ; ') + fv(this.back, t) + $t(' de paralyser une carte qui lui inflige des dégâts.'); } },
+    brulure: { nom: $t('Brûlure'), fam: 'feu', kind: 'passive', dmg: [8, 12, 16, 20], tours: [2, 2, 3, 4],
+      d: function (t) { return $t('La cible touchée brûle : ') + fv(this.dmg, t, nb) + $t(' PV par tour pendant ') + fv(this.tours, t, nb) + $t(' tours ; elle ne peut être ni déplacée ni remplacée.'); } },
+    gel: { nom: $t('Gel'), fam: 'glace', kind: 'passive', pct: [0.15, 0.25, 0.3, 0.35],
+      d: function (t) { return $t('La cible touchée est gelée : −') + fv(this.pct, t) + $t(' d’ATK jusqu’à la fin de son prochain tour.'); } },
+    riposte: { nom: $t('Riposte'), fam: 'lame', kind: 'passive', r: [0.3, 0.5, 0.6, 0.7],
+      d: function (t) { return $t('Si la carte survit à une attaque venue de la colonne d’en face, elle renvoie ') + fv(this.r, t) + $t(' de son ATK à l’attaquant.'); } },
+    invincible: { nom: $t('Invincible'), fam: 'rempart', kind: 'passive', r: [0.2, 0.3, 0.35, 0.4],
+      d: function (t) { return $t('Réduit les dégâts subis de ') + fv(this.r, t) + $t('. Ne peut pas subir de statut.'); } },
+    insaisissable: { nom: $t('Insaisissable'), fam: 'vitesse', kind: 'passive', dd: [0.2, 0.3, 0.35, 0.4],
+      d: function (t) { return fv(this.dd, t) + $t(' d’esquive permanente.'); } },
+    aura: { nom: $t('Aura apaisante'), fam: 'soigneur', kind: 'passive', h: [5, 10, 15, 20],
+      d: function (t) { return $t('Au début de votre tour, +') + fv(this.h, t, nb) + $t(' PV à ses alliées visibles voisines.'); } },
+    strategie: { nom: $t('Stratège'), fam: 'stratege', kind: 'passive',
       d: function (t) {
-        var base = 'Voit toutes les cartes cachées adverses et votre prochaine pioche.';
-        var plus = 'la main et la prochaine pioche adverses, et +10 % d’ATK pour vos alliées.';
-        return (t === 0 ? base : t > 0 ? base.slice(0, -1) + ', ' + plus : base + ' À partir de Légendaire : aussi ' + plus) + ' Les effets s’arrêtent quand la carte quitte le terrain.';
+        var base = $t('Voit toutes les cartes cachées adverses et votre prochaine pioche.');
+        var plus = $t('la main et la prochaine pioche adverses, et +10 % d’ATK pour vos alliées.');
+        return (t === 0 ? base : t > 0 ? $r(base).slice(0, -1) + ', ' + plus : base + $t(' À partir de Légendaire : aussi ') + plus) + $t(' Les effets s’arrêtent quand la carte quitte le terrain.');
       } },
-    morsure: { nom: 'Morsure', fam: 'poison', kind: 'passive', dr: [0.2, 0.25, 0.3, 0.35], para: [0.05, 0.1, 0.12, 0.15],
-      d: function (t) { return 'Draine ' + fv(this.dr, t) + ' de l’ATK de la cible touchée pour la partie ; ' + fv(this.para, t) + ' de chances de la paralyser.'; } },
-    familier: { nom: 'Familier gardien', fam: 'invocateur', kind: 'passive', abs: [0.5, 1, 1, 1],
-      d: function (t) { return 'La première attaque reçue dans la partie est absorbée à ' + fv(this.abs, t) + '.'; } },
-    regen: { nom: 'Régénération', fam: 'regeneration', kind: 'passive', h: [0.06, 0.1, 0.12, 0.14],
-      d: function (t) { return 'Au début de votre tour, +' + fv(this.h, t) + ' de ses PV max.' + (t === 0 ? '' : (t > 0 ? '' : ' À partir de Légendaire :') + ' Une fois par partie, un coup fatal la laisse à 1 PV.'); } },
-    embuscade: { nom: 'Embuscade', fam: 'assassin', kind: 'passive', b: [0.3, 0.5, 0.6, 0.7],
-      d: function (t) { return 'Sa première attaque après son entrée face visible (révélation, pose) inflige +' + fv(this.b, t) + '.'; } },
-    barriere: { nom: 'Barrière psychique', fam: 'psychique', kind: 'passive', r: [0.35, 0.5, 0.55, 0.6],
-      d: function (t) { return '−' + fv(this.r, t) + ' de dégâts subis sur les capacités.' + (t === 0 ? '' : (t > 0 ? '' : ' À partir de Légendaire :') + ' Elle et ses alliées subissent −10 % sur les attaques normales.'); } },
-    explosif: { nom: 'Explosif', fam: 'explosifs', kind: 'passive', s: [0.25, 0.4, 0.45, 0.5],
-      d: function (t) { return 'Ses attaques touchent aussi les ennemies visibles voisines de la cible pour ' + fv(this.s, t) + ' de l’ATK.'; } },
-    metamorphose: { nom: 'Métamorphose', fam: 'copie', kind: 'passive',
+    morsure: { nom: $t('Morsure'), fam: 'poison', kind: 'passive', dr: [0.2, 0.25, 0.3, 0.35], para: [0.05, 0.1, 0.12, 0.15],
+      d: function (t) { return $t('Draine ') + fv(this.dr, t) + $t(' de l’ATK de la cible touchée pour la partie ; ') + fv(this.para, t) + $t(' de chances de la paralyser.'); } },
+    familier: { nom: $t('Familier gardien'), fam: 'invocateur', kind: 'passive', abs: [0.5, 1, 1, 1],
+      d: function (t) { return $t('La première attaque reçue dans la partie est absorbée à ') + fv(this.abs, t) + '.'; } },
+    regen: { nom: $t('Régénération'), fam: 'regeneration', kind: 'passive', h: [0.06, 0.1, 0.12, 0.14],
+      d: function (t) { return $t('Au début de votre tour, +') + fv(this.h, t) + $t(' de ses PV max.') + (t === 0 ? '' : (t > 0 ? '' : $t(' À partir de Légendaire :')) + $t(' Une fois par partie, un coup fatal la laisse à 1 PV.')); } },
+    embuscade: { nom: $t('Embuscade'), fam: 'assassin', kind: 'passive', b: [0.3, 0.5, 0.6, 0.7],
+      d: function (t) { return $t('Sa première attaque après son entrée face visible (révélation, pose) inflige +') + fv(this.b, t) + '.'; } },
+    barriere: { nom: $t('Barrière psychique'), fam: 'psychique', kind: 'passive', r: [0.35, 0.5, 0.55, 0.6],
+      d: function (t) { return '−' + fv(this.r, t) + $t(' de dégâts subis sur les capacités.') + (t === 0 ? '' : (t > 0 ? '' : $t(' À partir de Légendaire :')) + $t(' Elle et ses alliées subissent −10 % sur les attaques normales.')); } },
+    explosif: { nom: $t('Explosif'), fam: 'explosifs', kind: 'passive', s: [0.25, 0.4, 0.45, 0.5],
+      d: function (t) { return $t('Ses attaques touchent aussi les ennemies visibles voisines de la cible pour ') + fv(this.s, t) + $t(' de l’ATK.'); } },
+    metamorphose: { nom: $t('Métamorphose'), fam: 'copie', kind: 'passive',
       d: function (t) {
-        var e = 'À son entrée face visible, compte comme de la même série qu’une alliée voisine pour le bonus d’animé.';
-        var l = 'Compte comme de la même série que toutes ses alliées pour le bonus d’animé.';
-        return t === 0 ? e : t > 0 ? l : e + ' À partir de Légendaire : ' + l.charAt(0).toLowerCase() + l.slice(1);
+        var e = $t('À son entrée face visible, compte comme de la même série qu’une alliée voisine pour le bonus d’animé.');
+        var l = $t('Compte comme de la même série que toutes ses alliées pour le bonus d’animé.');
+        return t === 0 ? e : t > 0 ? l : e + $t(' À partir de Légendaire : ') + $r(l).charAt(0).toLowerCase() + $r(l).slice(1);
       } },
-    defaerienne: { nom: 'Défense aérienne', fam: 'vol', kind: 'passive', dd: [0, 0.1, 0.15, 0.2],
-      d: function (t) { return 'Ne peut être attaquée que depuis la colonne d’en face (Longue portée et capacités l’atteignent normalement).' + (t === 0 ? '' : ' +' + fv(this.dd.slice(t < 0 ? 1 : 0), t < 0 ? -1 : t) + ' d’esquive' + (t < 0 ? ' à partir de Légendaire' : '') + '.'); } },
-    drain: { nom: 'Vol de vie', fam: 'vampire', kind: 'passive', r: [0.2, 0.3, 0.4, 0.5],
-      d: function (t) { return 'Se soigne de ' + fv(this.r, t) + ' des dégâts qu’elle inflige (attaques et capacités).'; } },
+    defaerienne: { nom: $t('Défense aérienne'), fam: 'vol', kind: 'passive', dd: [0, 0.1, 0.15, 0.2],
+      d: function (t) { return $t('Ne peut être attaquée que depuis la colonne d’en face (Longue portée et capacités l’atteignent normalement).') + (t === 0 ? '' : ' +' + fv(this.dd.slice(t < 0 ? 1 : 0), t < 0 ? -1 : t) + $t(' d’esquive') + (t < 0 ? $t(' à partir de Légendaire') : '') + '.'); } },
+    drain: { nom: $t('Vol de vie'), fam: 'vampire', kind: 'passive', r: [0.2, 0.3, 0.4, 0.5],
+      d: function (t) { return $t('Se soigne de ') + fv(this.r, t) + $t(' des dégâts qu’elle inflige (attaques et capacités).'); } },
 
     /* ---------- actives (une utilisation coûte un coup) ---------- */
-    tirprecision: { nom: 'Tir de précision', fam: 'tireur', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.7, 1, 1.2, 1.3], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle carte ennemie visible ; ignore esquive, réductions de dégâts, renfort, familier et provocation.'; } },
-    decharge: { nom: 'Décharge en chaîne', fam: 'electricite', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.5, 0.7, 0.85, 1], s: [0.25, 0.4, 0.5, 0.55], n: [1, 2, 2, 2], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur la cible puis ' + fv(this.s, t) + ' sur ' + fv(this.n, t, nb) + ' ennemie(s) visible(s) voisine(s). ' + (t === 0 ? '10 % de paralyser la cible.' : t > 0 ? 'La cible est paralysée ; 10 % de paralyser les voisines.' : 'Épique : 10 % de paralyser la cible ; à partir de Légendaire, la cible est paralysée.'); } },
-    murflammes: { nom: 'Mur de flammes', fam: 'feu', kind: 'active', cible: 'case', dmg: [15, 20, 25, 30], tours: [4, 6, 6, 6], imm: [0, 0.5, 0.7, 0.8], uses: [1, 1, 2, 2],
-      d: function (t) { return 'Enflamme une case adverse : ' + fv(this.dmg, t, nb) + ' dégâts à la fin de chaque tour pendant ' + fv(this.tours, t, nb) + ' tours' + (t === 0 ? '.' : t > 0 ? ', et ' + fv(this.imm, t) + ' de l’ATK immédiats sur la carte de la case.' : ' ; à partir de Légendaire, ' + fv(this.imm.slice(1), -1) + ' de l’ATK immédiats.'); } },
-    prison: { nom: 'Entrave', fam: 'glace', kind: 'active', cible: 'ennemi-cache', portee: 'attaque', tours: [2, 2, 3, 3], uses: [1, 2, 2, 2],
+    tirprecision: { nom: $t('Tir de précision'), fam: 'tireur', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.7, 1, 1.2, 1.3], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur n’importe quelle carte ennemie visible ; ignore esquive, réductions de dégâts, renfort, familier et provocation.'); } },
+    decharge: { nom: $t('Décharge en chaîne'), fam: 'electricite', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.5, 0.7, 0.85, 1], s: [0.25, 0.4, 0.5, 0.55], n: [1, 2, 2, 2], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur la cible puis ') + fv(this.s, t) + $t(' sur ') + fv(this.n, t, nb) + $t(' ennemie(s) visible(s) voisine(s). ') + (t === 0 ? $t('10 % de paralyser la cible.') : t > 0 ? $t('La cible est paralysée ; 10 % de paralyser les voisines.') : $t('Épique : 10 % de paralyser la cible ; à partir de Légendaire, la cible est paralysée.')); } },
+    murflammes: { nom: $t('Mur de flammes'), fam: 'feu', kind: 'active', cible: 'case', dmg: [15, 20, 25, 30], tours: [4, 6, 6, 6], imm: [0, 0.5, 0.7, 0.8], uses: [1, 1, 2, 2],
+      d: function (t) { return $t('Enflamme une case adverse : ') + fv(this.dmg, t, nb) + $t(' dégâts à la fin de chaque tour pendant ') + fv(this.tours, t, nb) + $t(' tours') + (t === 0 ? '.' : t > 0 ? $t(', et ') + fv(this.imm, t) + $t(' de l’ATK immédiats sur la carte de la case.') : $t(' ; à partir de Légendaire, ') + fv(this.imm.slice(1), -1) + $t(' de l’ATK immédiats.')); } },
+    prison: { nom: $t('Entrave'), fam: 'glace', kind: 'active', cible: 'ennemi-cache', portee: 'attaque', tours: [2, 2, 3, 3], uses: [1, 2, 2, 2],
       d: function (t) {
-        var n = t < 0 ? '2 à 3' : fv(this.tours, t, nb), e = 'Une ennemie à portée ne peut pas attaquer pendant ses ' + n + ' prochains tours ; cachée, elle ne peut pas être retournée.';
-        var l = 'Une ennemie à portée ne peut ni attaquer, ni utiliser de capacité, ni se déplacer pendant ses ' + n + ' prochains tours ; cachée, elle ne peut pas être retournée.';
-        return t === 0 ? e : t > 0 ? l : e + ' À partir de Légendaire : ni capacité ni déplacement non plus.';
+        var n = t < 0 ? $t('2 à 3') : fv(this.tours, t, nb), e = $t('Une ennemie à portée ne peut pas attaquer pendant ses ') + n + $t(' prochains tours ; cachée, elle ne peut pas être retournée.');
+        var l = $t('Une ennemie à portée ne peut ni attaquer, ni utiliser de capacité, ni se déplacer pendant ses ') + n + $t(' prochains tours ; cachée, elle ne peut pas être retournée.');
+        return t === 0 ? e : t > 0 ? l : e + $t(' À partir de Légendaire : ni capacité ni déplacement non plus.');
       } },
-    incisif: { nom: 'Incisif', fam: 'lame', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.9, 0.95, 1, 1], b: [0.1, 0.2, 0.25, 0.3], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée en ignorant les réductions de dégâts ; +' + fv(this.b, t) + ' d’ATK pour le reste de la partie.'; } },
-    durcuire: { nom: 'Dur à cuire', fam: 'rempart', kind: 'active', cible: 'soi', r: [0.6, 0.8, 0.85, 0.9], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Encaisse la prochaine attaque adverse, quelle que soit la carte visée, avec ' + fv(this.r, t) + ' de dégâts en moins (jusqu’à votre prochain tour).'; } },
+    incisif: { nom: $t('Incisif'), fam: 'lame', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.9, 0.95, 1, 1], b: [0.1, 0.2, 0.25, 0.3], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée en ignorant les réductions de dégâts ; +') + fv(this.b, t) + $t(' d’ATK pour le reste de la partie.'); } },
+    durcuire: { nom: $t('Dur à cuire'), fam: 'rempart', kind: 'active', cible: 'soi', r: [0.6, 0.8, 0.85, 0.9], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Encaisse la prochaine attaque adverse, quelle que soit la carte visée, avec ') + fv(this.r, t) + $t(' de dégâts en moins (jusqu’à votre prochain tour).'); } },
     combo: { nom: 'Combo', fam: 'vitesse', kind: 'active', cible: 'ennemi', m: [0.5, 0.8, 0.9, 1], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Remplace son attaque du tour : deux attaques d’affilée pour un seul coup, la première à 100 % de son ATK, la seconde à ' + fv(this.m, t) + '. Si la première met la cible K.O., la seconde frappe l’ennemie à portée la plus affaiblie.'; } },
-    ordre: { nom: 'Ordre tactique', fam: 'stratege', kind: 'active', cible: 'allie-puis-ennemi', m: [0.5, 1, 1, 1.2], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Une alliée visible qui a déjà attaqué ce tour attaque de nouveau, à ' + fv(this.m, t) + ' de son ATK.'; } },
-    venin: { nom: 'Venin', fam: 'poison', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.2, 0.35, 0.45, 0.5], uses: [1, 1, 1, 2],
-      d: function (t) { return 'Vise n’importe quelle ennemie visible : ' + fv(this.m, t) + ' de l’ATK, puis elle est empoisonnée (' + (t === 0 ? '4 → 8 → 16 %' : t > 0 ? '6 → 18 → 54 %' : 'Épique 4 → 8 → 16 %, sinon 6 → 18 → 54 %') + ' de ses PV max par tour) et ne peut pas être soignée.'; } },
-    clonage: { nom: 'Renfort', fam: 'invocateur', kind: 'active', cible: 'soi', r: [0.5, 1, 1, 1], uses: [1, 1, 1, 2],
-      d: function (t) { return 'Place devant elle un renfort à ' + fv(this.r, t) + ' de son ATK et de ses PV : il encaisse 50 % des coups reçus et attaque avec elle. Détruit seul, il compte comme une carte morte ; il disparaît avec elle sans compter.'; } },
-    soigneurregen: { nom: 'Restauration', fam: 'regeneration', kind: 'active', cible: 'allie', h: [0.35, 0.7, 0.8, 0.9], uses: [2, 2, 2, 3],
-      d: function (t) { return 'Rend ' + fv(this.h, t) + ' de ses PV max à une alliée visible ou à elle-même' + (t === 0 ? '.' : t > 0 ? ' et retire tous ses statuts.' : ' ; à partir de Légendaire, retire aussi tous les statuts.'); } },
-    execution: { nom: 'Coup mortel', fam: 'assassin', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.8, 0.9, 1, 1.1], pc: [0.35, 0.45, 0.5, 0.55], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Frappe un point vital d’une ennemie à portée : ' + fv(this.m, t) + ' de l’ATK, ou ' + fv(this.pc, t) + ' des PV max de la cible si c’est plus ; ignore réductions de dégâts, renfort et familier.'; } },
-    projection: { nom: 'Projection', fam: 'psychique', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.7, 0.9, 1, 1.1], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Inflige ' + fv(this.m, t) + ' de l’ATK et renvoie la carte au fond de la pioche adverse (elle ne compte pas comme morte).'; } },
-    bigboom: { nom: 'Déflagration', fam: 'explosifs', kind: 'active', cible: 'ennemi', portee: 'attaque', r1: [1.1, 1.2, 1.3, 1.4], r2: [0.65, 0.75, 0.8, 0.85], r3: [0.25, 0.33, 0.4, 0.45], self: [0.3, 0.22, 0.2, 0.16], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.r1, t) + ' de l’ATK sur la cible et ' + fv(this.r2, t) + ' sur ses voisines visibles ; retourne les voisines cachées en leur infligeant ' + fv(this.r3, t) + ' ; contrecoup : perd ' + fv(this.self, t) + ' de ses PV max.'; } },
-    attaqueaerienne: { nom: 'Attaque aérienne', fam: 'vol', kind: 'active', cible: 'ennemi', portee: 2, m: [1, 1.2, 1.3, 1.4], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie visible jusqu’à 2 colonnes d’écart.'; } },
-    soinzone: { nom: 'Soin de groupe', fam: 'soigneur', kind: 'active', cible: 'auto', h: [0.12, 0.18, 0.24, 0.3], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Toutes vos cartes visibles récupèrent ' + fv(this.h, t) + ' de leurs PV max.'; } },
-    frappe: { nom: 'Frappe lourde', fam: 'force', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.9, 1.05, 1.15], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée ; ne compte pas comme son attaque du tour.'; } },
-    garde: { nom: 'Garde', fam: 'rempart', kind: 'active', cible: 'soi', r: [0.3, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Réduit de ' + fv(this.r, t) + ' les dégâts qu’elle subit jusqu’à votre prochain tour.'; } },
-    esquive: { nom: 'Esquive', fam: 'vitesse', kind: 'active', cible: 'soi', dd: [0.3, 0.5, 0.6, 0.7], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.dd, t) + ' d’esquive jusqu’à votre prochain tour.'; } },
-    analyse: { nom: 'Analyse', fam: 'stratege', kind: 'active', cible: 'soi', n: [1, 1, 2, 2], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Pioche ' + fv(this.n, t, nb) + ' carte(s) sans dépenser de coup.'; } },
-    eveil: { nom: 'Éveil', fam: 'eveil', kind: 'active', cible: 'soi', b: [0.2, 0.35, 0.5, 0.6], uses: [1, 1, 1, 1],
-      d: function (t) { return '+' + fv(this.b, t) + ' d’ATK et de PV max pour le reste de la partie (les PV gagnés sont rendus). Perdu si la carte quitte le terrain.'; } },
-    deferlante: { nom: 'Déferlante', fam: 'zone', kind: 'active', cible: 'auto', m: [0.5, 0.65, 0.8, 1.05], uses: [1, 1, 1, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur chaque carte ennemie visible.'; } },
-    bouclier: { nom: 'Barrière', fam: 'protection', kind: 'active', cible: 'allie', r: [0.4, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Une alliée visible (ou elle-même) subit ' + fv(this.r, t) + ' de dégâts en moins jusqu’à votre prochain tour.'; } },
-    pression: { nom: 'Pression', fam: 'pression', kind: 'active', cible: 'auto', pct: [0.15, 0.25, 0.3, 0.35], uses: [1, 1, 2, 2],
-      d: function (t) { return 'Toutes les ennemies visibles sont gelées : −' + fv(this.pct, t) + ' d’ATK jusqu’à la fin de leur prochain tour.'; } },
-    mimetisme: { nom: 'Copie', fam: 'copie', kind: 'active', cible: 'visible', portee: 'libre', uses: [99, 99, 99, 99],
-      d: function () { return 'Copie la capacité active d’une carte visible au choix (alliée ou adverse). Ne coûte aucun coup, sans limite d’utilisation ; la capacité copiée remplace la précédente.'; } },
-    tempo: { nom: 'Accélération', fam: 'temps', kind: 'active', cible: 'soi', uses: [1, 1, 1, 2],
-      d: function () { return 'Ne coûte pas de coup et en rapporte un de plus ce tour.'; } },
-    sceau: { nom: 'Annulation', fam: 'sceau', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.4, 0.6, 0.7, 0.8], tours: [1, 1, 1, 1], uses: [1, 2, 2, 2],
-      d: function (t) { var n = t < 0 ? 1 : this.tours[t]; return fv(this.m, t) + ' de l’ATK sur une ennemie à portée ; ' + (n > 1 ? 'pendant ses ' + n + ' prochains tours' : 'jusqu’à la fin de son prochain tour') + ', elle ne peut plus utiliser de capacité active et sa passive est suspendue (les capacités uniques ne sont pas suspendues).'; } },
+      d: function (t) { return $t('Remplace son attaque du tour : deux attaques d’affilée pour un seul coup, la première à 100 % de son ATK, la seconde à ') + fv(this.m, t) + $t('. Si la première met la cible K.O., la seconde frappe l’ennemie à portée la plus affaiblie.'); } },
+    ordre: { nom: $t('Ordre tactique'), fam: 'stratege', kind: 'active', cible: 'allie-puis-ennemi', m: [0.5, 1, 1, 1.2], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Une alliée visible qui a déjà attaqué ce tour attaque de nouveau, à ') + fv(this.m, t) + $t(' de son ATK.'); } },
+    venin: { nom: $t('Venin'), fam: 'poison', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.2, 0.35, 0.45, 0.5], uses: [1, 1, 1, 2],
+      d: function (t) { return $t('Vise n’importe quelle ennemie visible : ') + fv(this.m, t) + $t(' de l’ATK, puis elle est empoisonnée (') + (t === 0 ? $t('4 → 8 → 16 %') : t > 0 ? $t('6 → 18 → 54 %') : $t('Épique 4 → 8 → 16 %, sinon 6 → 18 → 54 %')) + $t(' de ses PV max par tour) et ne peut pas être soignée.'); } },
+    clonage: { nom: $t('Renfort'), fam: 'invocateur', kind: 'active', cible: 'soi', r: [0.5, 1, 1, 1], uses: [1, 1, 1, 2],
+      d: function (t) { return $t('Place devant elle un renfort à ') + fv(this.r, t) + $t(' de son ATK et de ses PV : il encaisse 50 % des coups reçus et attaque avec elle. Détruit seul, il compte comme une carte morte ; il disparaît avec elle sans compter.'); } },
+    soigneurregen: { nom: $t('Restauration'), fam: 'regeneration', kind: 'active', cible: 'allie', h: [0.35, 0.7, 0.8, 0.9], uses: [2, 2, 2, 3],
+      d: function (t) { return $t('Rend ') + fv(this.h, t) + $t(' de ses PV max à une alliée visible ou à elle-même') + (t === 0 ? '.' : t > 0 ? $t(' et retire tous ses statuts.') : $t(' ; à partir de Légendaire, retire aussi tous les statuts.')); } },
+    execution: { nom: $t('Coup mortel'), fam: 'assassin', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.8, 0.9, 1, 1.1], pc: [0.35, 0.45, 0.5, 0.55], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Frappe un point vital d’une ennemie à portée : ') + fv(this.m, t) + $t(' de l’ATK, ou ') + fv(this.pc, t) + $t(' des PV max de la cible si c’est plus ; ignore réductions de dégâts, renfort et familier.'); } },
+    projection: { nom: $t('Projection'), fam: 'psychique', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.7, 0.9, 1, 1.1], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Inflige ') + fv(this.m, t) + $t(' de l’ATK et renvoie la carte au fond de la pioche adverse (elle ne compte pas comme morte).'); } },
+    bigboom: { nom: $t('Déflagration'), fam: 'explosifs', kind: 'active', cible: 'ennemi', portee: 'attaque', r1: [1.1, 1.2, 1.3, 1.4], r2: [0.65, 0.75, 0.8, 0.85], r3: [0.25, 0.33, 0.4, 0.45], self: [0.3, 0.22, 0.2, 0.16], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.r1, t) + $t(' de l’ATK sur la cible et ') + fv(this.r2, t) + $t(' sur ses voisines visibles ; retourne les voisines cachées en leur infligeant ') + fv(this.r3, t) + $t(' ; contrecoup : perd ') + fv(this.self, t) + $t(' de ses PV max.'); } },
+    attaqueaerienne: { nom: $t('Attaque aérienne'), fam: 'vol', kind: 'active', cible: 'ennemi', portee: 2, m: [1, 1.2, 1.3, 1.4], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie visible jusqu’à 2 colonnes d’écart.'); } },
+    soinzone: { nom: $t('Soin de groupe'), fam: 'soigneur', kind: 'active', cible: 'auto', h: [0.12, 0.18, 0.24, 0.3], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Toutes vos cartes visibles récupèrent ') + fv(this.h, t) + $t(' de leurs PV max.'); } },
+    frappe: { nom: $t('Frappe lourde'), fam: 'force', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.9, 1.05, 1.15], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée ; ne compte pas comme son attaque du tour.'); } },
+    garde: { nom: $t('Garde'), fam: 'rempart', kind: 'active', cible: 'soi', r: [0.3, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Réduit de ') + fv(this.r, t) + $t(' les dégâts qu’elle subit jusqu’à votre prochain tour.'); } },
+    esquive: { nom: $t('Esquive'), fam: 'vitesse', kind: 'active', cible: 'soi', dd: [0.3, 0.5, 0.6, 0.7], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.dd, t) + $t(' d’esquive jusqu’à votre prochain tour.'); } },
+    analyse: { nom: $t('Analyse'), fam: 'stratege', kind: 'active', cible: 'soi', n: [1, 1, 2, 2], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Pioche ') + fv(this.n, t, nb) + $t(' carte(s) sans dépenser de coup.'); } },
+    eveil: { nom: $t('Éveil'), fam: 'eveil', kind: 'active', cible: 'soi', b: [0.2, 0.35, 0.5, 0.6], uses: [1, 1, 1, 1],
+      d: function (t) { return '+' + fv(this.b, t) + $t(' d’ATK et de PV max pour le reste de la partie (les PV gagnés sont rendus). Perdu si la carte quitte le terrain.'); } },
+    deferlante: { nom: $t('Déferlante'), fam: 'zone', kind: 'active', cible: 'auto', m: [0.5, 0.65, 0.8, 1.05], uses: [1, 1, 1, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur chaque carte ennemie visible.'); } },
+    bouclier: { nom: $t('Barrière'), fam: 'protection', kind: 'active', cible: 'allie', r: [0.4, 0.6, 0.7, 0.8], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Une alliée visible (ou elle-même) subit ') + fv(this.r, t) + $t(' de dégâts en moins jusqu’à votre prochain tour.'); } },
+    pression: { nom: $t('Pression'), fam: 'pression', kind: 'active', cible: 'auto', pct: [0.15, 0.25, 0.3, 0.35], uses: [1, 1, 2, 2],
+      d: function (t) { return $t('Toutes les ennemies visibles sont gelées : −') + fv(this.pct, t) + $t(' d’ATK jusqu’à la fin de leur prochain tour.'); } },
+    mimetisme: { nom: $t('Copie'), fam: 'copie', kind: 'active', cible: 'visible', portee: 'libre', uses: [99, 99, 99, 99],
+      d: function () { return $t('Copie la capacité active d’une carte visible au choix (alliée ou adverse). Ne coûte aucun coup, sans limite d’utilisation ; la capacité copiée remplace la précédente.'); } },
+    tempo: { nom: $t('Accélération'), fam: 'temps', kind: 'active', cible: 'soi', uses: [1, 1, 1, 2],
+      d: function () { return $t('Ne coûte pas de coup et en rapporte un de plus ce tour.'); } },
+    sceau: { nom: $t('Annulation'), fam: 'sceau', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.4, 0.6, 0.7, 0.8], tours: [1, 1, 1, 1], uses: [1, 2, 2, 2],
+      d: function (t) { var n = t < 0 ? 1 : this.tours[t]; return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée ; ') + (n > 1 ? $t('pendant ses ') + n + $t(' prochains tours') : $t('jusqu’à la fin de son prochain tour')) + $t(', elle ne peut plus utiliser de capacité active et sa passive est suspendue (les capacités uniques ne sont pas suspendues).'); } },
 
     /* ---------- actives hybrides : forme d'attaque × élément ---------- */
-    blizzard: { nom: 'Tempête de glace', fam: 'glace', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.45, 0.55, 0.6, 0.7], s: [0.3, 0.35, 0.4, 0.45], g: [0.2, 0.25, 0.3, 0.35], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle ennemie visible et ' + fv(this.s, t) + ' sur ses voisines visibles ; toutes les cartes touchées sont gelées (−' + fv(this.g, t) + ' d’ATK jusqu’à la fin de leur prochain tour).'; } },
-    brasier: { nom: 'Embrasement', fam: 'feu', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.75, 0.85, 0.95], bd: [0.15, 0.18, 0.2, 0.22], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée ; elle et ses voisines visibles brûlent (' + fv(this.bd, t) + ' de l’ATK par tour pendant 2 tours, ni déplacement ni remplacement).'; } },
-    rafale: { nom: 'Rafale', fam: 'tireur', kind: 'active', cible: 'auto', n: [3, 3, 4, 4], h: [0.3, 0.35, 0.35, 0.4], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.n, t, String) + ' tirs de ' + fv(this.h, t) + ' de l’ATK, chacun sur une ennemie visible au hasard (n’importe quelle colonne).'; } },
-    absorption: { nom: 'Absorption', fam: 'vampire', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.65, 0.8, 0.9, 1], hr: [0.6, 0.8, 0.9, 1], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée ; elle récupère ' + fv(this.hr, t) + ' des dégâts infligés.'; } },
-    marque: { nom: 'Point faible', fam: 'malediction', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.35, 0.45, 0.5, 0.55], v: [0.2, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle ennemie visible ; jusqu’à la fin de votre prochain tour, elle subit +' + fv(this.v, t) + ' de dégâts de toutes les sources.'; } },
-    contre: { nom: 'Contre-attaque', fam: 'lame', kind: 'active', cible: 'soi', r: [0.25, 0.35, 0.4, 0.45], rp: [0.6, 0.8, 0.9, 1], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Jusqu’à votre prochain tour : subit ' + fv(this.r, t) + ' de dégâts en moins et répond à chaque attaque ou capacité qui la vise en renvoyant ' + fv(this.rp, t) + ' de son ATK à son auteur, quelle que soit sa colonne.'; } },
-    eclair: { nom: 'Frappe éclair', fam: 'vitesse', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.7, 0.85, 0.95, 1.05], dd: [0.3, 0.4, 0.45, 0.5], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle ennemie visible, puis ' + fv(this.dd, t) + ' d’esquive jusqu’à votre prochain tour.'; } },
-    fureur: { nom: 'Fureur', fam: 'force', kind: 'active', cible: 'ennemi', m: [1.5, 1.8, 1.9, 2], self: [0.22, 0.2, 0.18, 0.15], uses: [1, 2, 2, 2],
-      d: function (t) { return 'Remplace son attaque du tour : une seule attaque à ' + fv(this.m, t) + ' de son ATK, puis elle perd ' + fv(this.self, t) + ' de ses PV max.'; } },
-    lumiere: { nom: 'Frappe vitale', fam: 'soigneur', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.75, 0.85, 0.95], h: [0.08, 0.1, 0.12, 0.14], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée, puis toutes vos cartes visibles récupèrent ' + fv(this.h, t) + ' de leurs PV max.'; } },
-    zoltraak: { nom: 'Salve magique', fam: 'tireur', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.6, 0.8, 0.9, 1], s: [0.25, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur n’importe quelle ennemie visible et ' + fv(this.s, t) + ' sur toutes les autres ennemies visibles ; rien ne l’arrête (ni esquive, ni réduction, ni renfort).'; } },
-    seisme: { nom: 'Onde de choc', fam: 'seisme', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.45, 0.55, 0.6, 0.65], p: [0.2, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
-      d: function (t) { return fv(this.m, t) + ' de l’ATK sur une ennemie à portée et autant sur ses voisines visibles ; chacune a ' + fv(this.p, t) + ' de chances d’être paralysée.'; } }
+    blizzard: { nom: $t('Tempête de glace'), fam: 'glace', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.45, 0.55, 0.6, 0.7], s: [0.3, 0.35, 0.4, 0.45], g: [0.2, 0.25, 0.3, 0.35], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur n’importe quelle ennemie visible et ') + fv(this.s, t) + $t(' sur ses voisines visibles ; toutes les cartes touchées sont gelées (−') + fv(this.g, t) + $t(' d’ATK jusqu’à la fin de leur prochain tour).'); } },
+    brasier: { nom: $t('Embrasement'), fam: 'feu', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.75, 0.85, 0.95], bd: [0.15, 0.18, 0.2, 0.22], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée ; elle et ses voisines visibles brûlent (') + fv(this.bd, t) + $t(' de l’ATK par tour pendant 2 tours, ni déplacement ni remplacement).'); } },
+    rafale: { nom: $t('Rafale'), fam: 'tireur', kind: 'active', cible: 'auto', n: [3, 3, 4, 4], h: [0.3, 0.35, 0.35, 0.4], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.n, t, String) + $t(' tirs de ') + fv(this.h, t) + $t(' de l’ATK, chacun sur une ennemie visible au hasard (n’importe quelle colonne).'); } },
+    absorption: { nom: $t('Absorption'), fam: 'vampire', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.65, 0.8, 0.9, 1], hr: [0.6, 0.8, 0.9, 1], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée ; elle récupère ') + fv(this.hr, t) + $t(' des dégâts infligés.'); } },
+    marque: { nom: $t('Point faible'), fam: 'malediction', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.35, 0.45, 0.5, 0.55], v: [0.2, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur n’importe quelle ennemie visible ; jusqu’à la fin de votre prochain tour, elle subit +') + fv(this.v, t) + $t(' de dégâts de toutes les sources.'); } },
+    contre: { nom: $t('Contre-attaque'), fam: 'lame', kind: 'active', cible: 'soi', r: [0.25, 0.35, 0.4, 0.45], rp: [0.6, 0.8, 0.9, 1], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Jusqu’à votre prochain tour : subit ') + fv(this.r, t) + $t(' de dégâts en moins et répond à chaque attaque ou capacité qui la vise en renvoyant ') + fv(this.rp, t) + $t(' de son ATK à son auteur, quelle que soit sa colonne.'); } },
+    eclair: { nom: $t('Frappe éclair'), fam: 'vitesse', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.7, 0.85, 0.95, 1.05], dd: [0.3, 0.4, 0.45, 0.5], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur n’importe quelle ennemie visible, puis ') + fv(this.dd, t) + $t(' d’esquive jusqu’à votre prochain tour.'); } },
+    fureur: { nom: $t('Fureur'), fam: 'force', kind: 'active', cible: 'ennemi', m: [1.5, 1.8, 1.9, 2], self: [0.22, 0.2, 0.18, 0.15], uses: [1, 2, 2, 2],
+      d: function (t) { return $t('Remplace son attaque du tour : une seule attaque à ') + fv(this.m, t) + $t(' de son ATK, puis elle perd ') + fv(this.self, t) + $t(' de ses PV max.'); } },
+    lumiere: { nom: $t('Frappe vitale'), fam: 'soigneur', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.6, 0.75, 0.85, 0.95], h: [0.08, 0.1, 0.12, 0.14], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée, puis toutes vos cartes visibles récupèrent ') + fv(this.h, t) + $t(' de leurs PV max.'); } },
+    zoltraak: { nom: $t('Salve magique'), fam: 'tireur', kind: 'active', cible: 'ennemi', portee: 'libre', m: [0.6, 0.8, 0.9, 1], s: [0.25, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur n’importe quelle ennemie visible et ') + fv(this.s, t) + $t(' sur toutes les autres ennemies visibles ; rien ne l’arrête (ni esquive, ni réduction, ni renfort).'); } },
+    seisme: { nom: $t('Onde de choc'), fam: 'seisme', kind: 'active', cible: 'ennemi', portee: 'attaque', m: [0.45, 0.55, 0.6, 0.65], p: [0.2, 0.3, 0.35, 0.4], uses: [1, 2, 2, 2],
+      d: function (t) { return fv(this.m, t) + $t(' de l’ATK sur une ennemie à portée et autant sur ses voisines visibles ; chacune a ') + fv(this.p, t) + $t(' de chances d’être paralysée.'); } }
   };
 
   /* Signature d'une définition : [{ key, nom }] (vide pour Rare, Uncommon et capacités uniques). */
   var sigCache = {};
   /* Mythiques au pouvoir de manipulation : même capacité que Makima (Contrôle), leur seule capacité.
      Clé = nom normalisé ; seule l'édition Mythique est concernée. */
-  var CTRL_DESC = 'Vole une carte ennemie de rareté égale ou inférieure et la place au bas de ta pioche pour la partie. Une fois par carte, et 2 manipulations au plus par joueur et par partie, tous personnages confondus.';
+  var CTRL_DESC = $t('Vole une carte ennemie de rareté égale ou inférieure et la place au bas de ta pioche pour la partie. Une fois par carte, et 2 manipulations au plus par joueur et par partie, tous personnages confondus.');
   var CTRL_MYTHIC = {
-    'haumea': 'Manipulation cérébrale',
-    'sousuke aizen': 'Kyôka Suigetsu : hypnose complète',
-    'sinbad': 'Zepar : contrôle mental',
-    'johan liebert': 'Emprise',
-    'light yagami': 'Death Note : contrôle avant la mort',
-    'kiyotaka ayanokoji': 'Manipulation en coulisses',
-    'tobi': 'Sharingan : contrôle'
+    'haumea': $t('Manipulation cérébrale'),
+    'sousuke aizen': $t('Kyôka Suigetsu : hypnose complète'),
+    'sinbad': $t('Zepar : contrôle mental'),
+    'johan liebert': $t('Emprise'),
+    'light yagami': $t('Death Note : contrôle avant la mort'),
+    'kiyotaka ayanokoji': $t('Manipulation en coulisses'),
+    'tobi': $t('Sharingan : contrôle')
   };
   function ctrlMythic(d) {
     var nom = d && d.rarity === 'mythic' ? CTRL_MYTHIC[normName(d.name)] : null;
@@ -396,7 +400,7 @@
     var out = [], raw = isNamed(d) || ctrlMythic(d) ? null : (SIG[d.name + '|' + d.series + '|' + d.rarity] || SIG[d.name]);
     if (raw) {
       var list = Array.isArray(raw[0]) ? raw : [raw];
-      list.slice(0, d.rarity === 'special' ? 2 : 1).forEach(function (x) { if (EFFECTS[x[0]]) out.push({ key: x[0], nom: x[1], ov: x[2] || null }); });
+      list.slice(0, d.rarity === 'special' ? 2 : 1).forEach(function (x) { if (EFFECTS[x[0]]) out.push({ key: x[0], nom: $t(x[1]), ov: x[2] || null }); });
     }
     sigCache[ck] = out;
     return out;
@@ -457,19 +461,19 @@
     var nm = def(st, c).name;
     if (type === 'para') {
       s.para = Math.max(s.para || 0, nextTurnOf(st, c.owner));
-      log(st, 'status', nm + ' est paralysé : pas d’attaque à son prochain tour.');
+      log(st, 'status', nm + $t(' est paralysé : pas d’attaque à son prochain tour.'));
     } else if (type === 'burn') {
       var bt = p.turns || 2;
       s.burn = { dmg: Math.max(p.dmg, (s.burn && s.burn.left > 0) ? s.burn.dmg : 0), left: Math.max(bt, (s.burn && s.burn.left > 0) ? s.burn.left : 0) };
-      log(st, 'status', nm + ' brûle (' + s.burn.dmg + ' PV par tour, ' + s.burn.left + ' tours).');
+      log(st, 'status', nm + $t(' brûle (') + s.burn.dmg + $t(' PV par tour, ') + s.burn.left + $t(' tours).'));
     } else if (type === 'freeze') {
       s.freeze = { pct: Math.max(p.pct, (s.freeze && s.freeze.until >= st.turnNo) ? s.freeze.pct : 0), until: nextTurnOf(st, c.owner) };
-      log(st, 'status', nm + ' est gelé : −' + Math.round(s.freeze.pct * 100) + ' % d’ATK.');
+      log(st, 'status', nm + $t(' est gelé : −') + Math.round(s.freeze.pct * 100) + $t(' % d’ATK.'));
     } else if (type === 'venom') {
       s.venom = (s.venom || []).filter(function (v) { return v.i < v.seq.length; });
       if (s.venom.length >= 2) s.venom.shift();      // cumulable deux fois
       s.venom.push({ seq: p.seq.slice(), i: 0 });
-      log(st, 'status', nm + ' est empoisonné (' + p.seq.join(' → ') + ' % des PV max par tour) — soins bloqués.');
+      log(st, 'status', nm + $t(' est empoisonné (') + p.seq.join(' → ') + $t(' % des PV max par tour) — soins bloqués.'));
     }
     fx(st, { t: 'status', uid: uid, s: type, at: where(st, uid) });
     return true;
@@ -517,49 +521,49 @@
     'itachi': function () {
       return [{
         key: 'amaterasu', nom: 'Amaterasu', cible: 'case',
-        desc: 'Pose des flammes sur une case : 25 dégâts à la carte présente à la fin de chaque tour. Les flammes ne peuvent pas être retirées. Une utilisation.', uses: 1
+        desc: $t('Pose des flammes sur une case : 25 dégâts à la carte présente à la fin de chaque tour. Les flammes ne peuvent pas être retirées. Une utilisation.'), uses: 1
       }];
     },
     'reze': function (rar) {
       return [{ key: 'bombdevil', nom: 'Bomb Devil', cible: 'ennemi',
-        desc: 'Explosion qui touche toutes les cartes ennemies, sans retourner les cartes cachées : ' + (rar === 'special' ? '110' : '100') + ' % de l’ATK sur la cible, puis de moins en moins à mesure qu’on s’en éloigne (' + (rar === 'special' ? '85 / 65 / 45 / 30' : '75 / 55 / 35 / 20') + ' % à 1, 2, 3, 4 cases).', uses: 2 }];
+        desc: $t('Explosion qui touche toutes les cartes ennemies, sans retourner les cartes cachées : ') + (rar === 'special' ? '110' : '100') + $t(' % de l’ATK sur la cible, puis de moins en moins à mesure qu’on s’en éloigne (') + (rar === 'special' ? '85 / 65 / 45 / 30' : '75 / 55 / 35 / 20') + $t(' % à 1, 2, 3, 4 cases).'), uses: 2 }];
     },
     'sukuna': function () {
       return [
-        { key: 'clivage', nom: 'Autel démoniaque', cible: 'auto-ennemis', desc: 'Répartit 250 dégâts (arrondi au supérieur) entre les cartes ennemies visibles adjacentes.', uses: 2, total: 250 }
+        { key: 'clivage', nom: $t('Autel démoniaque'), cible: 'auto-ennemis', desc: $t('Répartit 250 dégâts (arrondi au supérieur) entre les cartes ennemies visibles adjacentes.'), uses: 2, total: 250 }
       ];
     },
     'megumi fushiguro': function () {
       return [{
-        key: 'invocation', nom: 'Jardin des ombres', cible: 'soi',
-        desc: 'Megumi augmente ses stats de 50 % (4 fois max).',
+        key: 'invocation', nom: $t('Jardin des ombres'), cible: 'soi',
+        desc: $t('Megumi augmente ses stats de 50 % (4 fois max).'),
         uses: 4
       }];
     },
     'yoru': function () {
       return [{
-        key: 'manipulation', nom: 'Manipulation', cible: 'auto',
-        desc: 'Deux cartes ennemies visibles adjacentes s’attaquent mutuellement.', uses: 1
+        key: 'manipulation', nom: $t('Manipulation'), cible: 'auto',
+        desc: $t('Deux cartes ennemies visibles adjacentes s’attaquent mutuellement.'), uses: 1
       }];
     },
     'goku': function () {
-      return [{ key: 'kamehameha', nom: 'Kamehameha', cible: 'ennemi', desc: 'Une attaque qui fait plus de dégâts lorsque Son Goku possède beaucoup de points de vie.', uses: 2 }];
+      return [{ key: 'kamehameha', nom: 'Kamehameha', cible: 'ennemi', desc: $t('Une attaque qui fait plus de dégâts lorsque Son Goku possède beaucoup de points de vie.'), uses: 2 }];
     },
     'makima': function () {
       return [{
-        key: 'controle', nom: 'Contrôle', cible: 'ennemi',
+        key: 'controle', nom: $t('Contrôle'), cible: 'ennemi',
         desc: CTRL_DESC, uses: 1
       }];
     },
     // Lelouch : le même pouvoir que Makima, sous le nom de son Geass.
     'lelouch': function () {
       return [{
-        key: 'controle', nom: 'Geass : « Obéis-moi ! »', cible: 'ennemi',
+        key: 'controle', nom: $t('Geass : « Obéis-moi ! »'), cible: 'ennemi',
         desc: CTRL_DESC, uses: 1
       }];
     },
     'gogeta': function () {
-      return [{ key: 'verrou', nom: 'Stardust Breaker', cible: 'ennemi', desc: 'Inflige 100 % de son ATK à une ennemie : elle et ses voisines ne peuvent pas attaquer à leur prochain tour. Gogeta Mythique subit le contrecoup (15 % de ses PV max) et ne peut pas attaquer à son tour suivant.', uses: 2 }];
+      return [{ key: 'verrou', nom: 'Stardust Breaker', cible: 'ennemi', desc: $t('Inflige 100 % de son ATK à une ennemie : elle et ses voisines ne peuvent pas attaquer à leur prochain tour. Gogeta Mythique subit le contrecoup (15 % de ses PV max) et ne peut pas attaquer à son tour suivant.'), uses: 2 }];
     }
   };
 
@@ -567,35 +571,35 @@
   var PASSIVES = {
     'angel devil': function () {
       return [
-        { key: 'lifesteal', nom: 'Absorption de sang', desc: 'Récupère en PV 50 % des dégâts infligés.' },
-        { key: 'forcevitale', nom: 'Absorption de force vitale', desc: 'Quand il subit une attaque, l’attaquant perd le double des dégâts infligés en PV.' }
+        { key: 'lifesteal', nom: $t('Absorption de sang'), desc: $t('Récupère en PV 50 % des dégâts infligés.') },
+        { key: 'forcevitale', nom: $t('Absorption de force vitale'), desc: $t('Quand il subit une attaque, l’attaquant perd le double des dégâts infligés en PV.') }
       ];
     },
     'reze': function () {
       return [
-        { key: 'janedoe', nom: 'Jane Doe', desc: 'À son entrée sur le terrain (révélation ou pose) : 80 dégâts à l’adversaire visible le plus proche.' }
+        { key: 'janedoe', nom: 'Jane Doe', desc: $t('À son entrée sur le terrain (révélation ou pose) : 80 dégâts à l’adversaire visible le plus proche.') }
       ];
     },
     'denji': function () {
-      return [{ key: 'guerison', nom: 'Guérison sanguinaire', desc: 'Quand il élimine une carte adverse, il récupère 25 % de ses PV maximum.' }];
+      return [{ key: 'guerison', nom: $t('Guérison sanguinaire'), desc: $t('Quand il élimine une carte adverse, il récupère 25 % de ses PV maximum.') }];
     },
     'pochita': function () {
-      return [{ key: 'assimilation', nom: 'Assimilation', desc: 'Pochita reste Pochita tant que Denji n’est pas sur le terrain. Dès que Denji y entre, les deux fusionnent sur sa case : Chainsaw Man, +60 PV et +30 ATK, aptitudes de Denji conservées.' }];
+      return [{ key: 'assimilation', nom: $t('Assimilation'), desc: $t('Pochita reste Pochita tant que Denji n’est pas sur le terrain. Dès que Denji y entre, les deux fusionnent sur sa case : Chainsaw Man, +60 PV et +30 ATK, aptitudes de Denji conservées.') }];
     },
     'sasuke': function () {
-      return [{ key: 'uchiha', nom: 'Dernier des Uchiha', desc: '+10 % de stats par carte alliée morte.' }];
+      return [{ key: 'uchiha', nom: $t('Dernier des Uchiha'), desc: $t('+10 % de stats par carte alliée morte.') }];
     },
     'hohenheim': function () {
-      return [{ key: 'vengeance', nom: 'Vengeance', desc: '+5 % de stats par carte alliée morte.' }];
+      return [{ key: 'vengeance', nom: $t('Vengeance'), desc: $t('+5 % de stats par carte alliée morte.') }];
     },
     'sukuna': function () {
-      return [{ key: 'echange', nom: 'Réceptacle', desc: 'Automatique : sous 16 % de PV après avoir survécu à un coup, échange ses pourcentages de PV avec le dernier attaquant. Deux fois au maximum.' }];
+      return [{ key: 'echange', nom: $t('Réceptacle'), desc: $t('Automatique : sous 16 % de PV après avoir survécu à un coup, échange ses pourcentages de PV avec le dernier attaquant. Deux fois au maximum.') }];
     },
     'gogeta': function () {
-      return [{ key: 'ssjblue', nom: 'SSJ Blue', desc: 'À sa révélation : +100 % des stats de base pendant trois tours.' }];
+      return [{ key: 'ssjblue', nom: 'SSJ Blue', desc: $t('À sa révélation : +100 % des stats de base pendant trois tours.') }];
     },
     'goku': function () {
-      return [{ key: 'ultra', nom: 'Ultra Instinct', desc: '70 % d’esquive tant que Goku reste visible.' }];
+      return [{ key: 'ultra', nom: 'Ultra Instinct', desc: $t('70 % d’esquive tant que Goku reste visible.') }];
     }
   };
 
@@ -633,8 +637,8 @@
     var g = genericAbility(def.profil, rar);
     if (rar === 'special') {
       return [g, {
-        key: 'adrenaline', nom: 'Poussée d’adrénaline', cible: 'soi',
-        desc: 'Ajoute 50 % à l’ATK jusqu’à la fin du tour.', uses: 1
+        key: 'adrenaline', nom: $t('Poussée d’adrénaline'), cible: 'soi',
+        desc: $t('Ajoute 50 % à l’ATK jusqu’à la fin du tour.'), uses: 1
       }];
     }
     return [g];
@@ -659,8 +663,8 @@
       uid: 0,
       cards: {},
       players: [
-        { nom: opts.nom0 || 'Vous', terrain: new Array(cols).fill(null), hand: [], deck: [], lost: 0 },
-        { nom: opts.nom1 || 'Adversaire', terrain: new Array(cols).fill(null), hand: [], deck: [], lost: 0 }
+        { nom: opts.nom0 || $t('Vous'), terrain: new Array(cols).fill(null), hand: [], deck: [], lost: 0 },
+        { nom: opts.nom1 || $t('Adversaire'), terrain: new Array(cols).fill(null), hand: [], deck: [], lost: 0 }
       ],
       turnOwner: 0,
       turnNo: 0,
@@ -692,7 +696,7 @@
     st.setup = [null, null];
     st.log = [];
     var nd = MODES[mode].deck;
-    log(st, 'p', (mode === 'quick' ? 'Mode Rapide — ' : '') + 'Mise en place : deck de ' + nd + ' cartes, ' + cols + ' sur le terrain, 3 en main, ' + (nd - cols - 3) + ' en pioche. Chaque joueur choisit 2 cartes à retourner.');
+    log(st, 'p', (mode === 'quick' ? $t('Mode Rapide — ') : '') + $t('Mise en place : deck de ') + nd + $t(' cartes, ') + cols + $t(' sur le terrain, 3 en main, ') + (nd - cols - 3) + $t(' en pioche. Chaque joueur choisit 2 cartes à retourner.'));
     return st;
   }
 
@@ -831,7 +835,7 @@
           else card.pv = Math.min(card.pv, maxPv);
           changed = true;
           if (!silent && newBonus > 0) {
-            log(st, 'bonus', d.name + ' : bonus d’animé +' + newBonus + ' ATK/PV (' + def(st, card).series + ').');
+            log(st, 'bonus', d.name + $t(' : bonus d’animé +') + newBonus + $t(' ATK/PV (') + def(st, card).series + ').');
           }
         }
       });
@@ -853,9 +857,9 @@
     if (st.over) return true;
     var d0 = totalCards(st, 0) === 0;
     var d1 = totalCards(st, 1) === 0;
-    if (d0 && d1) { st.over = { winner: -1, reason: 'Les deux joueurs n’ont plus de cartes : partie nulle.' }; }
-    else if (d0) { st.over = { winner: 1, reason: st.players[0].nom + ' n’a plus aucune carte (terrain, main et pioche vides).' }; }
-    else if (d1) { st.over = { winner: 0, reason: st.players[1].nom + ' n’a plus aucune carte (terrain, main et pioche vides).' }; }
+    if (d0 && d1) { st.over = { winner: -1, reason: $t('Les deux joueurs n’ont plus de cartes : partie nulle.') }; }
+    else if (d0) { st.over = { winner: 1, reason: st.players[0].nom + $t(' n’a plus aucune carte (terrain, main et pioche vides).') }; }
+    else if (d1) { st.over = { winner: 0, reason: st.players[1].nom + $t(' n’a plus aucune carte (terrain, main et pioche vides).') }; }
     if (st.over) log(st, 'end', st.over.reason);
     return !!st.over;
   }
@@ -887,10 +891,10 @@
       c.clone = null;
       st.players[c.owner].lost++;
       st.stats.eliminations[1 - c.owner]++;
-      log(st, 'ko', 'Le clone de ' + def(st, c).name + ' est détruit (compte comme une carte morte).');
+      log(st, 'ko', $t('Le clone de ') + def(st, c).name + $t(' est détruit (compte comme une carte morte).'));
       fx(st, { t: 'cloneko', uid: ownerUid, at: where(st, ownerUid) });
     } else {
-      log(st, 'dmg', 'Le clone de ' + def(st, c).name + ' encaisse ' + amount + ' dégâts.');
+      log(st, 'dmg', $t('Le clone de ') + def(st, c).name + $t(' encaisse ') + amount + $t(' dégâts.'));
     }
   }
 
@@ -906,7 +910,7 @@
       var x = Math.round(stats(st, t).atk * EV(st, src, 'morsure', 'dr'));
       if (x > 0 && t.faceUp) {
         t.flatAtk = (t.flatAtk || 0) - x; src.flatAtk = (src.flatAtk || 0) + x;
-        log(st, 'abil', def(st, src).name + ' — ' + pname(st, src) + ' : draine ' + x + ' ATK à ' + def(st, t).name + '.');
+        log(st, 'abil', def(st, src).name + ' — ' + pname(st, src) + $t(' : draine ') + x + $t(' ATK à ') + def(st, t).name + '.');
         fx(st, { t: 'drain', from: where(st, tgtUid), to: where(st, srcUid), n: x });
       }
       if (st.rng() < EV(st, src, 'morsure', 'para')) applyStatus(st, tgtUid, 'para');
@@ -951,7 +955,7 @@
         card.guardUsed = true;
         var absorbed = Math.round(dmg * EV(st, card, 'familier', 'abs'));
         dmg -= absorbed;
-        log(st, 'abil', d.name + ' — ' + pname(st, card) + ' : absorbe ' + absorbed + ' dégâts.');
+        log(st, 'abil', d.name + ' — ' + pname(st, card) + $t(' : absorbe ') + absorbed + $t(' dégâts.'));
         fx(st, { t: 'guard', uid: targetUid, at: at, nom: pname(st, card) });
       }
       if ((kind === 'attack' || kind === 'ability') && card.clone && card.clone.pv > 0 && dmg > 0) {
@@ -961,18 +965,18 @@
       }
     }
     if (dmg > 0 && !opts.sure && src && (kind === 'attack' || kind === 'ability') && src.owner !== card.owner && hasSig(st, card, 'inebranlable') && st.rng() < EV(st, card, 'inebranlable', 'p')) {
-      log(st, 'abil', d.name + ' — ' + snom(st, card, 'inebranlable') + ' : aucun dégât.');
+      log(st, 'abil', d.name + ' — ' + snom(st, card, 'inebranlable') + $t(' : aucun dégât.'));
       dmg = 0;
     }
     if (dmg > 0 && kind === 'ability' && (opts.group || !opts.primary) && hasSig(st, card, 'marzban')) {
-      log(st, 'abil', d.name + ' — ' + snom(st, card, 'marzban') + ' : ne subit pas les dégâts de groupe.');
+      log(st, 'abil', d.name + ' — ' + snom(st, card, 'marzban') + $t(' : ne subit pas les dégâts de groupe.'));
       dmg = 0;
     }
     if (dmg <= 0) { fx(st, { t: 'hit', uid: targetUid, n: 0, at: at, kind: kind }); return 0; }
     if (!opts.sure && card.pv - dmg <= 0 && fam(st, card) === 'regeneration' && tierC(st, card) >= 1 && !card.undyingUsed && card.pv > 1) {
       card.undyingUsed = true;
       dmg = card.pv - 1;
-      log(st, 'abil', d.name + ' — ' + pname(st, card) + ' : survit à 1 PV.');
+      log(st, 'abil', d.name + ' — ' + pname(st, card) + $t(' : survit à 1 PV.'));
       fx(st, { t: 'undying', uid: targetUid, at: at, nom: pname(st, card) });
     }
     var s = stats(st, card);
@@ -983,14 +987,14 @@
     /* Garde impériale (Daryun) : chance de riposter à 110 % des dégâts initiaux de l'attaque. */
     if (src && kind === 'attack' && src.owner !== card.owner && card.pv > 0 && hasSig(st, card, 'marzban') && st.cards[sourceUid] && where(st, sourceUid) && st.rng() < EV(st, card, 'marzban', 'p')) {
       var mzr = Math.round(amount * EV(st, card, 'marzban', 'rp'));
-      log(st, 'abil', d.name + ' — ' + snom(st, card, 'marzban') + ' : riposte ' + mzr + ' dégâts sur ' + def(st, src).name + '.');
+      log(st, 'abil', d.name + ' — ' + snom(st, card, 'marzban') + $t(' : riposte ') + mzr + $t(' dégâts sur ') + def(st, src).name + '.');
       damage(st, sourceUid, mzr, targetUid, { kind: 'effect' });
     }
     /* Absorption de force vitale (Angel Devil Spéciale) : l'attaquant perd le double des dégâts infligés. */
     if (src && (kind === 'attack' || kind === 'ability') && src.owner !== card.owner && card.faceUp && !sealed(st, card) &&
         d.rarity === 'special' && canonName(d.name) === 'angel devil' && st.cards[sourceUid] && where(st, sourceUid)) {
       var fvd = dmg * 2;
-      log(st, 'abil', 'Angel Devil — Absorption de force vitale : ' + def(st, src).name + ' perd ' + fvd + ' PV.');
+      log(st, 'abil', $t('Angel Devil — Absorption de force vitale : ') + def(st, src).name + $t(' perd ') + fvd + $t(' PV.'));
       damage(st, sourceUid, fvd, null, { kind: 'effect', pierce: true, noReduce: true });
     }
     if (src) {
@@ -998,13 +1002,13 @@
         var soinAngel = Math.round(dmg * 0.5);
         var sm = stats(st, src);
         src.pv = Math.min(sm.maxPv, src.pv + soinAngel);
-        log(st, 'soin', 'Angel Devil — Absorption de sang : +' + soinAngel + ' PV (50 % des dégâts infligés).');
+        log(st, 'soin', $t('Angel Devil — Absorption de sang : +') + soinAngel + $t(' PV (50 % des dégâts infligés).'));
         fx(st, { t: 'heal', uid: sourceUid, n: soinAngel, at: where(st, sourceUid) });
       }
       /* Vol de vie (passive de signature) : soin d'une part des dégâts infligés. */
       if (kind !== 'effect' && st.cards[sourceUid] && src.owner !== card.owner && fam(st, src) === 'vampire') {
         var hv = heal(st, sourceUid, Math.round(dmg * EV(st, src, 'drain', 'r')));
-        if (hv > 0) log(st, 'soin', def(st, src).name + ' — ' + pname(st, src) + ' : +' + hv + ' PV.');
+        if (hv > 0) log(st, 'soin', def(st, src).name + ' — ' + pname(st, src) + $t(' : +') + hv + $t(' PV.'));
       }
     }
     if (card.pv > 0) {
@@ -1017,15 +1021,15 @@
       if (src && opts.primary && (kind === 'attack' || kind === 'ability') && card.counter && card.counter.until >= st.turnNo &&
           card.faceUp && st.cards[sourceUid] && where(st, sourceUid) && src.owner !== card.owner) {
         var crp = Math.round(stats(st, card).atk * card.counter.rp);
-        log(st, 'abil', d.name + ' — ' + snom(st, card, 'contre') + ' : renvoie ' + crp + ' dégâts à ' + def(st, src).name + '.');
+        log(st, 'abil', d.name + ' — ' + snom(st, card, 'contre') + $t(' : renvoie ') + crp + $t(' dégâts à ') + def(st, src).name + '.');
         fx(st, { t: 'strike', from: at, to: where(st, sourceUid), fam: 'lame', riposte: true });
         damage(st, sourceUid, crp, targetUid, { kind: 'ability' });
       }
     }
     if (card.pv <= 0) {
-      log(st, 'ko', d.name + ' est éliminé (' + (d.series) + ').');
+      log(st, 'ko', d.name + $t(' est éliminé (') + (d.series) + ').');
       fx(st, { t: 'ko', uid: targetUid, at: at, clone: !!card.clone });
-      if (card.clone) log(st, 'ko', 'Son clone disparaît avec lui (ne compte pas comme mort).');
+      if (card.clone) log(st, 'ko', $t('Son clone disparaît avec lui (ne compte pas comme mort).'));
       st.players[card.owner].lost++;
       st.stats.eliminations[1 - card.owner]++;
       /* Guérison sanguinaire : Denji récupère 25 % de ses PV max après une élimination. */
@@ -1033,7 +1037,7 @@
         var killer = st.cards[sourceUid];
         var ks = stats(st, killer);
         var h = heal(st, sourceUid, Math.round(ks.maxPv * 0.25));
-        if (h > 0) log(st, 'soin', 'Guérison sanguinaire : ' + displayName(st, killer) + ' récupère ' + h + ' PV.');
+        if (h > 0) log(st, 'soin', $t('Guérison sanguinaire : ') + displayName(st, killer) + $t(' récupère ') + h + $t(' PV.'));
       }
       // Mahoraga : mémorise son dernier attaquant.
       [0, 1].forEach(function (pi) {
@@ -1047,7 +1051,7 @@
       refreshBonuses(st, false);
       checkEnd(st);
     } else {
-      log(st, 'dmg', d.name + ' subit ' + dmg + ' dégâts (' + Math.max(0, card.pv) + '/' + s.maxPv + ' PV).');
+      log(st, 'dmg', d.name + $t(' subit ') + dmg + $t(' dégâts (') + Math.max(0, card.pv) + '/' + s.maxPv + $t(' PV).'));
     }
     return dmg;
   }
@@ -1055,7 +1059,7 @@
   function heal(st, uid, amount) {
     var card = st.cards[uid];
     if (!card) return 0;
-    if (hasVenom(card)) { log(st, 'status', def(st, card).name + ' est empoisonné : le soin est bloqué.'); return 0; }
+    if (hasVenom(card)) { log(st, 'status', def(st, card).name + $t(' est empoisonné : le soin est bloqué.')); return 0; }
     var s = stats(st, card);
     var before = card.pv;
     card.pv = Math.min(s.maxPv, card.pv + Math.round(amount));
@@ -1075,60 +1079,60 @@
   }
 
   function reveal(st, uid) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var card = st.cards[uid];
-    if (!card) return fail('Carte introuvable.');
-    if (card.owner !== st.turnOwner) return fail('Cette carte ne vous appartient pas.');
-    if (card.faceUp) return fail('Cette carte est déjà révélée.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
-    if (imprisoned(st, card)) return fail('Entrave : cette carte ne peut pas être retournée ce tour.');
+    if (!card) return fail($t('Carte introuvable.'));
+    if (card.owner !== st.turnOwner) return fail($t('Cette carte ne vous appartient pas.'));
+    if (card.faceUp) return fail($t('Cette carte est déjà révélée.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
+    if (imprisoned(st, card)) return fail($t('Entrave : cette carte ne peut pas être retournée ce tour.'));
     card.faceUp = true;
     fx(st, { t: 'reveal', uid: uid, at: where(st, uid) });
-    log(st, 'reveal', def(st, card).name + ' est révélé.');
+    log(st, 'reveal', def(st, card).name + $t(' est révélé.'));
     refreshBonuses(st, false);
     onReveal(st, uid);
     revealTriggers(st, uid);
     spend(st);
     checkEnd(st);
-    return ok('Carte révélée.');
+    return ok($t('Carte révélée.'));
   }
 
   function placeFromHand(st, handIndex, slot) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var p = st.players[st.turnOwner];
-    if (handIndex < 0 || handIndex >= p.hand.length) return fail('Carte en main invalide.');
-    if (slot < 0 || slot >= colsOf(st)) return fail('Case invalide.');
-    if (p.terrain[slot]) return fail('Cette case est occupée.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
+    if (handIndex < 0 || handIndex >= p.hand.length) return fail($t('Carte en main invalide.'));
+    if (slot < 0 || slot >= colsOf(st)) return fail($t('Case invalide.'));
+    if (p.terrain[slot]) return fail($t('Cette case est occupée.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
     var uid = p.hand.splice(handIndex, 1)[0];
     var card = st.cards[uid];
     card.faceUp = true;
     p.terrain[slot] = uid;
     fx(st, { t: 'place', uid: uid, at: { owner: card.owner, slot: slot } });
-    log(st, 'pose', def(st, card).name + ' est posé face visible en colonne ' + (slot + 1) + '.');
+    log(st, 'pose', def(st, card).name + $t(' est posé face visible en colonne ') + (slot + 1) + '.');
     refreshBonuses(st, false);
     onReveal(st, uid);
     revealTriggers(st, uid);
     spend(st);
     checkEnd(st);
-    return ok('Carte posée.');
+    return ok($t('Carte posée.'));
   }
 
   /* Mise en place : le joueur pi choisit les 2 cartes de son terrain à retourner.
      Les choix restent secrets jusqu'à ce que les deux joueurs aient choisi. */
   function setupReveal(st, pi, uids) {
-    if (st.over) return fail('La partie est terminée.');
-    if (st.phase !== 'setup') return fail('La mise en place est terminée.');
-    if (pi !== 0 && pi !== 1) return fail('Joueur invalide.');
-    if (st.setup[pi]) return fail('Vos cartes sont déjà choisies.');
+    if (st.over) return fail($t('La partie est terminée.'));
+    if (st.phase !== 'setup') return fail($t('La mise en place est terminée.'));
+    if (pi !== 0 && pi !== 1) return fail($t('Joueur invalide.'));
+    if (st.setup[pi]) return fail($t('Vos cartes sont déjà choisies.'));
     var row = st.players[pi].terrain, list = (uids || []).filter(function (u, k, a) { return a.indexOf(u) === k; });
     var need = Math.min(2, row.filter(Boolean).length);
-    if (list.length !== need) return fail('Choisissez ' + need + ' cartes à retourner.');
-    if (list.some(function (u) { return row.indexOf(u) < 0; })) return fail('Choisissez des cartes de votre terrain.');
+    if (list.length !== need) return fail($t('Choisissez ') + need + $t(' cartes à retourner.'));
+    if (list.some(function (u) { return row.indexOf(u) < 0; })) return fail($t('Choisissez des cartes de votre terrain.'));
     st.setup[pi] = list;
-    log(st, 'p', st.players[pi].nom === 'Vous' ? 'Vous avez choisi vos cartes.' : st.players[pi].nom + ' a choisi ses cartes.');
+    log(st, 'p', st.players[pi].nom === $t('Vous') ? $t('Vous avez choisi vos cartes.') : st.players[pi].nom + $t(' a choisi ses cartes.'));
     if (st.setup[0] && st.setup[1]) finishSetup(st);
-    return ok('Choix enregistré.');
+    return ok($t('Choix enregistré.'));
   }
   function finishSetup(st) {
     [0, 1].forEach(function (pi) {
@@ -1137,7 +1141,7 @@
     st.phase = 'play';
     refreshBonuses(st, true);
     var first = st.players[st.turnOwner].nom;
-    log(st, 'turn', 'Tour 1 — ' + (first === 'Vous' ? 'vous commencez' : first + ' commence') + ' (tirage au sort) avec 1 seul coup.');
+    log(st, 'turn', $t('Tour 1 — ') + (first === $t('Vous') ? $t('vous commencez') : first + $t(' commence')) + $t(' (tirage au sort) avec 1 seul coup.'));
     checkFusions(st);
     [0, 1].forEach(function (pi) {
       st.players[pi].terrain.forEach(function (u) { if (u && st.cards[u].faceUp) onReveal(st, u); });
@@ -1148,15 +1152,15 @@
 
   /* Remplacement : une carte de la main prend la place d'une carte visible, qui part au fond de la pioche. */
   function replaceFromHand(st, handIndex, slot) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var p = st.players[st.turnOwner];
-    if (handIndex < 0 || handIndex >= p.hand.length) return fail('Carte en main invalide.');
-    if (slot < 0 || slot >= colsOf(st)) return fail('Case invalide.');
+    if (handIndex < 0 || handIndex >= p.hand.length) return fail($t('Carte en main invalide.'));
+    if (slot < 0 || slot >= colsOf(st)) return fail($t('Case invalide.'));
     var oldUid = p.terrain[slot];
-    if (!oldUid) return fail('Case vide : posez simplement la carte.');
+    if (!oldUid) return fail($t('Case vide : posez simplement la carte.'));
     var old = st.cards[oldUid];
-    if (!old.faceUp) return fail('Seule une carte visible peut être remplacée.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
+    if (!old.faceUp) return fail($t('Seule une carte visible peut être remplacée.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
     var why = moveBlocked(st, old);
     if (why) return fail(why);
     var from = where(st, oldUid), oldName = def(st, old).name;
@@ -1169,47 +1173,47 @@
     card.faceUp = true;
     p.terrain[slot] = uid;
     fx(st, { t: 'place', uid: uid, at: { owner: card.owner, slot: slot } });
-    log(st, 'pose', def(st, card).name + ' remplace ' + oldName + ' en colonne ' + (slot + 1) + ' ; ' + oldName + ' part au fond de la pioche.');
+    log(st, 'pose', def(st, card).name + $t(' remplace ') + oldName + $t(' en colonne ') + (slot + 1) + $t(' ; ') + oldName + $t(' part au fond de la pioche.'));
     refreshBonuses(st, false);
     onReveal(st, uid);
     revealTriggers(st, uid);
-    if (draw(st, p === st.players[0] ? 0 : 1, true)) log(st, 'draw', p.nom + ' pioche une carte gratuitement (main : ' + p.hand.length + ').');
+    if (draw(st, p === st.players[0] ? 0 : 1, true)) log(st, 'draw', p.nom + $t(' pioche une carte gratuitement (main : ') + p.hand.length + ').');
     spend(st);
     checkEnd(st);
-    return ok('Carte remplacée.');
+    return ok($t('Carte remplacée.'));
   }
 
   function attack(st, attackerUid, targetUid) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var a = st.cards[attackerUid], t = st.cards[targetUid];
-    if (!a || !t) return fail('Carte introuvable.');
-    if (a.owner !== st.turnOwner) return fail('Cette carte ne vous appartient pas.');
-    if (!a.faceUp) return fail('Une carte cachée ne peut pas attaquer.');
-    if (a.attacked) return fail('Cette carte a déjà attaqué ce tour.');
-    if (a.lockedUntil >= st.turnNo) return fail('Cette carte est verrouillée pour ce tour.');
-    if (paralysed(st, a)) return fail('Cette carte est paralysée : elle ne peut pas attaquer ce tour.');
-    if (imprisoned(st, a)) return fail('Entrave : cette carte ne peut pas attaquer ce tour.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
+    if (!a || !t) return fail($t('Carte introuvable.'));
+    if (a.owner !== st.turnOwner) return fail($t('Cette carte ne vous appartient pas.'));
+    if (!a.faceUp) return fail($t('Une carte cachée ne peut pas attaquer.'));
+    if (a.attacked) return fail($t('Cette carte a déjà attaqué ce tour.'));
+    if (a.lockedUntil >= st.turnNo) return fail($t('Cette carte est verrouillée pour ce tour.'));
+    if (paralysed(st, a)) return fail($t('Cette carte est paralysée : elle ne peut pas attaquer ce tour.'));
+    if (imprisoned(st, a)) return fail($t('Entrave : cette carte ne peut pas attaquer ce tour.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
     var why = attackBlocked(st, attackerUid, targetUid);
     if (why) return fail(why);
     a.attacked = true;
     strike(st, attackerUid, targetUid, 1);
     spend(st);
     checkEnd(st);
-    return ok('Attaque résolue.');
+    return ok($t('Attaque résolue.'));
   }
 
   /* Raison pour laquelle a ne peut pas viser t par une attaque normale (ou null). */
   function attackBlocked(st, aUid, tUid) {
     var a = st.cards[aUid], t = st.cards[tUid];
-    if (!a || !t) return 'Carte introuvable.';
-    if (t.owner === a.owner) return 'Une carte ne peut pas attaquer un allié.';
-    if (!t.faceUp) return 'Une carte cachée ne peut pas être attaquée.';
+    if (!a || !t) return $t('Carte introuvable.');
+    if (t.owner === a.owner) return $t('Une carte ne peut pas attaquer un allié.');
+    if (!t.faceUp) return $t('Une carte cachée ne peut pas être attaquée.');
     var dist = Math.abs(slotOf(st, aUid) - slotOf(st, tUid));
     if (dist > attackRange(st, a)) return attackRange(st, a) > 1
-      ? 'Cible hors de portée : deux colonnes d’écart au maximum.'
-      : 'Cible hors de portée : même colonne ou colonne adjacente uniquement.';
-    if (dist !== 0 && fam(st, t) === 'vol' && fam(st, a) !== 'tireur') return 'Défense aérienne : cette carte ne peut être attaquée que depuis la colonne d’en face.';
+      ? $t('Cible hors de portée : deux colonnes d’écart au maximum.')
+      : $t('Cible hors de portée : même colonne ou colonne adjacente uniquement.');
+    if (dist !== 0 && fam(st, t) === 'vol' && fam(st, a) !== 'tireur') return $t('Défense aérienne : cette carte ne peut être attaquée que depuis la colonne d’en face.');
     return null;
   }
 
@@ -1234,16 +1238,16 @@
     if (a.ambush && fam(st, a) === 'assassin') {
       var amb = EV(st, a, 'embuscade', 'b');
       atk *= 1 + amb;
-      log(st, 'abil', aname + ' — ' + pname(st, a) + ' : frappe à +' + Math.round(amb * 100) + ' %.');
+      log(st, 'abil', aname + ' — ' + pname(st, a) + $t(' : frappe à +') + Math.round(amb * 100) + $t(' %.'));
       fx(st, { t: 'ambush', uid: aUid, at: where(st, aUid), nom: pname(st, a) });
     }
     a.ambush = false;
-    if (a.doubleNext) { atk *= 2; a.doubleNext = false; log(st, 'abil', 'Ailes démoniaques : dégâts doublés.'); }
+    if (a.doubleNext) { atk *= 2; a.doubleNext = false; log(st, 'abil', $t('Ailes démoniaques : dégâts doublés.')); }
 
     var tauntRed = 0, taunter = findTaunter(st, t.owner);
     if (taunter) {
       if (taunter !== tUid) {
-        log(st, 'abil', def(st, st.cards[taunter]).name + ' — ' + snom(st, st.cards[taunter], 'durcuire') + ' : s’interpose à la place de ' + def(st, t).name + '.');
+        log(st, 'abil', def(st, st.cards[taunter]).name + ' — ' + snom(st, st.cards[taunter], 'durcuire') + $t(' : s’interpose à la place de ') + def(st, t).name + '.');
         fx(st, { t: 'taunt', uid: taunter, at: where(st, taunter), from: where(st, tUid) });
         tUid = taunter; t = st.cards[tUid];
       }
@@ -1254,22 +1258,22 @@
 
     /* Coup de poing (Saitama) : chance d'éliminer la cible à coup sûr. */
     if (hasSig(st, a, 'onepunch') && st.rng() < EV(st, a, 'onepunch', 'p')) {
-      log(st, 'attaque', aname + ' — ' + snom(st, a, 'onepunch') + ' : ' + def(st, t).name + ' est éliminée d’un seul coup.');
+      log(st, 'attaque', aname + ' — ' + snom(st, a, 'onepunch') + $t(' : ') + def(st, t).name + $t(' est éliminée d’un seul coup.'));
       t.lastAttacker = aUid;
       damage(st, tUid, t.pv + 9999, aUid, { kind: 'attack', primary: true, pierce: true, noReduce: true, sure: true });
       return;
     }
     var dodge = dodgeOf(st, t);
     if (dodge > 0 && st.rng() < dodge) {
-      log(st, 'miss', def(st, t).name + ' esquive l’attaque (' + Math.round(dodge * 100) + ' %).');
+      log(st, 'miss', def(st, t).name + $t(' esquive l’attaque (') + Math.round(dodge * 100) + $t(' %).'));
       fx(st, { t: 'dodge', uid: tUid, at: where(st, tUid) });
       return;
     }
     if (hasSig(st, a, 'blackflash') && st.rng() < EV(st, a, 'blackflash', 'p')) {
       atk = atk * 2;
-      log(st, 'abil', aname + ' — ' + snom(st, a, 'blackflash') + ' : dégâts doublés !');
+      log(st, 'abil', aname + ' — ' + snom(st, a, 'blackflash') + $t(' : dégâts doublés !'));
     }
-    log(st, 'attaque', aname + (label ? ' — ' + label : '') + ' attaque ' + def(st, t).name + ' (' + Math.round(atk) + ' dégâts).');
+    log(st, 'attaque', aname + (label ? ' — ' + label : '') + $t(' attaque ') + def(st, t).name + ' (' + Math.round(atk) + $t(' dégâts).'));
     t.lastAttacker = aUid;
     damage(st, tUid, atk, aUid, { kind: 'attack', primary: true, taunt: tauntRed });
 
@@ -1288,14 +1292,14 @@
     var tc = st.cards[tUid];
     if (tc && st.cards[aUid] && fam(st, tc) === 'lame' && tSlot === aSlot) {
       var rp = Math.round(stats(st, tc).atk * EV(st, tc, 'riposte', 'r'));
-      log(st, 'abil', def(st, tc).name + ' — ' + pname(st, tc) + ' : renvoie ' + rp + ' dégâts.');
+      log(st, 'abil', def(st, tc).name + ' — ' + pname(st, tc) + $t(' : renvoie ') + rp + $t(' dégâts.'));
       fx(st, { t: 'strike', from: where(st, tUid), to: where(st, aUid), fam: 'lame', riposte: true });
       damage(st, aUid, rp, tUid, { kind: 'ability' });
     }
     /* Le clone attaque avec son utilisateur. */
     var a2 = st.cards[aUid];
     if (a2 && a2.clone && a2.clone.pv > 0 && st.cards[tUid]) {
-      log(st, 'abil', 'Le clone de ' + aname + ' attaque aussi (' + a2.clone.atk + ' dégâts).');
+      log(st, 'abil', $t('Le clone de ') + aname + $t(' attaque aussi (') + a2.clone.atk + $t(' dégâts).'));
       fx(st, { t: 'strike', from: where(st, aUid), to: where(st, tUid), fam: 'clone' });
       damage(st, tUid, a2.clone.atk, aUid, { kind: 'attack' });
     }
@@ -1326,22 +1330,22 @@
     c.pv = Math.round(pa * s.maxPv);
     a.pv = Math.round(pc * sa.maxPv);
     c.usedAbil.echange = used + 1;
-    log(st, 'abil', 'Réceptacle : ' + def(st, c).name + ' et ' + def(st, a).name + ' inversent leurs pourcentages de PV.');
+    log(st, 'abil', $t('Réceptacle : ') + def(st, c).name + $t(' et ') + def(st, a).name + $t(' inversent leurs pourcentages de PV.'));
   }
 
   function moveBlocked(st, c) {
-    if (burning(c)) return def(st, c).name + ' brûle : elle ne peut être ni déplacée ni remplacée.';
-    if (imprisoned(st, c) && c.prison.full) return 'Entrave : ' + def(st, c).name + ' ne peut pas se déplacer ce tour.';
+    if (burning(c)) return def(st, c).name + $t(' brûle : elle ne peut être ni déplacée ni remplacée.');
+    if (imprisoned(st, c) && c.prison.full) return $t('Entrave : ') + def(st, c).name + $t(' ne peut pas se déplacer ce tour.');
     return null;
   }
 
   function moveSwap(st, uidA, uidB) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var a = st.cards[uidA], b = st.cards[uidB];
-    if (!a || !b) return fail('Carte introuvable.');
-    if (a.owner !== st.turnOwner || b.owner !== st.turnOwner) return fail('Seules vos cartes se déplacent.');
-    if (!a.faceUp || !b.faceUp) return fail('Les deux cartes doivent être visibles.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
+    if (!a || !b) return fail($t('Carte introuvable.'));
+    if (a.owner !== st.turnOwner || b.owner !== st.turnOwner) return fail($t('Seules vos cartes se déplacent.'));
+    if (!a.faceUp || !b.faceUp) return fail($t('Les deux cartes doivent être visibles.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
     var mb = moveBlocked(st, a) || moveBlocked(st, b);
     if (mb) return fail(mb);
     var sa = slotOf(st, uidA), sbb = slotOf(st, uidB);
@@ -1349,30 +1353,30 @@
     row[sa] = uidB; row[sbb] = uidA;
     fx(st, { t: 'move', uid: uidA, at: { owner: a.owner, slot: sbb }, from: { owner: a.owner, slot: sa } });
     fx(st, { t: 'move', uid: uidB, at: { owner: a.owner, slot: sa }, from: { owner: a.owner, slot: sbb } });
-    log(st, 'move', def(st, a).name + ' et ' + def(st, b).name + ' échangent leurs places.');
+    log(st, 'move', def(st, a).name + $t(' et ') + def(st, b).name + $t(' échangent leurs places.'));
     refreshBonuses(st, false);
     spend(st);
-    return ok('Déplacement effectué.');
+    return ok($t('Déplacement effectué.'));
   }
 
   function moveSingle(st, uid, slot) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var card = st.cards[uid];
-    if (!card) return fail('Carte introuvable.');
-    if (card.owner !== st.turnOwner) return fail('Cette carte ne vous appartient pas.');
+    if (!card) return fail($t('Carte introuvable.'));
+    if (card.owner !== st.turnOwner) return fail($t('Cette carte ne vous appartient pas.'));
     var p = st.players[card.owner];
-    if (!card.faceUp) return fail('La carte doit être visible.');
-    if (slot < 0 || slot >= colsOf(st) || p.terrain[slot]) return fail('Case cible occupée.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
+    if (!card.faceUp) return fail($t('La carte doit être visible.'));
+    if (slot < 0 || slot >= colsOf(st) || p.terrain[slot]) return fail($t('Case cible occupée.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
     var mb1 = moveBlocked(st, card);
     if (mb1) return fail(mb1);
     var s = p.terrain.indexOf(uid);
     p.terrain[s] = null; p.terrain[slot] = uid;
     fx(st, { t: 'move', uid: uid, at: { owner: card.owner, slot: slot }, from: { owner: card.owner, slot: s } });
-    log(st, 'move', def(st, card).name + ' rejoint la colonne ' + (slot + 1) + '.');
+    log(st, 'move', def(st, card).name + $t(' rejoint la colonne ') + (slot + 1) + '.');
     refreshBonuses(st, false);
     spend(st);
-    return ok('Déplacement effectué.');
+    return ok($t('Déplacement effectué.'));
   }
 
   function draw(st, playerIndex, silent) {
@@ -1380,17 +1384,17 @@
     if (!p.deck.length) return null;
     var uid = p.deck.pop();
     p.hand.push(uid);
-    if (!silent) log(st, 'draw', p.nom + ' pioche une carte (main : ' + p.hand.length + ').');
+    if (!silent) log(st, 'draw', p.nom + $t(' pioche une carte (main : ') + p.hand.length + ').');
     return uid;
   }
 
   function drawAction(st) {
-    if (st.over) return fail('La partie est terminée.');
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
-    if (!st.players[st.turnOwner].deck.length) return fail('Pioche vide.');
+    if (st.over) return fail($t('La partie est terminée.'));
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
+    if (!st.players[st.turnOwner].deck.length) return fail($t('Pioche vide.'));
     draw(st);
     spend(st);
-    return ok('Carte piochée.');
+    return ok($t('Carte piochée.'));
   }
 
   /* Déclenchements automatiques à la révélation / pose (Reze, etc.). */
@@ -1415,7 +1419,7 @@
           if (!best || dist < best.dist || (dist === best.dist && ts < best.slot)) best = { uid: tu, dist: dist, slot: ts };
         });
         if (best) {
-          log(st, 'abil', 'Jane Doe : ' + d.name + ' frappe ' + def(st, st.cards[best.uid]).name + ' pour 80 dégâts.');
+          log(st, 'abil', $t('Jane Doe : ') + d.name + $t(' frappe ') + def(st, st.cards[best.uid]).name + $t(' pour 80 dégâts.'));
           damage(st, best.uid, 80, uid);
         }
       });
@@ -1452,38 +1456,38 @@
 
   function useCopy(st, uid, targetUid) {
     var c = st.cards[uid];
-    if (!abilityState(st, uid, 'mimetisme')) return fail('Capacité inconnue.');
-    if (sealed(st, c)) return fail('Annulation : pas de capacité ce tour.');
-    if (imprisoned(st, c) && c.prison.full) return fail('Entrave : pas de capacité ce tour.');
+    if (!abilityState(st, uid, 'mimetisme')) return fail($t('Capacité inconnue.'));
+    if (sealed(st, c)) return fail($t('Annulation : pas de capacité ce tour.'));
+    if (imprisoned(st, c) && c.prison.full) return fail($t('Entrave : pas de capacité ce tour.'));
     var t = targetUid != null ? st.cards[targetUid] : null;
-    if (!t || !where(st, targetUid) || !t.faceUp || targetUid === uid) return fail('Choisis une carte visible.');
+    if (!t || !where(st, targetUid) || !t.faceUp || targetUid === uid) return fail($t('Choisis une carte visible.'));
     var e = copyableOf(st, t, c);
-    if (!e) return fail('Cette carte n’a pas de capacité copiable.');
+    if (!e) return fail($t('Cette carte n’a pas de capacité copiable.'));
     if (c.copy && c.copy.ab) delete c.usedAbil[c.copy.ab.key];
     c.copy = { ab: e, from: def(st, t).name };
     c.usedAbil[e.key] = 0; c.copyTurn = st.turnNo;
     var nm = def(st, c).name, cn = (abilityState(st, uid, 'mimetisme') || {}).ab;
-    log(st, 'abil', nm + ' — ' + (cn ? cn.nom : 'Copie') + ' : copie « ' + e.nom + ' » de ' + def(st, t).name + ' (aucun coup dépensé).');
+    log(st, 'abil', nm + ' — ' + (cn ? cn.nom : $t('Copie')) + $t(' : copie « ') + e.nom + $t(' » de ') + def(st, t).name + $t(' (aucun coup dépensé).'));
     fx(st, { t: 'cast', uid: uid, at: where(st, uid), nom: e.nom, fam: 'copie' });
-    return ok('Capacité copiée.');
+    return ok($t('Capacité copiée.'));
   }
   function useAbility(st, uid, key, targetUid, cell, target2) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var c = st.cards[uid];
-    if (!c) return fail('Carte introuvable.');
-    if (c.owner !== st.turnOwner) return fail('Cette carte ne vous appartient pas.');
-    if (!c.faceUp) return fail('La carte doit être révélée.');
+    if (!c) return fail($t('Carte introuvable.'));
+    if (c.owner !== st.turnOwner) return fail($t('Cette carte ne vous appartient pas.'));
+    if (!c.faceUp) return fail($t('La carte doit être révélée.'));
     if (key === 'mimetisme') return useCopy(st, uid, targetUid);
-    if (st.actionsLeft <= 0) return fail('Plus de coup disponible.');
+    if (st.actionsLeft <= 0) return fail($t('Plus de coup disponible.'));
     var info = abilityState(st, uid, key);
-    if (!info) return fail('Capacité inconnue.');
+    if (!info) return fail($t('Capacité inconnue.'));
     var ab = info.ab;
-    if (info.used >= ab.uses) return fail('Capacité épuisée.');
+    if (info.used >= ab.uses) return fail($t('Capacité épuisée.'));
     var blk = abilityBlocked(st, uid, key);
     if (blk) return fail(blk);
     var name = def(st, c).name;
-    if (imprisoned(st, c) && c.prison.full) return fail('Entrave : pas de capacité ce tour.');
-    if (sealed(st, c)) return fail('Annulation : ' + name + ' ne peut pas utiliser de capacité ce tour.');
+    if (imprisoned(st, c) && c.prison.full) return fail($t('Entrave : pas de capacité ce tour.'));
+    if (sealed(st, c)) return fail($t('Annulation : ') + name + $t(' ne peut pas utiliser de capacité ce tour.'));
     if (ab.fam) {
       var chk = checkFamilyTarget(st, uid, ab, targetUid, cell, target2);
       if (chk) return fail(chk);
@@ -1494,55 +1498,55 @@
       refreshBonuses(st, true);
       spend(st);
       checkEnd(st);
-      return ok(ab.nom + ' utilisée.');
+      return ok(ab.nom + $t(' utilisée.'));
     }
 
-    if (ab.cible === 'ennemi' && !targetUid) return fail('Choisissez une cible.');
-    if (ab.cible === 'allie' && !targetUid) return fail('Choisissez un allié.');
-    if (ab.cible === 'case' && !cell) return fail('Choisissez une case.');
+    if (ab.cible === 'ennemi' && !targetUid) return fail($t('Choisissez une cible.'));
+    if (ab.cible === 'allie' && !targetUid) return fail($t('Choisissez un allié.'));
+    if (ab.cible === 'case' && !cell) return fail($t('Choisissez une case.'));
     if (targetUid) {
       var t = st.cards[targetUid];
-      if (!t) return fail('Cible introuvable.');
-      if (ab.cible === 'ennemi' && t.owner === c.owner) return fail('La cible doit être ennemie.');
-      if (ab.cible === 'allie' && t.owner !== c.owner) return fail('La cible doit être alliée.');
-      if (ab.cible === 'ennemi' && !t.faceUp) return fail('La cible doit être visible.');
+      if (!t) return fail($t('Cible introuvable.'));
+      if (ab.cible === 'ennemi' && t.owner === c.owner) return fail($t('La cible doit être ennemie.'));
+      if (ab.cible === 'allie' && t.owner !== c.owner) return fail($t('La cible doit être alliée.'));
+      if (ab.cible === 'ennemi' && !t.faceUp) return fail($t('La cible doit être visible.'));
     }
 
     fx(st, { t: 'cast', uid: uid, at: where(st, uid), nom: ab.nom });
     switch (key) {
       case 'frappe': {
         var dmg = Math.round(stats(st, c).atk * (ab.mult || 0.8));
-        log(st, 'abil', name + ' — ' + ab.nom + ' : ' + dmg + ' dégâts.');
+        log(st, 'abil', name + ' — ' + ab.nom + $t(' : ') + dmg + $t(' dégâts.'));
         damage(st, targetUid, dmg, uid);
         break;
       }
       case 'garde': {
         c.shield = ab.reduction; c.shieldUntil = st.turnNo + 1;
-        log(st, 'abil', name + ' — Garde : dégâts subis réduits de ' + Math.round(ab.reduction * 100) + ' %.');
+        log(st, 'abil', name + $t(' — Garde : dégâts subis réduits de ') + Math.round(ab.reduction * 100) + $t(' %.'));
         break;
       }
       case 'soin': {
         var h = heal(st, targetUid, ab.soin);
-        log(st, 'abil', name + ' — Second souffle : +' + h + ' PV à ' + def(st, st.cards[targetUid]).name + '.');
+        log(st, 'abil', name + $t(' — Second souffle : +') + h + $t(' PV à ') + def(st, st.cards[targetUid]).name + '.');
         break;
       }
       case 'esquive': {
         c.dodge = ab.esquive; c.dodgeUntil = st.turnNo + 1;
-        log(st, 'abil', name + ' — Esquive : ' + Math.round(ab.esquive * 100) + ' % jusqu’à votre prochain tour.');
+        log(st, 'abil', name + $t(' — Esquive : ') + Math.round(ab.esquive * 100) + $t(' % jusqu’à votre prochain tour.'));
         break;
       }
       case 'analyse': {
-        draw(st); log(st, 'abil', name + ' — Analyse : une carte piochée.');
+        draw(st); log(st, 'abil', name + $t(' — Analyse : une carte piochée.'));
         break;
       }
       case 'adrenaline': {
         c.atkMul *= 1.5; c.buffUntil = st.turnNo; // jusqu'à la fin du tour
-        log(st, 'abil', name + ' — Poussée d’adrénaline : ATK +50 % ce tour.');
+        log(st, 'abil', name + $t(' — Poussée d’adrénaline : ATK +50 % ce tour.'));
         break;
       }
       case 'ailes': {
         c.doubleNext = true;
-        log(st, 'abil', 'Angel Devil — Ailes démoniaques : prochaine attaque doublée.');
+        log(st, 'abil', $t('Angel Devil — Ailes démoniaques : prochaine attaque doublée.'));
         break;
       }
       case 'clivage': {
@@ -1550,16 +1554,16 @@
           var nc = st.cards[n.uid];
           return nc && n.owner !== c.owner && nc.faceUp;
         });
-        if (!targets.length) return fail('Aucune carte ennemie visible adjacente.');
+        if (!targets.length) return fail($t('Aucune carte ennemie visible adjacente.'));
         var each = Math.ceil(250 / targets.length);
-        log(st, 'abil', 'Sukuna — Autel démoniaque : 250 dégâts répartis, ' + each + ' par cible (' + targets.length + ' cibles).');
+        log(st, 'abil', $t('Sukuna — Autel démoniaque : 250 dégâts répartis, ') + each + $t(' par cible (') + targets.length + $t(' cibles).'));
         targets.slice().forEach(function (n) { damage(st, n.uid, each, uid); });
         break;
       }
       case 'echange': {
         var s = stats(st, c);
-        if (c.pv / s.maxPv >= 0.16) return fail('Sukuna doit être sous 16 % de PV.');
-        if (!c.lastAttacker || !st.cards[c.lastAttacker]) return fail('Aucun dernier attaquant valide.');
+        if (c.pv / s.maxPv >= 0.16) return fail($t('Sukuna doit être sous 16 % de PV.'));
+        if (!c.lastAttacker || !st.cards[c.lastAttacker]) return fail($t('Aucun dernier attaquant valide.'));
         tryEchange(st, uid);
         break;
       }
@@ -1567,7 +1571,7 @@
         c.invoked += 1; c.pvMul *= 1.5;
         var nm = baseMaxPv(st, c);
         c.pv = Math.min(nm, Math.round(c.pv * 1.5));
-        log(st, 'abil', 'Megumi — Jardin des ombres ' + c.invoked + '/4 : +50 % de stats.');
+        log(st, 'abil', $t('Megumi — Jardin des ombres ') + c.invoked + $t('/4 : +50 % de stats.'));
         break;
       }
       case 'manipulation': {
@@ -1578,10 +1582,10 @@
         for (var i = 0; i < foes.length && !pair; i++)
           for (var j = i + 1; j < foes.length; j++)
             if (Math.abs(foes[i].slot - foes[j].slot) === 1) { pair = [foes[i], foes[j]]; break; }
-        if (!pair) return fail('Aucune paire de cartes ennemies adjacentes.');
+        if (!pair) return fail($t('Aucune paire de cartes ennemies adjacentes.'));
         var A = st.cards[pair[0].uid], B = st.cards[pair[1].uid];
         var a1 = stats(st, A).atk, a2 = stats(st, B).atk;
-        log(st, 'abil', 'Yoru — Manipulation : ' + def(st, A).name + ' et ' + def(st, B).name + ' s’attaquent mutuellement.');
+        log(st, 'abil', $t('Yoru — Manipulation : ') + def(st, A).name + $t(' et ') + def(st, B).name + $t(' s’attaquent mutuellement.'));
         damage(st, pair[1].uid, a1, pair[0].uid);
         if (st.cards[pair[0].uid]) damage(st, pair[0].uid, a2, pair[1].uid);
         break;
@@ -1589,7 +1593,7 @@
       case 'bombdevil': {
         var spe = def(st, c).rarity === 'special', falls = spe ? [1.1, 0.85, 0.65, 0.45, 0.3] : [1, 0.75, 0.55, 0.35, 0.2];
         var bdOwner = st.cards[targetUid].owner, bdSlot = slotOf(st, targetUid), batk = stats(st, c).atk;
-        log(st, 'abil', name + ' — Bomb Devil : explosion centrée sur ' + def(st, st.cards[targetUid]).name + ' !');
+        log(st, 'abil', name + $t(' — Bomb Devil : explosion centrée sur ') + def(st, st.cards[targetUid]).name + $t(' !'));
         fx(st, { t: 'boom', at: where(st, targetUid), from: where(st, uid) });
         st.players[bdOwner].terrain.slice().forEach(function (u, s2) {
           if (!u || !st.cards[u] || !where(st, u)) return;
@@ -1599,7 +1603,7 @@
         break;
       }
       case 'kamehameha': {
-        if (ab.cible === 'ennemi' && st.cards[targetUid].owner === c.owner) return fail('La cible doit être ennemie.');
+        if (ab.cible === 'ennemi' && st.cards[targetUid].owner === c.owner) return fail($t('La cible doit être ennemie.'));
         var ss = stats(st, c);
         var frac = ss.pv / ss.maxPv;
         var base = Math.round(ss.atk * (0.5 + frac));
@@ -1607,14 +1611,14 @@
         neighborsOf(st, st.cards[targetUid].owner, slotOf(st, targetUid)).forEach(function (n) {
           if (n.owner === st.cards[targetUid].owner && zone.indexOf(n.uid) < 0) zone.push(n.uid);
         });
-        log(st, 'abil', 'Goku — Kamehameha : ' + base + ' dégâts sur ' + zone.length + ' carte(s).');
+        log(st, 'abil', $t('Goku — Kamehameha : ') + base + $t(' dégâts sur ') + zone.length + $t(' carte(s).'));
         zone.slice().forEach(function (u) { if (st.cards[u]) damage(st, u, base, uid); });
         break;
       }
       case 'controle': {
         var tc = st.cards[targetUid];
-        if (tc.owner === c.owner) return fail('La cible doit être ennemie.');
-        if ((RRANK[def(st, tc).rarity] || 0) > (RRANK[def(st, c).rarity] || 0)) return fail('Manipulation : impossible de prendre une carte de rareté supérieure à ' + name + '.');
+        if (tc.owner === c.owner) return fail($t('La cible doit être ennemie.'));
+        if ((RRANK[def(st, tc).rarity] || 0) > (RRANK[def(st, c).rarity] || 0)) return fail($t('Manipulation : impossible de prendre une carte de rareté supérieure à ') + name + '.');
         var tslot = slotOf(st, targetUid);
         var tp = st.players[tc.owner];
         tp.terrain[tslot] = null;
@@ -1623,7 +1627,7 @@
         st.players[c.owner].deck.unshift(targetUid); // bas de la pioche = index 0
         if (!st.ctrlUsed) st.ctrlUsed = [0, 0];
         st.ctrlUsed[c.owner] = (st.ctrlUsed[c.owner] || 0) + 1;
-        log(st, 'abil', name + ' — ' + ab.nom + ' : ' + def(st, tc).name + ' rejoint le bas de votre pioche (propriété rendue en fin de partie).');
+        log(st, 'abil', name + ' — ' + ab.nom + $t(' : ') + def(st, tc).name + $t(' rejoint le bas de votre pioche (propriété rendue en fin de partie).'));
         refreshBonuses(st, false);
         checkEnd(st);
         break;
@@ -1631,7 +1635,7 @@
       case 'verrou': {
         var tv = st.cards[targetUid], tvOwner = tv.owner, tvSlot = slotOf(st, targetUid);
         var sbd = Math.round(stats(st, c).atk);
-        log(st, 'abil', 'Gogeta — Stardust Breaker : ' + sbd + ' dégâts sur ' + def(st, tv).name + ' ; elle et ses voisines ne peuvent pas attaquer à leur prochain tour.');
+        log(st, 'abil', $t('Gogeta — Stardust Breaker : ') + sbd + $t(' dégâts sur ') + def(st, tv).name + $t(' ; elle et ses voisines ne peuvent pas attaquer à leur prochain tour.'));
         fx(st, { t: 'shot', from: where(st, uid), to: where(st, targetUid), fam: 'force' });
         damage(st, targetUid, sbd, uid, { kind: 'ability', primary: true });
         if (st.cards[targetUid] && where(st, targetUid)) st.cards[targetUid].lockedUntil = st.turnNo + 1;
@@ -1641,27 +1645,27 @@
         if (st.cards[uid] && def(st, c).rarity === 'mythic') {
           c.lockedUntil = st.turnNo + 2;
           var sbr = Math.round(stats(st, c).maxPv * 0.15);
-          log(st, 'abil', 'Contrecoup : Gogeta perd ' + sbr + ' PV et ne pourra pas attaquer à son prochain tour.');
+          log(st, 'abil', $t('Contrecoup : Gogeta perd ') + sbr + $t(' PV et ne pourra pas attaquer à son prochain tour.'));
           damage(st, uid, sbr, null, { kind: 'effect', pierce: true });
         }
         break;
       }
       case 'amaterasu': {
-        if (cell.owner < 0 || cell.owner > 1 || cell.slot < 0 || cell.slot >= colsOf(st)) return fail('Case invalide.');
+        if (cell.owner < 0 || cell.owner > 1 || cell.slot < 0 || cell.slot >= colsOf(st)) return fail($t('Case invalide.'));
         st.flames.push({ owner: cell.owner, slot: cell.slot });
-        log(st, 'abil', 'Itachi — Amaterasu : les flammes brûlent la colonne ' + (cell.slot + 1) +
-          ' du terrain ' + (cell.owner === c.owner ? 'allié' : 'adverse') + ' (25 dégâts à la fin de chaque tour).');
+        log(st, 'abil', $t('Itachi — Amaterasu : les flammes brûlent la colonne ') + (cell.slot + 1) +
+          $t(' du terrain ') + (cell.owner === c.owner ? $t('allié') : $t('adverse')) + $t(' (25 dégâts à la fin de chaque tour).'));
         break;
       }
       default:
-        return fail('Capacité non implémentée.');
+        return fail($t('Capacité non implémentée.'));
     }
 
     if (st.cards[uid]) st.cards[uid].usedAbil[key] = info.used + 1;
     refreshBonuses(st, true);
     spend(st);
     checkEnd(st);
-    return ok(ab.nom + ' utilisée.');
+    return ok(ab.nom + $t(' utilisée.'));
   }
 
   /* ---------- capacités de famille ---------- */
@@ -1728,21 +1732,21 @@
     var T = abilityTargets(st, uid, ab);
     if (T.kind === 'none') return null;
     if (T.kind === 'cell') {
-      if (!cell) return 'Choisissez une case.';
-      if (!T.cells.some(function (x) { return x.owner === cell.owner && x.slot === cell.slot; })) return 'Case invalide : visez une case adverse.';
+      if (!cell) return $t('Choisissez une case.');
+      if (!T.cells.some(function (x) { return x.owner === cell.owner && x.slot === cell.slot; })) return $t('Case invalide : visez une case adverse.');
       return null;
     }
-    if (!targetUid) return T.kind === 'ally' ? 'Choisissez une alliée.' : 'Choisissez une cible.';
-    if (T.uids.indexOf(targetUid) < 0) return 'Cible invalide pour ' + ab.nom + '.';
+    if (!targetUid) return T.kind === 'ally' ? $t('Choisissez une alliée.') : $t('Choisissez une cible.');
+    if (T.uids.indexOf(targetUid) < 0) return $t('Cible invalide pour ') + ab.nom + '.';
     if (ab.cible === 'allie-puis-ennemi') {
-      if (!target2) return 'Choisissez la cible de l’attaque.';
-      if (strikeTargets(st, targetUid).indexOf(target2) < 0) return 'Cible hors de portée de cette alliée.';
+      if (!target2) return $t('Choisissez la cible de l’attaque.');
+      if (strikeTargets(st, targetUid).indexOf(target2) < 0) return $t('Cible hors de portée de cette alliée.');
     }
     if (ab.key === 'combo' || ab.key === 'fureur') {
       var cc = st.cards[uid];
-      if (cc.attacked) return 'Cette carte a déjà attaqué ce tour : ' + ab.nom + ' remplace son attaque.';
-      if (cc.lockedUntil >= st.turnNo) return 'Cette carte est verrouillée pour ce tour.';
-      if (paralysed(st, cc) || imprisoned(st, cc)) return 'Cette carte ne peut pas attaquer ce tour.';
+      if (cc.attacked) return $t('Cette carte a déjà attaqué ce tour : ') + ab.nom + $t(' remplace son attaque.');
+      if (cc.lockedUntil >= st.turnNo) return $t('Cette carte est verrouillée pour ce tour.');
+      if (paralysed(st, cc) || imprisoned(st, cc)) return $t('Cette carte ne peut pas attaquer ce tour.');
     }
     return null;
   }
@@ -1771,14 +1775,14 @@
     var tname = t ? def(st, t).name : '';
     var me = c.owner, head = name + ' — ' + ab.nom;
     /* Vérifications avant tout effet (aucun coup dépensé en cas de refus). */
-    if ((k === 'deferlante' || k === 'pression' || k === 'rafale') && !visibleFoes(st, me).length) return 'Aucune carte ennemie visible.';
-    if (k === 'analyse' && !st.players[me].deck.length) return 'Pioche vide.';
-    if (k === 'clonage' && c.clone) return 'Un renfort est déjà en jeu.';
+    if ((k === 'deferlante' || k === 'pression' || k === 'rafale') && !visibleFoes(st, me).length) return $t('Aucune carte ennemie visible.');
+    if (k === 'analyse' && !st.players[me].deck.length) return $t('Pioche vide.');
+    if (k === 'clonage' && c.clone) return $t('Un renfort est déjà en jeu.');
     fx(st, { t: 'cast', uid: uid, at: where(st, uid), nom: ab.nom, fam: ab.fam });
     switch (k) {
       case 'tirprecision': {
         var d1 = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' : ' + d1 + ' dégâts sur ' + tname + ', rien ne l’arrête.');
+        log(st, 'abil', head + $t(' : ') + d1 + $t(' dégâts sur ') + tname + $t(', rien ne l’arrête.'));
         fx(st, { t: 'shot', from: where(st, uid), to: where(st, targetUid), fam: ab.fam });
         damage(st, targetUid, d1, uid, { kind: 'ability', pierce: true, primary: true });
         break;
@@ -1793,7 +1797,7 @@
         });
         side.sort(function (x, y) { return st.cards[x].pv - st.cards[y].pv; });
         side = side.slice(0, P('n'));
-        log(st, 'abil', head + ' : ' + main + ' sur ' + tname + (side.length ? ', ' + sec + ' sur ' + side.length + ' voisine(s)' : '') + '.');
+        log(st, 'abil', head + $t(' : ') + main + $t(' sur ') + tname + (side.length ? ', ' + sec + $t(' sur ') + side.length + $t(' voisine(s)') : '') + '.');
         fx(st, { t: 'chain', path: [where(st, uid), where(st, targetUid)].concat(side.map(function (u) { return where(st, u); })) });
         damage(st, targetUid, main, uid, { kind: 'ability', primary: true });
         if (st.cards[targetUid]) { if (T1 || st.rng() < 0.1) applyStatus(st, targetUid, 'para'); }
@@ -1807,7 +1811,7 @@
       case 'murflammes': {
         var occ = st.players[cell.owner].terrain[cell.slot], fd = P('dmg'), ft = P('tours'), imm = P('imm');
         st.fires.push({ owner: cell.owner, slot: cell.slot, dmg: fd, left: ft, src: name });
-        log(st, 'abil', head + ' sur la colonne ' + (cell.slot + 1) + ' adverse : ' + fd + ' dégâts à la fin de chaque tour pendant ' + ft + ' tours.');
+        log(st, 'abil', head + $t(' sur la colonne ') + (cell.slot + 1) + $t(' adverse : ') + fd + $t(' dégâts à la fin de chaque tour pendant ') + ft + $t(' tours.'));
         fx(st, { t: 'firewall', at: { owner: cell.owner, slot: cell.slot }, from: where(st, uid) });
         if (imm > 0 && occ && st.cards[occ] && st.cards[occ].faceUp) damage(st, occ, Math.round(atk * imm), uid, { kind: 'ability' });
         break;
@@ -1815,27 +1819,27 @@
       case 'prison': {
         var ptn = Math.max(1, Math.round(P('tours')));
         t.prison = { until: nextTurnOf(st, t.owner) + 2 * (ptn - 1), full: T1 };
-        var pdur = ' pendant ses ' + ptn + ' prochains tours.';
-        log(st, 'abil', head + ' : ' + (t.faceUp ? tname + (T1 ? ' ne pourra ni attaquer, ni utiliser de capacité, ni se déplacer' : ' ne pourra pas attaquer') + pdur : 'la carte cachée ne pourra pas être retournée' + pdur));
+        var pdur = $t(' pendant ses ') + ptn + $t(' prochains tours.');
+        log(st, 'abil', head + $t(' : ') + (t.faceUp ? tname + (T1 ? $t(' ne pourra ni attaquer, ni utiliser de capacité, ni se déplacer') : $t(' ne pourra pas attaquer')) + pdur : $t('la carte cachée ne pourra pas être retournée') + pdur));
         fx(st, { t: 'ice', at: where(st, targetUid), from: where(st, uid) });
         break;
       }
       case 'incisif': {
         var base = atk * P('m');
-        log(st, 'abil', head + ' sur ' + tname + ' (' + Math.round(base) + ', réductions ignorées).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + Math.round(base) + $t(', réductions ignorées).'));
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, base, uid, { kind: 'ability', noReduce: true, primary: true });
         if (st.cards[uid]) {
           var gb = P('b');
           st.cards[uid].atkBoost = (st.cards[uid].atkBoost || 0) + gb;
-          log(st, 'buff', name + ' gagne +' + Math.round(gb * 100) + ' % d’ATK pour la partie.');
+          log(st, 'buff', name + $t(' gagne +') + Math.round(gb * 100) + $t(' % d’ATK pour la partie.'));
         }
         break;
       }
       case 'durcuire': {
         var red = P('r');
         c.taunt = { until: st.turnNo + 1, red: red };
-        log(st, 'abil', head + ' : la prochaine attaque adverse sera pour elle, −' + Math.round(red * 100) + ' % de dégâts.');
+        log(st, 'abil', head + $t(' : la prochaine attaque adverse sera pour elle, −') + Math.round(red * 100) + $t(' % de dégâts.'));
         fx(st, { t: 'shield', at: where(st, uid), nom: ab.nom });
         break;
       }
@@ -1843,7 +1847,7 @@
         /* L'attaque du tour, en deux frappes : 100 % puis m. */
         var cm = P('m');
         c.attacked = true;
-        log(st, 'abil', head + ' : deux attaques d’affilée (100 % puis ' + Math.round(cm * 100) + ' %).');
+        log(st, 'abil', head + $t(' : deux attaques d’affilée (100 % puis ') + Math.round(cm * 100) + $t(' %).'));
         fx(st, { t: 'afterimage', at: where(st, uid) });
         strike(st, uid, targetUid, 1, ab.nom + ' (1/2)');
         if (!st.cards[uid] || !where(st, uid) || st.over) break;
@@ -1853,21 +1857,21 @@
             if (!t2 || st.cards[u].pv < st.cards[t2].pv) t2 = u;
           });
         }
-        if (!t2) { log(st, 'abil', head + ' : plus aucune cible à portée pour la seconde attaque.'); break; }
+        if (!t2) { log(st, 'abil', head + $t(' : plus aucune cible à portée pour la seconde attaque.')); break; }
         fx(st, { t: 'afterimage', at: where(st, uid) });
         strike(st, uid, t2, cm, ab.nom + ' (2/2)');
         break;
       }
       case 'ordre': {
         var om = P('m');
-        log(st, 'abil', head + ' : ' + tname + ' attaque de nouveau à ' + Math.round(om * 100) + ' %.');
+        log(st, 'abil', head + $t(' : ') + tname + $t(' attaque de nouveau à ') + Math.round(om * 100) + $t(' %.'));
         fx(st, { t: 'order', from: where(st, uid), to: where(st, targetUid) });
         strike(st, targetUid, target2, om, ab.nom);
         break;
       }
       case 'venin': {
         var dv = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' sur ' + tname + ' (' + dv + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + dv + $t(' dégâts).'));
         fx(st, { t: 'venom', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, dv, uid, { kind: 'ability', primary: true });
         if (st.cards[targetUid]) applyStatus(st, targetUid, 'venom', { seq: T1 ? [6, 18, 54] : [4, 8, 16] });
@@ -1876,7 +1880,7 @@
       case 'clonage': {
         var cs = stats(st, c), r = P('r');
         c.clone = { atk: Math.round(cs.atk * r), maxPv: Math.max(1, Math.round(cs.maxPv * r)), pv: Math.max(1, Math.round(cs.maxPv * r)) };
-        log(st, 'abil', head + ' : un renfort (' + c.clone.maxPv + ' PV / ' + c.clone.atk + ' ATK) se place devant elle.');
+        log(st, 'abil', head + $t(' : un renfort (') + c.clone.maxPv + $t(' PV / ') + c.clone.atk + $t(' ATK) se place devant elle.'));
         fx(st, { t: 'clone', at: where(st, uid) });
         break;
       }
@@ -1884,23 +1888,23 @@
         var amount = Math.round(stats(st, c).maxPv * P('h'));
         if (T1) {
           clearStatus(t); t.prison = null; t.sealUntil = 0; t.mark = null;
-          log(st, 'abil', head + ' retire tous les statuts de ' + tname + '.');
+          log(st, 'abil', head + $t(' retire tous les statuts de ') + tname + '.');
           fx(st, { t: 'cleanse', at: where(st, targetUid) });
         }
         var hh = heal(st, targetUid, amount);
-        log(st, 'abil', head + ' : +' + hh + ' PV à ' + tname + '.');
+        log(st, 'abil', head + $t(' : +') + hh + $t(' PV à ') + tname + '.');
         break;
       }
       case 'execution': {
         var es = stats(st, t), de = Math.round(Math.max(atk * P('m'), es.maxPv * P('pc')));
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid), exec: true });
-        log(st, 'abil', head + ' sur ' + tname + ' (' + de + ' dégâts, point vital).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + de + $t(' dégâts, point vital).'));
         damage(st, targetUid, de, uid, { kind: 'ability', pierce: true, primary: true });
         break;
       }
       case 'projection': {
         var dp = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' sur ' + tname + ' (' + dp + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + dp + $t(' dégâts).'));
         fx(st, { t: 'psy', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, dp, uid, { kind: 'ability', primary: true });
         var pt = st.cards[targetUid];
@@ -1910,7 +1914,7 @@
           row[row.indexOf(targetUid)] = null;
           resetCard(st, pt);
           st.players[pt.owner].deck.unshift(targetUid);
-          log(st, 'abil', tname + ' est renvoyé au fond de la pioche adverse (ne compte pas comme mort).');
+          log(st, 'abil', tname + $t(' est renvoyé au fond de la pioche adverse (ne compte pas comme mort).'));
           fx(st, { t: 'project', uid: targetUid, at: from });
           refreshBonuses(st, false);
         }
@@ -1919,7 +1923,7 @@
       case 'bigboom': {
         var bSlot = slotOf(st, targetUid), bOwner = t.owner;
         var r1 = P('r1'), r2 = P('r2'), r3 = P('r3');
-        log(st, 'abil', head + ' sur ' + tname + ' !');
+        log(st, 'abil', head + $t(' sur ') + tname + $t(' !'));
         fx(st, { t: 'boom', at: where(st, targetUid), from: where(st, uid) });
         var around = [];
         [bSlot - 1, bSlot + 1].forEach(function (s2) {
@@ -1931,7 +1935,7 @@
           var x = st.cards[u]; if (!x || !where(st, u)) return;
           if (x.faceUp) { damage(st, u, Math.round(atk * r2), uid, { kind: 'ability' }); return; }
           x.faceUp = true;
-          log(st, 'reveal', 'Le souffle retourne ' + def(st, x).name + '.');
+          log(st, 'reveal', $t('Le souffle retourne ') + def(st, x).name + '.');
           fx(st, { t: 'reveal', uid: u, at: where(st, u) });
           refreshBonuses(st, false);
           onReveal(st, u);
@@ -1940,14 +1944,14 @@
         });
         if (st.cards[uid]) {
           var self = Math.round(stats(st, st.cards[uid]).maxPv * P('self'));
-          log(st, 'abil', 'Contrecoup : ' + name + ' perd ' + self + ' PV.');
+          log(st, 'abil', $t('Contrecoup : ') + name + $t(' perd ') + self + $t(' PV.'));
           damage(st, uid, self, null, { kind: 'effect', pierce: true });
         }
         break;
       }
       case 'attaqueaerienne': {
         var da = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' sur ' + tname + ' (' + da + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + da + $t(' dégâts).'));
         fx(st, { t: 'dive', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, da, uid, { kind: 'ability', primary: true });
         break;
@@ -1958,25 +1962,25 @@
           var x = u && st.cards[u];
           if (x && x.faceUp) tot += heal(st, u, Math.round(stats(st, x).maxPv * hz));
         });
-        log(st, 'abil', head + ' : +' + tot + ' PV au total pour vos cartes visibles.');
+        log(st, 'abil', head + $t(' : +') + tot + $t(' PV au total pour vos cartes visibles.'));
         break;
       }
       case 'frappe': {
         var df = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' : ' + df + ' dégâts sur ' + tname + '.');
+        log(st, 'abil', head + $t(' : ') + df + $t(' dégâts sur ') + tname + '.');
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, df, uid, { kind: 'ability', primary: true });
         break;
       }
       case 'garde': {
         c.shield = P('r'); c.shieldUntil = st.turnNo + 1;
-        log(st, 'abil', head + ' : dégâts subis réduits de ' + Math.round(c.shield * 100) + ' % jusqu’à votre prochain tour.');
+        log(st, 'abil', head + $t(' : dégâts subis réduits de ') + Math.round(c.shield * 100) + $t(' % jusqu’à votre prochain tour.'));
         fx(st, { t: 'barrier', at: where(st, uid) });
         break;
       }
       case 'esquive': {
         c.dodge = P('dd'); c.dodgeUntil = st.turnNo + 1;
-        log(st, 'abil', head + ' : ' + Math.round(c.dodge * 100) + ' % d’esquive jusqu’à votre prochain tour.');
+        log(st, 'abil', head + $t(' : ') + Math.round(c.dodge * 100) + $t(' % d’esquive jusqu’à votre prochain tour.'));
         fx(st, { t: 'afterimage', at: where(st, uid) });
         break;
       }
@@ -1984,7 +1988,7 @@
         var n = P('n'), got = 0;
         for (var i = 0; i < n; i++) if (draw(st, me, true)) got++;
         st.actionsLeft += 1;   // la capacité ne dépense pas de coup (le coup est rendu)
-        log(st, 'abil', head + ' : ' + got + ' carte(s) piochée(s) sans dépenser de coup.');
+        log(st, 'abil', head + $t(' : ') + got + $t(' carte(s) piochée(s) sans dépenser de coup.'));
         break;
       }
       case 'eveil': {
@@ -1992,13 +1996,13 @@
         c.awaken = (c.awaken || 0) + gain;
         var after = stats(st, c).maxPv;
         c.pv = Math.min(after, c.pv + Math.max(0, after - before));
-        log(st, 'abil', head + ' : +' + Math.round(gain * 100) + ' % d’ATK et de PV max pour la partie.');
+        log(st, 'abil', head + $t(' : +') + Math.round(gain * 100) + $t(' % d’ATK et de PV max pour la partie.'));
         fx(st, { t: 'powerup', at: where(st, uid), nom: ab.nom });
         break;
       }
       case 'deferlante': {
         var dz = Math.round(atk * P('m')), foes = visibleFoes(st, me);
-        log(st, 'abil', head + ' : ' + dz + ' dégâts sur ' + foes.length + ' carte(s) ennemie(s).');
+        log(st, 'abil', head + $t(' : ') + dz + $t(' dégâts sur ') + foes.length + $t(' carte(s) ennemie(s).'));
         foes.forEach(function (u) {
           if (!st.cards[u] || !where(st, u)) return;
           fx(st, { t: 'wave', at: where(st, u), fam: ab.fam });
@@ -2008,32 +2012,32 @@
       }
       case 'bouclier': {
         t.shield = P('r'); t.shieldUntil = st.turnNo + 1;
-        log(st, 'abil', head + ' : ' + tname + ' subira ' + Math.round(t.shield * 100) + ' % de dégâts en moins jusqu’à votre prochain tour.');
+        log(st, 'abil', head + $t(' : ') + tname + $t(' subira ') + Math.round(t.shield * 100) + $t(' % de dégâts en moins jusqu’à votre prochain tour.'));
         fx(st, { t: 'barrier', at: where(st, targetUid) });
         break;
       }
       case 'pression': {
         var pz = P('pct');
-        log(st, 'abil', head + ' : les cartes ennemies visibles perdent ' + Math.round(pz * 100) + ' % d’ATK.');
+        log(st, 'abil', head + $t(' : les cartes ennemies visibles perdent ') + Math.round(pz * 100) + $t(' % d’ATK.'));
         visibleFoes(st, me).forEach(function (u) { applyStatus(st, u, 'freeze', { pct: pz }); });
         break;
       }
       case 'tempo': {
         st.actionsLeft += 2;   // le coup de la capacité est rendu, et un coup de plus est gagné
-        log(st, 'abil', head + ' : un coup supplémentaire ce tour.');
+        log(st, 'abil', head + $t(' : un coup supplémentaire ce tour.'));
         fx(st, { t: 'tempo', at: where(st, uid) });
         break;
       }
       case 'sceau': {
         var dsc = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' sur ' + tname + ' (' + dsc + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + dsc + $t(' dégâts).'));
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, dsc, uid, { kind: 'ability', primary: true });
         var sc = st.cards[targetUid];
         if (sc && where(st, targetUid)) {
           var sct = Math.max(1, Math.round(P('tours')));
           sc.sealUntil = nextTurnOf(st, sc.owner) + 2 * (sct - 1);
-          log(st, 'status', tname + ' est annulé : pas de capacité active et passive suspendue ' + (sct > 1 ? 'pendant ses ' + sct + ' prochains tours.' : 'jusqu’à la fin de son prochain tour.'));
+          log(st, 'status', tname + $t(' est annulé : pas de capacité active et passive suspendue ') + (sct > 1 ? $t('pendant ses ') + sct + $t(' prochains tours.') : $t('jusqu’à la fin de son prochain tour.')));
           fx(st, { t: 'seal', at: where(st, targetUid) });
         }
         break;
@@ -2041,7 +2045,7 @@
       case 'blizzard': {
         var bzm = Math.round(atk * P('m')), bzs = Math.round(atk * P('s')), bzg = P('g');
         var bzSide = visibleNeighbors(st, targetUid);
-        log(st, 'abil', head + ' : ' + bzm + ' dégâts sur ' + tname + (bzSide.length ? ' et ' + bzs + ' sur ' + bzSide.length + ' voisine(s)' : '') + ', gel −' + Math.round(bzg * 100) + ' % d’ATK.');
+        log(st, 'abil', head + $t(' : ') + bzm + $t(' dégâts sur ') + tname + (bzSide.length ? $t(' et ') + bzs + $t(' sur ') + bzSide.length + $t(' voisine(s)') : '') + $t(', gel −') + Math.round(bzg * 100) + $t(' % d’ATK.'));
         fx(st, { t: 'ice', at: where(st, targetUid), from: where(st, uid) });
         damage(st, targetUid, bzm, uid, { kind: 'ability', primary: true });
         if (st.cards[targetUid] && where(st, targetUid)) applyStatus(st, targetUid, 'freeze', { pct: bzg });
@@ -2056,7 +2060,7 @@
       case 'brasier': {
         var frm = Math.round(atk * P('m')), frb = Math.max(1, Math.round(atk * P('bd')));
         var frAll = [targetUid].concat(visibleNeighbors(st, targetUid));
-        log(st, 'abil', head + ' : ' + frm + ' dégâts sur ' + tname + ' ; ' + frAll.length + ' carte(s) s’embrasent (' + frb + ' PV par tour).');
+        log(st, 'abil', head + $t(' : ') + frm + $t(' dégâts sur ') + tname + $t(' ; ') + frAll.length + $t(' carte(s) s’embrasent (') + frb + $t(' PV par tour).'));
         fx(st, { t: 'firewall', at: where(st, targetUid), from: where(st, uid) });
         damage(st, targetUid, frm, uid, { kind: 'ability', primary: true });
         frAll.forEach(function (u) {
@@ -2068,7 +2072,7 @@
       }
       case 'rafale': {
         var rfn = P('n'), rfh = Math.round(atk * P('h'));
-        log(st, 'abil', head + ' : ' + rfn + ' tirs de ' + rfh + ' dégâts.');
+        log(st, 'abil', head + $t(' : ') + rfn + $t(' tirs de ') + rfh + $t(' dégâts.'));
         for (var rfi = 0; rfi < rfn; rfi++) {
           var rfo = visibleFoes(st, me);
           if (!rfo.length || st.over || !st.cards[uid]) break;
@@ -2080,36 +2084,36 @@
       }
       case 'absorption': {
         var abm = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' sur ' + tname + ' (' + abm + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + abm + $t(' dégâts).'));
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid) });
         var abd = damage(st, targetUid, abm, uid, { kind: 'ability', primary: true });
         if (st.cards[uid] && where(st, uid) && abd > 0) {
           var abh = heal(st, uid, Math.round(abd * P('hr')));
-          if (abh > 0) log(st, 'soin', name + ' récupère ' + abh + ' PV.');
+          if (abh > 0) log(st, 'soin', name + $t(' récupère ') + abh + $t(' PV.'));
         }
         break;
       }
       case 'marque': {
         var mkm = Math.round(atk * P('m')), mkv = P('v');
-        log(st, 'abil', head + ' sur ' + tname + ' (' + mkm + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + mkm + $t(' dégâts).'));
         fx(st, { t: 'mark', from: where(st, uid), at: where(st, targetUid) });
         damage(st, targetUid, mkm, uid, { kind: 'ability', primary: true });
         var mkt = st.cards[targetUid];
         if (mkt && where(st, targetUid) && !statusImmune(st, mkt)) {
           mkt.mark = { pct: mkv, until: st.turnNo + 2 };
-          log(st, 'status', tname + ' : point faible, +' + Math.round(mkv * 100) + ' % de dégâts subis jusqu’à la fin de votre prochain tour.');
+          log(st, 'status', tname + $t(' : point faible, +') + Math.round(mkv * 100) + $t(' % de dégâts subis jusqu’à la fin de votre prochain tour.'));
         }
         break;
       }
       case 'contre': {
         c.counter = { r: P('r'), rp: P('rp'), until: st.turnNo + 1 };
-        log(st, 'abil', head + ' : −' + Math.round(c.counter.r * 100) + ' % de dégâts et riposte à ' + Math.round(c.counter.rp * 100) + ' % de son ATK jusqu’à votre prochain tour.');
+        log(st, 'abil', head + $t(' : −') + Math.round(c.counter.r * 100) + $t(' % de dégâts et riposte à ') + Math.round(c.counter.rp * 100) + $t(' % de son ATK jusqu’à votre prochain tour.'));
         fx(st, { t: 'shield', at: where(st, uid), nom: ab.nom });
         break;
       }
       case 'eclair': {
         var ecm = Math.round(atk * P('m'));
-        log(st, 'abil', head + ' sur ' + tname + ' (' + ecm + ' dégâts), puis ' + Math.round(P('dd') * 100) + ' % d’esquive.');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + ecm + $t(' dégâts), puis ') + Math.round(P('dd') * 100) + $t(' % d’esquive.'));
         fx(st, { t: 'afterimage', at: where(st, uid) });
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, ecm, uid, { kind: 'ability', primary: true });
@@ -2119,33 +2123,33 @@
       }
       case 'fureur': {
         c.attacked = true;
-        log(st, 'abil', head + ' : une attaque à ' + Math.round(P('m') * 100) + ' % de son ATK.');
+        log(st, 'abil', head + $t(' : une attaque à ') + Math.round(P('m') * 100) + $t(' % de son ATK.'));
         fx(st, { t: 'powerup', at: where(st, uid), nom: ab.nom });
         strike(st, uid, targetUid, P('m'), ab.nom);
         var fuc = st.cards[uid];
         if (fuc && where(st, uid) && !st.over) {
           var fus = Math.round(stats(st, fuc).maxPv * P('self'));
-          log(st, 'abil', 'Contrecoup : ' + name + ' perd ' + fus + ' PV.');
+          log(st, 'abil', $t('Contrecoup : ') + name + $t(' perd ') + fus + $t(' PV.'));
           damage(st, uid, fus, null, { kind: 'effect', pierce: true });
         }
         break;
       }
       case 'lumiere': {
         var lum = Math.round(atk * P('m')), luh = P('h'), lut = 0;
-        log(st, 'abil', head + ' sur ' + tname + ' (' + lum + ' dégâts).');
+        log(st, 'abil', head + $t(' sur ') + tname + ' (' + lum + $t(' dégâts).'));
         fx(st, { t: 'slash', from: where(st, uid), to: where(st, targetUid) });
         damage(st, targetUid, lum, uid, { kind: 'ability', primary: true });
         st.players[me].terrain.forEach(function (u) {
           var x = u && st.cards[u];
           if (x && x.faceUp) lut += heal(st, u, Math.round(stats(st, x).maxPv * luh));
         });
-        if (lut > 0) log(st, 'soin', '+' + lut + ' PV au total pour vos cartes visibles.');
+        if (lut > 0) log(st, 'soin', '+' + lut + $t(' PV au total pour vos cartes visibles.'));
         break;
       }
       case 'zoltraak': {
         var zom = Math.round(atk * P('m')), zos = Math.round(atk * P('s'));
         var zoOthers = visibleFoes(st, me).filter(function (u) { return u !== targetUid; });
-        log(st, 'abil', head + ' : ' + zom + ' dégâts sur ' + tname + (zoOthers.length ? ' et ' + zos + ' sur ' + zoOthers.length + ' autre(s) ennemie(s)' : '') + ', rien ne l’arrête.');
+        log(st, 'abil', head + $t(' : ') + zom + $t(' dégâts sur ') + tname + (zoOthers.length ? $t(' et ') + zos + $t(' sur ') + zoOthers.length + $t(' autre(s) ennemie(s)') : '') + $t(', rien ne l’arrête.'));
         fx(st, { t: 'shot', from: where(st, uid), to: where(st, targetUid), fam: ab.fam });
         damage(st, targetUid, zom, uid, { kind: 'ability', pierce: true, primary: true });
         zoOthers.forEach(function (u) {
@@ -2158,7 +2162,7 @@
       case 'seisme': {
         var sqm = Math.round(atk * P('m')), sqp = P('p');
         var sqAll = [targetUid].concat(visibleNeighbors(st, targetUid));
-        log(st, 'abil', head + ' : ' + sqm + ' dégâts sur ' + sqAll.length + ' carte(s).');
+        log(st, 'abil', head + $t(' : ') + sqm + $t(' dégâts sur ') + sqAll.length + $t(' carte(s).'));
         sqAll.forEach(function (u, i) {
           if (!st.cards[u] || !where(st, u)) return;
           fx(st, { t: 'wave', at: where(st, u), fam: 'seisme' });
@@ -2167,7 +2171,7 @@
         });
         break;
       }
-      default: return 'Capacité non implémentée.';
+      default: return $t('Capacité non implémentée.');
     }
     return null;
   }
@@ -2212,8 +2216,8 @@
     mc.faceUp = !!(mc.faceUp || sc.faceUp);
     p.terrain[soul.slot] = null;
     delete st.cards[soul.uid];                       // Soul est absorbé (pas compté comme mort)
-    log(st, 'abil', 'Résonance des âmes : Maka et Soul fusionnent sur la case de Maka (colonne ' + (maka.slot + 1) + ') — stats additionnées, capacité de Maka conservée.');
-    fx(st, { t: 'powerup', at: where(st, maka.uid), nom: 'Résonance des âmes' });
+    log(st, 'abil', $t('Résonance des âmes : Maka et Soul fusionnent sur la case de Maka (colonne ') + (maka.slot + 1) + $t(') — stats additionnées, capacité de Maka conservée.'));
+    fx(st, { t: 'powerup', at: where(st, maka.uid), nom: $t('Résonance des âmes') });
     refreshBonuses(st, false);
   }
 
@@ -2246,9 +2250,9 @@
       host.attacked = denCard.attacked;
 
       delete st.cards[den.terrain.uid];            // Denji est absorbé (pas compté comme mort)
-      log(st, 'abil', 'Assimilation : Pochita et Denji fusionnent en Chainsaw Man sur la case de Denji' +
-        (host.faceUp ? ' (colonne ' + (den.terrain.slot + 1) + ')' : ' (face cachée)') +
-        ' — +60 PV, +30 ATK, aptitudes de Denji conservées.');
+      log(st, 'abil', $t('Assimilation : Pochita et Denji fusionnent en Chainsaw Man sur la case de Denji') +
+        (host.faceUp ? $t(' (colonne ') + (den.terrain.slot + 1) + ')' : $t(' (face cachée)')) +
+        $t(' — +60 PV, +30 ATK, aptitudes de Denji conservées.'));
       refreshBonuses(st, false);
     });
   }
@@ -2262,11 +2266,11 @@
     if (f0 === 'assassin' && !hasSig(st, c, 'mana')) c.ambush = true;
     if (hasSig(st, c, 'presence') && !(c.auraUntil >= st.turnNo)) {
       c.auraUntil = nextTurnOf(st, 1 - c.owner) + 2;
-      log(st, 'abil', def(st, c).name + ' — ' + snom(st, c, 'presence') + ' : les ennemies visibles perdent ' + Math.round(EV(st, c, 'presence', 'pct') * 100) + ' % d’ATK pendant 2 tours.');
+      log(st, 'abil', def(st, c).name + ' — ' + snom(st, c, 'presence') + $t(' : les ennemies visibles perdent ') + Math.round(EV(st, c, 'presence', 'pct') * 100) + $t(' % d’ATK pendant 2 tours.'));
     }
     if (hasSig(st, c, 'mana') && c.manaAt == null) {
       c.manaAt = nextTurnOf(st, c.owner) + (st.turnOwner === c.owner ? 0 : 2);
-      log(st, 'abil', def(st, c).name + ' — ' + snom(st, c, 'mana') + ' : mana dissimulé (−20 % d’ATK ce tour), puis +105 % d’ATK.');
+      log(st, 'abil', def(st, c).name + ' — ' + snom(st, c, 'mana') + $t(' : mana dissimulé (−20 % d’ATK ce tour), puis +105 % d’ATK.'));
     }
     if (f0 === 'copie' && tierC(st, c) === 0 && !c.copySeries) {
       var sl = slotOf(st, uid), row0 = st.players[c.owner].terrain;
@@ -2274,7 +2278,7 @@
         var u = s2 >= 0 && s2 < colsOf(st) ? row0[s2] : null;
         if (u && st.cards[u] && st.cards[u].faceUp) {
           c.copySeries = normName(def(st, st.cards[u]).series);
-          log(st, 'abil', def(st, c).name + ' — ' + pname(st, c) + ' : compte comme ' + def(st, st.cards[u]).series + '.');
+          log(st, 'abil', def(st, c).name + ' — ' + pname(st, c) + $t(' : compte comme ') + def(st, st.cards[u]).series + '.');
           return true;
         }
         return false;
@@ -2287,7 +2291,7 @@
       c.buffUntil = st.turnNo + 6;
       var sm = stats(st, c);
       c.pv = Math.min(sm.maxPv, Math.round(c.pv * 2));
-      log(st, 'abil', 'SSJ Blue (passif) : Gogeta double ses stats de base pour trois tours.');
+      log(st, 'abil', $t('SSJ Blue (passif) : Gogeta double ses stats de base pour trois tours.'));
     }
     checkFusions(st);
   }
@@ -2304,7 +2308,7 @@
         c.atkMul = 1; c.pvMul = 1; c.buffUntil = 0;
         var s = stats(st, c);
         c.pv = Math.min(c.pv, s.maxPv);
-        log(st, 'buff', 'Fin du bonus temporaire de ' + d.name + '.');
+        log(st, 'buff', $t('Fin du bonus temporaire de ') + d.name + '.');
       }
       var f1 = fam(st, c);
       if (f1 === 'soigneur') {
@@ -2313,16 +2317,16 @@
           var u = s2 >= 0 && s2 < colsOf(st) ? st.players[pi].terrain[s2] : null;
           if (u && st.cards[u] && st.cards[u].faceUp) {
             var hh = heal(st, u, amt);
-            if (hh > 0) log(st, 'soin', d.name + ' — ' + pname(st, c) + ' : +' + hh + ' PV à ' + def(st, st.cards[u]).name + '.');
+            if (hh > 0) log(st, 'soin', d.name + ' — ' + pname(st, c) + $t(' : +') + hh + $t(' PV à ') + def(st, st.cards[u]).name + '.');
           }
         });
       }
       if (f1 === 'regeneration') {
         var hr = heal(st, uid, Math.round(stats(st, c).maxPv * EV(st, c, 'regen', 'h')));
-        if (hr > 0) log(st, 'soin', d.name + ' — ' + pname(st, c) + ' : récupère ' + hr + ' PV.');
+        if (hr > 0) log(st, 'soin', d.name + ' — ' + pname(st, c) + $t(' : récupère ') + hr + $t(' PV.'));
       }
       if (c.mahoraga && c.mahoragaTarget && st.cards[c.mahoragaTarget] && where(st, c.mahoragaTarget)) {
-        log(st, 'abil', 'Megumi — Mahoraga riposte et élimine ' + def(st, st.cards[c.mahoragaTarget]).name + '.');
+        log(st, 'abil', $t('Megumi — Mahoraga riposte et élimine ') + def(st, st.cards[c.mahoragaTarget]).name + '.');
         var tgt = c.mahoragaTarget;
         c.mahoraga = false; c.mahoragaTarget = null;
         damage(st, tgt, 99999, uid, { pierce: true });
@@ -2344,8 +2348,8 @@
       return;
     }
     st.refill = { owner: pi, slots: slots };
-    var nb = slots.length + ' case' + (slots.length > 1 ? 's' : '') + ' vide' + (slots.length > 1 ? 's' : '');
-    log(st, 'refill', (p.nom === 'Vous' ? 'Vous devez remplir ' : p.nom + ' doit remplir ') + nb + ' : carte de la main ou de la pioche.');
+    var nb = slots.length + (slots.length > 1 ? $t(' cases vides') : $t(' case vide'));
+    log(st, 'refill', (p.nom === $t('Vous') ? $t('Vous devez remplir ') : p.nom + $t(' doit remplir ')) + nb + $t(' : carte de la main ou de la pioche.'));
   }
   function refillOne(st, pi, slot, from, handIndex) {
     var p = st.players[pi], uid = null;
@@ -2356,7 +2360,7 @@
     c.faceUp = false; c.bonus = 0;
     p.terrain[slot] = uid;
     fx(st, { t: 'place', uid: uid, at: { owner: pi, slot: slot } });
-    log(st, 'refill', (p.nom === 'Vous' ? 'Vous remplissez' : p.nom + ' remplit') + ' la colonne ' + (slot + 1) + ' depuis ' + (from === 'hand' ? (p.nom === 'Vous' ? 'votre main' : 'sa main') : (p.nom === 'Vous' ? 'votre pioche' : 'sa pioche')) + ' (face cachée).');
+    log(st, 'refill', (p.nom === $t('Vous') ? $t('Vous remplissez') : p.nom + $t(' remplit')) + $t(' la colonne ') + (slot + 1) + $t(' depuis ') + (from === 'hand' ? (p.nom === $t('Vous') ? $t('votre main') : $t('sa main')) : (p.nom === $t('Vous') ? $t('votre pioche') : $t('sa pioche'))) + $t(' (face cachée).'));
     return true;
   }
   function afterRefill(st, pi) {
@@ -2367,18 +2371,18 @@
   }
   function refillAction(st, slot, from, handIndex) {
     var R = st.refill;
-    if (!R) return fail('Aucune case à remplir.');
-    if (R.owner !== st.turnOwner) return fail('Ce n’est pas à vous de remplir.');
-    if (R.slots.indexOf(slot) < 0) return fail('Cette case n’est pas à remplir.');
+    if (!R) return fail($t('Aucune case à remplir.'));
+    if (R.owner !== st.turnOwner) return fail($t('Ce n’est pas à vous de remplir.'));
+    if (R.slots.indexOf(slot) < 0) return fail($t('Cette case n’est pas à remplir.'));
     var p = st.players[R.owner];
-    if (from === 'hand') { if (!(handIndex >= 0 && handIndex < p.hand.length)) return fail('Carte en main invalide.'); }
-    else if (from === 'deck') { if (!p.deck.length) return fail('Pioche vide : choisissez une carte de votre main.'); }
-    else return fail('Choix invalide.');
+    if (from === 'hand') { if (!(handIndex >= 0 && handIndex < p.hand.length)) return fail($t('Carte en main invalide.')); }
+    else if (from === 'deck') { if (!p.deck.length) return fail($t('Pioche vide : choisissez une carte de votre main.')); }
+    else return fail($t('Choix invalide.'));
     refillOne(st, R.owner, slot, from, handIndex);
     R.slots = R.slots.filter(function (x) { return x !== slot; });
     if (!R.slots.length || (!p.hand.length && !p.deck.length)) afterRefill(st, R.owner);
     else if (!p.hand.length) { R.slots.slice().forEach(function (sl) { refillOne(st, R.owner, sl, 'deck'); }); afterRefill(st, R.owner); }
-    return ok('Case remplie.');
+    return ok($t('Case remplie.'));
   }
 
   /* Amaterasu : 25 dégâts à la carte présente sur chaque case en flammes. */
@@ -2387,7 +2391,7 @@
     st.flames.slice().forEach(function (f) {
       var uid = st.players[f.owner].terrain[f.slot];
       if (!uid) return;
-      log(st, 'flame', 'Amaterasu : 25 dégâts à ' + def(st, st.cards[uid]).name + ' (colonne ' + (f.slot + 1) + ').');
+      log(st, 'flame', $t('Amaterasu : 25 dégâts à ') + def(st, st.cards[uid]).name + $t(' (colonne ') + (f.slot + 1) + ').');
       damage(st, uid, 25, null, { pierce: true });
     });
   }
@@ -2400,7 +2404,7 @@
       var nm = def(st, c).name, s = c.status;
       if (s.burn && s.burn.left > 0) {
         s.burn.left--;
-        log(st, 'flame', 'Brûlure : ' + s.burn.dmg + ' dégâts à ' + nm + '.');
+        log(st, 'flame', $t('Brûlure : ') + s.burn.dmg + $t(' dégâts à ') + nm + '.');
         fx(st, { t: 'burntick', at: where(st, uid) });
         damage(st, uid, s.burn.dmg, null, { kind: 'effect', pierce: true });
       }
@@ -2410,7 +2414,7 @@
         c.status.venom.forEach(function (v) { if (v.i < v.seq.length) { tot += Math.ceil(maxPv * v.seq[v.i] / 100); v.i++; } });
         c.status.venom = c.status.venom.filter(function (v) { return v.i < v.seq.length; });
         if (tot > 0) {
-          log(st, 'status', 'Venin : ' + tot + ' dégâts à ' + nm + '.');
+          log(st, 'status', $t('Venin : ') + tot + $t(' dégâts à ') + nm + '.');
           fx(st, { t: 'venomtick', at: where(st, uid) });
           damage(st, uid, tot, null, { kind: 'effect', pierce: true });
         }
@@ -2424,7 +2428,7 @@
       var uid = st.players[f.owner].terrain[f.slot];
       f.left--;
       if (!uid || !st.cards[uid] || !st.cards[uid].faceUp) return;
-      log(st, 'flame', 'Mur de flammes : ' + f.dmg + ' dégâts à ' + def(st, st.cards[uid]).name + ' (colonne ' + (f.slot + 1) + ').');
+      log(st, 'flame', $t('Mur de flammes : ') + f.dmg + $t(' dégâts à ') + def(st, st.cards[uid]).name + $t(' (colonne ') + (f.slot + 1) + ').');
       fx(st, { t: 'burntick', at: { owner: f.owner, slot: f.slot } });
       damage(st, uid, f.dmg, null, { kind: 'effect', pierce: true });
     });
@@ -2432,14 +2436,14 @@
   }
 
   function endTurn(st) {
-    if (st.over) return fail('La partie est terminée.');
+    if (st.over) return fail($t('La partie est terminée.'));
     var me = st.turnOwner;
     applyFlames(st);
-    if (st.over) return ok('Fin de tour.');
+    if (st.over) return ok($t('Fin de tour.'));
     tickStatuses(st, me);
-    if (st.over) return ok('Fin de tour.');
+    if (st.over) return ok($t('Fin de tour.'));
     applyFires(st);
-    if (st.over) return ok('Fin de tour.');
+    if (st.over) return ok($t('Fin de tour.'));
     st.players[me].terrain.forEach(function (uid) { if (uid) st.cards[uid].attacked = false; });
     st.turnOwner = 1 - st.turnOwner;
     st.turnNo++;
@@ -2450,14 +2454,14 @@
     refillTerrain(st, st.turnOwner);
     if (!st.refill) checkFusions(st);
     p.terrain.forEach(function (uid) { if (uid) st.cards[uid].attacked = false; });
-    log(st, 'turn', 'Tour ' + Math.ceil(st.turnNo / 2) + ' — ' + p.nom + ' (' + st.actionsLeft + ' coups).');
+    log(st, 'turn', $t('Tour ') + Math.ceil(st.turnNo / 2) + ' — ' + p.nom + ' (' + st.actionsLeft + $t(' coups).'));
     st.stats.tours++;
     if (!st.over && st.turnNo - st.lastDamageTurn > 40) {
-      st.over = { winner: -1, reason: 'Aucun dégât infligé pendant 20 tours : nulle (limite anti-blocage du prototype).' };
+      st.over = { winner: -1, reason: $t('Aucun dégât infligé pendant 20 tours : nulle (limite anti-blocage du prototype).') };
       log(st, 'end', st.over.reason);
     }
     checkEnd(st);
-    return ok('Au tour de ' + p.nom + '.');
+    return ok($t('Au tour de ') + p.nom + '.');
   }
 
   /* Réinitialise les drapeaux de fin de tour du joueur courant. */

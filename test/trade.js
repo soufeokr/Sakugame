@@ -36,7 +36,7 @@ const CODES={
  not_found:()=>L3("Proposition introuvable.","Proposal not found.","Propuesta no encontrada."),
  catalog_invalid:()=>L3("Carte inconnue.","Unknown card.","Carta desconocida.")
 };
-function errText(e){const raw=String(e&&e.message||e||'').trim();if(CODES[raw])return CODES[raw]();if(/auth session|jwt|not_authenticated|refresh token|session missing|Connexion requise/i.test(raw))return L3('Ta session a expiré : reconnecte-toi.','Your session expired — sign in again.','Tu sesión ha caducado: vuelve a conectarte.');return raw||L3('Action impossible.','Action failed.','Acción imposible.');}
+function errText(e){const raw=String(e&&e.message||e||'').trim();if(CODES[raw])return CODES[raw]();if(/auth session|jwt|not_authenticated|refresh token|session missing|Connexion requise|Sign in required|Inicia sesión/i.test(raw))return L3('Ta session a expiré : reconnecte-toi.','Your session expired — sign in again.','Tu sesión ha caducado: vuelve a conectarte.');return raw||L3('Action impossible.','Action failed.','Acción imposible.');}
 function card(id){const m=M();return m?m.card(String(id)):null;}
 function art(c,level){const m=M();if(!m||!c)return '';return m.image(Object.assign({},c,{marketLevel:level||0}));}
 function stars(l){l=Number(l)||0;return l?'★'.repeat(l):'';}

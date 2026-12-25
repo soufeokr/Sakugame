@@ -22,7 +22,7 @@ function render(c,mini){
     return window.sakuCardV2({rarity:'special',ed:'hyoka',mini:true,name:name.toUpperCase(),series:series.toUpperCase(),url:art,initial:name.charAt(0).toUpperCase(),level:lev,label:name+' — '+series+' — Hyōka'});
   }
   var st='';if(lev>0){STARS.forEach(function(s,k){if(k<lev)st+='<polygon points="'+star(s[0],s[1],s[2])+'" fill="url(#'+u+'g)" stroke="#6a52c2" stroke-width=".7" stroke-linejoin="round"/>';});}
-  var svg='<svg class="card-svg card-v2 r-special sp-card ed-hyoka" data-v2="1" viewBox="0 0 260 372" width="260" height="372" role="img" aria-label="'+esc(name.toUpperCase()+' — '+series.toUpperCase()+' — Hyōka, édition limitée')+'">'+
+  var svg='<svg class="card-svg card-v2 r-special sp-card ed-hyoka" data-v2="1" viewBox="0 0 260 372" width="260" height="372" role="img" aria-label="'+esc(name.toUpperCase()+' — '+series.toUpperCase()+' — Hyōka, limited edition')+'">'+
     '<defs><linearGradient id="'+u+'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a6"/><stop offset="1" stop-color="#e7a92a"/></linearGradient></defs>'+
     '<image href="'+esc(c.u||c.image)+'" x="0" y="0" width="260" height="372" preserveAspectRatio="xMidYMid slice"/>'+st+'</svg>';
   /* Aucun effet animé : une carte Hyōka se comporte comme les autres raretés. */

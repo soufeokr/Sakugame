@@ -8,7 +8,9 @@ let skew=0;
 /* Super Cinéma : à partir du 08/12/2026 00:00 (Paris) le portail Cinéma change de nom, passe à 0,05 % de spéciale et accueille 10 cartes Hoshi de plus. */
 const SUPER_FROM=Date.parse('2026-12-07T23:00:00Z');
 window.sakuSuperCinema=()=>Date.now()+skew>=SUPER_FROM;
-window.sakuCinemaName=()=>window.sakuSuperCinema()?'Super Cinéma':'Cinéma';
+window.sakuCinemaName=()=>(window.sakuSuperCinema()?'Super ':'')+(l=>l==='fr'?'Cinéma':l==='es'?'Cine':'Cinema')((window.SAKU_I18N||{}).lang);
+/* Grimoires à gemme (emplacements 4 et 5) : nom selon la langue. */
+window.sakuGemName=blue=>{const l=(window.SAKU_I18N||{}).lang;return blue?(l==='fr'?'Grimoire rare':l==='es'?'Grimorio raro':'Rare grimoire'):(l==='fr'?'Grimoire spécial':l==='es'?'Grimorio especial':'Special grimoire');};
 /* Portail Hiver (emplacement 1) : nom selon la langue. */
 window.sakuWinterName=()=>{const l=(window.SAKU_I18N||{}).lang;return l==='fr'?'Hiver':l==='es'?'Invierno':'Winter';};
 const L3=(fr,en,es)=>{const l=(window.SAKU_I18N||{}).lang;return l==='fr'?fr:l==='es'?es:en;};

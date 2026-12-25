@@ -23,7 +23,7 @@ window.sakuRepaintWish=repaintWish;
 window.sakuAnimeWish=function(ids){const b=document.createElement('button');b.type='button';b.className='anime-wish';b.__ids=[...new Set(ids.map(String))];paintAnime(b);
  b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();bulkWish(b)});b.addEventListener('keydown',e=>e.stopPropagation());return b;};
 async function bulkWish(b){
- if(busy)return;const actor=window.sakuSecureUserId;if(!actor||!window.sakuBackend||!window.sakuBackend.setWishlistBulk){if(typeof showNotification==='function')showNotification('Connecte-toi pour modifier cette option.');return;}
+ if(busy)return;const actor=window.sakuSecureUserId;if(!actor||!window.sakuBackend||!window.sakuBackend.setWishlistBulk){if(typeof showNotification==='function')showNotification((l=>l==='fr'?'Connecte-toi pour modifier cette option.':l==='es'?'Inicia sesión para cambiar esta opción.':'Sign in to change this option.')((window.SAKU_I18N||{}).lang));return;}
  const ids=b.__ids||[];if(!ids.length)return;const value=wishCount(ids)!==ids.length,todo=ids.filter(id=>!!flags(cardState,id).wishlist!==value);
  busy=true;b.classList.add('busy');
  try{
@@ -38,7 +38,7 @@ async function bulkWish(b){
 }
 
 async function toggle(id,key,box,context){
- if(busy)return;const actor=window.sakuSecureUserId;if(!actor||!window.sakuBackend){if(typeof showNotification==='function')showNotification('Connecte-toi pour modifier cette option.');return;}
+ if(busy)return;const actor=window.sakuSecureUserId;if(!actor||!window.sakuBackend){if(typeof showNotification==='function')showNotification((l=>l==='fr'?'Connecte-toi pour modifier cette option.':l==='es'?'Inicia sesión para cambiar esta opción.':'Sign in to change this option.')((window.SAKU_I18N||{}).lang));return;}
  busy=true;if(box)draw(box,id,context);let why='error';
  try{
   await window.sakuBackend.setCardOption(String(id),key,!flags(cardState,id)[key]);

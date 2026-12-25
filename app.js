@@ -15,7 +15,7 @@
     // If a stale index.html pairs with a fresh app.js (browser/Pages cache
     // mix after an update), the new code would crash on missing elements —
     // so we shout a loud "hard refresh!" warning instead of failing quietly.
-    const SAKU_BUILD = '378';
+    const SAKU_BUILD = '380';
     document.addEventListener('DOMContentLoaded', () => {
       const m = document.querySelector('meta[name="saku-build"]');
       const htmlBuild = m ? m.getAttribute('content') : null;
@@ -2866,7 +2866,7 @@
       const btn = document.getElementById('deleteAccountBtn');
       btn.disabled = true;
       try {
-        if (!window.sakuSessionBridge) throw new Error('Service de compte indisponible');
+        if (!window.sakuSessionBridge) throw new Error((l=>l==='fr'?'Service de compte indisponible':l==='es'?'Servicio de cuenta no disponible':'Account service unavailable')((window.SAKU_I18N||{}).lang));
         await window.sakuSessionBridge.deleteAccount();   // V1 : supprime le compte Supabase (pièces, cartes, ventes) + données locales
         sakuSessionClear();
         currentAccount = null;
