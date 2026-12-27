@@ -19,7 +19,7 @@
      [
       "i-crown",
       "Vos personnages préférés",
-      "Kizuna compte aussi 1 167 cartes : celles de vos wishlists, vos favoris et vos vitrines, et leurs univers. Spéciale à 0,05 %, ouvert jusqu’au 26 janvier."
+      "Kizuna compte aussi 1 167 cartes : celles de vos wishlists, vos favoris et vos vitrines, et leurs univers. Spéciale à 0,01 %, ouvert jusqu’au 26 janvier."
      ],
      [
       "i-sparkle",
@@ -49,7 +49,7 @@
      [
       "i-crown",
       "Your favorite characters",
-      "Kizuna also has 1,167 cards: those from your wishlists, favorites and showcases, and their universes. 0.05% special rate, open until January 26."
+      "Kizuna also has 1,167 cards: those from your wishlists, favorites and showcases, and their universes. 0.01% special rate, open until January 26."
      ],
      [
       "i-sparkle",
@@ -79,7 +79,7 @@
      [
       "i-crown",
       "Vuestros personajes favoritos",
-      "Kizuna tiene además 1167 cartas: las de vuestras wishlists, favoritos y vitrinas, y sus universos. Especial al 0,05 %, abierto hasta el 26 de enero."
+      "Kizuna tiene además 1167 cartas: las de vuestras wishlists, favoritos y vitrinas, y sus universos. Especial al 0,01 %, abierto hasta el 26 de enero."
      ],
      [
       "i-sparkle",
