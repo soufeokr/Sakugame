@@ -68,6 +68,10 @@ function theme(rarity,ed){
     t.ano=['#ffffff','#dfe7ff'];t.anoText='#1b2552';t.anoBorder=['#eaf4ff','#7d8fe6','#eaf4ff'];
     t.alet=['#a9bcff','#5a52c2'];t.aletText='#0b1230';t.aletHoriz=false;t.letter='氷';
     t.tab=['#d3e6ff','#6a72d8'];t.tabText='#0b1230';t.tag='HYŌKA';
+  }else if(ed==='kizuna'){   /* Arena seulement : le cadre et la photo sont dans kizuna/arena/<nom>.webp */
+    t.r1=t.r2='#ffaa00';t.inner='#070c1f';t.fade='#05070f';t.name='#ffffff';t.series='#ffaa00';t.nameWeight=900;t.nameSpacing=.06;t.seriesSpacing=.16;
+    t.ano=['#101d4a','#05070d'];t.anoText='#ffffff';t.anoBorder=['#5b8dff','#2f62e6','#5b8dff'];
+    t.alet=['#ffc64a','#f28a00'];t.aletText='#0a0a0b';t.aletHoriz=false;t.letter='絆';t.tab=['#ffc64a','#f28a00'];t.tabText='#0a0a0b';t.tag='KIZUNA';
   }else if(ed==='hoshi'){
     t.inner='#3b0b16';t.fade='#3b0b16';t.name='#f6e3b0';t.series='#d9a94a';t.nameFont="Georgia,'Times New Roman',serif";t.nameWeight=700;t.nameSpacing=.1;t.seriesSpacing=.18;
     t.ano=['#2a060d','#150206'];t.anoText='#f3dca2';t.anoBorder=['#f3d27e','#a8781f','#f3d27e'];
@@ -248,6 +252,15 @@ function tab(u,t,text,mini){
 function render(o){
   var u='v2c'+(++serial),t=theme(o.rarity,o.ed),mini=!!o.mini,parts=[],defs='';
   function add(p){if(!p)return;defs+=p.d||'';parts.push(p.b||'');}
+  if(o.ed==='kizuna'&&o.arena){
+    var a=o.arena,kb={x:6.76,y:6.76,w:W-13.52,h:H-13.52},lv=o.level||0,sz=16.6,tot=sz*3+2.6+sz*.12;
+    parts.push('<path d="'+OUT+'" fill="#0a1126"/><image href="'+esc(String(o.url||'').replace(/\.jpg(\?|$)/,'.webp$1'))+'" x="0" y="0" width="260" height="372"/>');
+    if(a.hp!=null)parts.push(hpBar(kb,226,a.hp));
+    defs+=lg('st'+u,0,0,0,1,['#ffd06a','#f28a00']);
+    for(var i=0;i<3;i++){var s=i===1?sz*1.12:sz,lit=i<lv;parts.push('<path transform="translate('+(W/2-tot/2+i*(sz+1.3)+(i===2?sz*.12:0)).toFixed(2)+' '+(238-s/2-(i===1?1.6:0)).toFixed(2)+') scale('+(s/24).toFixed(4)+')" d="'+STAR+'" fill="'+(lit?'url(#st'+u+')':'#0b1024')+'" stroke="'+(lit?'#ffaa00':'#3f74f5')+'" stroke-opacity="'+(lit?1:.6)+'" stroke-width="'+(lit?1.6:1.2)+'" stroke-linejoin="round"/>');}
+    parts.push(names(t,o.name,o.series,270,false,{max:214,name:25,series:13,gap:18}));add(statPlate(u,t,kb,a));
+    return '<svg class="card-svg card-v2 r-special sp-card ed-kizuna" data-v2="1" viewBox="0 0 260 372" width="260" height="372" role="img" aria-label="'+esc(o.label)+'"><defs>'+defs+'</defs>'+parts.join('')+'</svg>';
+  }
   var fr=frame(u,t),box={x:fr.x,y:fr.y,w:fr.w,h:fr.h};add(fr);
   var arena=o.arena||null,sepY=arena?238:mini?287:267;
   var cl=t.ed==='strongest'?clouds(u,box,mini):null;

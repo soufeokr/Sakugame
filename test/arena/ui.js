@@ -152,7 +152,7 @@
       rarity: def.rarity === 'special' || /^(common|uncommon|rare|epic|legendary|mythic)$/.test(def.rarity) ? def.rarity : 'common',
       name: String(nom || '?').toUpperCase(), series: String(def.series || '').toUpperCase(),
       url: opts.thumb || def.thumb || '', initial: String(nom || '?').charAt(0).toUpperCase(),
-      level: opts.level || 0, label: nom + ' — ' + def.series, ed: /\/hyoka\//.test(def.image || '') ? 'hyoka' : undefined,
+      level: opts.level || 0, label: nom + ' — ' + def.series, ed: /\/hyoka\//.test(def.image || '') ? 'hyoka' : /\/kizuna\//.test(def.image || '') ? 'kizuna' : undefined,
       arena: { pv: pv, atk: atk, hp: battle ? pv / maxPv : null,
         pvState: pv > def.pv ? 'up' : '', atkState: atk > def.atk ? 'up' : (opts.atkDown ? 'down' : '') }
     });
@@ -1105,6 +1105,7 @@
     try { ph = HOST && HOST.photos ? HOST.photos() : null; } catch (e) { ph = null; }
     if (!ph || !ids.length) return;
     for (var i = 0; i < POOL.length; i++) {
+      if (/\/(hyoka|kizuna)\/arena\//.test(POOL[i].image)) continue;   // l'image du site est la carte finie, pas l'illustration
       var id = ids[i], u = id && ph.get(id);
       if (u && u !== POOL[i].image) { POOL[i].image = u; POOL[i].thumb = thumbUrl(u); }
     }

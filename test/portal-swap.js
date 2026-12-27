@@ -16,7 +16,7 @@ window.sakuSwapCheck=function(){
  location.reload();
 };
 if(!window.SAKU_SWAP)return;
-var S=[[2,'retro','kizuna','Kizuna','Special','The cards chosen by the players'],[3,'cinema','underground','Underground','Little-known anime','The least-known anime of the collection']];
+var S=[[2,'retro','kizuna','Kizuna','Special','The cards chosen by the players'],[3,'cinema','underground','Underground','Lesser-known anime','Characters from lesser-known anime']];
 S.forEach(function(s){
  var i=s[0],from=s[1],to=s[2],q=function(x){return document.querySelector(x);},e;
  if(e=q('.summon-bg.bg-'+from))e.className='summon-bg bg-'+to;

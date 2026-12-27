@@ -1350,7 +1350,23 @@
     "Weather Report|JoJo's Bizarre Adventure|special": [['deferlante', 'Weather Report'], ['decharge', 'Foudre de Weather Report']],
     "Killua Zoldyck|Hunter x Hunter (2011)|special": [['tempo', 'Godspeed'], ['paralysie', 'Narukami']],
     "Toushirou Hitsugaya|Bleach|special": [['blizzard', 'Hyōten Hyakkasō'], ['eveil', 'Bankai : Daiguren Hyōrinmaru']],
-    "Edward Elric|Fullmetal Alchemist|special": [['incisif', "Lame d'alchimie"], ['bouclier', 'Mur de transmutation']]
+    "Edward Elric|Fullmetal Alchemist|special": [['incisif', "Lame d'alchimie"], ['bouclier', 'Mur de transmutation']],
+    /* Kizuna : capacités de niveau Spéciale, deux par carte (au plus une passive). */
+    "Accelerator|A Certain Magical Index|special": [["riposte", "Réflexion vectorielle"], ["deferlante", "Tempête de plasma"]],
+    "Asa Mitaka|Chainsaw Man|special": [["incisif", "Épée-uniforme"], ["eveil", "Pacte avec Yoru"]],
+    "Black☆Star|Soul Eater|special": [["frappe", "Black☆Star Big Wave"], ["fureur", "Mode Épée enchantée"]],
+    "Kamina|Gurren Lagann|special": [["ordre", "Qui diable crois-tu que je suis ?!"], ["fureur", "Giga Drill Break de Kamina"]],
+    "Reinhard von Lohengramm|Legend of the Galactic Heroes|special": [["ordre", "Génie militaire"], ["presence", "Autorité du Kaiser"]],
+    "Shinji Ikari|Neon Genesis Evangelion|special": [["eveil", "Éveil de l'Unité 01"], ["bouclier", "A.T. Field"]],
+    "Shinra Kusakabe|Enen no Shouboutai|special": [["eclair", "Empreintes du diable"], ["tempo", "Grâce d'Adolla"]],
+    "Simon|Gurren Lagann|special": [["incisif", "Giga Drill Break"], ["eveil", "Énergie spirale"]],
+    "Yoruichi Shihouin|Bleach|special": [["combo", "Shunkō"], ["insaisissable", "Déesse de l'éclair"]],
+    "Vladilena Milizé|86: Eighty Six|special": [["ordre", "Bloody Reina"], ["strategie", "Para-RAID"]],
+    "Oz Vessalius|PandoraHearts|special": [["eveil", "Contrat avec B-Rabbit"], ["execution", "Faux de B-Rabbit"]],
+    "Yousuke Hanamura|Persona 4 the Animation|special": [["deferlante", "Magarula"], ["esquive", "Sukukaja"]],
+    "Subaru Natsuki|Re:ZERO -Starting Life in Another World-|special": [["tempo", "Return by Death", {"uses": 3}], ["familier", "Contrat avec Beatrice"]],
+    "Beatrice|Umineko no Naku Koro ni|special": [["prison", "Vérité rouge"], ["clonage", "Sept Sœurs du Purgatoire"]],
+    "William Moriarty|Yuukoku no Moriarty|special": [["strategie", "Seigneur du crime"], ["execution", "Crime parfait"]]
   };
   Object.keys(SIG_SITE).forEach(function (k) { SIG[k] = SIG_SITE[k]; });
   global.ARENA_SIG = SIG;
