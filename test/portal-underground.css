@@ -1,0 +1,18 @@
+/* Portail Underground : tunnel de métro, béton et vert acide. */
+#summonScreen[data-portal=underground],.pi-v2[data-portal=underground],#portalPanel[data-portal=underground]{--pc:#c8f135;--pc-rgb:200,241,53;--pc-deep:#26300f}
+.portal-tab[data-portal=underground]{--tc:#c8f135}
+.bg-underground{background:url(underground-fond.webp) center/cover no-repeat,#0b0d0e}
+@media (max-width:760px){.bg-underground{background:url(underground-fond-mobile.webp) center top/cover no-repeat,#0b0d0e}}
+.gm[data-theme=underground]{
+  --leather:radial-gradient(90% 60% at 30% 10%,rgba(255,255,255,.12),transparent 60%),repeating-linear-gradient(0deg,rgba(255,255,255,.028) 0 .12em,transparent .12em .5em),linear-gradient(150deg,#34393b,#15181a 55%,#272c2e);
+  --metal:#c8f135;--metal2:#7c9a17;--title:#f6ffe0;--tint:200,241,53}
+.gm[data-theme=underground] .gm-metro{position:absolute;inset:0;background:url(underground-couverture.webp) center/100% 100% no-repeat;pointer-events:none}
+/* le titre est peint dans l'image de couverture */
+.gm[data-theme=underground] .gm-front .gm-ttl{visibility:hidden}
+.gm[data-theme=underground] .gm-medal{width:8.6em;height:8.6em;margin:-3.6em 0 0 -4.3em;background:radial-gradient(circle at 40% 35%,#3b4143,#121516 72%)}
+.gm[data-theme=underground] .gm-medal svg{left:.7em;top:.7em;width:7.2em;height:7.2em}
+.gm[data-theme=underground] .gm-frame2{display:none}
+.gm[data-theme=underground] .gm-frame{border-style:dashed;opacity:.55}
+.gm[data-theme=underground] .gm-edges{background:repeating-linear-gradient(90deg,#e9ebe2 0 .1em,#aeb3a4 .1em .2em)}
+.gm[data-theme=underground] .gm-paper,.gm[data-theme=underground] .gm-pg{background:linear-gradient(90deg,#c9ccbf,#eceee4 12%,#e3e6da 88%,#ccd0c1)}
+.gm[data-theme=underground] .gm-clasp{background:repeating-linear-gradient(135deg,#c8f135 0 .5em,#111415 .5em 1em)}

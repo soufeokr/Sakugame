@@ -1,9 +1,9 @@
 /* Sakugame — portails temporaires : date de fin de chaque portail (serveur, portal_schedule_get) et compte à rebours.
    Basic et le grimoire spécial n'ont pas de fin. Après la fin, le serveur refuse les achats ; ici on l'affiche. */
 (function(){'use strict';
-const KEYS=['basic','winter','retro','cinema','gem','blue'];
+const KEYS=['basic','winter',window.SAKU_SWAP?'kizuna':'retro',window.SAKU_SWAP?'underground':'cinema','gem','blue'];
 // Repli si le serveur ne répond pas (mêmes dates que la migration 308, fin de journée heure de Paris).
-let ends={cinema:Date.parse('2026-12-28T22:59:59Z'),winter:Date.parse('2027-01-15T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-28T22:59:59Z')};
+let ends={kizuna:Date.parse('2027-01-27T22:59:59Z'),cinema:Date.parse('2026-12-28T22:59:59Z'),winter:Date.parse('2027-01-15T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-28T22:59:59Z')};
 let skew=0;
 /* Super Cinéma : à partir du 08/12/2026 00:00 (Paris) le portail Cinéma change de nom, passe à 0,05 % de spéciale et accueille 10 cartes Hoshi de plus. */
 const SUPER_FROM=Date.parse('2026-12-07T23:00:00Z');
@@ -36,7 +36,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* Bandeau du panneau d'achat : permanent, temps restant ou terminé. */
 function chip(i){
  const k=KEYS[i],ms=left(i);
- if(k==='basic')return '<p class="pp-timer is-permanent">'+esc(L3('Portail permanent','Permanent portal','Portal permanente'))+'</p>';
+ if(k==='basic'||(k==='underground'&&!ends[k]))return '<p class="pp-timer is-permanent">'+esc(L3('Portail permanent','Permanent portal','Portal permanente'))+'</p>';
  if(!isFinite(ms))return '';
  if(ms<=0)return '<p class="pp-timer is-over" data-portal-timer="'+k+'">'+esc(L3('Ce portail est terminé : il n’est plus possible d’y invoquer.','This portal has ended: summoning is no longer possible.','Este portal ha terminado: ya no se puede invocar.'))+'</p>';
  return '<p class="pp-timer'+(ms<86400000*2?' is-soon':'')+'" data-portal-timer="'+k+'"><span>'+esc(L3('Disparaît dans','Leaves in','Se va en'))+'</span> <b>'+esc(fmt(ms))+'</b><small>'+esc(L3('dernier jour : ','last day: ','último día: ')+dateLabel(i))+'</small></p>';
@@ -46,7 +46,7 @@ window.sakuPortalTimer={endOf,left,closed,fmt,label,dateLabel,chip,keys:KEYS,rel
 function paintTabs(){
  const wn=window.sakuWinterName();document.querySelectorAll('#portalTabs .portal-tab[data-portal="winter"] .portal-tab-text > b,.summon-caption[data-index="1"] h2').forEach(b=>{if(b.textContent!==wn)b.textContent=wn;});
  const nm=window.sakuCinemaName();
- document.querySelectorAll('#portalTabs .portal-tab[data-portal="cinema"] .portal-tab-text > b,.summon-caption[data-index="3"] h2').forEach(b=>{if(b.textContent!==nm)b.textContent=nm;});
+ document.querySelectorAll('#portalTabs .portal-tab[data-portal="cinema"] .portal-tab-text > b'+(window.SAKU_SWAP?'':',.summon-caption[data-index="3"] h2')).forEach(b=>{if(b.textContent!==nm)b.textContent=nm;});
  document.querySelectorAll('#portalTabs .portal-tab[data-portal]').forEach(tab=>{
   const k=tab.dataset.portal,ms=left(k);let b=tab.querySelector('.portal-tab-timer');
   if(!isFinite(ms)){if(b)b.remove();return;}
@@ -65,11 +65,11 @@ async function load(){
  lastLoad=Date.now();
  try{const b=window.sakuBackend;if(!b||!b.portalSchedule)return;const r=await b.portalSchedule();
   if(r&&r.ends){const next={};Object.keys(r.ends).forEach(k=>{const t=Date.parse(r.ends[k]);if(t)next[k]=t;});ends=next;}
-  if(r&&r.now){const t=Date.parse(r.now);if(t)skew=t-Date.now();}
+  if(r&&r.now){const t=Date.parse(r.now);if(t){skew=t-Date.now();if(window.sakuSwapSkew)window.sakuSwapSkew(skew);}}
   paintTabs();if(window.portalDashboardRefresh)window.portalDashboardRefresh();
  }catch(e){}
 }
-function tick(){const s=document.getElementById('summonScreen');if(!s||!s.classList.contains('active')||document.hidden)return;paintTabs();paintPanel();}
+function tick(){const s=document.getElementById('summonScreen');if(!s||!s.classList.contains('active')||document.hidden)return;if(window.sakuSwapCheck)window.sakuSwapCheck();paintTabs();paintPanel();}
 let lastLoad=0;
 function init(){paintTabs();setInterval(tick,1000);
  // Recharge les dates en arrivant sur l'écran des portails (au plus une fois par minute).

@@ -1,0 +1,23 @@
+/* Portail Kizuna (絆) — couleurs de l'onglet, fond et grimoire. Actif à partir du 29/12/2026 (portal-swap.js). */
+#summonScreen[data-portal=kizuna],.pi-v2[data-portal=kizuna],#portalPanel[data-portal=kizuna]{--pc:#ffb930;--pc-rgb:255,185,48;--pc-deep:#13245a}
+.portal-tab[data-portal=kizuna]{--tc:#ffb930}
+.bg-kizuna{background:url(kizuna-fond.svg) center/cover no-repeat,#050814}
+.gm[data-theme=kizuna]{
+  --leather:
+    radial-gradient(90% 60% at 50% 52%,rgba(47,98,230,.55),transparent 70%),
+    linear-gradient(150deg,#2f62e6 -18%,#132a6e 18%,#070b1c 52%,#0d1b48 84%,#2f62e6 120%);
+  --metal:#ffc64a;--metal2:#e07f00;--title:#fff6df;--tint:255,185,48}
+.gm[data-theme=kizuna].r-special{--rar:#ffc64a;--rar-rgb:255,198,74}
+.gm[data-theme=kizuna] .gm-frame{border-color:#ffc64a;opacity:.85}
+.gm[data-theme=kizuna] .gm-frame2{opacity:.28}
+.gm[data-theme=kizuna] .gm-sky{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;overflow:hidden;pointer-events:none}
+.gm[data-theme=kizuna] .gm-medal{width:8.4em;height:8.4em;margin:-4.2em 0 0 -4.2em;background:radial-gradient(circle,#2450c0,#0a1434 72%);animation:kz-medal 3.6s ease-in-out infinite}
+.gm[data-theme=kizuna] .gm-medal svg{left:.7em;top:.7em;width:7em;height:7em}
+@keyframes kz-medal{50%{box-shadow:0 0 0 .2em var(--metal),0 0 0 .4em rgba(0,0,0,.35),0 0 0 .5em var(--metal2),0 0 2.8em rgba(255,185,48,.8)}}
+.gm[data-theme=kizuna] .gm-edges{background:repeating-linear-gradient(90deg,#fff3d8 0 .1em,#e2c891 .1em .2em)}
+.gm[data-theme=kizuna] .gm-clasp{background:linear-gradient(90deg,#e07f00,#ffd87e 50%,#e07f00)}
+.gm[data-theme=kizuna] .gm-clasp>.gm-gem:first-child{border-radius:0;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);background:#1b3f9f;box-shadow:none}
+.gm-card .kz-back{display:block;width:100%;height:100%}
+html.motion-reduce .gm[data-theme=kizuna] .gm-medal{animation:none}
+@media (prefers-reduced-motion:reduce){.gm[data-theme=kizuna] .gm-medal{animation:none}}
+@media (max-width:760px){.bg-kizuna{background-size:auto 170%;background-position:36% 100%}}

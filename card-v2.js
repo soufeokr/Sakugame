@@ -265,7 +265,7 @@ function render(o){
 
 var index=null;
 function refs(){if(index||typeof ENCYCLOPEDIA==='undefined'||!ENCYCLOPEDIA||!ENCYCLOPEDIA.list)return index;
-  index={};ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if(c.edition!=='strongest'&&c.edition!=='hoshi'&&c.edition!=='hyoka')index[String(c.i)]={card:c,series:block.label||''};});});return index;}
+  index={};ENCYCLOPEDIA.list.forEach(function(block){(block.cards||[]).forEach(function(c){if(c.edition!=='strongest'&&c.edition!=='hoshi'&&c.edition!=='hyoka'&&c.edition!=='kizuna')index[String(c.i)]={card:c,series:block.label||''};});});return index;}
 /* Fiches d'info : pas de fond, d'arrondi ni d'ombre rectangulaire derrière une carte v2 (l'ombre suit la forme). */
 (function(){if(typeof document==='undefined'||document.getElementById('sakuCardV2Css'))return;var st=document.createElement('style');st.id='sakuCardV2Css';
   st.textContent='svg.card-v2{box-shadow:none!important}.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2),.card-detail-visual :is(.enc-detail-card,.ac-detail-card):has(svg.card-v2) :is(.strongest-art,.basic-card-art,.ac-face,.ac-card){background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;outline:0!important}'+

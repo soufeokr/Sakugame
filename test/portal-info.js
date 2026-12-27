@@ -15,8 +15,8 @@
       gRule:'The gauge is shared by all portals. Any Mythic resets it.',yourGauge:'Your gauge: {n} / 400',
       search:'Search by character or series',all:'All',ownedF:'Owned',missing:'Missing',wishF:'Wishlist',more:'Show more',none:'No matching characters.',
       loading:'Character data is loading.',shownOf:'{a} of {b}',
-      basic:'The classic portal brings together the eligible Basic collection.',winter:'Winter brings together the 23 Hyōka special cards and the characters from their universes. 0.05% special rate per card (0.1% for mythic), open for 30 days.',strong:'The Strongest brings together its special cards and the characters from their universes.',retro:'Retro brings together characters from anime and manga released before 2000.',cinema:'Cinema celebrates films and anime with a film.',
-      tags:['Classic','Special edition','Before 2000','Cinema','Summoning gem','Blue gem'],blue:'The rare grimoire holds rare cards or better, from every portal. Blue gems are earned in the Arena rewards.',blueGems:'Blue gems',blueOne:'Summon · 1 blue gem',blueSub:'10 cards, rare or better',blueHow:'How to get blue gems: top tier of the weekly Arena rewards, or top 100 of the month in ranked Arena.',blueRatesNote:'Fixed rates, no guarantee. 10 cards per blue gem.',
+      basic:'The classic portal brings together the eligible Basic collection.',kizuna:'Kizuna brings together the cards chosen by the players: 22 special cards, your favorite characters and their universes. 0.05% special rate per card (0.1% for mythic), open for 30 days.',underground:'Underground brings together more than 1,500 characters from anime outside the biggest hits. Same rates and price as Basic.',winter:'Winter brings together the 23 Hyōka special cards and the characters from their universes. 0.05% special rate per card (0.1% for mythic), open for 30 days.',strong:'The Strongest brings together its special cards and the characters from their universes.',retro:'Retro brings together characters from anime and manga released before 2000.',cinema:'Cinema celebrates films and anime with a film.',
+      tags:['Classic','Special edition',window.SAKU_SWAP?'Special edition':'Before 2000',window.SAKU_SWAP?'Little-known anime':'Cinema','Summoning gem','Blue gem'],blue:'The rare grimoire holds rare cards or better, from every portal. Blue gems are earned in the Arena rewards.',blueGems:'Blue gems',blueOne:'Summon · 1 blue gem',blueSub:'10 cards, rare or better',blueHow:'How to get blue gems: top tier of the weekly Arena rewards, or top 100 of the month in ranked Arena.',blueRatesNote:'Fixed rates, no guarantee. 10 cards per blue gem.',
       gem:'The special grimoire only holds epic, legendary, mythic and special cards, from every portal.',gems:'Summoning gems',gemOne:'Summon · 1 gem',gemSub:'10 cards, epic or better',gemNone:'No gem yet',gemHave:'1 gem = 1 booster of 10 cards',gemHow:'How to get gems: reach 20 referrals (referral program coming soon).',gemNoGauge:'Fixed rates: this portal does not use the guarantee gauge.',gemRatesNote:'Fixed rates, no guarantee. 10 cards per gem.',
       names:['Common','Uncommon','Rare','Epic','Legendary','Mythic','Special']},
     fr:{close:'Fermer',led:'GRATUIT ×{n}',chars:'Personnages',wish:'Dans ta wishlist',owned:'Possédés',gauge:'Jauge de garantie',shared:'Commune à tous les portails',
@@ -31,8 +31,8 @@
       gRule:'La jauge est commune à tous les portails. Toute Mythique la remet à zéro.',yourGauge:'Ta jauge : {n} / 400',
       search:'Rechercher un personnage ou un univers',all:'Toutes',ownedF:'Possédées',missing:'Manquantes',wishF:'Wishlist',more:'Afficher plus',none:'Aucun personnage trouvé.',
       loading:'Chargement des personnages.',shownOf:'{a} sur {b}',
-      basic:'Le portail classique rassemble les cartes Basic éligibles.',winter:'Hiver réunit les 23 cartes spéciales Hyōka et les personnages de leurs univers. Spéciale à 0,05 % par carte (mythique à 0,1 %), ouvert 30 jours.',strong:'The Strongest réunit les cartes spéciales et tous les personnages de leurs univers.',retro:'Retro réunit les personnages des animés et mangas parus avant 2000.',cinema:'Cinéma réunit les films et les animés ayant une partie film.',
-      tags:['Classique','Édition spéciale','Avant 2000','Cinéma','Gemme d’invocation','Gemme bleue'],blue:'Le grimoire rare ne contient que des cartes rares ou mieux, de tous les portails. Les gemmes bleues se gagnent dans les récompenses d’Arena.',blueGems:'Gemmes bleues',blueOne:'Invoquer · 1 gemme bleue',blueSub:'10 cartes, rares ou mieux',blueHow:'Comment obtenir des gemmes bleues : dernier palier des récompenses de la semaine d’Arena, ou top 100 du mois en partie classée.',blueRatesNote:'Taux fixes, sans garantie. 10 cartes par gemme bleue.',
+      basic:'Le portail classique rassemble les cartes Basic éligibles.',kizuna:'Kizuna réunit les cartes choisies par les joueurs : 22 spéciales, vos personnages préférés et leurs univers. Spéciale à 0,05 % par carte (mythique à 0,1 %), ouvert 30 jours.',underground:'Underground réunit plus de 1 500 personnages d’animés en dehors des plus gros succès. Mêmes taux et même prix que Basic.',winter:'Hiver réunit les 23 cartes spéciales Hyōka et les personnages de leurs univers. Spéciale à 0,05 % par carte (mythique à 0,1 %), ouvert 30 jours.',strong:'The Strongest réunit les cartes spéciales et tous les personnages de leurs univers.',retro:'Retro réunit les personnages des animés et mangas parus avant 2000.',cinema:'Cinéma réunit les films et les animés ayant une partie film.',
+      tags:['Classique','Édition spéciale',window.SAKU_SWAP?'Édition spéciale':'Avant 2000',window.SAKU_SWAP?'Animés méconnus':'Cinéma','Gemme d’invocation','Gemme bleue'],blue:'Le grimoire rare ne contient que des cartes rares ou mieux, de tous les portails. Les gemmes bleues se gagnent dans les récompenses d’Arena.',blueGems:'Gemmes bleues',blueOne:'Invoquer · 1 gemme bleue',blueSub:'10 cartes, rares ou mieux',blueHow:'Comment obtenir des gemmes bleues : dernier palier des récompenses de la semaine d’Arena, ou top 100 du mois en partie classée.',blueRatesNote:'Taux fixes, sans garantie. 10 cartes par gemme bleue.',
       gem:'Le grimoire spécial ne contient que des cartes épiques, légendaires, mythiques et spéciales, de tous les portails.',gems:'Gemmes d’invocation',gemOne:'Invoquer · 1 gemme',gemSub:'10 cartes, épiques ou mieux',gemNone:'Aucune gemme pour l’instant',gemHave:'1 gemme = 1 booster de 10 cartes',gemHow:'Comment obtenir des gemmes : atteindre 20 parrainages (le parrainage arrive bientôt).',gemNoGauge:'Taux fixes : ce portail n’utilise pas la jauge de garantie.',gemRatesNote:'Taux fixes, sans garantie. 10 cartes par gemme.',
       names:['Commune','Peu commune','Rare','Épique','Légendaire','Mythique','Spéciale']},
     es:{close:'Cerrar',led:'GRATIS ×{n}',chars:'Personajes',wish:'En tu wishlist',owned:'Obtenidos',gauge:'Medidor de garantía',shared:'Compartido por todos los portales',
@@ -47,17 +47,17 @@
       gRule:'El medidor es compartido por todos los portales. Cualquier Mítica lo reinicia.',yourGauge:'Tu medidor: {n} / 400',
       search:'Buscar personaje o serie',all:'Todas',ownedF:'Obtenidas',missing:'Faltan',wishF:'Wishlist',more:'Mostrar más',none:'No hay personajes coincidentes.',
       loading:'Cargando personajes.',shownOf:'{a} de {b}',
-      basic:'El portal clásico reúne las cartas Basic elegibles.',winter:'Invierno reúne las 23 cartas especiales Hyōka y los personajes de sus universos. Especial al 0,05 % por carta (mítica al 0,1 %), abierto durante 30 días.',strong:'The Strongest reúne sus cartas especiales y los personajes de sus universos.',retro:'Retro reúne personajes de animes y mangas anteriores al año 2000.',cinema:'Cine reúne películas y animes con una parte cinematográfica.',
-      tags:['Clásico','Edición especial','Antes de 2000','Cine','Gema de invocación','Gema azul'],blue:'El grimorio raro solo contiene cartas raras o mejores, de todos los portales. Las gemas azules se ganan en las recompensas de Arena.',blueGems:'Gemas azules',blueOne:'Invocar · 1 gema azul',blueSub:'10 cartas, raras o mejores',blueHow:'Cómo conseguir gemas azules: último nivel de las recompensas semanales de Arena, o top 100 del mes en partidas clasificatorias.',blueRatesNote:'Probabilidades fijas, sin garantía. 10 cartas por gema azul.',
+      basic:'El portal clásico reúne las cartas Basic elegibles.',kizuna:'Kizuna reúne las cartas elegidas por los jugadores: 22 especiales, vuestros personajes favoritos y sus universos. Especial al 0,05 % por carta (mítica al 0,1 %), abierto durante 30 días.',underground:'Underground reúne más de 1500 personajes de animes fuera de los grandes éxitos. Mismas probabilidades y precio que Basic.',winter:'Invierno reúne las 23 cartas especiales Hyōka y los personajes de sus universos. Especial al 0,05 % por carta (mítica al 0,1 %), abierto durante 30 días.',strong:'The Strongest reúne sus cartas especiales y los personajes de sus universos.',retro:'Retro reúne personajes de animes y mangas anteriores al año 2000.',cinema:'Cine reúne películas y animes con una parte cinematográfica.',
+      tags:['Clásico','Edición especial',window.SAKU_SWAP?'Edición especial':'Antes de 2000',window.SAKU_SWAP?'Animes poco conocidos':'Cine','Gema de invocación','Gema azul'],blue:'El grimorio raro solo contiene cartas raras o mejores, de todos los portales. Las gemas azules se ganan en las recompensas de Arena.',blueGems:'Gemas azules',blueOne:'Invocar · 1 gema azul',blueSub:'10 cartas, raras o mejores',blueHow:'Cómo conseguir gemas azules: último nivel de las recompensas semanales de Arena, o top 100 del mes en partidas clasificatorias.',blueRatesNote:'Probabilidades fijas, sin garantía. 10 cartas por gema azul.',
       gem:'El grimorio especial solo contiene cartas épicas, legendarias, míticas y especiales, de todos los portales.',gems:'Gemas de invocación',gemOne:'Invocar · 1 gema',gemSub:'10 cartas, épicas o mejores',gemNone:'Aún no tienes gemas',gemHave:'1 gema = 1 sobre de 10 cartas',gemHow:'Cómo conseguir gemas: llegar a 20 invitados (el programa de invitación llega pronto).',gemNoGauge:'Probabilidades fijas: este portal no usa el medidor de garantía.',gemRatesNote:'Probabilidades fijas, sin garantía. 10 cartas por gema.',
       names:['Común','Poco común','Rara','Épica','Legendaria','Mítica','Especial']}};
   const L=()=>(window.SAKU_I18N||{}).lang||'en', get=()=>words[L()]||words.en;
-  const names=['Basic','Hiver','Retro','Cinéma','Grimoire spécial','Grimoire rare'], keys=['basic','winter','retro','cinema','gem','blue'], desc=['basic','winter','retro','cinema','gem','blue'];
+  const names=['Basic','Hiver',window.SAKU_SWAP?'Kizuna':'Retro',window.SAKU_SWAP?'Underground':'Cinéma','Grimoire spécial','Grimoire rare'], keys=['basic','winter',window.SAKU_SWAP?'kizuna':'retro',window.SAKU_SWAP?'underground':'cinema','gem','blue'], desc=['basic','winter',window.SAKU_SWAP?'kizuna':'retro',window.SAKU_SWAP?'underground':'cinema','gem','blue'];
   Object.defineProperty(names,1,{enumerable:true,get:function(){return window.sakuWinterName?window.sakuWinterName():'Hiver';}});
-  Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
+  if(!window.SAKU_SWAP)Object.defineProperty(names,3,{enumerable:true,get:function(){return window.sakuCinemaName?window.sakuCinemaName():'Cinéma';}});
   [4,5].forEach(function(k){var fr=names[k];Object.defineProperty(names,k,{enumerable:true,get:function(){return window.sakuGemName?window.sakuGemName(k===5):fr;}});});
   const SUPER_TXT={fr:'Super Cinéma : le portail Cinéma prolongé jusqu’au 28 décembre, avec dix nouvelles cartes Hoshi et cinq fois plus de chances d’obtenir une spéciale.',en:'Super Cinema: the Cinema portal, extended until December 28, with ten new Hoshi cards and five times the chance of a special card.',es:'Super Cine: el portal Cine, ampliado hasta el 28 de diciembre, con diez cartas Hoshi nuevas y cinco veces más probabilidad de conseguir una especial.'};
-  const descOf=(i,w)=>i===3&&window.sakuSuperCinema&&window.sakuSuperCinema()?(SUPER_TXT[L()]||SUPER_TXT.en):w[desc[i]];
+  const descOf=(i,w)=>keys[i]==='cinema'&&window.sakuSuperCinema&&window.sakuSuperCinema()?(SUPER_TXT[L()]||SUPER_TXT.en):w[desc[i]];
   const TOTAL=names.length,GEM=4;
   const GEM_SVG='<svg viewBox="-50 -50 100 100" aria-hidden="true"><polygon points="0,-44 38,-22 17,-10 0,-20" fill="#e6ccff"/><polygon points="38,-22 38,22 17,10 17,-10" fill="#b17cf0"/><polygon points="38,22 0,44 0,20 17,10" fill="#7a3fd0"/><polygon points="0,44 -38,22 -17,10 0,20" fill="#3e1a7a"/><polygon points="-38,22 -38,-22 -17,-10 -17,10" fill="#7a3fd0"/><polygon points="-38,-22 0,-44 0,-20 -17,-10" fill="#b17cf0"/><polygon points="0,-20 17,-10 17,10 0,20 -17,10 -17,-10" fill="#d9b8ff"/><polygon points="-11,-8 -4,-15 3,-12 -7,-2" fill="#fff" opacity=".7"/></svg>';
   const RARITIES=['common','uncommon','rare','epic','legendary','mythic','special'];
@@ -67,35 +67,41 @@
   const pct=(x,d)=>x.toLocaleString(L(),{maximumFractionDigits:d==null?3:d,minimumFractionDigits:0})+' %';
   const ic=id=>'<svg class="ic" aria-hidden="true"><use href="#'+id+'"/></svg>';
   const coin='<img class="pp-coin" src="summon-machines/coin.svg" alt="">';
-  const unit=i=>i===0||i===2?200:300;
+  const unit=i=>['basic','retro','underground'].includes(keys[i])?200:300;
   let all=[], filtered=[], shown=0, index=0, lastFocus=null, active=-1, tab='rates', rarityF='all', ownF='all', poolCache={};
 
   const BLUE_SVG=GEM_SVG.replace(/#e6ccff/g,'#d6f0ff').replace(/#b17cf0/g,'#5fb6f2').replace(/#7a3fd0/g,'#2a7bd4').replace(/#3e1a7a/g,'#123b78').replace(/#d9b8ff/g,'#abdfff');
+  /* Genre de portail : une clé ('retro'…) ou l'emplacement affiché. 'strongest' (6), et Retro / Cinéma après la relève, ne sont plus affichés
+     mais restent dans le catalogue du serveur, donc dans les grimoires. */
+  const GRIM=['basic','winter','retro','cinema','strongest'].concat(window.SAKU_SWAP?['kizuna']:[]);
   function pool(i){
+    const kind=typeof i==='string'?i:i===6?'strongest':keys[i];
     if(typeof ENCYCLOPEDIA==='undefined'||!ENCYCLOPEDIA.list)return null;
-    if(i===5){const seen=new Set(),out=[];[0,1,2,3,6].forEach(k=>(pool(k)||[]).forEach(c=>{if(['rare','epic','legendary','mythic','special'].includes(c.rarity)&&!seen.has(c.id)){seen.add(c.id);out.push(c);}}));return out;}
-    if(i===GEM){const seen=new Set(),out=[];[0,1,2,3,6].forEach(k=>(pool(k)||[]).forEach(c=>{if(['epic','legendary','mythic','special'].includes(c.rarity)&&!seen.has(c.id)){seen.add(c.id);out.push(c);}}));return out;}
+    if(kind==='blue'){const seen=new Set(),out=[];GRIM.forEach(k=>(pool(k)||[]).forEach(c=>{if(['rare','epic','legendary','mythic','special'].includes(c.rarity)&&!seen.has(c.id)){seen.add(c.id);out.push(c);}}));return out;}
+    if(kind==='gem'){const seen=new Set(),out=[];GRIM.forEach(k=>(pool(k)||[]).forEach(c=>{if(['epic','legendary','mythic','special'].includes(c.rarity)&&!seen.has(c.id)){seen.add(c.id);out.push(c);}}));return out;}
     /* i===1 : portail Hiver (Hyōka). i===6 : The Strongest, retiré de l'affichage mais toujours dans le catalogue du serveur,
        donc dans les grimoires (voir PORTAIL-HIVER.md). */
-    const legacy=i===6, groups=ENCYCLOPEDIA.list, specials=groups.filter(g=>g.edition===(legacy?'strongest':'hyoka'));
+    const legacy=kind==='strongest', groups=ENCYCLOPEDIA.list, specials=groups.filter(g=>g.edition===(legacy?'strongest':kind==='kizuna'?'kizuna':'hyoka'));
     const norm=x=>String(x||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
     let strongNames=new Set();
     const SRC=legacy?(typeof CARD_STRONGEST!=='undefined'?CARD_STRONGEST:[]):(typeof CARD_HYOKA!=='undefined'?CARD_HYOKA:[]);SRC.forEach(c=>strongNames.add(norm(c.series)));
     if(strongNames.has(norm('Re:ZERO -Starting Life in Another World-')))strongNames.add(norm('Re:Zero'));
     const records=[];
     groups.forEach(g=>{
-      if(g.edition==='strongest'||g.edition==='hoshi'||g.edition==='hyoka')return;
-      if(i===3 && !(typeof SAKU_CINEMA_GROUPS!=='undefined' && SAKU_CINEMA_GROUPS[g.label]))return;
-      if(i===2 && !(typeof SAKU_RETRO_GROUPS!=='undefined' && SAKU_RETRO_GROUPS[g.label]))return;
-      if((i===1||legacy) && !strongNames.has(norm(g.label)))return;
+      if(g.edition==='strongest'||g.edition==='hoshi'||g.edition==='hyoka'||g.edition==='kizuna')return;
+      if(kind==='cinema' && !(typeof SAKU_CINEMA_GROUPS!=='undefined' && SAKU_CINEMA_GROUPS[g.label]))return;
+      if(kind==='retro' && !(typeof SAKU_RETRO_GROUPS!=='undefined' && SAKU_RETRO_GROUPS[g.label]))return;
+      if(kind==='underground' && !(typeof SAKU_UNDERGROUND_GROUPS!=='undefined' && Object.prototype.hasOwnProperty.call(SAKU_UNDERGROUND_GROUPS,g.label)))return;
+      if((kind==='winter'||legacy) && !strongNames.has(norm(g.label)))return;
+      const pick=kind==='kizuna'?(window.SAKU_KIZUNA_IDS||{}):null;
       (g.cards||[]).forEach(c=>{
-        const id=String(c.i),local=window.SAKU_LOCAL_RARITIES||{},remote=window.SAKU_REMOTE_RARITIES||{};
+        const id=String(c.i);if(pick&&!pick[id])return;const local=window.SAKU_LOCAL_RARITIES||{},remote=window.SAKU_REMOTE_RARITIES||{};
         const rarity=local[id]||remote[id]||c.r;
         records.push({id:id,name:c.m,series:g.label,image:c.u,rarity:rarity,aliases:(c.a||[]),card:Object.assign({},c,{r:rarity})});
       });
     });
-    if(i===1||legacy)specials.forEach(g=>(g.cards||[]).filter(c=>window.sakuSpecialNumber&&window.sakuSpecialNumber(c)).forEach(c=>records.push({id:String(c.i),name:c.m,series:c.series||(legacy?'The Strongest':'Hyōka'),image:c.u,rarity:'special',card:c})));
-    if(i===3)groups.filter(g=>g.edition==='hoshi').forEach(g=>(g.cards||[]).forEach(c=>records.push({id:String(c.i),name:c.m,series:c.series||'Hoshi',image:c.u,rarity:'special',card:c})));
+    if(kind==='winter'||kind==='kizuna'||legacy)specials.forEach(g=>(g.cards||[]).filter(c=>window.sakuSpecialNumber&&window.sakuSpecialNumber(c)).forEach(c=>records.push({id:String(c.i),name:c.m,series:c.series||(legacy?'The Strongest':kind==='kizuna'?'Kizuna':'Hyōka'),image:c.u,rarity:'special',card:c})));
+    if(kind==='cinema')groups.filter(g=>g.edition==='hoshi').forEach(g=>(g.cards||[]).forEach(c=>records.push({id:String(c.i),name:c.m,series:c.series||'Hoshi',image:c.u,rarity:'special',card:c})));
     return records;
   }
   window.sakuPortalPool=pool;

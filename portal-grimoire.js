@@ -7,9 +7,9 @@
   const COL=['#cfd6df','#3fd69a','#3fb8f0','#a07cf5','#f2a93b','#f28ab0','#e8c469'];
   const RGB=['207,214,223','63,214,154','63,184,240','160,124,245','242,169,59','242,138,176','232,196,105'];
   /* Emplacement 1 : grimoire Hyōka (thème 'hyoka'). Le thème 'strongest' reste défini (NAMES, TITLES, CSS) : pour le remettre, voir PORTAIL-HIVER.md. */
-  const THEMES=['basic','hyoka','retro','cinema','gem','blue'];
-  const NAMES={basic:'Basic',strongest:'The Strongest',retro:'Retro',cinema:'Cinéma',gem:'Grimoire spécial',blue:'Grimoire rare',hyoka:'Hyōka'};
-  const TITLES={basic:'BASIC',strongest:'STRONGEST',retro:'RETRO',cinema:'CINÉMA',gem:'SPÉCIAL',blue:'RARE',hyoka:'HYŌKA'};
+  const THEMES=['basic','hyoka',window.SAKU_SWAP?'kizuna':'retro',window.SAKU_SWAP?'underground':'cinema','gem','blue'];
+  const NAMES={basic:'Basic',strongest:'The Strongest',retro:'Retro',cinema:'Cinéma',gem:'Grimoire spécial',blue:'Grimoire rare',hyoka:'Hyōka',kizuna:'Kizuna',underground:'Underground'};
+  const TITLES={basic:'BASIC',strongest:'STRONGEST',retro:'RETRO',cinema:'CINÉMA',gem:'SPÉCIAL',blue:'RARE',hyoka:'HYŌKA',kizuna:'KIZUNA',underground:'UNDERGROUND'};
   // Nom et titre de couverture selon la langue (les noms propres ne changent pas).
   const LOC={cinema:{en:['Cinema','CINEMA'],es:['Cine','CINE']},gem:{en:['Special grimoire','SPECIAL'],es:['Grimorio especial','ESPECIAL']},blue:{en:['Rare grimoire','RARE'],es:['Grimorio raro','RARO']}};
   const locOf=t=>(LOC[t]||{})[(window.SAKU_I18N||{}).lang];
@@ -25,6 +25,13 @@
   const lang=()=>((window.SAKU_I18N||{}).lang||'en');
   const L={fr:{title:'GRIMOIRE D’INVOCATION',skip:'Clique pour passer'},en:{title:'SUMMONING GRIMOIRE',skip:'Tap to skip'},es:{title:'GRIMORIO DE INVOCACIÓN',skip:'Pulsa para saltar'}};
   const tx=k=>(L[lang()]||L.en)[k];
+  /* Underground : plaque d'égout (médaillon et sceaux) ; couverture graffiti. */
+  const ringRects=(n,r,w,h,off)=>Array.from({length:n},(_,k)=>'<rect x="'+(-w/2)+'" y="'+(-r-h/2)+'" width="'+w+'" height="'+h+'" rx=".8" transform="rotate('+(k*360/n+(off||0))+')"/>').join('');
+  const PLATE='<g fill="var(--metal)"><g fill="none" stroke="var(--metal)"><circle r="46" stroke-width="3.4"/><circle r="31" stroke-width="2"/><circle r="17" stroke-width="2"/></g>'+ringRects(24,38.4,5.2,7.4)+ringRects(12,24,6.4,6)+'<path d="M-8 -8H8V-1H13L0 12L-13 -1H-8Z"/></g>';
+  const RING=(()=>{const c=r=>'M0 '+(-r)+'A'+r+' '+r+' 0 1 1 -.01 '+(-r)+'Z';let d=c(42)+c(28)+c(14);for(let k=0;k<16;k++){const a=k*Math.PI/8;d+='M'+(Math.sin(a)*30).toFixed(1)+' '+(-Math.cos(a)*30).toFixed(1)+'L'+(Math.sin(a)*40).toFixed(1)+' '+(-Math.cos(a)*40).toFixed(1);}return d;})();
+  const METRO='<i class="gm-metro"></i>'; // couverture graffiti : underground-couverture.webp
+  /* Kizuna : ciel étoilé sur la couverture, fil doré qui traverse le livre en passant par le médaillon. */
+  function SKY(){let s=9;const r=()=>(s=(s*16807)%2147483647)/2147483647,h=[];for(let i=0;i<70;i++)h.push('<circle cx="'+(r()*170).toFixed(1)+'" cy="'+(r()*240).toFixed(1)+'" r="'+(.35+r()*.8).toFixed(2)+'" fill="'+(i%6?'#cfdcff':'#ffc64a')+'" opacity="'+(.35+r()*.6).toFixed(2)+'"/>');const w='M0 150C14 150 18 118 40 120S60 128 72 125M98 125C112 128 118 118 134 120S158 146 170 136',k=[[26,54],[44,68],[30,86]],q=[[142,176],[126,190],[144,206]];return '<svg class="gm-sky" viewBox="0 0 170 240" preserveAspectRatio="none">'+h.join('')+[k,q].map(v=>'<path d="M'+v.map(z=>z.join(' ')).join('L')+'" fill="none" stroke="#7ea5ff" stroke-width=".8" opacity=".7"/>'+v.map((z,i)=>i===1?sakuKizuna.star(z[0],z[1],5,'#ffc64a'):'<circle cx="'+z[0]+'" cy="'+z[1]+'" r="1.7" fill="#fff"/>').join('')).join('')+'<path d="'+w+'" fill="none" stroke="#04060e" stroke-width="5" opacity=".6"/><path d="'+w+'" fill="none" stroke="#ffb930" stroke-width="2.4"/></svg>';}
   let playing=null;
 
   function medal(theme){
@@ -44,18 +51,20 @@
       return '<svg viewBox="-50 -50 100 100" fill="none" stroke="var(--metal)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">'+
         [0,60,120,180,240,300].map(a=>'<g'+(a?' transform="rotate('+a+')"':'')+'>'+arm+'</g>').join('')+
         '<polygon points="0,-8 7,-4 7,4 0,8 -7,4 -7,-4" fill="var(--metal)" stroke="none"/></svg>';}
+    if(theme==='kizuna')return '<svg viewBox="-60 -60 120 120">'+sakuKizuna.knot(48,12,'var(--metal)',null)+'</svg>';
+    if(theme==='underground')return '<svg viewBox="-50 -50 100 100">'+PLATE+'</svg>';
     if(theme==='retro')return '<svg viewBox="-50 -50 100 100" fill="none" stroke="var(--metal)" stroke-width="5" stroke-linejoin="round"><path d="M0 -40 L11 -12 L40 -12 L17 6 L26 36 L0 18 L-26 36 L-17 6 L-40 -12 L-11 -12 Z"/></svg>';
     return '<svg viewBox="-50 -50 100 100" fill="var(--metal)">'+rot(PETAL)+'<circle r="7" fill="#1a1206"/></svg>';
   }
   function markup(theme){
-    const ice=theme==='hyoka',R=(d,x)=>ice?rot6(SNOW,x):rot(d,x);
+    const ice=theme==='hyoka',ug=theme==='underground',kz=theme==='kizuna',R=(d,x)=>kz?'<path '+(x||'')+' d="'+sakuKizuna.path(42)+'"/>':ug?'<path '+(x||'')+' d="'+RING+'"/>':ice?rot6(SNOW,x):rot(d,x);
     const film=theme==='cinema'?'<i class="gm-film" style="top:1.8em"></i><i class="gm-film" style="bottom:1.8em"></i>':'';
     const legend=ORDER.map((r,i)=>'<i data-r="'+r+'" style="background:'+COL[i]+'"></i>').join('');
     return '<span class="gm" data-theme="'+theme+'" aria-hidden="true">'+
       '<span class="gm-fx"><i class="gm-halo"></i><i class="gm-rays"></i>'+
         '<span class="gm-circle"><svg viewBox="-310 -310 620 620" fill="none" stroke="var(--rar)">'+
           '<circle class="gm-outer2" r="305" stroke-width="3" stroke-dasharray="14 10"/><circle r="288" stroke-width="5"/><circle r="266" stroke-width="18" stroke-dasharray="3 22" opacity=".8"/>'+
-          '<circle class="gm-adv" r="232" stroke-width="2"/><g class="gm-adv" stroke-width="3">'+(ice?rot6(SNOW_BIG):rot(BIG))+
+          '<circle class="gm-adv" r="232" stroke-width="2"/><g class="gm-adv" stroke-width="3">'+(kz?'<path d="'+sakuKizuna.path(196)+'"/>':ug?'<g transform="scale(4.6)" stroke-width=".7"><path d="'+RING+'"/></g>':ice?rot6(SNOW_BIG):rot(BIG))+
           (ice?'':'<circle cx="126.4" cy="-173.9" r="10"/><circle cx="204.5" cy="66.4" r="10"/><circle cx="0" cy="215" r="10"/><circle cx="-204.5" cy="66.4" r="10"/><circle cx="-126.4" cy="-173.9" r="10"/>')+'</g>'+
           '<circle class="gm-adv" r="40" stroke-width="3" stroke-dasharray="8 7"/></svg></span>'+
         '<i class="gm-beam"></i></span>'+
@@ -74,7 +83,7 @@
           '<span class="gm-face gm-inside"><span class="gm-pg"><b class="gm-pg-title">'+tx('title')+'</b><b class="gm-pg-name">'+nameOf(theme)+'</b>'+
             '<svg class="gm-pg-medal" viewBox="-50 -50 100 100" fill="none" stroke="#6b4a1e" stroke-width="2"><circle r="46"/><circle r="38" stroke-dasharray="3 4"/>'+R(PETAL)+'</svg>'+
             '<i class="gm-lines" style="top:11.2em"></i><i class="gm-lines" style="top:14em;right:4em"></i><span class="gm-legend">'+legend+'</span></span></span>'+
-          '<span class="gm-face gm-front"><i class="gm-frame"></i><i class="gm-frame2"></i>'+film+
+          '<span class="gm-face gm-front">'+(ug?METRO:kz?SKY():'')+'<i class="gm-frame"></i><i class="gm-frame2"></i>'+film+
             '<i class="gm-corner gm-c1"></i><i class="gm-corner gm-c2"></i><i class="gm-corner gm-c3"></i><i class="gm-corner gm-c4"></i>'+
             '<b class="gm-ttl">'+titleOf(theme)+'</b><span class="gm-medal">'+medal(theme)+'</span></span>'+
         '</span>'+
@@ -127,7 +136,7 @@
     const n=[0,2,4,8,10,14,22][k];
     gm.querySelector('.gm-sparks').innerHTML=Array.from({length:n},(_,j)=>{const a=(j/n)*Math.PI*2+.3,r=110+(j*41)%90;
       return '<i class="gm-spark" style="--sx:'+(Math.cos(a)*r*1.3-60)/10+'em;--sy:'+(Math.sin(a)*r*.8-60)/10+'em;animation-delay:'+((j%6)*.06).toFixed(2)+'s"></i>';}).join('');
-    gm.querySelector('.gm-card').innerHTML=window.sakuRarityBack?window.sakuRarityBack(gm.dataset.theme==='hyoka'&&ORDER[k]==='special'?'hyoka':ORDER[k]):'';
+    gm.querySelector('.gm-card').innerHTML=window.sakuRarityBack?window.sakuRarityBack((gm.dataset.theme==='hyoka'||gm.dataset.theme==='kizuna')&&ORDER[k]==='special'?gm.dataset.theme:ORDER[k]):'';
     const dot=gm.querySelector('.gm-legend i[data-r="'+ORDER[k]+'"]');if(dot)dot.classList.add('on');
     gm.querySelector('.gm-skip').textContent=tx('skip');
     void gm.offsetWidth;

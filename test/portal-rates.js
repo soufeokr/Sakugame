@@ -11,7 +11,9 @@
  const superSpecial=Object.freeze([44600,29800,18000,7000,500,50,50]);
  // Portail Hiver (Hyōka) : mythique 0,1 % et spéciale 0,05 % par carte (taux inversés le 19/12/2026), pris sur la commune.
  const winter=Object.freeze([44550,29800,18000,7000,500,100,50]);
- const list=[ordinary,winter,ordinary,special,gem,blue];
- Object.defineProperty(list,3,{enumerable:true,get:function(){return window.sakuSuperCinema&&window.sakuSuperCinema()?superSpecial:special;}});
+ // Kizuna : mêmes taux que Hiver. Underground : mêmes taux que Basic. (relève : portal-swap.js)
+ const swap=!!window.SAKU_SWAP;
+ const list=[ordinary,winter,swap?winter:ordinary,swap?ordinary:special,gem,blue];
+ if(!swap)Object.defineProperty(list,3,{enumerable:true,get:function(){return window.sakuSuperCinema&&window.sakuSuperCinema()?superSpecial:special;}});
  window.sakuPortalRates=Object.freeze(list);
 })();
