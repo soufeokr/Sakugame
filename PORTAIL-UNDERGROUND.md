@@ -1,6 +1,6 @@
 # Portail Underground
 
-Clé interne : `underground`, emplacement 3 à partir du 29/12/2026 (voir PORTAIL-KIZUNA.md), ouvert 45 jours (jusqu'au 11/02/2027 à 23:59:59).
+Clé interne : `underground`, emplacement 3 à partir du 28/12/2026 (voir PORTAIL-KIZUNA.md), ouvert 45 jours (jusqu'au 10/02/2027 à 23:59:59).
 
 - **Cartes** : 1903 cartes de 683 animés (`underground-index.js`), déjà présentes dans Basic, avec la même rareté.
 - **Choix** : groupes ayant un animé, du moins au plus mis en favoris sur AniList. Exclus : œuvres célèbres, jeux, webtoons et mangas sans animé, titres pour adultes. 15 animés de niche ajoutés pour fournir les mythiques et des légendaires.

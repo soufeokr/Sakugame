@@ -1,4 +1,4 @@
-/* Portail Kizuna (絆) — couleurs de l'onglet, fond et grimoire. Actif à partir du 29/12/2026 (portal-swap.js). */
+/* Portail Kizuna (絆) — couleurs de l'onglet, fond et grimoire. Actif à partir du 28/12/2026 (portal-swap.js). */
 #summonScreen[data-portal=kizuna],.pi-v2[data-portal=kizuna],#portalPanel[data-portal=kizuna]{--pc:#ffb930;--pc-rgb:255,185,48;--pc-deep:#13245a}
 .portal-tab[data-portal=kizuna]{--tc:#ffb930}
 .bg-kizuna{background:url(kizuna-fond.svg) center/cover no-repeat,#050814}

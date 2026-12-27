@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const KEY = 'saku-kizuna-open-seen';
-  const EXPIRES = Date.parse('2027-01-27T22:59:59Z');   // fin du portail Kizuna
+  const EXPIRES = Date.parse('2027-01-26T22:59:59Z');   // fin du portail Kizuna
   const lang = () => { const l = (window.SAKU_I18N && SAKU_I18N.lang) || 'en'; return l === 'fr' || l === 'es' ? l : 'en'; };
   const T = {
    "fr": {
@@ -19,12 +19,12 @@
      [
       "i-crown",
       "Vos personnages préférés",
-      "Kizuna compte aussi 1 167 cartes : celles de vos wishlists, vos favoris et vos vitrines, et leurs univers. Spéciale à 0,05 %, ouvert jusqu’au 27 janvier."
+      "Kizuna compte aussi 1 167 cartes : celles de vos wishlists, vos favoris et vos vitrines, et leurs univers. Spéciale à 0,05 %, ouvert jusqu’au 26 janvier."
      ],
      [
       "i-sparkle",
       "Underground",
-      "Plus de 1 900 personnages d’animés moins connus, au prix de Basic. Ouvert jusqu’au 11 février."
+      "Plus de 1 900 personnages d’animés moins connus, au prix de Basic. Ouvert jusqu’au 10 février."
      ],
      [
       "i-sparkle",
@@ -49,12 +49,12 @@
      [
       "i-crown",
       "Your favorite characters",
-      "Kizuna also has 1,167 cards: those from your wishlists, favorites and showcases, and their universes. 0.05% special rate, open until January 27."
+      "Kizuna also has 1,167 cards: those from your wishlists, favorites and showcases, and their universes. 0.05% special rate, open until January 26."
      ],
      [
       "i-sparkle",
       "Underground",
-      "More than 1,900 characters from lesser-known anime, at the Basic price. Open until February 11."
+      "More than 1,900 characters from lesser-known anime, at the Basic price. Open until February 10."
      ],
      [
       "i-sparkle",
@@ -79,12 +79,12 @@
      [
       "i-crown",
       "Vuestros personajes favoritos",
-      "Kizuna tiene además 1167 cartas: las de vuestras wishlists, favoritos y vitrinas, y sus universos. Especial al 0,05 %, abierto hasta el 27 de enero."
+      "Kizuna tiene además 1167 cartas: las de vuestras wishlists, favoritos y vitrinas, y sus universos. Especial al 0,05 %, abierto hasta el 26 de enero."
      ],
      [
       "i-sparkle",
       "Underground",
-      "Más de 1900 personajes de animes menos conocidos, al precio de Basic. Abierto hasta el 11 de febrero."
+      "Más de 1900 personajes de animes menos conocidos, al precio de Basic. Abierto hasta el 10 de febrero."
      ],
      [
       "i-sparkle",

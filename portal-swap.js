@@ -1,8 +1,8 @@
-/* Relève des portails : le 29/12/2026 à 00:00 (Paris), Retro et Super Cinéma laissent la place à Kizuna (emplacement 2)
+/* Relève des portails : le 28/12/2026 à 00:00 (Paris), Retro et Super Cinéma laissent la place à Kizuna (emplacement 2)
    et Underground (emplacement 3). Chargé avant tous les autres scripts : SAKU_SWAP vaut pour toute la page.
    Aperçu avant l'heure (sans achat possible, le serveur refuse) : ?apercu=kizuna. Voir PORTAIL-KIZUNA.md. */
 (function(){'use strict';
-var AT=Date.parse('2026-12-28T23:00:00Z'),skew=0;
+var AT=Date.parse('2026-12-27T23:00:00Z'),skew=0;
 try{skew=Number(localStorage.getItem('saku-clock-skew'))||0;}catch(e){}
 var preview=/[?&]apercu=kizuna\b/.test(location.search);
 window.SAKU_SWAP=preview||Date.now()+skew>=AT;

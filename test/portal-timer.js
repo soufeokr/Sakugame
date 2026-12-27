@@ -3,7 +3,7 @@
 (function(){'use strict';
 const KEYS=['basic','winter',window.SAKU_SWAP?'kizuna':'retro',window.SAKU_SWAP?'underground':'cinema','gem','blue'];
 // Repli si le serveur ne répond pas (mêmes dates que la migration 308, fin de journée heure de Paris).
-let ends={kizuna:Date.parse('2027-01-27T22:59:59Z'),underground:Date.parse('2027-02-11T22:59:59Z'),cinema:Date.parse('2026-12-28T22:59:59Z'),winter:Date.parse('2027-01-15T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-28T22:59:59Z')};
+let ends={kizuna:Date.parse('2027-01-26T22:59:59Z'),underground:Date.parse('2027-02-10T22:59:59Z'),cinema:Date.parse('2026-12-27T22:59:59Z'),winter:Date.parse('2027-01-15T22:59:59Z'),strongest:Date.parse('2026-12-14T22:59:59Z'),retro:Date.parse('2026-12-27T22:59:59Z')};
 let skew=0;
 /* Super Cinéma : à partir du 08/12/2026 00:00 (Paris) le portail Cinéma change de nom, passe à 0,05 % de spéciale et accueille 10 cartes Hoshi de plus. */
 const SUPER_FROM=Date.parse('2026-12-07T23:00:00Z');
