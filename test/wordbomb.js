@@ -32,21 +32,24 @@
     '</g>' +
     '<g class="wb-spark"><path d="M0-21 5-7 19-10 9 0 19 10 5 7 0 21-5 7-19 10-9 0-19-10-5-7Z" fill="#ff7a1f"/><path d="M0-13 3.500-4.500 12-6 6 0 12 6 3.500 4.500 0 13-3.500 4.500-12 6-6 0-12-6-3.500-4.500Z" fill="#ffd23f"/><circle r="4.500" fill="#fffbe8"/></g></svg>';
 
-  /* host : { submit(hit), type(texte), now(), dict() } */
+  const ICON = { exit: '<path d="M14 5H6v14h8M10 12h10m0 0-3.500-3.500M20 12l-3.500 3.500"/>', end: '<path d="m6 6 12 12M18 6 6 18"/>', chat: '<path d="M4 5h16v11H11l-4 4v-4H4Z"/>', send: '<path d="M5 12h13m0 0-5.500-5.500M18 12l-5.500 5.500"/>' };
+  const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>';
+
+  /* host : { submit(hit), type(texte), now(), dict(), exit(), end() si hôte, chat(), unread() } */
   function View(root, host) {
     let st = null, ctx = {}, seen = '', turnKey = '', lastTick = 0, raf = 0, msgT = 0, boomT = 0, typeT = 0, typed = '';
-    root.innerHTML = '<div class="wb" data-noi18n><div class="wb-stage"><div class="wb-side wb-side-l"><div class="wb-last" aria-live="polite"></div></div>' +
+    root.innerHTML = '<div class="wb" data-noi18n><div class="wb-bar"><span><button type="button" data-b="exit"></button><button type="button" data-b="end"></button></span><button type="button" data-b="chat"></button></div><div class="wb-stage"><div class="wb-side wb-side-l"><div class="wb-last" aria-live="polite"></div></div>' +
       '<div class="wb-center"><div class="wb-plate"><strong class="wb-syl"></strong><span class="wb-count"></span></div><div class="wb-ring"><svg class="wb-arrow" viewBox="-20 -120 40 240" aria-hidden="true"><path d="M0-118 19-88Q0-95-19-88Z" fill="#ffd9a8"/></svg>' +
       '<div class="wb-ball">' + BALL + '<span class="wb-sec" aria-hidden="true"></span><div class="wb-boom" aria-hidden="true"></div></div><ul class="wb-seats"></ul></div><p class="wb-turn" role="status"></p></div>' +
       '<div class="wb-side wb-side-r"><p class="wb-best"></p><h3 class="wb-hist-t"></h3><ol class="wb-hist"></ol></div></div>' +
-      '<form class="wb-form" autocomplete="off"><div class="wb-field"><input type="text" class="wb-input" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><span class="wb-live" aria-hidden="true"></span></div><button type="submit" class="wb-send"></button></form><p class="wb-msg" role="alert"></p></div>';
+      '<form class="wb-form" autocomplete="off"><div class="wb-field"><input type="text" class="wb-input" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><span class="wb-live" aria-hidden="true"></span><button type="button" class="wb-clear" hidden>×</button></div><button type="submit" class="wb-send"></button></form><p class="wb-msg" role="alert"></p></div>';
     const keys = document.createElement('section'); keys.className = 'wb-keys';
     const q = s => root.querySelector(s), box = q('.wb'), inp = q('.wb-input'), rope = q('.wb-rope'), spark = q('.wb-spark'), ball = q('.wb-ball'), live = q('.wb-live'), fuse = q('.wb-fuse'), fuseLen = fuse.getTotalLength() || 48;
     const mine = () => !!st && st.phase === 'playing' && st.turn === ctx.me;
     const open = () => mine() && host.now() >= (st.startAt || 0);
     const nameOf = p => ((ctx.players || {})[p] || {}).name || '?';
 
-    function say(txt, bad) { const m = q('.wb-msg'); m.textContent = txt; m.classList.toggle('bad', !!bad); clearTimeout(msgT); if (txt) msgT = setTimeout(() => { m.textContent = ''; }, 2600); }
+    function say(txt, bad, soft) { const m = q('.wb-msg'); m.textContent = txt; m.classList.toggle('bad', !!bad); m.classList.toggle('soft', !!soft); clearTimeout(msgT); if (txt) msgT = setTimeout(() => { m.textContent = ''; }, 2600); }
     q('.wb-form').addEventListener('submit', e => {
       e.preventDefault(); const text = inp.value.trim(); if (!text || !open()) return;
       const d = host.dict(); if (!d) return;
@@ -54,7 +57,7 @@
       if (hit.ok) { inp.value = ''; say(''); host.submit(hit); return; }
       say(hit.why === 'syl' ? L3('Il faut « ' + st.syl.toUpperCase() + ' » dans le nom.', 'The name must contain “' + st.syl.toUpperCase() + '”.', 'El nombre debe contener «' + st.syl.toUpperCase() + '».') :
         hit.why === 'used' ? L3('Déjà utilisé dans cette partie.', 'Already used in this game.', 'Ya se ha usado en esta partida.') : L3('Nom inconnu. Essaie autre chose !', 'Unknown name. Try something else!', 'Nombre desconocido. ¡Prueba otro!'), true);
-      sfx('wrong'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope'); inp.select();
+      sfx('wrong'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope'); if (!phone.matches) inp.select();
     });
     inp.addEventListener('input', () => {
       if (!mine() || !host.type) return; typed = inp.value.slice(0, 40);
@@ -82,7 +85,7 @@
         }
       } else {
         el.innerHTML = '<div class="wb-miss"><strong>' + L3('Boum !', 'Boom!', '¡Bum!') + '</strong><span>' + (st.solo ? '' : (l.pid === ctx.me ? (l.out ? L3('Tu es éliminé', 'You are out', 'Quedas fuera') : L3('Tu perds une vie', 'You lose a life', 'Pierdes una vida')) : esc(nameOf(l.pid)) + ' ' + (l.out ? L3('est éliminé', 'is out', 'queda fuera') : L3('perd une vie', 'loses a life', 'pierde una vida'))) + '.') + '</span>' + ((l.ex || []).length ? '<small>' + L3('On pouvait dire', 'You could say', 'Se podía decir') + '</small><ul>' + l.ex.map(x => '<li>' + mark(x, l.syl) + '</li>').join('') + '</ul>' : '') + '</div>';
-        if (!first) { boom(); sfx('boom'); }
+        if (!first) { boom(); sfx('boom'); if (phone.matches && (l.ex || []).length) { say(L3('On pouvait dire ', 'You could say ', 'Se podía decir ') + l.ex.slice(0, 2).join(', '), false, 1); if (l.pid === ctx.me && navigator.vibrate && !still()) try { navigator.vibrate([60, 40, 90]); } catch (e) {} } }
       }
     }
     /* Les joueurs sont en cercle autour de la bombe, le joueur local toujours en bas ; la flèche vise celui dont c'est le tour. */
@@ -110,10 +113,37 @@
       }
       q('.wb-best').innerHTML = st.solo && ctx.best ? L3('Ton record', 'Your best', 'Tu récord') + ' <b>' + ctx.best + '</b>' : '';
     }
-    addEventListener('resize', () => { if (st && root.isConnected && root.offsetParent) seats(); });
-    // Clavier du téléphone ouvert : le cercle se resserre pour garder les lettres et le champ à l'écran.
+    addEventListener('resize', () => resized());
     /* Clavier de progression : à droite sur ordinateur, sous le champ sur téléphone. */
-    const wide = matchMedia('(min-width:821px)'), place = () => { if (wide.matches) q('.wb-side-r').prepend(keys); else box.append(keys); }; place(); wide.addEventListener('change', place);
+    const phone = matchMedia('(max-width:820px),(pointer:coarse) and (max-height:520px)');
+    const place = () => {
+      const ph = phone.matches; if (ph) { box.insertBefore(keys, q('.wb-form')); q('.wb-form').append(q('.wb-msg')); q('.wb-ring').append(q('.wb-last')); }
+      else { q('.wb-side-r').prepend(keys); box.append(q('.wb-msg')); q('.wb-side-l').append(q('.wb-last')); }
+      if (st) { focusMode(); seats(); }
+    };
+    /* Téléphone : pendant la partie, le jeu occupe exactement la zone visible au-dessus du clavier (menus du site cachés, aucun défilement). */
+    const vv = window.visualViewport;
+    function focusMode(off) {
+      const on = !off && phone.matches && !!st && st.phase === 'playing' && root.isConnected && !!root.offsetParent;
+      if (on !== box.classList.contains('focus')) { box.classList.toggle('focus', on); document.documentElement.classList.toggle('wb-focus', on); if (!on && document.activeElement === inp) inp.blur(); }
+      if (!on) return;
+      const h = vv ? vv.height : innerHeight, top = vv ? vv.offsetTop : 0;
+      box.style.setProperty('--vh', h + 'px'); box.style.setProperty('--vt', top + 'px');
+      box.classList.toggle('kbd', h < 560);
+    }
+    const resized = () => { if (st && root.isConnected) { focusMode(); if (root.offsetParent) seats(); } };
+    if (vv) { vv.addEventListener('resize', resized); vv.addEventListener('scroll', () => focusMode()); }
+    // Toucher le jeu ouvre le clavier, et les boutons ne le ferment jamais.
+    box.addEventListener('mousedown', e => { if (box.classList.contains('focus') && e.target !== inp) e.preventDefault(); });
+    box.addEventListener('click', e => {
+      const b = e.target.closest('[data-b]'); if (b) { const f = host[b.dataset.b]; if (f) { inp.blur(); f(); } return; }
+      if (e.target.closest('.wb-clear')) { inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus({ preventScroll: true }); return; }
+      if (box.classList.contains('focus') && (st.order || []).includes(ctx.me)) inp.focus({ preventScroll: true });
+    });
+    inp.addEventListener('input', () => { q('.wb-clear').hidden = !inp.value || !mine(); });
+    inp.addEventListener('focus', () => hint()); inp.addEventListener('blur', () => hint());
+    function hint() { if (st) inp.placeholder = !mine() ? '' : phone.matches ? (document.activeElement === inp ? L3('À toi ! Écris un nom…', 'Your turn! Type a name…', '¡Te toca! Escribe un nombre…') : L3('Touche ici pour écrire', 'Tap here to type', 'Toca aquí para escribir')) : L3('Un personnage ou un animé…', 'A character or an anime…', 'Un personaje o un anime…'); }
+    place(); phone.addEventListener('change', place);
     function keyboard() {
       const inGame = (st.order || []).includes(ctx.me); keys.hidden = !inGame; if (!inGame) return;
       const k = (st.keys || {})[ctx.me] || { lv: 1 }, c = k.c || {}, now = mine() ? C.flat(inp.value) : '', done = [...C.ABC].filter(x => (c[x] || 0) >= k.lv).length;
@@ -123,20 +153,22 @@
       if (keys._h !== h) { keys._h = h; keys.innerHTML = h; }
     }
     inp.addEventListener('input', () => { if (st) keyboard(); });
-    const vv = window.visualViewport; if (vv) vv.addEventListener('resize', () => {
-      if (!st || !root.isConnected || !root.offsetParent) return; const small = innerWidth <= 820 && vv.height < 560;
-      if (small !== box.classList.contains('kbd')) { box.classList.toggle('kbd', small); seats(); if (small) box.scrollIntoView({ block: 'start' }); }
-    });
     function render(state, context) {
       const first = !st || st.gameId !== state.gameId; st = state; ctx = context || {};
       seats(); event(first && !!(state.last));
       const k = st.gameId + ':' + st.turnNo, me = mine();
       box.classList.toggle('mine', me); box.classList.toggle('over', st.phase === 'over'); box.classList.toggle('watch', !(st.order || []).includes(ctx.me));
       const shown = st.phase === 'playing' && host.now() >= (st.startAt || 0);
-      if (k !== turnKey) { turnKey = k; lastTick = 0; inp.value = ''; if (me && !ctx.quiet) { inp.focus({ preventScroll: true }); if (!st.solo) sfx('tap'); } }
-      inp.readOnly = !me; q('.wb-send').disabled = !me; q('.wb-send').textContent = L3('Envoyer', 'Send', 'Enviar');
-      inp.placeholder = me ? L3('Un personnage ou un animé…', 'A character or an anime…', 'Un personaje o un anime…') : ''; inp.setAttribute('aria-label', L3('Ta réponse', 'Your answer', 'Tu respuesta'));
-      live.innerHTML = me ? '' : '<span>' + esc(st.phase === 'over' ? '' : L3('Attends ton tour…', 'Wait for your turn…', 'Espera tu turno…')) + '</span>';
+      if (k !== turnKey) { turnKey = k; lastTick = 0; inp.value = ''; q('.wb-clear').hidden = true; if (me && !ctx.quiet) { const ae = document.activeElement; if (!ae || ae === inp || !/^(INPUT|TEXTAREA)$/.test(ae.tagName)) inp.focus({ preventScroll: true }); /* sauf si le joueur écrit dans la discussion */ if (!st.solo && phone.matches && navigator.vibrate && !still()) try { navigator.vibrate(35); } catch (e) {} if (!st.solo) sfx('tap'); } }
+      // Le champ n'est jamais verrouillé : le verrouiller refermerait le clavier du téléphone entre deux tours.
+      const sb = q('.wb-send'); sb.disabled = !me; sb.innerHTML = '<span>' + L3('Envoyer', 'Send', 'Enviar') + '</span>' + svg('send'); sb.setAttribute('aria-label', L3('Envoyer', 'Send', 'Enviar'));
+      hint(); inp.setAttribute('aria-label', L3('Ta réponse', 'Your answer', 'Tu respuesta')); q('.wb-clear').setAttribute('aria-label', L3('Effacer', 'Clear', 'Borrar'));
+      if (!q('[data-b]').innerHTML) ['exit', 'end', 'chat'].forEach(k => { q('[data-b=' + k + ']').innerHTML = svg(k) + (k === 'chat' ? '<i hidden></i>' : ''); });
+      q('[data-b=exit]').setAttribute('aria-label', L3('Quitter la partie', 'Leave the game', 'Salir de la partida')); q('[data-b=end]').setAttribute('aria-label', L3('Finir la partie', 'End game', 'Terminar la partida')); q('[data-b=chat]').setAttribute('aria-label', L3('Discussion', 'Chat', 'Chat'));
+      q('[data-b=exit]').hidden = !host.exit; q('[data-b=end]').hidden = !(host.end && host.canEnd()); q('[data-b=chat]').hidden = !host.chat;
+      focusMode();
+      const ty = !me && phone.matches && st.typing && st.typing.n === st.turnNo ? st.typing.txt : '';
+      live.innerHTML = me ? '' : ty ? '<p>' + mark(ty, st.syl) + '</p>' : phone.matches && st.phase === 'playing' ? '<span>' + L3('Au tour de ', 'Now playing: ', 'Turno de ') + '<b>' + esc(nameOf(st.turn)) + '</b></span>' : '<span>' + esc(st.phase === 'over' ? '' : L3('Attends ton tour…', 'Wait for your turn…', 'Espera tu turno…')) + '</span>';
       q('.wb-turn').innerHTML = st.phase === 'over' ? L3('Partie terminée', 'Game over', 'Fin de la partida') : me ? (st.solo ? L3('Écris un nom qui contient ces lettres', 'Type a name with these letters', 'Escribe un nombre con estas letras') : L3('À toi de jouer !', 'Your turn!', '¡Te toca!')) : L3('Au tour de ', 'Now playing: ', 'Turno de ') + '<b>' + esc(nameOf(st.turn)) + '</b>';
       const hist = (st.hist || []).slice().reverse(); q('.wb-hist-t').textContent = hist.length ? L3('Déjà dit', 'Already said', 'Ya dichos') : '';
       q('.wb-hist').innerHTML = hist.map(h => { const e = entryOf(h); return '<li>' + pic(e, 'wb-mini') + '<span>' + esc(e.name) + '</span></li>'; }).join('');
@@ -156,7 +188,7 @@
       const hot = playing && wait <= 0 && left < 3500; ball.classList.toggle('hot', hot); q('.wb-sec').textContent = !playing ? '' : wait > 0 ? (st.turnNo ? '' : Math.ceil(wait / 1000)) : Math.ceil(left / 1000);
       if (playing && wait <= 0 && left > 0 && !ctx.quiet) { const gap = left < 2000 ? 220 : left < 4000 ? 450 : 1000; if (now - lastTick >= gap) { lastTick = now; sfx('tick', hot ? 'rare' : 'common'); } }
     }
-    function loop() { raf = 0; if (!root.isConnected || !st || st.phase !== 'playing' || !root.offsetParent) { paint(); return; } paint(); raf = requestAnimationFrame(loop); }
+    function loop() { raf = 0; if (!root.isConnected || !st || st.phase !== 'playing' || !root.offsetParent) { focusMode(!root.offsetParent || st && st.phase !== 'playing'); paint(); return; } paint(); raf = requestAnimationFrame(loop); }
     return { render, input: inp };
   }
   window.WordbombView = View;
@@ -212,7 +244,7 @@
     const wb = currentRoom && currentRoom.wb, el = document.getElementById('wbRoot'); if (!wb || !wb.gameId || !el) return; bindClock();
     if (!getDict() && window.sakuDataReady && !window.updateWordbomb.wait) { window.updateWordbomb.wait = 1; window.sakuDataReady.then(() => { window.updateWordbomb.wait = 0; if (currentRoom && currentRoom.game === 'wordbomb') window.updateWordbomb(); }, () => {}); }
     if (!view || viewHost !== el) {
-      viewHost = el; view = View(el, { now, dict: getDict,
+      viewHost = el; view = View(el, { now, dict: getDict, exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(),
         type: (txt, n) => { try { database.ref('rooms/' + roomCode + '/wb/typing').set({ n: n, txt: String(txt).slice(0, 40) }); } catch (e) {} },
         submit: hit => { const from = currentRoom.wb, d = getDict(), act = active(); change(from, c => now() > (c.deadline || 0) + 450 ? null : C.answer(d, c, playerId, hit, now(), act)).then(r => { if (!r || !r.committed) showNotification(L3('Trop tard, la bombe a explosé !', 'Too late, the bomb went off!', '¡Demasiado tarde, la bomba ha explotado!')); touchActivity(); }, () => {}); } });
     }

@@ -3036,6 +3036,7 @@
       const gb = document.getElementById('bgChatUnreadBadgeRow');
       if (gb) { gb.textContent = chatUnread > 0 ? String(chatUnread) : ''; gb.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       // 📸 mirrored badge on the Snapshot! chat row button (phone)
+      const wbi = document.querySelector('.wb-bar [data-b=chat] i'); if (wbi) wbi.hidden = !(chatUnread > 0);
       const wbb = document.getElementById('wbChatUnreadBadgeRow'); // 💣 Wordbomb
       if (wbb) { wbb.textContent = chatUnread > 0 ? String(chatUnread) : ''; wbb.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       const sb = document.getElementById('snChatUnreadBadgeRow');
