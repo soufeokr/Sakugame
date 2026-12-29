@@ -7,7 +7,8 @@
     {id:'classic',name:'Detective',icon:'guesswho'}, {id:'undercover',name:'Undercover',icon:'undercover'},
     {id:'battle',name:'Detective Royale',icon:'battle'}, {id:'race',name:'Wanted!',icon:'race'},
     {id:'blur',name:'Blur Guess',icon:'blur'}, {id:'hotcold',name:'Cold Case',icon:'hotcold'},
-    {id:'codenames',name:'Code Names',icon:'codenames'}, {id:'snapshot',name:'Snapshot!',icon:'snapshot'}
+    {id:'codenames',name:'Code Names',icon:'codenames'}, {id:'snapshot',name:'Snapshot!',icon:'snapshot'},
+    {id:'wordbomb',name:'Wordbomb',icon:'wordbomb'}
   ];
   const COLLECTION_NAMES = {
     collection: 'Collection completed', boosters: 'Boosters opened',
@@ -279,7 +280,7 @@
       const counted = r.counted; delete r.counted; delete r.reason;
       if (counted) notify('Game complete: experience earned!');
       apply(r); scheduleFetch();
-    }).catch(() => { pending.delete(id); if (uid === boundUid) notify('Progress could not be saved.'); });
+    }).catch(() => { pending.delete(id); if (uid === boundUid && !(kind === 'wordbomb' && /\/test\//.test(location.pathname))) notify('Progress could not be saved.'); });
   }
   function round(kind, gid, index, won) {
     if (!currentAccount || !boundUid || !gid || !roomCode || !currentRoom || !['blur', 'snapshot'].includes(kind) || !Number.isInteger(index) || index < 0 || index > 199) return;
@@ -295,10 +296,14 @@
   }
   function multi(kind, room) {
     if (!room || !room.players || !room.players[playerId]) return;
-    const k = {battle: 'br', race: 'rc', blur: 'bg', snapshot: 'sn', codenames: 'cn'}[kind], g = room[k];
+    const k = {battle: 'br', race: 'rc', blur: 'bg', snapshot: 'sn', codenames: 'cn', wordbomb: 'wb'}[kind], g = room[k];
     if (!g || !g.gameId || room.players[playerId].outInGame === g.gameId) return;
     let won = false;
     if (kind === 'race') { if (g.targetPid !== playerId && !(g.hunters || []).includes(playerId)) return; won = g.winner === playerId; }
+    else if (kind === 'wordbomb') { // solo : au moins 5 réponses pour compter, 15 pour une victoire
+      if (!(g.order || []).includes(playerId)) return;
+      const n = (g.words || {})[playerId] || 0; if (g.solo && n < 5) return; won = g.solo ? n >= 15 : g.winner === playerId;
+    }
     else if (kind === 'codenames') { const team = cnTeamOf(playerId, g); if (!team || !g.winner) return; won = team === g.winner.team; }
     else if (kind === 'battle') {
       if (!g.secrets || !g.secrets[playerId]) return;
@@ -310,6 +315,8 @@
     }
     game(kind, g.gameId, won);
   }
+  /* Wordbomb solo : le serveur garde seulement le meilleur score du joueur. */
+  window.sakuWordbombSolo = function (gid, score) { if (currentAccount && boundUid && score > 0) rpc('wordbomb_solo_report', {p_match: matchPrefix('wordbomb', gid), p_score: score}).catch(() => {}); };
   async function claimWith(fn, args, okText) {
     if (!currentAccount || !boundUid) return;
     const uid = boundUid;

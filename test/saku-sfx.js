@@ -282,9 +282,17 @@
   const drop = (v, t) => { osc(v, t, { f: 320, f2: 140, glide: 0.1, dur: 0.16, amp: 0.1 }); splat(v, t + 0.04, 0.35); };
   const tap = (v, t) => chip(v, t, D + 24, 0.04, 0.025);
 
+  /* Wordbomb : la mèche qui crépite (plus aiguë quand il reste peu de temps) et la boule de feu d'artifice qui éclate. */
+  const tick = (v, t, r) => { const hot = rank(r) > 1; osc(v, t, { f: hot ? 1250 : 820, f2: hot ? 900 : 600, glide: 0.03, dur: 0.05, amp: 0.05, type: 'triangle' }); noise(v, t, { f: 5200, q: 3, dur: 0.03, amp: 0.018 }); };
+  function boom(v, t) {
+    kick(v, t, 0.36); osc(v, t, { f: 120, f2: 32, glide: 0.4, dur: 0.6, amp: 0.2 });
+    noise(v, t, { f: 1800, f2: 120, glide: 0.5, q: 0.7, type: 'lowpass', dur: 0.7, amp: 0.22 });
+    for (let i = 0; i < 16; i++) noise(v, t + 0.25 + i * 0.05 + Math.random() * 0.04, { f: 3000 + Math.random() * 4000, q: 4, dur: 0.03, amp: 0.05 * (1 - i / 18), pan: Math.random() * 1.4 - 0.7 });
+  }
+
   /* Niveau de chaque bruitage, pour qu'un « bonne réponse » ne soit pas écrasé par l'ouverture d'un grimoire. */
-  const LEVEL = { correct: 2.6, wrong: 2.8, coin: 2.3, reward: 2.2, drop: 3, tap: 3, defeat: 1.9, card: 1.7, pack: 1.6, level: 1.4 };
-  const SOUNDS = { grimoire, pack: (v, t, r) => { hit(v, t, r); jingle(v, t + 0.6, r); }, card, drop, level, victory, defeat, correct, wrong, coin, reward, tap };
+  const LEVEL = { correct: 2.6, wrong: 2.8, coin: 2.3, reward: 2.2, drop: 3, tap: 3, defeat: 1.9, card: 1.7, tick: 2, boom: 1.9, pack: 1.6, level: 1.4 };
+  const SOUNDS = { grimoire, pack: (v, t, r) => { hit(v, t, r); jingle(v, t + 0.6, r); }, card, drop, level, victory, defeat, correct, wrong, coin, reward, tap, tick, boom };
 
   function play(kind, rarity, extra) {
     try {
@@ -296,7 +304,7 @@
       let t = a.currentTime + 0.02;
       if (kind === 'card') { if (t - lastFlip < 0.12) return null; lastFlip = t; }
       if (kind === 'pack') t += Math.max(0, Number(extra) || 0);
-      const v = voice(a, kind === 'tap' || kind === 'card' ? 0.6 : 1, LEVEL[kind] || 1);
+      const v = voice(a, kind === 'tap' || kind === 'card' || kind === 'tick' ? 0.6 : 1, LEVEL[kind] || 1);
       SOUNDS[kind](v, t, rarity);
       return v;
     } catch (e) { return null; } // un bruitage ne doit jamais bloquer une action

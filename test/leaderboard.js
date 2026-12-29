@@ -5,7 +5,7 @@ const L3=(fr,en,es)=>{const l=(window.SAKU_I18N||{}).lang;return l==='fr'?fr:l==
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nf=n=>Number(n||0).toLocaleString((window.SAKU_I18N||{}).lang||undefined);
 const $=id=>document.getElementById(id);
-const GAMES=[['classic','Detective','guesswho'],['undercover','Undercover','undercover'],['battle','Detective Royale','battle'],['race','Wanted!','race'],['blur','Blur Guess','blur'],['hotcold','Cold Case','hotcold'],['codenames','Code Names','codenames'],['snapshot','Snapshot!','snapshot']];
+const GAMES=[['classic','Detective','guesswho'],['undercover','Undercover','undercover'],['battle','Detective Royale','battle'],['race','Wanted!','race'],['blur','Blur Guess','blur'],['hotcold','Cold Case','hotcold'],['codenames','Code Names','codenames'],['snapshot','Snapshot!','snapshot'],['wordbomb','Wordbomb','wordbomb'],['wordbomb_solo','Wordbomb solo','wordbomb']];
 const COLL=()=>[['mythic',L3('Mythiques','Mythics','Míticas'),'#ff7ad9'],['special',L3('Spéciales','Specials','Especiales'),'#ffd36e'],['cards',L3('Cartes','Cards','Cartas'),'#a7dbf7']];
 const TIERS=['Bronze','Argent','Or','Platine','Diamant','Maître','Légende'];
 const tierName=t=>TIERS[Math.max(0,Math.min(6,Number(t)||0))];
@@ -23,7 +23,7 @@ async function load(force){
  catch(e){cache[k]={at:0,error:true};}
  if(my===seq||key()===k)render();
 }
-function unit(n){if(section==='arena')return 'Elo';if(section==='games')return L3(n>1?'victoires':'victoire',n===1?'win':'wins',n===1?'victoria':'victorias');
+function unit(n){if(section==='arena')return 'Elo';if(section==='games'&&game==='wordbomb_solo')return L3(n>1?'réponses':'réponse',n===1?'answer':'answers',n===1?'respuesta':'respuestas');if(section==='games')return L3(n>1?'victoires':'victoire',n===1?'win':'wins',n===1?'victoria':'victorias');
  return coll==='cards'?L3(n>1?'cartes':'carte',n===1?'card':'cards',n===1?'carta':'cartas'):coll==='mythic'?L3(n>1?'mythiques':'mythique',n===1?'mythic':'mythics',n===1?'mítica':'míticas'):L3(n>1?'spéciales':'spéciale',n===1?'special':'specials',n===1?'especial':'especiales');}
 function sub(r){if(section==='arena'&&r.games!=null)return (aview==='global'&&r.tier!=null?tierName(r.tier)+' · ':'')+nf(r.games)+' '+L3(r.games>1?'parties':'partie',r.games===1?'game':'games',r.games===1?'partida':'partidas');
  return section==='games'&&r.games!=null?nf(r.games)+' '+L3(r.games>1?'parties':'partie',r.games===1?'game':'games',r.games===1?'partida':'partidas'):'';}
@@ -66,7 +66,7 @@ function render(){
  const cd=cache[key()],myT=cd&&cd.data&&cd.data.tier;
  const title=section==='arena'?(aview==='global'?L3('Meilleurs joueurs Arena','Top Arena players','Mejores jugadores de Arena'):myT==null?L3('Ma ligue','My league','Mi liga'):L3('Ligue '+tierName(myT),'League '+tierName(myT),'Liga '+tierName(myT))):section==='games'?(GAMES.find(g=>g[0]===game)||[])[1]:section==='collection'?L3({mythic:'Plus de cartes mythiques',special:'Plus de cartes spéciales',cards:'Plus de cartes différentes'}[coll],{mythic:'Most mythic cards',special:'Most special cards',cards:'Most different cards'}[coll],{mythic:'Más cartas míticas',special:'Más cartas especiales',cards:'Más cartas distintas'}[coll]):'';
  root.innerHTML='<div class="lb-seg" role="tablist" aria-label="'+esc(L3('Classements','Leaderboards','Clasificaciones'))+'">'+segs.map(s=>'<button type="button" role="tab" data-sec="'+s[0]+'" aria-selected="'+(s[0]===section)+'">'+esc(s[1])+'</button>').join('')+'</div>'+
-  picker+(title?'<div class="lb-head"><h2 data-noi18n>'+esc(title)+'</h2><span>'+esc(section==='games'?L3('Top 50 · victoires','Top 50 · wins','Top 50 · victorias'):section==='arena'?L3('Top 50 · Elo classé','Top 50 · ranked Elo','Top 50 · Elo clasificatorio'):L3('Top 50','Top 50','Top 50'))+'</span></div>':'')+'<div class="lb-board" aria-live="polite">'+body+'</div>';
+  picker+(title?'<div class="lb-head"><h2 data-noi18n>'+esc(title)+'</h2><span>'+esc(section==='games'&&game==='wordbomb_solo'?L3('Top 50 · meilleure partie','Top 50 · best run','Top 50 · mejor partida'):section==='games'?L3('Top 50 · victoires','Top 50 · wins','Top 50 · victorias'):section==='arena'?L3('Top 50 · Elo classé','Top 50 · ranked Elo','Top 50 · Elo clasificatorio'):L3('Top 50','Top 50','Top 50'))+'</span></div>':'')+'<div class="lb-board" aria-live="polite">'+body+'</div>';
 }
 document.addEventListener('click',e=>{
  const root=$('leaderboardContent');if(!root||!root.contains(e.target))return;

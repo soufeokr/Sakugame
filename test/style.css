@@ -3240,16 +3240,16 @@ html.motion-reduce .guide-image-button img{transition:none}
 @media(max-width:850px){.card-home-redesign{grid-template-columns:1fr}.card-home-summon{min-height:345px}.card-home-portal img{max-height:330px}.card-home-right{grid-template-rows:auto auto}.card-home-collection{min-height:150px}}
 @media(max-width:500px){.card-home-summon{grid-template-columns:1fr 44%;min-height:285px}.card-home-summon-copy{padding:22px 0 22px 20px}.card-home-summon-copy h2{font-size:1.75rem}.card-home-summon-copy p{font-size:.75rem}.card-home-portal img{max-height:270px}.card-home-shortcuts{grid-template-columns:1fr;gap:8px}.card-home-shortcuts button{display:grid;grid-template-columns:30px minmax(0,1fr) 20px;grid-template-rows:auto auto;align-items:center;column-gap:12px;padding:12px 15px}.card-home-shortcuts .ic{grid-row:1/3}.card-home-shortcuts small{grid-column:2}.card-home-shortcuts button>span{position:static;grid-column:3;grid-row:1/3}.card-home-collection{min-height:125px;padding:18px}}
 /* Shared in-game visual system, without changing game controls or state. */
-:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-main,
+:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-main,
 #gameScreen :is(.game-header,.question-box,.board-section,.history-section,.my-character){background:linear-gradient(150deg,#172b46,#111d33);border:1px solid #91b8d630;border-radius:16px;box-shadow:0 12px 32px #030a183d}
-:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-main{padding:clamp(16px,2vw,25px)}
-:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 14px;margin-bottom:16px;border-bottom:1px solid #9bbbd330}
-:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-badge{border:1px solid #86b8d43d;background:#0a1d34;color:#c9e9fa;border-radius:10px;padding:8px 11px}
-:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) :is(.question-box,.br-mysecret,.uc-word-card,.uc-clues,.br-log-wrap,.bg-img-wrap,.sn-frame,.rc-secret-banner,.hc-topbar,.cn-clue-bar){border-color:#8bb2cf3d;background-color:#0b1c32;border-radius:12px}
-:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) :is(input[type=text],input[type=search]){background:#09192d;border:1px solid #709bb957;border-radius:10px;color:#eff8ff;min-height:44px}
-:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) :is(input,button):focus-visible{outline:3px solid #b2e4ff;outline-offset:2px}
-:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .game-controls{gap:8px}
-:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .game-controls button{border-radius:10px}
+:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-main{padding:clamp(16px,2vw,25px)}
+:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 0 14px;margin-bottom:16px;border-bottom:1px solid #9bbbd330}
+:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-badge{border:1px solid #86b8d43d;background:#0a1d34;color:#c9e9fa;border-radius:10px;padding:8px 11px}
+:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) :is(.question-box,.br-mysecret,.uc-word-card,.uc-clues,.br-log-wrap,.bg-img-wrap,.sn-frame,.rc-secret-banner,.hc-topbar,.cn-clue-bar){border-color:#8bb2cf3d;background-color:#0b1c32;border-radius:12px}
+:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) :is(input[type=text],input[type=search]){background:#09192d;border:1px solid #709bb957;border-radius:10px;color:#eff8ff;min-height:44px}
+:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) :is(input,button):focus-visible{outline:3px solid #b2e4ff;outline-offset:2px}
+:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .game-controls{gap:8px}
+:is(#gameScreen,#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .game-controls button{border-radius:10px}
 #gameScreen .game-header{border-color:#9fc5df38}#gameScreen .board-section h3,#battleScreen .board-section h3,#raceScreen .board-section h3{color:#e5f4ff;letter-spacing:-.01em}#gameScreen .history-section h3,#gameScreen .my-character h3,#undercoverScreen .uc-clues h3,#battleScreen .br-log-wrap h3,#hotcoldScreen .br-log-wrap h3{color:#a8dbf7}
 #undercoverScreen .uc-word-card{background:radial-gradient(circle at 50% 0%,#34628a55,transparent 65%),#0d2037;border:1px solid #a1cbe04d}#undercoverScreen .uc-word{color:#d9efff}#undercoverScreen .uc-players{gap:8px}
 #battleScreen .br-mysecret{background:#10233b;border:1px solid #8ebcd648}#battleScreen .br-chip-hint{color:#a7c4d7;line-height:1.4}
@@ -3257,7 +3257,7 @@ html.motion-reduce .guide-image-button img{transition:none}
 #blurScreen .bg-img-wrap,#snapshotScreen .bg-img-wrap{background:#081728;border:1px solid #8db8d457;box-shadow:inset 0 0 40px #0005}#blurScreen .bg-status,#snapshotScreen .bg-status{color:#cae9f7;font-weight:700;margin:12px 0}
 #hotcoldScreen .hc-cols{gap:14px}#hotcoldScreen :is(.hc-tcard,.hc-row,.hc-qcard){background:#142a43;border-color:#83aec83d;border-radius:10px}#hotcoldScreen .br-log-wrap{background:#0b1d32;border:1px solid #88b1ca30}
 #codenamesScreen .cn-board{gap:8px}#codenamesScreen :is(.cn-cluebar,.cn-clue-bar){border-color:#8db8d457;border-radius:10px}
-@media(max-width:700px){:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-main{padding:14px 12px}:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-header{gap:6px;padding-bottom:10px;margin-bottom:10px}:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen) .uc-badge{padding:6px 8px;font-size:.7rem}#gameScreen :is(.question-box,.board-section){border-radius:12px}#hotcoldScreen .hc-cols{gap:10px}}
+@media(max-width:700px){:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-main{padding:14px 12px}:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-header{gap:6px;padding-bottom:10px;margin-bottom:10px}:is(#undercoverScreen,#battleScreen,#raceScreen,#blurScreen,#hotcoldScreen,#codenamesScreen,#snapshotScreen,#wordbombScreen) .uc-badge{padding:6px 8px;font-size:.7rem}#gameScreen :is(.question-box,.board-section){border-radius:12px}#hotcoldScreen .hc-cols{gap:10px}}
 /* Quick settings in the navigation */
 .nav-quick-settings{display:grid;gap:8px;padding:12px;margin:12px 0 3px;border:1px solid #93c3df2c;border-radius:12px;background:#102238}.nav-quick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#d2e6f3;font-size:.78rem;font-weight:700}.nav-quick-flags{display:flex;gap:5px}.nav-quick-flags button{display:grid;place-items:center;width:34px;height:29px;min-height:0;padding:4px;border:1px solid transparent;border-radius:7px;background:#213d58;box-shadow:none}.nav-quick-flags button[aria-pressed=true]{border-color:#9cd8fa;background:#315d7e}.nav-quick-flags svg{width:24px;height:16px;border-radius:2px}.nav-quick-row select{width:auto;min-width:106px;padding:5px 27px 5px 9px;border:1px solid #8bb8d448;border-radius:8px;background:#213d58;color:#e9f6ff;font:700 .75rem Outfit,system-ui}.nav-quick-settings :is(button,select):focus-visible{outline:2px solid #9cd8fa;outline-offset:2px}
 /* Only the portal sign and showcase on card home */
@@ -3783,6 +3783,7 @@ html.motion-reduce .portal-fx{display:none}
 [data-game=hotcold]{--g:#6f86f0;--gl:#ffc9c2;--gd:#1b2257}
 [data-game=codenames]{--g:#c23ab0;--gl:#ffb8f0;--gd:#3d0d3f}
 [data-game=snapshot]{--g:#74b81a;--gl:#dcf7a1;--gd:#15300a}
+[data-game=wordbomb]{--g:#e0354b;--gl:#ffc0b8;--gd:#45081a}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* --- Page Règles --- */
@@ -5082,8 +5083,8 @@ html.motion-reduce .mg-wait{animation:none}
 /* Filet de sécurité : rien ne peut faire glisser toute la page sur le côté (barres fixes comprises). */
 html,body{overflow-x:clip}
 /* Grilles des écrans de jeu : une colonne qui ne s'élargit jamais au-delà de l'écran. */
-:is(#codenamesScreen,#battleScreen,#raceScreen,#undercoverScreen,#hotcoldScreen,#blurScreen,#snapshotScreen) .uc-main{grid-template-columns:minmax(0,1fr)}
-:is(#codenamesScreen,#battleScreen,#raceScreen,#undercoverScreen,#hotcoldScreen,#blurScreen,#snapshotScreen) .uc-main>*{min-width:0}
+:is(#codenamesScreen,#battleScreen,#raceScreen,#undercoverScreen,#hotcoldScreen,#blurScreen,#snapshotScreen,#wordbombScreen) .uc-main{grid-template-columns:minmax(0,1fr)}
+:is(#codenamesScreen,#battleScreen,#raceScreen,#undercoverScreen,#hotcoldScreen,#blurScreen,#snapshotScreen,#wordbombScreen) .uc-main>*{min-width:0}
 /* Barre du haut : pseudo réduit à l'avatar quand la place manque. */
 #bottomBar .username-change-btn.name-squeezed .user-btn-name{display:none}
 #bottomBar .username-change-btn.name-squeezed{padding-right:4px!important;gap:0}

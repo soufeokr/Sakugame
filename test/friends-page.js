@@ -73,7 +73,7 @@
     'View profile': { fr: 'Voir le profil', es: 'Ver perfil' },
     'More actions': { fr: 'Plus d’actions', es: 'Más acciones' }
   };
-  const GAMES = { classic: 'Detective', undercover: 'Undercover', battle: 'Wanted!', race: 'Race', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Code Names', snapshot: 'Snapshot!' };
+  const GAMES = { classic: 'Detective', undercover: 'Undercover', battle: 'Wanted!', race: 'Race', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Code Names', snapshot: 'Snapshot!', wordbomb: 'Wordbomb' };
   function lang() { try { return (window.SAKU_I18N && SAKU_I18N.lang) || 'en'; } catch (e) { return 'en'; } }
   function L(k) { const l = lang(); if (l === 'en') return k; if (DICT[k] && DICT[k][l]) return DICT[k][l]; try { return (window.SAKU_I18N && SAKU_I18N.t(k)) || k; } catch (e) { return k; } }
   const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
