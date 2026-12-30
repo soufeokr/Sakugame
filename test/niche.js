@@ -39,18 +39,22 @@
     });
     function say(t, bad) { const m = q('.ni-msg'); m.textContent = t; m.classList.toggle('bad', !!bad); clearTimeout(msgT); if (t) msgT = setTimeout(() => { m.textContent = ''; }, 3200); }
     q('.ni-form').addEventListener('submit', e => {
-      e.preventDefault(); const text = inp.value.trim(), en = host.engine(); if (!text || !open() || !en) return;
-      const h = en.check(st.cat, text), c = en.resolve(st.cat), bad = t => { say(t, true); sfx('wrong'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope'); };
+      e.preventDefault(); send(sg.current());
+    });
+    const sg = window.SakuSuggest(inp, { list: () => { const en = host.engine(); return en && st ? en.pool(st.cat) : null; }, ready: () => open(), pick: e => send(e) });
+    function send(picked) {
+      const text = inp.value.trim(), en = host.engine(); if (!text || !open() || !en) return; sg.close();
+      const h = picked ? en.checkEntry(st.cat, picked) : en.check(st.cat, text), c = en.resolve(st.cat), bad = t => { say(t, true); sfx('wrong'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope'); };
       if (!h.ok) { bad(h.why === 'no' ? '« ' + h.entry.name + ' » ' + L3('ne correspond pas à la catégorie.', 'does not fit the category.', 'no encaja en la categoría.') : h.why === 'kind' ? (c.kind === 'c' ? L3('Il faut un personnage, pas un animé.', 'You need a character, not an anime.', 'Hace falta un personaje, no un anime.') : L3('Il faut un animé, pas un personnage.', 'You need an anime, not a character.', 'Hace falta un anime, no un personaje.')) : L3('Nom inconnu. Essaie autre chose !', 'Unknown name. Try something else!', 'Nombre desconocido. ¡Prueba otro!')); return; }
       if (h.ok === 2 && st.solo) { bad('« ' + h.entry.name + ' » ' + L3('n’est pas dans la liste. Essaie autre chose !', 'is not on the list. Try something else!', 'no está en la lista. ¡Prueba otro!')); return; }
       inp.value = ''; say(''); sfx('tap'); host.answer(h);
-    });
+    }
     const ent = k => { const d = host.dict(); return (d && d.byKey.get(k)) || { name: '?', img: '', series: '' }; };
 
     function render(state, context) {
       st = state; ctx = context || {}; const en = host.engine(), c = en && en.resolve(st.cat), mine = (st.ans || {})[ctx.me], me = inGame();
       box.className = box.className.replace(/\bp-\w+/g, '').trim() + ' p-' + st.phase; box.classList.toggle('solo', !!st.solo); box.classList.toggle('watch', !me);
-      const k = st.gameId + ':' + st.round + ':' + st.phase; const fresh = k !== roundKey; if (fresh) { roundKey = k; shownN = -1; lastSec = 99; inp.value = ''; }
+      const k = st.gameId + ':' + st.round + ':' + st.phase; const fresh = k !== roundKey; if (fresh) { roundKey = k; shownN = -1; lastSec = 99; inp.value = ''; sg.close(); }
       focusMode();
       if (!q('[data-b]').innerHTML) ['exit', 'end', 'chat'].forEach(x => { q('[data-b=' + x + ']').innerHTML = svg(x) + (x === 'chat' ? '<i hidden></i>' : ''); });
       q('[data-b=exit]').setAttribute('aria-label', L3('Quitter la partie', 'Leave the game', 'Salir de la partida')); q('[data-b=end]').setAttribute('aria-label', L3('Finir la partie', 'End game', 'Terminar la partida')); q('[data-b=chat]').setAttribute('aria-label', L3('Discussion', 'Chat', 'Chat'));

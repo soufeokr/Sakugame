@@ -24,7 +24,7 @@
     const same = new Map(); // un même personnage peut avoir deux cartes (normale et spéciale) : une seule réponse
     chars.slice().sort((a, b) => a.k - b.k).forEach(ch => {
       const id = flat(ch.name) + '|' + flat(ch.series); if (same.has(id)) return; same.set(id, 1);
-      const e = { key: 'c' + ch.id, kind: 'char', name: ch.name, img: ch.img || '', series: ch.series || '', r: ch.r || 'common', k: ch.k };
+      const e = { key: 'c' + ch.id, kind: 'char', name: ch.name, img: ch.img || '', series: ch.series || '', r: ch.r || 'common', k: ch.k, al: (ch.al || []).concat((extra && extra[norm(ch.name)]) || []) };
       entries.push(e);
       const words = norm(ch.name).split(' ').filter(Boolean), toks = words.filter(w => w.length > 2 && !STOP.has(w));
       add(ch.name, e); if (words.length > 1) { add(words.slice().reverse().join(''), e); toks.forEach(w => add(w, e)); }
@@ -37,7 +37,7 @@
       g.forEach(s => { let x = grams.get(s); if (!x) grams.set(s, x = { all: 0, top: 0, ex: [] }); x.all++; if (ch.k <= 1500) { x.top++; if (x.ex.length < 24) x.ex.push(e); } });
     });
     (titles || []).forEach(t => {
-      const e = { key: 't' + t.id, kind: 'title', name: t.name, img: t.img || '', series: '', r: '', k: 1e6 + (t.k || 0) }; entries.push(e);
+      const e = { key: 't' + t.id, kind: 'title', name: t.name, img: t.img || '', series: '', r: '', k: 1e6 + (t.k || 0), al: t.al || [] }; entries.push(e);
       [t.name].concat(t.al || []).forEach(a => { if (flat(a).length > 2) add(a, e); });
     });
     // Difficulté = nombre de personnages connus (1500 premiers) qui contiennent la syllabe.
@@ -156,6 +156,25 @@
     const l = st.lives || {}, w = st.words || {};
     return (st.order || []).slice().sort((a, b) => (b === st.winner) - (a === st.winner) || (l[b] || 0) - (l[a] || 0) || (w[b] || 0) - (w[a] || 0));
   }
-  const api = { LIVES, SECONDS, SOLO_WIN, norm, flat, canon, near, build, check, start, answer, explode, prune, alive, ranking, ABC, type, examples, level };
+  /* Propositions pendant la frappe : [{e, as}] du plus probable au moins probable. `as` = surnom ou titre traduit qui correspond, s'il n'est pas le nom affiché. */
+  const soft = s => norm(s).replace(/ou/g, 'o').replace(/oo/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e'), cache = new WeakMap();
+  const names = e => { let n = cache.get(e); if (!n) cache.set(e, n = [e.name].concat(e.al || []).map(t => [' ' + soft(t) + ' ', t]).filter(x => x[0].length > 3)); return n; };
+  function suggest(list, text, max, skip) {
+    const q = soft(text), ws = q.split(' ').filter(Boolean); if (q.replace(/ /g, '').length < 2) return []; const out = [];
+    list.forEach(e => {
+      if (skip && skip(e)) return; let best = 9, as = '';
+      names(e).forEach(([n, t], i) => {
+        // 0 : mot entier du nom · 1 : début de mot · 2, 3 : pareil dans un surnom ou un titre traduit
+        const r = !ws.every(w => n.includes(' ' + w)) ? 9 : (n === ' ' + q + ' ' || (!i && n.includes(' ' + q + ' ')) ? 0 : 1) + (i && n !== ' ' + q + ' ' ? 2 : 0);
+        if (r < best) { best = r; as = i ? t : ''; }
+      });
+      if (best < 9) out.push([best, e, as]);
+    });
+    if (!out.length && q.length >= 5) list.forEach(e => { // petite faute de frappe
+      if (skip && skip(e)) return; const c = q.replace(/ /g, ''), h = names(e).find(([n]) => { const f = n.replace(/ /g, ''); return (f[0] === c[0] && near(c, f)) || n.trim().split(' ').some(w => w.length > 4 && w[0] === c[0] && near(c, w)); }); if (h) out.push([5, e, h[1] === e.name ? '' : h[1]]);
+    });
+    return out.sort((a, b) => a[0] - b[0] || a[1].k - b[1].k).slice(0, max || 6).map(x => ({ e: x[1], as: x[2] }));
+  }
+  const api = { suggest, LIVES, SECONDS, SOLO_WIN, norm, flat, canon, near, build, check, start, answer, explode, prune, alive, ranking, ABC, type, examples, level };
   global.WordbombCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

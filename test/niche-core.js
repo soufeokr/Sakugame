@@ -90,6 +90,9 @@
       // Titre raccourci : « Code Geass », « Evangelion ».
       if (!found.length && kind === 'title' && q.length >= 4) { const at = n => { n = ' ' + W.norm(n) + ' '; return n.startsWith(' ' + q + ' ') || (q.length >= 8 && n.includes(' ' + q + ' ')); }; found = titles.filter(e => at(e.name)); if (!found.length) found = more.filter(m => m.n.some(at)).map(m => m.e); }
       if (!found.length) return { ok: 0, why: ex ? 'kind' : 'unknown' };
+      return judge(c, found, q, kind);
+    }
+    function judge(c, found, q, kind) {
       // Le vrai nom passe avant un surnom ou une voyelle longue (« Akashi » n'est pas Akaashi), puis le plus connu.
       const exact = e => W.norm(e.name) === q || W.norm(e.name).split(' ').includes(q) ? 0 : 1;
       found.sort((a, b) => exact(a) - exact(b) || a.k - b.k); let hit = found.find(e => c.keys.has(e.key));
@@ -97,6 +100,9 @@
       if (hit && kind === 'title') { const t = dict.byKey.get('t' + root[hit.key.slice(1)]); if (t && c.keys.has(t.key) && W.norm(hit.name).startsWith(W.norm(t.name) + ' ')) hit = t; }
       if (hit) return { ok: 1, entry: hit }; const may = c.strict ? null : found.find(e => !c.never(e)); return may ? { ok: 2, entry: may } : { ok: 0, why: 'no', entry: found[0] };
     }
+    /* Fiche choisie dans les propositions : pas de recherche, seulement la catégorie. */
+    const checkEntry = (id, e) => { const c = resolve(id), kind = c && c.kind === 'c' ? 'char' : 'title'; return !c || !e ? { ok: 0, why: 'unknown' } : e.kind !== kind ? { ok: 0, why: 'kind' } : judge(c, [e], W.norm(e.name), kind); };
+    more.forEach(m => { if (!m.e.al) m.e.al = m.n.slice(1); }); const pools = { c: chars, a: titles.concat(more.map(m => m.e).filter(e => !titles.includes(e))) }, pool = id => pools[(resolve(id) || {}).kind] || [];
     /* 10 pour la réponse la plus connue de la catégorie, 100 pour la plus méconnue. */
     function value(id, key) {
       const c = resolve(id), e = dict.byKey.get(key); if (!c || !e || !c.list.length) return 0;
@@ -115,7 +121,7 @@
       if (!solo && res.length > 1) { const m = Math.max(...res.map(r => r.base)); res.forEach(r => { if (r.base === m && !r.dup) { r.top = 1; r.pts += BONUS; } }); }
       return res.sort((a, b) => a.base - b.base).concat(none);
     }
-    return { resolve, pick, check, value, score, big };
+    return { resolve, pick, check, checkEntry, pool, value, score, big };
   }
   const api = { build, TYPES, BONUS, SOLO_WIN };
   global.NicheCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;

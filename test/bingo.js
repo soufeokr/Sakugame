@@ -46,14 +46,19 @@
     function say(t, bad) { const m = q('.bi-msg'); m.textContent = t; m.classList.toggle('bad', !!bad); clearTimeout(msgT); if (t) msgT = setTimeout(() => { m.textContent = ''; }, 3400); }
     const ent = k => { const d = host.dict(); return (d && d.byKey.get(k)) || { name: '?', img: '', series: '' }; };
     q('.bi-form').addEventListener('submit', e => {
-      e.preventDefault(); const text = inp.value.trim(), B = host.board(); if (!text || !st || st.phase !== 'playing' || !B || !inGame()) return;
+      e.preventDefault(); send(sg.current());
+    });
+    // Pendant le tour d'un autre, une proposition choisie remplit le champ et reste prête.
+    let ready = null; const sg = window.SakuSuggest(inp, { list: () => { const B = host.board(); return B && st ? B.chars : null; }, ready: () => inGame() && st.phase === 'playing', skip: e => !!(st.used || {})[e.key], pick: e => { if (mine()) send(e); else { ready = e; inp.value = e.name; } } });
+    function send(picked) {
+      const text = inp.value.trim(), B = host.board(); if (!picked && ready && ready.name === text) picked = ready; if (!text || !st || st.phase !== 'playing' || !B || !inGame()) return;
       if (!mine()) { say(L3('Attends ton tour, ta réponse reste prête.', 'Wait for your turn, your answer stays ready.', 'Espera tu turno, tu respuesta queda lista.')); return; }
-      if (!open()) return; const h = B.check(st, text);
-      if (h.ok) { inp.value = ''; say(''); host.submit(h); return; }
+      if (!open()) return; sg.close(); const h = picked ? B.checkEntry(st, picked) : B.check(st, text);
+      if (h.ok) { inp.value = ''; ready = null; say(''); host.submit(h); return; }
       const n = h.entry ? '« ' + h.entry.name + ' » ' : '';
       say(h.why === 'used' ? n + L3('a déjà été joué.', 'has already been played.', 'ya se ha jugado.') : h.why === 'none' ? n + L3('ne coche aucune case libre.', 'fits no free square.', 'no marca ninguna casilla libre.') : h.why === 'kind' ? L3('Il faut un personnage, pas un animé.', 'You need a character, not an anime.', 'Hace falta un personaje, no un anime.') : L3('Personnage inconnu. Essaie autre chose !', 'Unknown character. Try something else!', 'Personaje desconocido. ¡Prueba otro!'), true);
       sfx('wrong'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope'); if (!phone.matches) inp.select();
-    });
+    }
 
     function render(state, context) {
       const first = !st || st.gameId !== state.gameId; st = state; ctx = context || {}; const over = st.phase === 'over', me = mine();
