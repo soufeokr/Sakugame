@@ -57,11 +57,12 @@
       if (hit.ok) { inp.value = ''; say(''); host.submit(hit); return; }
       say(hit.why === 'syl' ? L3('Il faut « ' + st.syl.toUpperCase() + ' » dans le nom.', 'The name must contain “' + st.syl.toUpperCase() + '”.', 'El nombre debe contener «' + st.syl.toUpperCase() + '».') :
         hit.why === 'used' ? L3('Déjà utilisé dans cette partie.', 'Already used in this game.', 'Ya se ha usado en esta partida.') : L3('Nom inconnu. Essaie autre chose !', 'Unknown name. Try something else!', 'Nombre desconocido. ¡Prueba otro!'), true);
+      if (host.type) { clearTimeout(typeT); typeT = 0; host.type(text.slice(0, 40), st.turnNo, 1); }
       sfx('wrong'); box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope'); if (!phone.matches) inp.select();
     });
     inp.addEventListener('input', () => {
       if (!mine() || !host.type) return; typed = inp.value.slice(0, 40);
-      if (!typeT) typeT = setTimeout(() => { typeT = 0; if (mine()) host.type(typed, st.turnNo); }, 300);
+      if (!typeT) typeT = setTimeout(() => { typeT = 0; if (mine()) host.type(typed, st.turnNo); }, 140);
     });
 
     function entryOf(l) { const d = host.dict(); return (d && d.byKey.get(l.key)) || { name: l.name, series: '', img: '', r: '' }; }
@@ -93,17 +94,20 @@
     function seats() {
       const P = ctx.players || {}, order = (st.order || []).filter(p => P[p] || (st.lives || {})[p] > 0 || st.phase === 'over'), n = order.length, ul = q('.wb-seats'), ring = q('.wb-ring');
       const me = Math.max(0, order.indexOf(ctx.me)), at = i => Math.PI / 2 + (i - me) * 2 * Math.PI / Math.max(1, n);
-      box.classList.toggle('many', n > 7); box.classList.toggle('solo', !!st.solo);
+      box.classList.toggle('many', n > 7); box.classList.toggle('mid', n > 4); box.classList.toggle('solo', !!st.solo);
       const html = order.map((p, i) => {
         const l = (st.lives || {})[p] || 0, a = at(i); let lives = ''; if (l > 6) lives = '<i class="on"></i><em>×' + l + '</em>'; else for (let k = 0; k < Math.max(st.max, l); k++) lives += '<i class="' + (k < l ? 'on' : '') + '"></i>';
-        return '<li data-p="' + esc(p) + '" class="' + (l ? '' : 'out ') + (p === ctx.me ? 'me' : '') + '" style="left:' + (50 + 41 * Math.cos(a)).toFixed(2) + '%;top:' + (50 + 38 * Math.sin(a)).toFixed(2) + '%"><b class="wb-name">' + esc(nameOf(p)) + '</b>' + pic({ name: nameOf(p), img: (P[p] || {}).avatar }, 'wb-ava') +
+        return '<li data-p="' + esc(p) + '" class="' + (Math.cos(a) < -.35 ? 'L ' : Math.cos(a) > .35 ? 'R ' : '') + (l ? '' : 'out ') + (p === ctx.me ? 'me' : '') + '" style="left:' + (50 + 41 * Math.cos(a)).toFixed(2) + '%;top:' + (50 + 38 * Math.sin(a)).toFixed(2) + '%"><b class="wb-name">' + esc(nameOf(p)) + '</b>' + pic({ name: nameOf(p), img: (P[p] || {}).avatar }, 'wb-ava') +
           '<span class="wb-words" title="' + L3('Bonnes réponses', 'Correct answers', 'Respuestas correctas') + '">' + ((st.words || {})[p] || 0) + '</span><span class="wb-lives" role="img" aria-label="' + l + '/' + st.max + ' ' + L3('vies', 'lives', 'vidas') + '">' + lives + '</span><span class="wb-said"></span></li>';
       }).join('');
       if (html !== seatHtml) { seatHtml = html; ul.innerHTML = html; }
       ul.querySelectorAll('li').forEach(li => {
-        const p = li.dataset.p, on = st.phase === 'playing' && st.turn === p, ty = on && st.typing && st.typing.n === st.turnNo ? st.typing.txt : '', sd = (st.said || {})[p];
+        const p = li.dataset.p, on = st.phase === 'playing' && st.turn === p, tp = on && st.typing && st.typing.n === st.turnNo ? st.typing : null, ty = tp ? tp.txt : '', sd = (st.said || {})[p], el = li.querySelector('.wb-said');
         li.classList.toggle('on', on); if (on) li.setAttribute('aria-current', 'true'); else li.removeAttribute('aria-current');
-        const h = on ? (ty && p !== ctx.me ? mark(ty, st.syl) : '') : sd ? mark(sd.t, sd.s) : '', el = li.querySelector('.wb-said'); if (el.innerHTML !== h) el.innerHTML = h;
+        // Bulle : en direct pour celui qui joue (rouge si l'essai est refusé), puis sa dernière bonne réponse.
+        const h = on ? (p === ctx.me ? '' : ty ? mark(ty, st.syl) : '<u></u><u></u><u></u>') : sd ? mark(sd.t, sd.s) : '';
+        if (el._h !== h) { el._h = h; el.innerHTML = h; }
+        el.classList.toggle('live', on); el.classList.toggle('bad', !!(tp && tp.bad)); li.classList.toggle('recent', !!(st.last && st.last.ok && st.last.pid === p));
       });
       const k = order.indexOf(st.turn), arrow = q('.wb-arrow'); arrow.style.display = st.phase === 'playing' && k >= 0 ? '' : 'none';
       if (k >= 0) {
@@ -171,7 +175,7 @@
       q('[data-b=exit]').hidden = !host.exit; q('[data-b=end]').hidden = !(host.end && host.canEnd()); q('[data-b=chat]').hidden = !host.chat;
       focusMode();
       const ty = !me && phone.matches && st.typing && st.typing.n === st.turnNo ? st.typing.txt : '';
-      live.innerHTML = me ? '' : ty ? '<p>' + mark(ty, st.syl) + '</p>' : phone.matches && st.phase === 'playing' ? '<span>' + L3('Au tour de ', 'Now playing: ', 'Turno de ') + '<b>' + esc(nameOf(st.turn)) + '</b></span>' : '<span>' + esc(st.phase === 'over' ? '' : L3('Attends ton tour…', 'Wait for your turn…', 'Espera tu turno…')) + '</span>';
+      live.innerHTML = me ? '' : ty ? '<p><small>' + esc(nameOf(st.turn)) + '</small>' + mark(ty, st.syl) + '</p>' : phone.matches && st.phase === 'playing' ? '<span>' + L3('Au tour de ', 'Now playing: ', 'Turno de ') + '<b>' + esc(nameOf(st.turn)) + '</b></span>' : '<span>' + esc(st.phase === 'over' ? '' : L3('Attends ton tour…', 'Wait for your turn…', 'Espera tu turno…')) + '</span>';
       q('.wb-turn').innerHTML = st.phase === 'over' ? L3('Partie terminée', 'Game over', 'Fin de la partida') : me ? (st.solo ? L3('Écris un nom qui contient ces lettres', 'Type a name with these letters', 'Escribe un nombre con estas letras') : L3('À toi de jouer !', 'Your turn!', '¡Te toca!')) : L3('Au tour de ', 'Now playing: ', 'Turno de ') + '<b>' + esc(nameOf(st.turn)) + '</b>';
       const hist = (st.hist || []).slice().reverse(); q('.wb-hist-t').textContent = hist.length ? L3('Déjà dit', 'Already said', 'Ya dichos') : '';
       q('.wb-hist').innerHTML = hist.map(h => { const e = entryOf(h); return '<li>' + pic(e, 'wb-mini') + '<span>' + esc(e.name) + '</span></li>'; }).join('');
@@ -248,7 +252,7 @@
     if (!getDict() && window.sakuDataReady && !window.updateWordbomb.wait) { window.updateWordbomb.wait = 1; window.sakuDataReady.then(() => { window.updateWordbomb.wait = 0; if (currentRoom && currentRoom.game === 'wordbomb') window.updateWordbomb(); }, () => {}); }
     if (!view || viewHost !== el) {
       viewHost = el; view = View(el, { now, dict: getDict, exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(),
-        type: (txt, n) => { try { database.ref('rooms/' + roomCode + '/wb/typing').set({ n: n, txt: String(txt).slice(0, 40) }); } catch (e) {} },
+        type: (txt, n, bad) => { try { database.ref('rooms/' + roomCode + '/wb/typing').set({ n: n, txt: String(txt).slice(0, 40), bad: bad ? 1 : null }); } catch (e) {} },
         submit: hit => { const from = currentRoom.wb, d = getDict(), act = active(); change(from, c => now() > (c.deadline || 0) + 450 ? null : C.answer(d, c, playerId, hit, now(), act)).then(r => { if (!r || !r.committed) showNotification(L3('Trop tard, la bombe a explosé !', 'Too late, the bomb went off!', '¡Demasiado tarde, la bomba ha explotado!')); touchActivity(); }, () => {}); } });
     }
     const prev = best(), mineN = (wb.words || {})[playerId] || 0;

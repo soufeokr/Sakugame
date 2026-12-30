@@ -16,7 +16,11 @@
 .wb-seats li.on .wb-ava{box-shadow:0 0 0 4px var(--red),0 0 22px #ff4d5e80}.wb-seats li.out{opacity:.45}.wb-seats li.out .wb-ava{filter:grayscale(1)}
 .wb-name,.wb-said{position:absolute;left:50%;transform:translateX(-50%);max-width:134px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
 .wb-name{bottom:calc(100% + 6px);font-size:.9rem}.wb-seats li.me .wb-name{color:#ffd9a8;bottom:auto;top:calc(100% + 11px)}.wb-seats li.me .wb-said{display:none!important}.wb-seats li.out .wb-name{text-decoration:line-through}
-.wb-said{top:calc(100% + 11px);font-size:.85rem;font-weight:600;color:var(--soft);min-height:1.2em}.wb-seats li.on .wb-said{color:#fff;font-size:1rem;font-weight:700}.wb-said b{color:#ff8a94}
+.wb-seats li .wb-said{top:calc(100% + 11px);z-index:3;max-width:170px;padding:3px 9px 4px;border-radius:9px;background:#1c3552;color:#eaf4ff;font-size:.9rem;font-weight:600}.wb-seats li .wb-said:empty{display:none}.wb-said b{color:#ffa3ab}
+.wb-seats li.on{z-index:4}.wb-seats li .wb-said.live{max-width:250px;padding:6px 14px 7px;border-radius:13px;background:#fff;color:#17122f;font-size:1.3rem;font-weight:800;box-shadow:0 8px 20px #0009}.wb-said.live b{color:#d7263d}
+.wb-seats li .wb-said.live.bad{background:#ff5f6e;color:#fff;animation:wbNo .3s linear}.wb-said.live.bad b{color:#fff}
+.wb-said u{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#8b86a8;animation:wbDot 1s infinite}.wb-said u:nth-child(2){animation-delay:.15s}.wb-said u:nth-child(3){animation-delay:.3s}
+@keyframes wbDot{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}@keyframes wbNo{0%,100%{margin-left:0}25%{margin-left:-5px}75%{margin-left:5px}}
 .wb-lives{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);display:flex;gap:3px;padding:4px 6px;border-radius:9px;background:#0b1526}.wb-lives i{width:9px;height:9px;border-radius:50%;background:#ffffff24}.wb-lives i.on{background:var(--red)}
 .wb-words{position:absolute;right:-7px;top:2px;min-width:24px;height:24px;padding:0 5px;display:grid;place-items:center;border-radius:12px;background:#ffb02e;color:#2a1208;font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums}
 .wb-ball{position:absolute;left:50%;top:var(--cy);width:var(--ball);height:var(--ball);margin:calc(var(--ball)/-2) 0 0 calc(var(--ball)/-2)}
@@ -32,7 +36,7 @@
 .wb-boom{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:3}
 .wb-boom i{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--c);transform:rotate(var(--a)) translateX(20px) scale(.3);animation:wbFly 1.05s cubic-bezier(.12,.8,.3,1) var(--d) both}
 .wb-turn{margin:20px 0 0;font-size:1.1rem;font-weight:700}.wb.mine .wb-turn{color:#ffd9a8}.wb-turn b{color:#fff}
-.wb.many .wb-ring{--ava:52px;height:480px}.wb.many .wb-name,.wb.many .wb-said{max-width:104px;font-size:.8rem}
+.wb.many .wb-ring{--ava:52px;height:480px}.wb.many .wb-name{max-width:104px;font-size:.8rem}.wb.many .wb-seats li:not(.on) .wb-said{max-width:112px;font-size:.8rem}
 .wb.solo .wb-ring{--cy:34%;height:350px}.wb.solo .wb-name{display:none}
 .wb-best{margin:0 0 12px;color:var(--soft)}.wb-best:empty{display:none}.wb-best b{color:#fff;font-size:1.2rem;margin-left:4px}
 .wb-side-l{display:grid;justify-items:end}.wb-last{width:190px}
@@ -86,12 +90,15 @@
  .wb-ring{order:3;flex:1 1 0;min-height:0;height:304px;width:100%;max-width:480px;margin:0 auto;container-type:size}
  .wb.focus .wb-ring{height:auto;margin-top:9px}.wb.focus.solo .wb-ring{margin-top:4px}
  .wb-ring>*{--ava:clamp(34px,17.5cqh,64px);--ball:clamp(64px,34cqh,120px)}.wb.many .wb-ring>*{--ava:clamp(28px,11.5cqh,48px);--ball:clamp(58px,27cqh,104px)}.wb.solo .wb-ring{--cy:33%}.wb.solo .wb-ring>*{--ball:clamp(72px,42cqh,120px)}.wb.solo .wb-arrow{display:none!important}
- .wb-name{font-size:.76rem;max-width:96px;bottom:calc(100% + 3px)}.wb-seats li.me .wb-name{display:none}.wb-said{font-size:.74rem;max-width:104px;top:calc(100% + 8px)}.wb-seats li.on .wb-said{display:none}
- .wb.many .wb-name{font-size:.68rem;max-width:66px;bottom:calc(100% + 1px)}.wb.many .wb-said,.wb.many .wb-words{display:none}.wb.focus.many .wb-lives{padding:2px 3px;gap:2px;bottom:-7px}.wb.focus.many .wb-lives i{width:5px;height:5px}
+ .wb-name{font-size:.76rem;max-width:96px;bottom:calc(100% + 3px)}.wb-seats li.me .wb-name{display:none}.wb-seats li .wb-said{top:calc(100% + 7px);max-width:124px;padding:2px 7px 3px;font-size:.8rem}.wb-seats li .wb-said.live{max-width:min(230px,62vw);padding:5px 12px 6px;font-size:1.2rem}
+ /* Joueurs près des bords : la bulle s'aligne sur leur photo pour rester à l'écran. */
+ .wb-seats li.L .wb-said{left:-10px;transform:none}.wb-seats li.R .wb-said{left:auto;right:-10px;transform:none}
+ .wb.many .wb-name{font-size:.68rem;max-width:66px;bottom:calc(100% + 1px)}.wb.many .wb-words,.wb.many .wb-seats li:not(.on):not(.recent) .wb-said{display:none}.wb.focus.many .wb-lives{padding:2px 3px;gap:2px;bottom:-7px}.wb.focus.many .wb-lives i{width:5px;height:5px}
  .wb-lives{padding:3px 5px;bottom:-6px}.wb-lives i{width:7px;height:7px}.wb-words{min-width:20px;height:20px;font-size:.72rem;right:-8px;top:-3px}
  /* Dernier personnage trouvé : petite carte dans le coin libre du cercle. */
  .wb-last{position:absolute;left:0;bottom:0;width:clamp(48px,20cqh,92px)}.wb-card{border-width:2px;border-radius:10px}.wb-card-pic{aspect-ratio:3/3.700;font-size:1.4rem}.wb-card figcaption{padding:3px 4px 4px;text-align:center}.wb-card strong{font-size:.68rem;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wb-card small,.wb-card em,.wb-miss{display:none}
- .wb.kbd.many .wb-last{display:none}
+ .wb.kbd.mid .wb-last{display:none}
+ .wb-live p{color:#fff;font-size:1.25rem;font-weight:800}.wb-live small{margin-right:9px;font-size:.85rem;font-weight:600;color:#9db3ca}
  .wb-keys{order:4;flex:none;width:100%;max-width:480px;margin:0 auto;display:flex;gap:2px}.wb-keys-r{display:contents}.wb-keys-r span{flex:1 1 0;height:24px;border-radius:5px;font-size:.74rem}.wb-keys-r i{display:none}
  .wb.focus:not(.kbd) .wb-keys{flex-wrap:wrap;gap:4px}.wb.focus:not(.kbd) .wb-keys-r span{flex:0 0 calc((100% - 44px)/12);height:30px;font-size:.9rem}.wb.focus:not(.kbd) .wb-keys-t{display:flex;flex:0 0 100%;margin:0;font-size:.85rem}
  .wb-form{order:2;flex:none;position:relative;width:100%;max-width:480px;gap:7px}
