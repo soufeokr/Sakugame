@@ -35,17 +35,29 @@
     addEventListener('resize', () => { if (st) focusMode(); });
 
     /* --- Image --- */
-    const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const load = (src, cors) => new Promise((ok, no) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    const made = new Map(); // images prêtes (la manche en cours et la suivante)
+    const rowOf = n => (host.data() || [])[n];
+    function ready(n) {
+      if (made.has(n)) return made.get(n); const row = rowOf(n), p = row && row[5] ? fromAnilist(n, row) : fromFiles(n); made.set(n, p); p.catch(() => made.delete(n)); if (made.size > 3) made.delete(made.keys().next().value); return p;
+    }
+    async function fromFiles(n) {
+      const [a, m] = await Promise.all([load('color-img/' + n + 'a.webp'), load('color-img/' + n + 'm.webp')]), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 480;
+      x.drawImage(m, 0, 0, 480, 480); const M = x.getImageData(0, 0, 480, 480).data, al = new Uint8Array(230400); for (let i = 0; i < 230400; i++) al[i] = M[i * 4] > 6 ? M[i * 4] : 0; x.drawImage(a, 0, 0, 480, 480); return prep(n, x.getImageData(0, 0, 480, 480), al, 'color-img/' + n + 'o.webp');
+    }
+    async function fromAnilist(n, row) {
+      const o = row[5], i = await load(window.ColorMask.SRC + o.img + '?c=1', true); await new Promise(r => setTimeout(r, 30)); // laisse l'écran se dessiner avant le calcul
+      const r = window.ColorMask.build(i, Object.assign({ hex: row[3], e: row[4] }, o)); return prep(n, r.base, r.alpha, r.orig.toDataURL('image/jpeg', .9));
+    }
+    function prep(n, D, al, orig) {
+      const d = D.data, idx = []; for (let i = 0; i < al.length; i++) if (al[i]) idx.push(i * 4);
+      const N = idx.length, I = Uint32Array.from(idx), A = new Uint8Array(N), V = new Uint8Array(N), B = new Uint8Array(N * 3);
+      for (let j = 0; j < N; j++) { const i = I[j]; A[j] = al[i / 4]; V[j] = Math.round(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]); B[j * 3] = d[i]; B[j * 3 + 1] = d[i + 1]; B[j * 3 + 2] = d[i + 2]; }
+      return { D, I, A, V, B, n, orig };
+    }
     async function picture(n) {
       if (wantImg === n) return; wantImg = n; pix = null; g.fillStyle = '#14233a'; g.fillRect(0, 0, 480, 480); box.classList.add('wait');
-      for (let k = 0; k < 3 && wantImg === n; k++) try {
-        const [a, m] = await Promise.all([load('color-img/' + n + 'a.webp'), load('color-img/' + n + 'm.webp')]); if (wantImg !== n) return;
-        g.drawImage(m, 0, 0, 480, 480); const M = g.getImageData(0, 0, 480, 480).data; g.drawImage(a, 0, 0, 480, 480); const D = g.getImageData(0, 0, 480, 480), d = D.data, idx = [];
-        for (let i = 0; i < M.length; i += 4) if (M[i] > 6) idx.push(i);
-        const N = idx.length, I = Uint32Array.from(idx), A = new Uint8Array(N), V = new Uint8Array(N), B = new Uint8Array(N * 3);
-        for (let j = 0; j < N; j++) { const i = I[j]; A[j] = M[i]; V[j] = Math.round(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]); B[j * 3] = d[i]; B[j * 3 + 1] = d[i + 1]; B[j * 3 + 2] = d[i + 2]; }
-        pix = { D, I, A, V, B, n }; box.classList.remove('wait'); dirty = true; return;
-      } catch (e) { await new Promise(r => setTimeout(r, 700)); }
+      for (let k = 0; k < 3 && wantImg === n; k++) try { const p = await ready(n); if (wantImg !== n) return; pix = p; box.classList.remove('wait'); dirty = true; return; } catch (e) { await new Promise(r => setTimeout(r, 700)); }
       if (wantImg === n) wantImg = -1; // nouvel essai au prochain rendu
     }
     function paint(h) {
@@ -83,8 +95,8 @@
       q('.co-pick').hidden = !ans || !me; root.querySelectorAll('.co-sl span').forEach((e, i) => { e.textContent = [L3('Teinte', 'Hue', 'Tono'), L3('Saturation', 'Saturation', 'Saturación'), L3('Luminosité', 'Lightness', 'Luminosidad')][i]; }); button();
       const hearts = st.mode === 'hearts', nt = q('.co-note'); nt.textContent = ans && !me ? ((st.order || []).includes(ctx.me) ? L3('Tu es éliminé. Regarde la suite !', 'You are out. Watch the rest!', 'Estás fuera. ¡Mira el resto!') : L3('Tu regardes la partie.', 'You are watching the game.', 'Estás viendo la partida.')) : st.phase === 'reveal' ? lostText() : ans && st.solo && hearts ? L3('Reste au-dessus de ' + C.SOLO_MIN + ' % pour garder tes cœurs.', 'Stay above ' + C.SOLO_MIN + '% to keep your hearts.', 'Quédate por encima del ' + C.SOLO_MIN + ' % para conservar tus corazones.') : '';
       if (st.phase !== 'answer' && row && !revealed) {
-        revealed = true; dirty = true; tru.onload = () => { tru.hidden = false; }; tru.src = 'color-img/' + it + 'o.webp'; if (st.phase === 'reveal') { const r = (st.res || []).find(x => x.pid === ctx.me); sfx(r && r.p >= 90 ? 'reward' : r && r.p >= 50 ? 'card' : 'wrong', r && r.p >= 90 ? 'epic' : 'common'); }
-        const nx = st.items[(st.round + 1) % st.items.length]; ['a', 'm'].forEach(x => { new Image().src = 'color-img/' + nx + x + '.webp'; }); // image suivante prête
+        revealed = true; dirty = true; tru.onload = () => { tru.hidden = false; }; ready(it).then(p => { if (revealed && wantImg === it) tru.src = p.orig; }, () => {}); if (st.phase === 'reveal') { const r = (st.res || []).find(x => x.pid === ctx.me); sfx(r && r.p >= 90 ? 'reward' : r && r.p >= 50 ? 'card' : 'wrong', r && r.p >= 90 ? 'epic' : 'common'); }
+        const nx = st.items[(st.round + 1) % st.items.length]; setTimeout(() => { if (rowOf(nx)) ready(nx).catch(() => {}); }, 900); // image suivante prête
       }
       compare(row); table(); const b = q('.co-next'); b.hidden = !(st.phase === 'reveal' && host.canEnd()); b.textContent = C.ended(st, act()) ? L3('Voir le classement', 'See the results', 'Ver la clasificación') : L3('Manche suivante', 'Next round', 'Siguiente ronda');
       if (!raf) raf = requestAnimationFrame(loop);

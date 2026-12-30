@@ -11,6 +11,7 @@
   const CELLS = {
     h_white: ['look', 1, ['Cheveux blancs ou gris', 'White or gray hair', 'Pelo blanco o gris']], h_blond: ['look', 1, ['Cheveux blonds', 'Blond hair', 'Pelo rubio']], h_pink: ['look', 1, ['Cheveux roses', 'Pink hair', 'Pelo rosa']],
     h_blue: ['look', 1, ['Cheveux bleus', 'Blue hair', 'Pelo azul']], h_red: ['look', 1, ['Cheveux roux ou rouges', 'Red or orange hair', 'Pelo rojo o naranja']], h_green: ['look', 1, ['Cheveux verts', 'Green hair', 'Pelo verde']],
+    h_black: ['look', .8, ['Cheveux noirs', 'Black hair', 'Pelo negro']], h_brown: ['look', .8, ['Cheveux bruns', 'Brown hair', 'Pelo castaño']],
     h_purple: ['look', 1, ['Cheveux violets', 'Purple hair', 'Pelo morado']], h_two: ['look', .7, ['Cheveux deux couleurs', 'Two-color hair', 'Pelo de dos colores']],
     e_red: ['look', .8, ['Yeux rouges', 'Red eyes', 'Ojos rojos']], e_gold: ['look', .8, ['Yeux dorés', 'Golden eyes', 'Ojos dorados']], e_purple: ['look', .8, ['Yeux violets', 'Purple eyes', 'Ojos morados']], e_green: ['look', .8, ['Yeux verts', 'Green eyes', 'Ojos verdes']], hetero: ['look', .7, ['Yeux de 2 couleurs', 'Two eye colors', 'Ojos de 2 colores']],
     glasses: ['look', 1, ['Lunettes', 'Glasses', 'Gafas']], scar: ['look', 1, ['Cica\u00adtrice', 'Scar', 'Cica\u00adtriz']], eyepatch: ['look', .8, ['Cache-œil ou borgne', 'Eye\u00adpatch or one eye', 'Parche o tuerto']],
