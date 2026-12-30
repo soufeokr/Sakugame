@@ -87,6 +87,6 @@
     rnd = rnd || Math.random; const all = data.map((_, i) => i); for (let i = all.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; }
     const old = new Set(seen || []), l = all.filter(i => !old.has(i)).concat(all.filter(i => old.has(i))), out = [], names = new Set(), late = []; l.forEach(i => { if (names.has(data[i][0])) late.push(i); else { names.add(data[i][0]); out.push(i); } }); return out.concat(late).slice(0, n);
   }
-  const api = { hslToHex, hexToHsl, toRgb, toHex, isHex, lut, pct, de2000, lab, unitOf, units, members, alive, playing, assign, start, item, resolve, ended, next, rank, winners, pick, SOLO_MIN, SOLO_WIN };
+  const api = { hslToHex, hexToHsl, toRgb, toHex, okl, unokl, isHex, lut, pct, de2000, lab, unitOf, units, members, alive, playing, assign, start, item, resolve, ended, next, rank, winners, pick, SOLO_MIN, SOLO_WIN };
   global.ColorCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
