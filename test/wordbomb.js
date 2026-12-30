@@ -127,11 +127,14 @@
       const on = !off && phone.matches && !!st && st.phase === 'playing' && root.isConnected && !!root.offsetParent;
       if (on !== box.classList.contains('focus')) { box.classList.toggle('focus', on); document.documentElement.classList.toggle('wb-focus', on); if (!on && document.activeElement === inp) inp.blur(); }
       if (!on) return;
-      const h = vv ? vv.height : innerHeight, top = vv ? vv.offsetTop : 0;
+      // Le site laisse le clavier passer par-dessus la page (overlaysContent) : visualViewport ne bouge pas, seule l'API VirtualKeyboard donne sa hauteur.
+      const vk = navigator.virtualKeyboard, over = vk && vk.boundingRect ? vk.boundingRect.height : 0;
+      const top = vv ? vv.offsetTop : 0, h = Math.max(220, Math.min(vv ? vv.height : innerHeight, innerHeight - over - top));
       box.style.setProperty('--vh', h + 'px'); box.style.setProperty('--vt', top + 'px');
       box.classList.toggle('kbd', h < 560);
     }
     const resized = () => { if (st && root.isConnected) { focusMode(); if (root.offsetParent) seats(); } };
+    if (navigator.virtualKeyboard && navigator.virtualKeyboard.addEventListener) navigator.virtualKeyboard.addEventListener('geometrychange', resized);
     if (vv) { vv.addEventListener('resize', resized); vv.addEventListener('scroll', () => focusMode()); }
     // Toucher le jeu ouvre le clavier, et les boutons ne le ferment jamais.
     box.addEventListener('mousedown', e => { if (box.classList.contains('focus') && e.target !== inp) e.preventDefault(); });
