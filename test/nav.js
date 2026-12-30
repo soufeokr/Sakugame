@@ -84,7 +84,7 @@
     questsScreen: ['games', 'quests'], showcaseScreen: ['me', 'showcase'], accountScreen: ['me', 'account'], referralScreen: ['me', 'referral'],
     sakuFriendsScreen: ['me', 'friends'], sakuContestScreen: ['me', ''], supportScreen: ['me', 'support'], cardHomeScreen: ['cards', 'home']
   };
-  const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'wordbombScreen', 'codenamesScreen', 'hotcoldScreen']);
+  const ROOM = new Set(['lobbyScreen', 'selectionScreen', 'spectateScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'codenamesScreen', 'hotcoldScreen']);
 
   const icon = id => '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>';
   function el(tag, attrs, html) { const n = document.createElement(tag); Object.keys(attrs || {}).forEach(k => n.setAttribute(k, attrs[k])); if (html != null) n.innerHTML = html; return n; }
@@ -269,7 +269,7 @@
   /* ---------- Accueil « Jouer » : l'affiche ----------
      Une grande affiche montre le jeu choisi (son icône en géant, sa couleur), la rangée des 8 jeux juste dessous.
      À droite : le ticket « Rejoindre un salon » (4 cases pour le code) et le tableau de missions. */
-  const GAME_TONE = { guesswho: '#4fa8ff', undercover: '#9277f2', battle: '#f2b33b', race: '#f06a4a', blur: '#3fc7a0', hotcold: '#e85b86', codenames: '#d46bdc', snapshot: '#86c94f', wordbomb: '#e0354b' };
+  const GAME_TONE = { guesswho: '#4fa8ff', undercover: '#9277f2', battle: '#f2b33b', race: '#f06a4a', blur: '#3fc7a0', hotcold: '#e85b86', codenames: '#d46bdc', snapshot: '#86c94f', wordbomb: '#e0354b', niche: '#3cc8dc', bingo: '#7d8ff5' };
   function buildHomeJoin() {
     const shell = document.querySelector('#homepageScreen .home-shell'); if (!shell || $('sakuHomeJoin')) return;
     const dash = shell.querySelector('.game-dashboard'), stage = shell.querySelector('.game-selected'),

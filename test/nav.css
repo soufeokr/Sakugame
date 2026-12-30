@@ -64,7 +64,7 @@ html.motion-reduce #homepageScreen .sk-stage.sk-swap *{animation:none!important}
 /* La rangée des jeux : 8 tuiles, la sélection prend la couleur du jeu. */
 #homepageScreen .sk-rail{margin:0}
 #homepageScreen .sk-rail .game-picker-label{display:none}
-#homepageScreen .sk-rail .game-picker-grid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}
+#homepageScreen .sk-rail .game-picker-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
 #homepageScreen .sk-rail .game-picker-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-height:104px;padding:14px 6px 12px;border:1px solid #9ec3e226;border-radius:16px;background:#0e1a33;color:#b9cbdc;font:700 .76rem/1.15 Outfit,system-ui,sans-serif;text-align:center;box-shadow:none;transition:border-color .2s,background .2s,color .2s,transform .15s}
 #homepageScreen .sk-rail .game-picker-grid button .ic{width:38px;height:38px;margin:0}
 #homepageScreen .sk-rail .game-picker-grid button:hover{color:#fff;border-color:#9ec3e255;transform:translateY(-2px)}
@@ -226,7 +226,7 @@ body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
 @media(max-width:1100px){
  .sk-play{grid-template-columns:1fr}
  .sk-play-side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
- #homepageScreen .sk-rail .game-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #homepageScreen .sk-rail .game-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
 @media(max-width:900px){
  /* Jouer : le ticket d'abord, puis l'affiche et les jeux, puis les missions. */
@@ -260,7 +260,7 @@ body:has(#sideNavigation:not([hidden])) .saku-test-pill{display:none}
  #homepageScreen .sk-stage .dashboard-rules{min-height:48px}
  .sk-stage-mark{width:240px;height:240px;right:-50px;bottom:-60px}
  #homepageScreen .sk-rail{order:3}
- #homepageScreen .sk-rail .game-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #homepageScreen .sk-rail .game-picker-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
  #homepageScreen .sk-rail .game-picker-grid button{min-height:82px;padding:10px 4px;font-size:.66rem;gap:7px;border-radius:14px}
  #homepageScreen .sk-rail .game-picker-grid button .ic{width:30px;height:30px}
  .sk-play-side .home-quest-board{order:4}

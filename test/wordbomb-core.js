@@ -37,7 +37,7 @@
       g.forEach(s => { let x = grams.get(s); if (!x) grams.set(s, x = { all: 0, top: 0, ex: [] }); x.all++; if (ch.k <= 1500) { x.top++; if (x.ex.length < 24) x.ex.push(e); } });
     });
     (titles || []).forEach(t => {
-      const e = { key: 't' + t.id, kind: 'title', name: t.name, img: t.img || '', series: '', r: '', k: 1e6 + (t.k || 0) };
+      const e = { key: 't' + t.id, kind: 'title', name: t.name, img: t.img || '', series: '', r: '', k: 1e6 + (t.k || 0) }; entries.push(e);
       [t.name].concat(t.al || []).forEach(a => { if (flat(a).length > 2) add(a, e); });
     });
     // Difficulté = nombre de personnages connus (1500 premiers) qui contiennent la syllabe.
