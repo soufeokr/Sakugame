@@ -1121,6 +1121,7 @@
     let hostCo = { coRounds: 8, coSeconds: 20, coMode: 'points', coLives: 3, coTeams: 0 }; // 🎨 Color Guess
     let hostNiRounds = 8, hostNiSeconds = 25, hostNiTypes = 'series,anime,look,mix,special'; // 🎯 Niche!
     let hostWbLives = 3, hostWbSeconds = 12; // 💣 Wordbomb : vies et durée de départ
+    let hostSnStageSec = 8;             // secondes par image (0 = sans limite)
     let hostSnRounds = 10;              // 📸 Snapshot! rounds option (4–20)
     let hostBgDiff = ['easy', 'normal', 'hard', 'extreme']; // 🎚️ Blur difficulty bands (multi-select set)
     let hostBgGroup = 0;    // 🧩 Blur 🎬 covers: group seasons & parts (b116)
@@ -1740,6 +1741,15 @@
     const LAST_GAME_CFG_KEY = 'sakugame_last_games_v2';
     const NAMED_CFG_KEY = 'sakugame_configs_v1';
     let cfgSession = {}; // live edits per game while the form is open (memory only)
+    // ⏱ Durées : 0 = sans limite de temps (bouton sous le curseur).
+    const SAKU_NO_LIMIT_MS = 1e12;
+    function sakuSecs(v, min, max, dflt) { return v === 0 || v === '0' ? 0 : clampN(v, min, max, dflt); }
+    function sakuSecOf(el) { return el.dataset.off ? 0 : Number(el.value); }
+    function sakuSecPaint(id, v) { // id = curseur ; la valeur et le bouton sont à côté
+      const el = document.getElementById(id), off = v === 0; if (!el) return; if (off) el.dataset.off = '1'; else { delete el.dataset.off; el.value = v; }
+      el.disabled = off; const out = document.getElementById(id.replace('Slider', 'Value')), b = el.parentNode.querySelector('.no-limit'); if (out) out.textContent = off ? '∞' : v + 's'; if (b) b.setAttribute('aria-pressed', off);
+    }
+    function sakuNoLimit(b) { const el = b.parentNode.querySelector('input[type=range]'); if (el.dataset.off) delete el.dataset.off; else el.dataset.off = '1'; sakuSecPaint(el.id, sakuSecOf(el)); el.oninput(); }
     function clampN(v, min, max, dflt) {
       const n = parseInt(v, 10);
       if (isNaN(n)) return dflt;
@@ -1755,7 +1765,7 @@
         pool: hostPool,
         raceLives: hostRaceLives, raceQuestions: hostRaceQuestions,
         bgMode: hostBgMode, bgRounds: hostBgRounds, bgStageSec: hostBgStageSec, bgDiff: sakuDiffSetSan(hostBgDiff), bgGroup: hostBgGroup ? 1 : 0,
-        snRounds: hostSnRounds, snDiff: sakuDiffSetSan(hostSnDiff), snGroup: hostSnGroup ? 1 : 0, // 📸 Snapshot! options
+        snStageSec: hostSnStageSec, snRounds: hostSnRounds, snDiff: sakuDiffSetSan(hostSnDiff), snGroup: hostSnGroup ? 1 : 0, // 📸 Snapshot! options
         wbLives: hostWbLives, wbSeconds: hostWbSeconds, // 💣 Wordbomb
         niRounds: hostNiRounds, niSeconds: hostNiSeconds, niTypes: hostNiTypes, // 🎯 Niche!
         biSize: hostBiSize, biSeconds: hostBiSeconds, // 🔢 Bingo
@@ -1795,21 +1805,22 @@
       // 🌫️ blur
       hostBgRounds = clampN(cfg.bgRounds, 5, 80, BLUR_ROUNDS_DEFAULT);
       document.getElementById('hostBgRoundsSlider').value = hostBgRounds; updateBgRoundsSlider();
-      hostBgStageSec = clampN(cfg.bgStageSec, 5, 30, BLUR_STAGE_SEC);
-      document.getElementById('hostBgStageSecSlider').value = hostBgStageSec; updateBgStageSecSlider();
+      hostBgStageSec = sakuSecs(cfg.bgStageSec, 5, 30, BLUR_STAGE_SEC);
+      sakuSecPaint('hostBgStageSecSlider', hostBgStageSec);
       selectHostBgMode(cfg.bgMode === 'covers' ? 'covers' : 'characters');
       // 🔢 bingo
-      biSetSize('host', cfg.biSize); hostBiSeconds = clampN(cfg.biSeconds, 15, 60, 30); document.getElementById('hostBiSecondsSlider').value = hostBiSeconds; updateBiSliders();
+      biSetSize('host', cfg.biSize); hostBiSeconds = sakuSecs(cfg.biSeconds, 15, 60, 30); sakuSecPaint('hostBiSecondsSlider', hostBiSeconds);
       // 🎨 color
       hostCo = coSan(cfg); coPaint('host', hostCo);
       // 🎯 niche
       hostNiRounds = clampN(cfg.niRounds, 3, 15, 8); document.getElementById('hostNiRoundsSlider').value = hostNiRounds;
-      hostNiSeconds = clampN(cfg.niSeconds, 15, 60, 25); document.getElementById('hostNiSecondsSlider').value = hostNiSeconds;
+      hostNiSeconds = sakuSecs(cfg.niSeconds, 15, 60, 25); sakuSecPaint('hostNiSecondsSlider', hostNiSeconds);
       niSetTypes('host', cfg.niTypes); updateNiSliders();
       // 💣 wordbomb
       hostWbLives = clampN(cfg.wbLives, 1, 5, 3); document.getElementById('hostWbLivesSlider').value = hostWbLives;
-      hostWbSeconds = clampN(cfg.wbSeconds, 6, 20, 12); document.getElementById('hostWbSecondsSlider').value = hostWbSeconds; updateWbSliders();
+      hostWbSeconds = sakuSecs(cfg.wbSeconds, 6, 20, 12); sakuSecPaint('hostWbSecondsSlider', hostWbSeconds); updateWbSliders();
       // 📸 snapshot
+      hostSnStageSec = sakuSecs(cfg.snStageSec, 8, 8, 8); sakuSecPaint('hostSnStageSecSlider', hostSnStageSec);
       hostSnRounds = clampN(cfg.snRounds, 4, 20, 10);
       document.getElementById('hostSnRoundsSlider').value = hostSnRounds; updateSnRoundsSlider();
       selectBgDiff(cfg.bgDiff); selectSnDiff(cfg.snDiff); selectSnGroup(cfg.snGroup); selectBgGroup(cfg.bgGroup); // 🎚️ bands · 🧩 family
@@ -1923,11 +1934,11 @@
         raceQuestions: clampN(s.raceQuestions, 1, 15, RACE_DEFAULT_QUESTIONS),
         bgMode: s.bgMode === 'covers' ? 'covers' : 'characters',
         bgRounds: clampN(s.bgRounds, 5, 80, BLUR_ROUNDS_DEFAULT),
-        bgStageSec: clampN(s.bgStageSec, 5, 30, BLUR_STAGE_SEC), bgDiff: sakuDiffSetSan(s.bgDiff), bgGroup: s.bgGroup ? 1 : 0,
-        snRounds: clampN(s.snRounds, 4, 20, 10), snDiff: sakuDiffSetSan(s.snDiff), snGroup: s.snGroup ? 1 : 0,
-        wbLives: clampN(s.wbLives, 1, 5, 3), wbSeconds: clampN(s.wbSeconds, 6, 20, 12),
-        niRounds: clampN(s.niRounds, 3, 15, 8), niSeconds: clampN(s.niSeconds, 15, 60, 25), niTypes: niTypesSan(s.niTypes),
-        biSize: clampN(s.biSize, 3, 6, 5), biSeconds: clampN(s.biSeconds, 15, 60, 30),
+        bgStageSec: sakuSecs(s.bgStageSec, 5, 30, BLUR_STAGE_SEC), bgDiff: sakuDiffSetSan(s.bgDiff), bgGroup: s.bgGroup ? 1 : 0,
+        snStageSec: sakuSecs(s.snStageSec, 8, 8, 8), snRounds: clampN(s.snRounds, 4, 20, 10), snDiff: sakuDiffSetSan(s.snDiff), snGroup: s.snGroup ? 1 : 0,
+        wbLives: clampN(s.wbLives, 1, 5, 3), wbSeconds: sakuSecs(s.wbSeconds, 6, 20, 12),
+        niRounds: clampN(s.niRounds, 3, 15, 8), niSeconds: sakuSecs(s.niSeconds, 15, 60, 25), niTypes: niTypesSan(s.niTypes),
+        biSize: clampN(s.biSize, 3, 6, 5), biSeconds: sakuSecs(s.biSeconds, 15, 60, 30),
         ...coSan(s)
       };
     }
@@ -1966,15 +1977,15 @@
         }
         if (g === 'blur') {
           updates['settings/bgRounds'] = clampN(cfg.bgRounds, 5, 80, BLUR_ROUNDS_DEFAULT);
-          updates['settings/bgStageSec'] = clampN(cfg.bgStageSec, 5, 30, BLUR_STAGE_SEC);
+          updates['settings/bgStageSec'] = sakuSecs(cfg.bgStageSec, 5, 30, BLUR_STAGE_SEC);
           updates['settings/bgMode'] = cfg.bgMode === 'covers' ? 'covers' : 'characters';
         }
         if (g === 'blur') { updates['settings/bgDiff'] = sakuDiffSetSan(cfg.bgDiff); updates['settings/bgGroup'] = cfg.bgGroup ? 1 : 0; }
-        if (g === 'bingo') { updates['settings/biSize'] = clampN(cfg.biSize, 3, 6, 5); updates['settings/biSeconds'] = clampN(cfg.biSeconds, 15, 60, 30); } // 🔢
+        if (g === 'bingo') { updates['settings/biSize'] = clampN(cfg.biSize, 3, 6, 5); updates['settings/biSeconds'] = sakuSecs(cfg.biSeconds, 15, 60, 30); } // 🔢
         if (g === 'color') { const c = coSan(cfg); Object.keys(c).forEach(k => { updates['settings/' + k] = c[k]; }); } // 🎨
-        if (g === 'niche') { updates['settings/niRounds'] = clampN(cfg.niRounds, 3, 15, 8); updates['settings/niSeconds'] = clampN(cfg.niSeconds, 15, 60, 25); updates['settings/niTypes'] = niTypesSan(cfg.niTypes); } // 🎯
-        if (g === 'wordbomb') { updates['settings/wbLives'] = clampN(cfg.wbLives, 1, 5, 3); updates['settings/wbSeconds'] = clampN(cfg.wbSeconds, 6, 20, 12); } // 💣
-        if (g === 'snapshot') { updates['settings/snRounds'] = clampN(cfg.snRounds, 4, 20, 10); updates['settings/snDiff'] = sakuDiffSetSan(cfg.snDiff); updates['settings/snGroup'] = cfg.snGroup ? 1 : 0; } // 📸
+        if (g === 'niche') { updates['settings/niRounds'] = clampN(cfg.niRounds, 3, 15, 8); updates['settings/niSeconds'] = sakuSecs(cfg.niSeconds, 15, 60, 25); updates['settings/niTypes'] = niTypesSan(cfg.niTypes); } // 🎯
+        if (g === 'wordbomb') { updates['settings/wbLives'] = clampN(cfg.wbLives, 1, 5, 3); updates['settings/wbSeconds'] = sakuSecs(cfg.wbSeconds, 6, 20, 12); } // 💣
+        if (g === 'snapshot') { updates['settings/snStageSec'] = sakuSecs(cfg.snStageSec, 8, 8, 8); updates['settings/snRounds'] = clampN(cfg.snRounds, 4, 20, 10); updates['settings/snDiff'] = sakuDiffSetSan(cfg.snDiff); updates['settings/snGroup'] = cfg.snGroup ? 1 : 0; } // 📸
       }
       try {
         await database.ref('rooms/' + roomCode).update(updates);
@@ -2120,15 +2131,15 @@
       biSetSize(where, n);
       if (where !== 'host' && isHost && currentRoom && currentRoom.game === 'bingo') { await database.ref('rooms/' + roomCode + '/settings/biSize').set(n); touchActivity(); }
     }
-    function updateBiSliders() { hostBiSeconds = clampN(document.getElementById('hostBiSecondsSlider').value, 15, 60, 30); document.getElementById('hostBiSecondsValue').textContent = hostBiSeconds + 's'; }
+    function updateBiSliders() { hostBiSeconds = sakuSecs(sakuSecOf(document.getElementById('hostBiSecondsSlider')), 15, 60, 30); sakuSecPaint('hostBiSecondsSlider', hostBiSeconds); }
     async function updateModalBi() {
-      const s = clampN(document.getElementById('modalBiSecondsSlider').value, 15, 60, 30); document.getElementById('modalBiSecondsValue').textContent = s + 's';
+      const s = sakuSecs(sakuSecOf(document.getElementById('modalBiSecondsSlider')), 15, 60, 30); sakuSecPaint('modalBiSecondsSlider', s);
       if (isHost && currentRoom && currentRoom.game === 'bingo') { await database.ref('rooms/' + roomCode + '/settings/biSeconds').set(s); touchActivity(); }
     }
     // 🎨 Color Guess : réglages (mêmes contrôles à la création et dans le salon)
-    function coSan(s) { s = s || {}; const t = Number(s.coTeams); return { coRounds: clampN(s.coRounds, 3, 15, 8), coSeconds: clampN(s.coSeconds, 10, 60, 20), coMode: s.coMode === 'hearts' ? 'hearts' : 'points', coLives: clampN(s.coLives, 1, 5, 3), coTeams: [2, 3, 4].includes(t) ? t : 0 }; }
+    function coSan(s) { s = s || {}; const t = Number(s.coTeams); return { coRounds: clampN(s.coRounds, 3, 15, 8), coSeconds: sakuSecs(s.coSeconds, 10, 60, 20), coMode: s.coMode === 'hearts' ? 'hearts' : 'points', coLives: clampN(s.coLives, 1, 5, 3), coTeams: [2, 3, 4].includes(t) ? t : 0 }; }
     function coPaint(w, c) {
-      [['Rounds', ''], ['Seconds', 's'], ['Lives', '']].forEach(([k, u]) => { document.getElementById(w + 'Co' + k + 'Slider').value = c['co' + k]; document.getElementById(w + 'Co' + k + 'Value').textContent = c['co' + k] + u; });
+      sakuSecPaint(w + 'CoSecondsSlider', c.coSeconds); [['Rounds', ''], ['Lives', '']].forEach(([k, u]) => { document.getElementById(w + 'Co' + k + 'Slider').value = c['co' + k]; document.getElementById(w + 'Co' + k + 'Value').textContent = c['co' + k] + u; });
       document.querySelectorAll('#' + w + 'CoMode [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c.coMode)); document.querySelectorAll('#' + w + 'CoTeams [data-v]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === c.coTeams));
       document.getElementById(w + 'CoRoundsRow').style.display = c.coMode === 'hearts' ? 'none' : ''; document.getElementById(w + 'CoLivesRow').style.display = c.coMode === 'hearts' ? '' : 'none';
     }
@@ -2148,21 +2159,21 @@
       if (where !== 'host' && isHost && currentRoom && currentRoom.game === 'niche') { await database.ref('rooms/' + roomCode + '/settings/niTypes').set(next.join(',')); touchActivity(); }
     }
     function updateNiSliders() {
-      hostNiRounds = clampN(document.getElementById('hostNiRoundsSlider').value, 3, 15, 8); hostNiSeconds = clampN(document.getElementById('hostNiSecondsSlider').value, 15, 60, 25);
-      document.getElementById('hostNiRoundsValue').textContent = hostNiRounds; document.getElementById('hostNiSecondsValue').textContent = hostNiSeconds + 's';
+      hostNiRounds = clampN(document.getElementById('hostNiRoundsSlider').value, 3, 15, 8); hostNiSeconds = sakuSecs(sakuSecOf(document.getElementById('hostNiSecondsSlider')), 15, 60, 25);
+      document.getElementById('hostNiRoundsValue').textContent = hostNiRounds; sakuSecPaint('hostNiSecondsSlider', hostNiSeconds);
     }
     async function updateModalNi() {
-      const v = clampN(document.getElementById('modalNiRoundsSlider').value, 3, 15, 8), s = clampN(document.getElementById('modalNiSecondsSlider').value, 15, 60, 25);
-      document.getElementById('modalNiRoundsValue').textContent = v; document.getElementById('modalNiSecondsValue').textContent = s + 's';
+      const v = clampN(document.getElementById('modalNiRoundsSlider').value, 3, 15, 8), s = sakuSecs(sakuSecOf(document.getElementById('modalNiSecondsSlider')), 15, 60, 25);
+      document.getElementById('modalNiRoundsValue').textContent = v; sakuSecPaint('modalNiSecondsSlider', s);
       if (isHost && currentRoom && currentRoom.game === 'niche') { await database.ref('rooms/' + roomCode + '/settings').update({ niRounds: v, niSeconds: s }); touchActivity(); }
     }
     function updateWbSliders() { // 💣 création du salon
-      hostWbLives = clampN(document.getElementById('hostWbLivesSlider').value, 1, 5, 3); hostWbSeconds = clampN(document.getElementById('hostWbSecondsSlider').value, 6, 20, 12);
-      document.getElementById('hostWbLivesValue').textContent = hostWbLives; document.getElementById('hostWbSecondsValue').textContent = hostWbSeconds + 's';
+      hostWbLives = clampN(document.getElementById('hostWbLivesSlider').value, 1, 5, 3); hostWbSeconds = sakuSecs(sakuSecOf(document.getElementById('hostWbSecondsSlider')), 6, 20, 12);
+      document.getElementById('hostWbLivesValue').textContent = hostWbLives; sakuSecPaint('hostWbSecondsSlider', hostWbSeconds);
     }
     async function updateModalWb() { // 💣 réglages du salon
-      const v = clampN(document.getElementById('modalWbLivesSlider').value, 1, 5, 3), s = clampN(document.getElementById('modalWbSecondsSlider').value, 6, 20, 12);
-      document.getElementById('modalWbLivesValue').textContent = v; document.getElementById('modalWbSecondsValue').textContent = s + 's';
+      const v = clampN(document.getElementById('modalWbLivesSlider').value, 1, 5, 3), s = sakuSecs(sakuSecOf(document.getElementById('modalWbSecondsSlider')), 6, 20, 12);
+      document.getElementById('modalWbLivesValue').textContent = v; sakuSecPaint('modalWbSecondsSlider', s);
       if (isHost && currentRoom && currentRoom.game === 'wordbomb') { await database.ref('rooms/' + roomCode + '/settings').update({ wbLives: v, wbSeconds: s }); touchActivity(); }
     }
     function updateSnRoundsSlider() {
@@ -2189,8 +2200,7 @@
     }
     function selectSnGroup(v) { hostSnGroup = v ? 1 : 0; paintSnGroup('hostSnGroup', hostSnGroup); }
     function updateBgStageSecSlider() {
-      hostBgStageSec = parseInt(document.getElementById('hostBgStageSecSlider').value);
-      document.getElementById('hostBgStageSecValue').textContent = hostBgStageSec + 's';
+      hostBgStageSec = sakuSecOf(document.getElementById('hostBgStageSecSlider')); sakuSecPaint('hostBgStageSecSlider', hostBgStageSec);
     }
     function selectHostBgMode(mode) {
       hostBgMode = mode === 'covers' ? 'covers' : 'characters';
@@ -2243,7 +2253,7 @@
           if (game === 'color') Object.assign(roomData.settings, hostCo); // 🎨
           if (game === 'niche') { roomData.settings.niRounds = hostNiRounds; roomData.settings.niSeconds = hostNiSeconds; roomData.settings.niTypes = hostNiTypes; } // 🎯
           if (game === 'wordbomb') { roomData.settings.wbLives = hostWbLives; roomData.settings.wbSeconds = hostWbSeconds; } // 💣
-          if (game === 'snapshot') { roomData.settings.snRounds = hostSnRounds; roomData.settings.snDiff = sakuDiffSetSan(hostSnDiff); roomData.settings.snGroup = hostSnGroup ? 1 : 0; } // 📸
+          if (game === 'snapshot') { roomData.settings.snStageSec = hostSnStageSec; roomData.settings.snRounds = hostSnRounds; roomData.settings.snDiff = sakuDiffSetSan(hostSnDiff); roomData.settings.snGroup = hostSnGroup ? 1 : 0; } // 📸
         }
         await database.ref('rooms/' + roomCode).set(roomData);
         try { rememberLastFor(game); } catch (e) {} // 💾 auto-remember this game's setup
@@ -3903,6 +3913,7 @@
     // it mid-game in ⚙️; next stage/*next round* uses the new value).
     function bgStageMs() {
       const v = ((currentRoom && currentRoom.settings) || {}).bgStageSec;
+      if (v === 0) return SAKU_NO_LIMIT_MS; // l'hôte passe à l'indice suivant quand il veut
       return Math.min(BLUR_STAGE_SEC_MAX, Math.max(BLUR_STAGE_SEC_MIN, v || BLUR_STAGE_SEC)) * 1000;
     }
 
@@ -4573,6 +4584,9 @@
       return upd;
     }
 
+    // Sans limite de temps : l'hôte montre l'indice suivant (le chien de garde fait le reste).
+    function sakuNextClue(k) { const g = (currentRoom && currentRoom[k]) || {}; if (!isHost || g.phase !== 'playing') return; database.ref('rooms/' + roomCode + '/' + k).update({ deadline: Date.now() - 1 }); touchActivity(); }
+    function sakuClueBtn(id, g, max) { const b = document.getElementById(id); if (b) b.style.display = isHost && g.phase === 'playing' && (g.stage || 1) < max && (g.deadline || 0) - Date.now() > 1e9 ? 'flex' : 'none'; }
     function blurSkip() {
       if (!isHost || !currentRoom) { showNotification('Host only!'); return; }
       const bg = currentRoom.bg || {};
@@ -4649,7 +4663,7 @@
       const el = document.getElementById('bgTimerBadge'); if (!el) return;
       if (bg.phase !== 'playing' && bg.phase !== 'reveal') { el.innerHTML = ic('flag') + ' Over'; return; }
       const left = Math.max(0, Math.ceil(((bg.deadline || 0) - Date.now()) / 1000));
-      el.innerHTML = ic('clock') + ' ' + left + 's';
+      el.innerHTML = ic('clock') + ' ' + (left > 1e6 ? '∞' : left + 's');
     }
     function ensureBlurTicker() {
       if (blurTicker) return;
@@ -4688,7 +4702,7 @@
       const stage = Math.min(bg.stage || 1, BLUR_STAGES);
       const revealed = bg.phase !== 'playing';
       const bgModeNow = bg.mode || ((currentRoom.settings || {}).bgMode) || 'characters';
-      const stageSec = Math.round(bgStageMs() / 1000);
+      const stageSec = bgStageMs() > 1e9 ? 0 : Math.round(bgStageMs() / 1000);
       document.getElementById('bgRoundBadge').innerHTML = ic(bgModeNow === 'covers' ? 'film' : 'layers') + (bg.phase === 'setup' ? ' Dealing…' : (' Round ' + Math.min(idx + 1, total || 1) + '/' + (total || '?')));
       document.getElementById('bgStageBadge').innerHTML = bg.phase === 'over' ? 'Over' : revealed && bg.phase === 'reveal' ? 'Revealed!' : ('Blur stage ' + stage + '/' + BLUR_STAGES + (stage < BLUR_STAGES ? '<span class="bg-pts"> → +' + ((BLUR_STAGES + 1) - stage) + ' pts now</span>' : ''));
       const img = document.getElementById('bgImage');
@@ -4744,7 +4758,7 @@
         st.innerHTML = ic('check') + ' <b>+' + myFind.pts + ' pts!</b> Still thinking: ' + (thinking.length ? escapeHtml(thinking.join(', ')) : 'nobody — next round!');
       } else {
         st.innerHTML = stage === 1
-          ? (ic(bgModeNow === 'covers' ? 'film' : 'layers') + ' <b>' + (bgModeNow === 'covers' ? 'Which anime is this?!' : 'Who is this?!') + '</b> ' + tPO('clears_every', { x: stageSec }))
+          ? (ic(bgModeNow === 'covers' ? 'film' : 'layers') + ' <b>' + (bgModeNow === 'covers' ? 'Which anime is this?!' : 'Who is this?!') + '</b> ' + (stageSec ? tPO('clears_every', { x: stageSec }) : tPO('clears_host', {})))
           : 'Still thinking: ' + escapeHtml(thinking.join(', '));
       }
       // score chips
@@ -4762,6 +4776,7 @@
       });
       const skipBtn = document.getElementById('bgSkipBtn');
       if (skipBtn) skipBtn.style.display = (isHost && bg.phase === 'playing') ? 'flex' : 'none';
+      sakuClueBtn('bgMoreBtn', bg, BLUR_STAGES);
       renderBlurLog();
       if (bg.phase === 'over') renderMultiEnd('blur'); else document.getElementById('multiEndScreen').classList.remove('show');
       ensureBlurTicker();
@@ -4826,6 +4841,7 @@
     const SNAP_BANK_SOLO = 10;           // 🎞️ b112: frame BANK a solo anime samples from (was: always the same 3)
     const SNAP_BANK_FAM = 6;             // 🧩 family rounds sample from a 6-frame bank (siblings already add variety)
     function snapStagesOf(rd) { return Math.max(SNAP_STAGES, ((rd && (rd.stages || (rd.pics || []).length)) || SNAP_STAGES)); }
+    const snStageMs = () => ((currentRoom || {}).settings || {}).snStageSec === 0 ? SAKU_NO_LIMIT_MS : SNAP_STAGE_SEC * 1000;
     const SNAP_STAGE_SEC = 8;        // seconds per crop stage
     const SNAP_REVEAL_SEC = 6;       // answer shown this long between rounds
     const SNAP_BONUS = [3, 2, 1, 0]; // 🏅 speed bonus by solve order
@@ -4961,7 +4977,7 @@
       Object.keys(fresh.players || {}).forEach(p => { scores[p] = 0; });
       const upd = { state: 'playing', characters: null, selections: null, 'sn/gameId': gameId, 'sn/phase': 'playing',
         'sn/rounds': rounds, 'sn/roundIdx': 0, 'sn/stage': 1, 'sn/found': null, 'sn/scores': scores,
-        'sn/deadline': Date.now() + SNAP_STAGE_SEC * 1000 };
+        'sn/deadline': Date.now() + snStageMs() };
       upd['sn/log/' + gameLogPushKey('sn')] = { k: 'info', txt: '📸 Snapshot! — ' + rounds.length + ' ' + (window.t ? t('rounds! Guess the anime from its stills — earlier = more points!') : 'rounds! Guess the anime from its stills — earlier = more points!') };
       await database.ref('rooms/' + roomCode).update(upd);
     }
@@ -5065,7 +5081,7 @@
       if (parts.length === 0) return; // everyone backed out → auto-abort resets
       const found = sn.found || {};
       const now = Date.now();
-      const stepMs = SNAP_STAGE_SEC * 1000;
+      const stepMs = snStageMs();
       const endBusy = () => { snWatchBusy = false; };
       const poke = () => { touchActivity(); };
       if (sn.phase === 'playing') {
@@ -5112,7 +5128,7 @@
         const sn = currentRoom.sn || {};
         const left = Math.max(0, Math.ceil(((sn.deadline || 0) - Date.now()) / 1000));
         const el = document.getElementById('snTimerBadge');
-        if (el) el.textContent = (sn.phase === 'reveal' ? (window.t ? t('next round in') : 'next round in') + ' ' : '') + left + 's';
+        if (el) el.textContent = (sn.phase === 'reveal' ? (window.t ? t('next round in') : 'next round in') + ' ' : '') + (left > 1e6 ? '∞' : left + 's');
       }, 500);
     }
 
@@ -5170,7 +5186,7 @@
       } else if (myFind) {
         st.innerHTML = ic('check') + ' <b>+' + myFind.pts + ' pts!</b> ' + tt('Still thinking:') + ' ' + (thinking.length ? escapeHtml(thinking.join(', ')) : tt('nobody — next round!'));
       } else {
-        st.innerHTML = '<svg class="ic"><use href="#i-film"/></svg> <b>' + tt('Which anime is this?!') + '</b> ' + tt('one more still lands every few seconds…');
+        st.innerHTML = '<svg class="ic"><use href="#i-film"/></svg> <b>' + tt('Which anime is this?!') + '</b> ' + (sn.deadline - Date.now() > 1e9 ? tPO('stills_host', {}) : tt('one more still lands every few seconds…'));
       }
       // guess bar visible till I solve it
       const bar = document.getElementById('snGuessBar');
@@ -5196,6 +5212,7 @@
         chips.appendChild(chip);
       });
       document.getElementById('snSkipBtn').style.display = isHost && sn.phase === 'playing' ? '' : 'none';
+      sakuClueBtn('snMoreBtn', sn, stageCount);
       if (sn.phase === 'over') renderMultiEnd('snapshot'); else document.getElementById('multiEndScreen').classList.remove('show');
       renderSnLog(sn);
     }
@@ -6444,9 +6461,7 @@
           const R = s.bgRounds || BLUR_ROUNDS_DEFAULT;
           document.getElementById('modalBgRoundsSlider').value = R;
           document.getElementById('modalBgRoundsValue').textContent = R;
-          const T = Math.min(BLUR_STAGE_SEC_MAX, Math.max(BLUR_STAGE_SEC_MIN, s.bgStageSec || BLUR_STAGE_SEC));
-          document.getElementById('modalBgStageSecSlider').value = T;
-          document.getElementById('modalBgStageSecValue').textContent = T + 's';
+          sakuSecPaint('modalBgStageSecSlider', sakuSecs(s.bgStageSec, BLUR_STAGE_SEC_MIN, BLUR_STAGE_SEC_MAX, BLUR_STAGE_SEC));
           const m = s.bgMode === 'covers' ? 'covers' : 'characters';
           document.getElementById('modalBgModeChars').classList.toggle('selected', m === 'characters');
           document.getElementById('modalBgModeCovers').classList.toggle('selected', m === 'covers');
@@ -6458,26 +6473,27 @@
       const biBox = document.getElementById('modalBiSettings');
       if (biBox) {
         biBox.style.display = isBi ? 'block' : 'none';
-        const bs = currentRoom.settings || {}, bt = clampN(bs.biSeconds, 15, 60, 30); biSetSize('modal', bs.biSize);
-        document.getElementById('modalBiSecondsSlider').value = bt; document.getElementById('modalBiSecondsValue').textContent = bt + 's';
+        const bs = currentRoom.settings || {}, bt = sakuSecs(bs.biSeconds, 15, 60, 30); biSetSize('modal', bs.biSize);
+        sakuSecPaint('modalBiSecondsSlider', bt);
       }
       const coBox = document.getElementById('modalCoSettings'); if (coBox) { coBox.style.display = isCo ? 'block' : 'none'; coPaint('modal', coSan(currentRoom.settings)); }
       const niBox = document.getElementById('modalNiSettings');
       if (niBox) {
         niBox.style.display = isNi ? 'block' : 'none';
-        const ns = currentRoom.settings || {}, nr = clampN(ns.niRounds, 3, 15, 8), nt = clampN(ns.niSeconds, 15, 60, 25);
+        const ns = currentRoom.settings || {}, nr = clampN(ns.niRounds, 3, 15, 8), nt = sakuSecs(ns.niSeconds, 15, 60, 25);
         document.getElementById('modalNiRoundsSlider').value = nr; document.getElementById('modalNiRoundsValue').textContent = nr;
-        document.getElementById('modalNiSecondsSlider').value = nt; document.getElementById('modalNiSecondsValue').textContent = nt + 's'; niSetTypes('modal', ns.niTypes);
+        sakuSecPaint('modalNiSecondsSlider', nt); niSetTypes('modal', ns.niTypes);
       }
       const wbBox = document.getElementById('modalWbSettings');
       if (wbBox) {
         wbBox.style.display = isWb ? 'block' : 'none';
-        const ws = currentRoom.settings || {}, wl = clampN(ws.wbLives, 1, 5, 3), wt = clampN(ws.wbSeconds, 6, 20, 12);
+        const ws = currentRoom.settings || {}, wl = clampN(ws.wbLives, 1, 5, 3), wt = sakuSecs(ws.wbSeconds, 6, 20, 12);
         document.getElementById('modalWbLivesSlider').value = wl; document.getElementById('modalWbLivesValue').textContent = wl;
-        document.getElementById('modalWbSecondsSlider').value = wt; document.getElementById('modalWbSecondsValue').textContent = wt + 's';
+        sakuSecPaint('modalWbSecondsSlider', wt);
       }
       const snBox = document.getElementById('modalSnapSettings');
       if (snBox) {
+        sakuSecPaint('modalSnStageSecSlider', sakuSecs((currentRoom.settings || {}).snStageSec, 8, 8, 8));
         snBox.style.display = isSnap ? 'block' : 'none';
         if (isSnap) {
           const N = clampN((currentRoom.settings || {}).snRounds, 4, 20, 10);
@@ -6690,11 +6706,14 @@
       if (isHost && currentRoom && currentRoom.game === 'blur') { await database.ref('rooms/' + roomCode + '/settings/bgRounds').set(v); touchActivity(); }
     }
     async function updateModalBgStageSec() {
-      const v = parseInt(document.getElementById('modalBgStageSecSlider').value);
-      document.getElementById('modalBgStageSecValue').textContent = v + 's';
+      const v = sakuSecOf(document.getElementById('modalBgStageSecSlider')); sakuSecPaint('modalBgStageSecSlider', v);
       if (isHost && currentRoom && currentRoom.game === 'blur') { await database.ref('rooms/' + roomCode + '/settings/bgStageSec').set(v); touchActivity(); }
     }
     // Snapshot! room settings (lobby modal): number of rounds
+    async function updateSnStage(w) {
+      const v = sakuSecOf(document.getElementById(w + 'SnStageSecSlider')) ? 8 : 0; if (w === 'host') { hostSnStageSec = v; return; }
+      if (isHost && currentRoom && currentRoom.game === 'snapshot') { await database.ref('rooms/' + roomCode + '/settings/snStageSec').set(v); touchActivity(); }
+    }
     async function updateModalSnRounds() {
       const v = clampN(document.getElementById('modalSnRoundsSlider').value, 4, 20, 10);
       document.getElementById('modalSnRoundsValue').textContent = v;
@@ -6756,16 +6775,16 @@
       }
       if (newGame === 'blur') {
         updates['settings/bgRounds'] = s.bgRounds || BLUR_ROUNDS_DEFAULT;
-        updates['settings/bgStageSec'] = s.bgStageSec || BLUR_STAGE_SEC;
+        updates['settings/bgStageSec'] = s.bgStageSec === 0 ? 0 : s.bgStageSec || BLUR_STAGE_SEC;
         updates['settings/bgMode'] = s.bgMode || 'characters';
         updates['settings/bgDiff'] = sakuDiffSetSan(s.bgDiff);
         updates['settings/bgGroup'] = s.bgGroup ? 1 : 0; // 🧩
       }
-      if (newGame === 'bingo') { updates['settings/biSize'] = clampN(s.biSize, 3, 6, 5); updates['settings/biSeconds'] = clampN(s.biSeconds, 15, 60, 30); } // 🔢
+      if (newGame === 'bingo') { updates['settings/biSize'] = clampN(s.biSize, 3, 6, 5); updates['settings/biSeconds'] = sakuSecs(s.biSeconds, 15, 60, 30); } // 🔢
       if (newGame === 'color') { const c = coSan(s); Object.keys(c).forEach(k => { updates['settings/' + k] = c[k]; }); } // 🎨
-      if (newGame === 'niche') { updates['settings/niRounds'] = clampN(s.niRounds, 3, 15, 8); updates['settings/niSeconds'] = clampN(s.niSeconds, 15, 60, 25); updates['settings/niTypes'] = niTypesSan(s.niTypes); } // 🎯
-      if (newGame === 'wordbomb') { updates['settings/wbLives'] = clampN(s.wbLives, 1, 5, 3); updates['settings/wbSeconds'] = clampN(s.wbSeconds, 6, 20, 12); } // 💣
-      if (newGame === 'snapshot') { updates['settings/snRounds'] = clampN(s.snRounds, 4, 20, 10); updates['settings/snDiff'] = sakuDiffSetSan(s.snDiff); updates['settings/snGroup'] = s.snGroup ? 1 : 0; } // 📸
+      if (newGame === 'niche') { updates['settings/niRounds'] = clampN(s.niRounds, 3, 15, 8); updates['settings/niSeconds'] = sakuSecs(s.niSeconds, 15, 60, 25); updates['settings/niTypes'] = niTypesSan(s.niTypes); } // 🎯
+      if (newGame === 'wordbomb') { updates['settings/wbLives'] = clampN(s.wbLives, 1, 5, 3); updates['settings/wbSeconds'] = sakuSecs(s.wbSeconds, 6, 20, 12); } // 💣
+      if (newGame === 'snapshot') { updates['settings/snStageSec'] = sakuSecs(s.snStageSec, 8, 8, 8); updates['settings/snRounds'] = clampN(s.snRounds, 4, 20, 10); updates['settings/snDiff'] = sakuDiffSetSan(s.snDiff); updates['settings/snGroup'] = s.snGroup ? 1 : 0; } // 📸
       // Fewer seats in the new mode → extra players wait in the ⏳ queue
       const seated = Object.values(currentRoom.players || {}).filter(p => p && p.id);
       const ordered = seated.filter(p => p.isHost).concat(seated.filter(p => !p.isHost)); // host keeps a seat

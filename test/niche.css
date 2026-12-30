@@ -63,3 +63,6 @@
 /* Très petit écran avec clavier : tout se resserre pour que la réponse et les joueurs restent visibles. */
 .ni.focus.tiny{padding-top:4px}.ni.tiny .ni-bar,.ni.tiny .ni-bar button{height:40px}.ni.tiny .ni-cat{margin:4px 0 6px;font-size:1.16rem}.ni.tiny .ni-time{height:18px;margin-bottom:8px}.ni.tiny .ni-time span{top:-1px}.ni.tiny .ni-form{margin-bottom:8px}.ni.tiny .ni-input,.ni.tiny .ni-send{height:48px}.ni.tiny .ni-mine .ni-pic{width:51px}.ni.tiny .ni-mine strong{font-size:1.05rem}.ni.tiny .ni-mine small{margin:1px 0 3px}.ni.tiny .ni-mine em{font-size:.86rem;line-height:1.15}
 @media(prefers-reduced-motion:reduce){.ni *{animation:none!important;transition:none!important}}html.motion-reduce .ni *{animation:none!important;transition:none!important}
+
+/* Partie sans limite de temps */
+.ni.free .ni-time,.co.free .co-time,.bi.free .bi-time{visibility:hidden}.ni .ni-next.stop,.co .co-next.stop{background:transparent;border:1.500px solid #ffffff38;color:#dfe7f5}

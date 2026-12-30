@@ -103,11 +103,11 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap"></noscript>
-  <link rel="stylesheet" href="style.css?v=392bc8da">
-<link rel="stylesheet" href="wordbomb.css?v=5a1d05c1">
+  <link rel="stylesheet" href="style.css?v=3429f630">
+<link rel="stylesheet" href="wordbomb.css?v=99360d49">
 <meta name="niche-data" content="niche-data.js?v=d88ff2db">
 <link rel="stylesheet" href="saku-suggest.css?v=1ba7bf30">
-<link rel="stylesheet" href="niche.css?v=ab854697">
+<link rel="stylesheet" href="niche.css?v=fb6818cd">
 <link rel="stylesheet" href="bingo.css?v=db893719">
 <meta name="color-data" content="color-data.js?v=7d060710">
 <link rel="stylesheet" href="color.css?v=5f988a1e">
@@ -1137,6 +1137,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container blur-only-settings" style="display: none;">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Stage timer <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds each blur stage lasts before the picture gets a bit clearer.</span></button></span><strong id="hostBgStageSecValue">12s</strong></div>
             <input type="range" id="hostBgStageSecSlider" min="5" max="30" step="1" value="12" oninput="updateBgStageSecSlider()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="input-group bi-sizes bi-only-settings" style="display: none;">
             <label>Grid size</label>
@@ -1145,6 +1146,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container bi-only-settings" style="display: none;">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time per turn <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds to name a character. You can try several until time runs out.</span></button></span><strong id="hostBiSecondsValue">30s</strong></div>
             <input type="range" id="hostBiSecondsSlider" min="15" max="60" step="5" value="30" oninput="updateBiSliders()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="co-settings co-only-settings" style="display: none;">
             <div class="input-group co-choice">
@@ -1165,7 +1167,8 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
             </div>
             <div class="slider-container" id="hostCoSecondsRow">
               <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time to find the color <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">When everyone has locked in, the round ends early.</span></button></span><strong id="hostCoSecondsValue">20s</strong></div>
-              <input type="range" id="hostCoSecondsSlider" min="10" max="60" step="5" value="20" oninput="coSet('host','coSeconds',this.value)">
+              <input type="range" id="hostCoSecondsSlider" min="10" max="60" step="5" value="20" oninput="coSet('host','coSeconds',sakuSecOf(this))">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
             </div>
           </div>
           <div class="slider-container ni-only-settings" style="display: none;">
@@ -1175,6 +1178,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container ni-only-settings" style="display: none;">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time to answer <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds to find an answer. When everyone has answered, the round ends early.</span></button></span><strong id="hostNiSecondsValue">25s</strong></div>
             <input type="range" id="hostNiSecondsSlider" min="15" max="60" step="5" value="25" oninput="updateNiSliders()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="input-group ni-types ni-only-settings" style="display: none;">
             <label>Types of categories</label>
@@ -1187,10 +1191,16 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container wb-only-settings" style="display: none;">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Starting fuse <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds to answer at the start. The fuse gets shorter as the game goes on.</span></button></span><strong id="hostWbSecondsValue">12s</strong></div>
             <input type="range" id="hostWbSecondsSlider" min="6" max="20" step="1" value="12" oninput="updateWbSliders()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="slider-container snap-only-settings" style="display: none;">
             <div class="slider-label"><span><svg class="ic"><use href="#i-layers"/></svg> Rounds <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">How many anime to guess this game — each shows up to 4 stills, harder → easier.</span></button></span><strong id="hostSnRoundsValue">10</strong></div>
             <input type="range" id="hostSnRoundsSlider" min="4" max="20" step="1" value="10" oninput="updateSnRoundsSlider()">
+          </div>
+          <div class="slider-container snap-only-settings" style="display: none;">
+            <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time per still</span><strong id="hostSnStageSecValue">8s</strong></div>
+            <input type="range" id="hostSnStageSecSlider" min="8" max="8" value="8" hidden oninput="updateSnStage('host')">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="input-group snap-only-settings" style="display: none;">
             <label>Difficulty <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">How popular the picks are — anime: Easy = top 150 · Normal = 151-400 · Hard = 401-800 · Extreme = 801+ (with seasons united, a sequel counts as its franchise) · characters: Easy = top 300 · Normal = 301-1000 · Hard = 1001-2500 · Extreme = 2501+. Tick the bands you want to play — picks will come from any of them!</span></button></label>
@@ -1543,6 +1553,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
         </div>
         <div class="bg-chips" id="bgChips"></div>
         <div class="game-controls">
+          <button class="success" id="bgMoreBtn" style="display:none" onclick="sakuNextClue('bg')"><svg class="ic"><use href="#i-eye"/></svg> <span class="btn-label">Next clue</span><span class="btn-label-phone">Clue</span></button>
           <button class="warning" id="bgSkipBtn" onclick="blurSkip()" title="Reveal & skip this round (host)"><svg class="ic"><use href="#i-skip"/></svg> <span class="btn-label">Skip round</span><span class="btn-label-phone">Skip</span></button>
           <button class="secondary" id="bgChatRowBtn" onclick="toggleChatOverlay()" title="Chat"><svg class="ic"><use href="#i-chat"/></svg> <span class="btn-label">Chat</span><span class="btn-label-phone">Chat</span><span class="chat-row-badge" id="bgChatUnreadBadgeRow"></span></button>
         </div>
@@ -1647,6 +1658,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
         </div>
         <div class="bg-chips" id="snChips"></div>
         <div class="game-controls">
+          <button class="success" id="snMoreBtn" style="display:none" onclick="sakuNextClue('sn')"><svg class="ic"><use href="#i-eye"/></svg> <span class="btn-label">Next clue</span><span class="btn-label-phone">Clue</span></button>
           <button class="warning" id="snSkipBtn" onclick="snSkip()" title="Reveal & skip this round (host)"><svg class="ic"><use href="#i-skip"/></svg> <span class="btn-label">Skip round</span><span class="btn-label-phone">Skip</span></button>
           <button class="secondary" id="snChatRowBtn" onclick="toggleChatOverlay()" title="Chat"><svg class="ic"><use href="#i-chat"/></svg> <span class="btn-label">Chat</span><span class="btn-label-phone">Chat</span><span class="chat-row-badge" id="snChatUnreadBadgeRow"></span></button>
         </div>
@@ -2016,6 +2028,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Stage timer <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds each blur stage lasts before the picture gets a bit clearer.</span></button></span><strong id="modalBgStageSecValue">12s</strong></div>
             <input type="range" id="modalBgStageSecSlider" min="5" max="30" step="1" value="12" oninput="updateModalBgStageSec()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           
         </div>
@@ -2027,6 +2040,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time per turn <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds to name a character. You can try several until time runs out.</span></button></span><strong id="modalBiSecondsValue">30s</strong></div>
             <input type="range" id="modalBiSecondsSlider" min="15" max="60" step="5" value="30" oninput="updateModalBi()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
         </div>
         <div class="settings-section" id="modalCoSettings" style="display: none;">
@@ -2049,7 +2063,8 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
             </div>
             <div class="slider-container" id="modalCoSecondsRow">
               <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time to find the color <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">When everyone has locked in, the round ends early.</span></button></span><strong id="modalCoSecondsValue">20s</strong></div>
-              <input type="range" id="modalCoSecondsSlider" min="10" max="60" step="5" value="20" oninput="coSet('modal','coSeconds',this.value)">
+              <input type="range" id="modalCoSecondsSlider" min="10" max="60" step="5" value="20" oninput="coSet('modal','coSeconds',sakuSecOf(this))">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
             </div>
           </div>
         </div>
@@ -2061,6 +2076,7 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time to answer <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds to find an answer. When everyone has answered, the round ends early.</span></button></span><strong id="modalNiSecondsValue">25s</strong></div>
             <input type="range" id="modalNiSecondsSlider" min="15" max="60" step="5" value="25" oninput="updateModalNi()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="input-group ni-types">
             <label>Types of categories</label>
@@ -2075,12 +2091,18 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
           <div class="slider-container">
             <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Starting fuse <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">Seconds to answer at the start. The fuse gets shorter as the game goes on.</span></button></span><strong id="modalWbSecondsValue">12s</strong></div>
             <input type="range" id="modalWbSecondsSlider" min="6" max="20" step="1" value="12" oninput="updateModalWb()">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
         </div>
         <div class="settings-section" id="modalSnapSettings" style="display: none;">
           <div class="slider-container">
             <div class="slider-label"><span><svg class="ic"><use href="#i-layers"/></svg> Rounds <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">How many anime to guess this game — each shows up to 4 stills, harder → easier.</span></button></span><strong id="modalSnRoundsValue">10</strong></div>
             <input type="range" id="modalSnRoundsSlider" min="4" max="20" step="1" value="10" oninput="updateModalSnRounds()">
+          </div>
+          <div class="slider-container">
+            <div class="slider-label"><span><svg class="ic"><use href="#i-clock"/></svg> Time per still</span><strong id="modalSnStageSecValue">8s</strong></div>
+            <input type="range" id="modalSnStageSecSlider" min="8" max="8" value="8" hidden oninput="updateSnStage('modal')">
+            <button type="button" class="no-limit" aria-pressed="false" onclick="sakuNoLimit(this)">No time limit</button>
           </div>
           <div class="input-group">
             <label>Difficulty <button type="button" class="info-btn" aria-label="More info"><svg class="ic"><use href="#i-info"/></svg><span class="info-bubble">How popular the picks are — anime: Easy = top 150 · Normal = 151-400 · Hard = 401-800 · Extreme = 801+ (with seasons united, a sequel counts as its franchise) · characters: Easy = top 300 · Normal = 301-1000 · Hard = 1001-2500 · Extreme = 2501+. Tick the bands you want to play — picks will come from any of them!</span></button></label>
@@ -2418,22 +2440,22 @@ headers:{apikey:'sb_publishable_Bq1ZcTPaQfP4tCnXfVHRgw_Ym-IKavg',Authorization:'
   <script defer src="pic-sync.js?v=1937056e"></script>
   <script defer src="undercover.js?v=82b5043d"></script>
   <script defer src="music.js?v=67d49555"></script>
-  <script defer src="lang.js?v=763be8e0"></script>
+  <script defer src="lang.js?v=7900fb7a"></script>
   <script defer src="game-guides.js?v=d7d4617a"></script>
-  <script defer src="app.js?v=b441e37c"></script>
+  <script defer src="app.js?v=cc6c5026"></script>
   <script defer src="supabase-client.js?v=d1f553df"></script>
   <script defer src="saku-session.js?v=014dafa0"></script>
   <script defer src="saku-sfx.js?v=9273e39a"></script>
-  <script defer src="wordbomb-core.js?v=5b8042fc"></script>
-  <script defer src="saku-suggest.js?v=c65a4d63"></script>
-  <script defer src="wordbomb.js?v=a1079c71"></script>
+  <script defer src="wordbomb-core.js?v=ba33ac31"></script>
+  <script defer src="saku-suggest.js?v=fdbfaf9c"></script>
+  <script defer src="wordbomb.js?v=c72b8442"></script>
   <script defer src="niche-core.js?v=dfac13f3"></script>
-  <script defer src="niche.js?v=ba3003f8"></script>
-  <script defer src="bingo-core.js?v=f1817ef9"></script>
-  <script defer src="bingo.js?v=52e82860"></script>
-  <script defer src="color-core.js?v=fa8c68e9"></script>
+  <script defer src="niche.js?v=2f7436b2"></script>
+  <script defer src="bingo-core.js?v=87e8c04e"></script>
+  <script defer src="bingo.js?v=a4f97096"></script>
+  <script defer src="color-core.js?v=433b52bf"></script>
   <script defer src="color-mask.js?v=ac873cdc"></script>
-  <script defer src="color.js?v=61359d8e"></script>
+  <script defer src="color.js?v=a31415fd"></script>
   <script defer src="messages.js?v=8dc6bf1d"></script>
   <script defer src="retro-index.js?v=4a97c97c"></script>
   <script defer src="cinema-index.js?v=6861a23f"></script>

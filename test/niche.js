@@ -64,7 +64,7 @@
       inp.placeholder = mine ? L3('Encore plus niche ?', 'Even more niche?', '¿Aún más nicho?') : c && c.kind === 'a' ? L3('Un animé peu connu…', 'A little-known anime…', 'Un anime poco conocido…') : L3('Un personnage peu connu…', 'A little-known character…', 'Un personaje poco conocido…'); inp.setAttribute('aria-label', L3('Ta réponse', 'Your answer', 'Tu respuesta'));
       const mk = ans && mine ? (() => { const e = ent(mine.key); return pic(e.img, e.name, 'ni-pic') + '<div><strong>' + esc(e.name) + '</strong><small>' + esc(e.series || '') + '</small><em class="' + (mine.ok === 2 ? 'ask' : '') + '">' + (mine.ok === 2 ? L3('Pas dans la liste : les autres voteront', 'Not on the list: the others will vote', 'No está en la lista: los demás votarán') : svg('ok') + L3('Réponse valable', 'Valid answer', 'Respuesta válida')) + '</em></div>'; })() : ''; const mb = q('.ni-mine'); mb.classList.remove('top'); if (st.phase !== 'reveal' && mb._h !== mk) { mb._h = mk; mb.innerHTML = mk; }
       votes(); who(); table(); if (fresh && st.phase === 'reveal') spot(-1);
-      const nx = q('.ni-next'); nx.hidden = !(st.phase === 'reveal' && host.canEnd()); nx.textContent = st.round + 1 >= st.rounds ? L3('Voir le classement', 'See the results', 'Ver la clasificación') : L3('Manche suivante', 'Next round', 'Siguiente ronda');
+      const nx = q('.ni-next'), stop = st.seconds === 0 && (ans || st.phase === 'vote'); nx.hidden = !((st.phase === 'reveal' || stop) && host.canEnd()); nx.classList.toggle('stop', stop); nx.textContent = stop ? (st.solo ? L3('Passer la manche', 'Skip the round', 'Saltar la ronda') : ans ? L3('Finir la manche', 'End the round', 'Terminar la ronda') : L3('Finir le vote', 'End the vote', 'Terminar la votación')) : st.round + 1 >= st.rounds ? L3('Voir le classement', 'See the results', 'Ver la clasificación') : L3('Manche suivante', 'Next round', 'Siguiente ronda');
       if (fresh && ans && me && !ctx.quiet) { const a = document.activeElement; if (!a || a === inp || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) inp.focus({ preventScroll: true }); sfx('card'); }
       if (st.phase !== 'answer' && document.activeElement === inp) inp.blur();
       if (!raf) raf = requestAnimationFrame(loop);
@@ -101,7 +101,7 @@
     function tick() {
       if (!st) return; const now = host.now(), bar = q('.ni-time i'), tx = q('.ni-time span');
       if (st.phase === 'answer' || st.phase === 'vote') {
-        const left = Math.max(0, (st.deadline || 0) - now), tot = (st.phase === 'vote' ? 15 : st.seconds) * 1000, s = Math.ceil(left / 1000); bar.style.transform = 'scaleX(' + Math.min(1, left / tot).toFixed(4) + ')'; tx.textContent = s + ' s'; box.classList.toggle('hot', left < 5000);
+        const left = Math.max(0, (st.deadline || 0) - now), tot = (st.phase === 'vote' ? 15 : st.seconds || 4) * 1000, s = Math.ceil(left / 1000), free = left > 1e9; box.classList.toggle('free', free); if (free) { bar.style.transform = 'scaleX(0)'; tx.textContent = ''; box.classList.remove('hot'); return; } bar.style.transform = 'scaleX(' + Math.min(1, left / tot).toFixed(4) + ')'; tx.textContent = s + ' s'; box.classList.toggle('hot', left < 5000);
         if (s !== lastSec) { if (s <= 5 && s > 0 && st.phase === 'answer') sfx('tick', s <= 3 ? 'rare' : 'common'); lastSec = s; }
       } else { bar.style.transform = 'scaleX(0)'; tx.textContent = ''; box.classList.remove('hot'); }
       if (st.phase === 'reveal') {
@@ -122,6 +122,7 @@
 
   /* ===================== Salon ===================== */
   if (window.WORDBOMB_DEMO) return;
+  const FAR = window.WordbombCore.FAR;
   let engine = null, view = null, viewHost = null, timer = null, busy = false, loading = null;
   const now = () => (window.sakuServerNow ? window.sakuServerNow() : Date.now());
   /* Les données des catégories (115 Ko) ne sont chargées que pour ce jeu. */
@@ -136,7 +137,7 @@
     return (engine = N.build(d, NICHE_DATA, g, y));
   }
   async function ready() { await load(); if (window.sakuDataReady) await window.sakuDataReady.catch(() => {}); const e = getEngine(); if (!e) throw new Error('niche'); return e; }
-  const S = () => { const s = (currentRoom && currentRoom.settings) || {}; return { rounds: clampN(s.niRounds, 3, 15, 8), seconds: clampN(s.niSeconds, 15, 60, 25), types: String(s.niTypes || N.TYPES.join(',')).split(',').filter(t => N.TYPES.includes(t)) }; };
+  const S = () => { const s = (currentRoom && currentRoom.settings) || {}; return { rounds: clampN(s.niRounds, 3, 15, 8), seconds: sakuSecs(s.niSeconds, 15, 60, 25), types: String(s.niTypes || N.TYPES.join(',')).split(',').filter(t => N.TYPES.includes(t)) }; };
   const active = () => { const r = currentRoom || {}, ni = r.ni || {}; return Object.keys(r.players || {}).filter(p => (r.players[p] || {}).outInGame !== ni.gameId || !ni.gameId); };
   const ref = p => database.ref('rooms/' + roomCode + '/ni' + (p ? '/' + p : ''));
   window.niParticipants = () => active().filter(p => (((currentRoom || {}).ni || {}).order || []).includes(p));
@@ -144,7 +145,7 @@
     let e; try { e = await ready(); } catch (x) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
     const snap = await database.ref('rooms/' + roomCode).once('value'), room = snap.val() || {}, o = S(), pids = Object.keys(room.players || {}), t = now(), scores = {};
     pids.forEach(p => { scores[p] = 0; }); const cats = e.pick(o.types, o.rounds, null, room.niSeen || []);
-    const upd = { state: 'playing', characters: null, selections: null, restarts: null, niSeen: cats, ni: { gameId: Date.now(), phase: 'answer', solo: pids.length === 1, order: pids, cats, cat: cats[0], round: 0, rounds: cats.length, seconds: o.seconds, startAt: t, deadline: t + o.seconds * 1000 + 1200, scores } };
+    const upd = { state: 'playing', characters: null, selections: null, restarts: null, niSeen: cats, ni: { gameId: Date.now(), phase: 'answer', solo: pids.length === 1, order: pids, cats, cat: cats[0], round: 0, rounds: cats.length, seconds: o.seconds, startAt: t, deadline: t + (o.seconds ? o.seconds * 1000 + 1200 : FAR), scores } };
     pids.forEach(p => { if ((room.players[p] || {}).outInGame) upd['players/' + p + '/outInGame'] = null; });
     await database.ref('rooms/' + roomCode).update(upd);
   };
@@ -154,7 +155,7 @@
   }
   function nextRound(ni) {
     if (ni.round + 1 >= ni.rounds) return { phase: 'over', deadline: null }; const t = now();
-    return { phase: 'answer', round: ni.round + 1, cat: ni.cats[ni.round + 1], ans: null, votes: null, res: null, revealAt: null, rush: null, startAt: t, deadline: t + ni.seconds * 1000 + 800 };
+    return { phase: 'answer', round: ni.round + 1, cat: ni.cats[ni.round + 1], ans: null, votes: null, res: null, revealAt: null, rush: null, startAt: t, deadline: t + (ni.seconds ? ni.seconds * 1000 + 800 : FAR) };
   }
   const push = u => { busy = true; const done = () => { setTimeout(() => { busy = false; }, 120); touchActivity(); }; ref().update(u).then(done, done); };
   window.niWatchdog = function () {
@@ -166,7 +167,7 @@
       const all = act.every(p => (ni.ans || {})[p]);
       if (all && !ni.rush && ni.deadline - t > 4000) { push({ rush: 1, deadline: t + 4000 }); return; } // tout le monde a répondu : 4 s pour changer d'avis
       if (t < ni.deadline + 500) return;
-      push(!ni.solo && act.length > 1 && act.some(p => ((ni.ans || {})[p] || {}).ok === 2) ? { phase: 'vote', deadline: t + 15000 } : toReveal(e, ni)); return;
+      push(!ni.solo && act.length > 1 && act.some(p => ((ni.ans || {})[p] || {}).ok === 2) ? { phase: 'vote', deadline: t + (ni.seconds ? 15000 : FAR) } : toReveal(e, ni)); return;
     }
     if (ni.phase === 'vote') {
       const need = act.filter(p => ((ni.ans || {})[p] || {}).ok === 2), done = need.every(p => act.every(v => v === p || ((ni.votes || {})[p] || {})[v] !== undefined));
@@ -175,15 +176,15 @@
     if (ni.phase === 'reveal' && t > ni.deadline) push(nextRound(ni));
   };
   window.ensureNiHostTimer = function () { if (timer) return; timer = setInterval(() => { if (!(isHost && currentRoom && currentRoom.game === 'niche' && currentRoom.state === 'playing')) { clearInterval(timer); timer = null; return; } window.niWatchdog(); }, 300); };
-  const BEST = 'saku_niche_best_v1', best = () => { try { return Number(localStorage.getItem(BEST)) || 0; } catch (e) { return 0; } }; let reported = '', newBest = false;
+  const BEST = 'saku_niche_best_v1', bestKey = () => BEST + ((((currentRoom || {}).ni || {}).seconds === 0) ? '_free' : ''), best = () => { try { return Number(localStorage.getItem(bestKey())) || 0; } catch (e) { return 0; } }; let reported = '', newBest = false;
   window.updateNiche = function () {
     const ni = currentRoom && currentRoom.ni, el = document.getElementById('niRoot'); if (!ni || !ni.gameId || !el) return;
     if (!getEngine() && !window.updateNiche.wait) { window.updateNiche.wait = 1; ready().then(() => { window.updateNiche.wait = 0; if (currentRoom && currentRoom.game === 'niche') window.updateNiche(); }, () => { window.updateNiche.wait = 0; }); }
     if (!view || viewHost !== el) {
       viewHost = el; view = View(el, { now, engine: getEngine, dict: () => window.sakuNameDict && window.sakuNameDict(), exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(),
-        answer: h => { ref('ans/' + playerId).set({ key: h.entry.key, ok: h.ok }); touchActivity(); }, vote: (p, v) => { ref('votes/' + p + '/' + playerId).set(v); }, next: () => { const n = currentRoom.ni; if (isHost && n && n.phase === 'reveal' && !busy) push(nextRound(n)); } });
+        answer: h => { ref('ans/' + playerId).set({ key: h.entry.key, ok: h.ok }); touchActivity(); }, vote: (p, v) => { ref('votes/' + p + '/' + playerId).set(v); }, next: () => { const n = currentRoom.ni; if (!isHost || !n || busy) return; if (n.phase === 'reveal') push(nextRound(n)); else if (n.seconds === 0 && (n.phase === 'answer' || n.phase === 'vote')) push({ rush: 1, deadline: now() }); } });
     }
-    if (ni.phase === 'over' && ni.solo && reported !== String(ni.gameId)) { reported = String(ni.gameId); const s = (ni.scores || {})[playerId] || 0; newBest = s > best(); if (newBest) try { localStorage.setItem(BEST, String(s)); } catch (e) {} }
+    if (ni.phase === 'over' && ni.solo && reported !== String(ni.gameId)) { reported = String(ni.gameId); const s = (ni.scores || {})[playerId] || 0; newBest = s > best(); if (newBest) try { localStorage.setItem(bestKey(), String(s)); } catch (e) {} }
     view.render(ni, { players: currentRoom.players || {}, me: playerId });
     if (ni.phase === 'over') renderMultiEnd('niche'); else document.getElementById('multiEndScreen').classList.remove('show');
   };

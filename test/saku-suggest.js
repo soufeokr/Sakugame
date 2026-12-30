@@ -16,15 +16,15 @@
     }
     function update() {
       const l = opt.ready && !opt.ready() ? null : opt.list(); if (!l || !input.value.trim()) return close();
-      items = window.WordbombCore.suggest(l, input.value, 6, opt.skip); on = 0; if (!items.length) return close();
-      box.innerHTML = items.map((x, i) => '<li role="option" id="' + id + '-' + i + '" data-n="' + i + '"><span class="sg-pic">' + (ok(x.e.img) ? '<img src="' + esc(x.e.img) + '" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span><span class="sg-t"><b>' + esc(x.e.name) + '</b><small>' + esc([x.as, x.e.series].filter(Boolean).join(', ')) + '</small></span></li>').join('');
+      items = window.WordbombCore.suggest(l, input.value, 6, opt.skip); on = items.length && items[0].ser ? -1 : 0; if (!items.length) return close();
+      box.innerHTML = items.map((x, i) => '<li role="option" id="' + id + '-' + i + '" data-n="' + i + '"><span class="sg-pic">' + (ok(x.e.img) ? '<img src="' + esc(x.e.img) + '" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span><span class="sg-t"><b>' + esc(x.e.name) + '</b><small>' + esc([x.as, x.e.series].filter(Boolean).join(', ')) + '</small></span></li>').join('');
       box.hidden = false; box.scrollTop = 0; input.setAttribute('aria-expanded', 'true'); mark(); place();
     }
     const choose = i => { const x = items[i]; if (!x) return; close(); opt.pick(x.e); };
     input.addEventListener('input', update); input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) close(); }, 150));
     input.addEventListener('keydown', e => {
       if (box.hidden) return;
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length; mark(true); } else if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on = e.key === 'ArrowDown' ? (on + 1) % items.length : (on > 0 ? on : items.length) - 1; mark(true); } else if (e.key === 'Escape') { e.preventDefault(); close(); }
     });
     box.addEventListener('mousedown', e => e.preventDefault()); // le clavier reste ouvert
     box.addEventListener('click', e => { const li = e.target.closest('[data-n]'); e.stopPropagation(); if (li) choose(Number(li.dataset.n)); });

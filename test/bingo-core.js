@@ -94,10 +94,11 @@
     return { keys, list, playable, pick, find, check, checkEntry, chars, gains, free, example, known: id => KN(id).size, alike };
   }
 
-  /* ----- Déroulement (état partagé rooms/<code>/bi) ----- */
+  /* ----- Déroulement (état partagé rooms/<code>/bi) ----- seconds 0 : sans limite de temps */
+  const FAR = 1e12;
   const copy = o => JSON.parse(JSON.stringify(o));
   function start(cells, pids, o, now) {
-    return { gameId: o.gameId, phase: 'playing', solo: pids.length === 1, order: pids, turn: pids[Math.floor((o.rnd || Math.random)() * pids.length)], turnNo: 0, size: o.size, cells, seconds: o.seconds, passes: 0, startAt: now, deadline: now + o.seconds * 1000 + 1500, count: Object.fromEntries(pids.map(p => [p, 0])), plays: 0 };
+    return { gameId: o.gameId, phase: 'playing', solo: pids.length === 1, order: pids, turn: pids[Math.floor((o.rnd || Math.random)() * pids.length)], turnNo: 0, size: o.size, cells, seconds: o.seconds, passes: 0, startAt: now, deadline: now + (o.seconds ? o.seconds * 1000 + 1500 : FAR), count: Object.fromEntries(pids.map(p => [p, 0])), plays: 0 };
   }
   function finish(st, act) {
     const l = (st.order || []).filter(p => !act || act.includes(p)), m = Math.max(0, ...l.map(p => (st.count || {})[p] || 0));
@@ -107,7 +108,7 @@
     const l = st.order || [], i = l.indexOf(st.turn), live = l.filter(p => act.includes(p)); st.turnNo++;
     if (!live.length || (!st.solo && live.length < 2) || st.passes >= live.length * 2) return finish(st, act);
     for (let k = 1; k <= l.length; k++) { const p = l[(i + k) % l.length]; if (act.includes(p)) { st.turn = p; break; } }
-    st.startAt = now; st.deadline = now + SHOW + st.seconds * 1000; return st;
+    st.startAt = now; st.deadline = now + (st.seconds ? SHOW + st.seconds * 1000 : FAR); return st;
   }
   function answer(B, cur, pid, key, now, act) {
     if (cur.phase !== 'playing' || cur.turn !== pid || (cur.used || {})[key]) return null; const g = B.gains(cur, key); if (!g.length) return null;

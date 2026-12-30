@@ -42,7 +42,7 @@
       '<div class="wb-center"><div class="wb-plate"><strong class="wb-syl"></strong><span class="wb-count"></span></div><div class="wb-ring"><svg class="wb-arrow" viewBox="-20 -120 40 240" aria-hidden="true"><path d="M0-118 19-88Q0-95-19-88Z" fill="#ffd9a8"/></svg>' +
       '<div class="wb-ball">' + BALL + '<span class="wb-sec" aria-hidden="true"></span><div class="wb-boom" aria-hidden="true"></div></div><ul class="wb-seats"></ul></div><p class="wb-turn" role="status"></p></div>' +
       '<div class="wb-side wb-side-r"><p class="wb-best"></p><h3 class="wb-hist-t"></h3><ol class="wb-hist"></ol></div></div>' +
-      '<form class="wb-form" autocomplete="off"><div class="wb-field"><input type="text" class="wb-input" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><span class="wb-live" aria-hidden="true"></span><button type="button" class="wb-clear" hidden>×</button></div><button type="submit" class="wb-send"></button></form><p class="wb-msg" role="alert"></p></div>';
+      '<form class="wb-form" autocomplete="off"><div class="wb-field"><input type="text" class="wb-input" maxlength="48" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><span class="wb-live" aria-hidden="true"></span><button type="button" class="wb-clear" hidden>×</button></div><button type="submit" class="wb-send"></button><button type="button" class="wb-skip" hidden></button></form><p class="wb-msg" role="alert"></p></div>';
     const keys = document.createElement('section'); keys.className = 'wb-keys';
     const q = s => root.querySelector(s), box = q('.wb'), inp = q('.wb-input'), rope = q('.wb-rope'), spark = q('.wb-spark'), ball = q('.wb-ball'), live = q('.wb-live'), fuse = q('.wb-fuse'), fuseLen = fuse.getTotalLength() || 48;
     const mine = () => !!st && st.phase === 'playing' && st.turn === ctx.me;
@@ -144,6 +144,7 @@
     box.addEventListener('mousedown', e => { if (box.classList.contains('focus') && e.target !== inp) e.preventDefault(); });
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-b]'); if (b) { const f = host[b.dataset.b]; if (f) { inp.blur(); f(); } return; }
+      if (e.target.closest('.wb-skip')) { host.skip(st.turnNo); return; }
       if (e.target.closest('.wb-clear')) { inp.value = ''; inp.dispatchEvent(new Event('input')); inp.focus({ preventScroll: true }); return; }
       if (box.classList.contains('focus') && (st.order || []).includes(ctx.me)) inp.focus({ preventScroll: true });
     });
@@ -169,6 +170,7 @@
       if (k !== turnKey) { turnKey = k; lastTick = 0; inp.value = ''; q('.wb-clear').hidden = true; if (me && !ctx.quiet) { const ae = document.activeElement; if (!ae || ae === inp || !/^(INPUT|TEXTAREA)$/.test(ae.tagName)) inp.focus({ preventScroll: true }); /* sauf si le joueur écrit dans la discussion */ if (!st.solo && phone.matches && navigator.vibrate && !still()) try { navigator.vibrate(35); } catch (e) {} if (!st.solo) sfx('tap'); } }
       // Le champ n'est jamais verrouillé : le verrouiller refermerait le clavier du téléphone entre deux tours.
       const sb = q('.wb-send'); sb.disabled = !me; sb.innerHTML = '<span>' + L3('Envoyer', 'Send', 'Enviar') + '</span>' + svg('send'); sb.setAttribute('aria-label', L3('Envoyer', 'Send', 'Enviar'));
+      const sk = q('.wb-skip'); sk.hidden = !(host.skip && st.seconds === 0 && st.phase === 'playing' && (me || host.canEnd())); sk.textContent = me ? L3('Passer (−1 vie)', 'Skip (−1 life)', 'Pasar (−1 vida)') : L3('Passer son tour (−1 vie)', 'Skip their turn (−1 life)', 'Saltar su turno (−1 vida)');
       hint(); inp.setAttribute('aria-label', L3('Ta réponse', 'Your answer', 'Tu respuesta')); q('.wb-clear').setAttribute('aria-label', L3('Effacer', 'Clear', 'Borrar'));
       if (!q('[data-b]').innerHTML) ['exit', 'end', 'chat'].forEach(k => { q('[data-b=' + k + ']').innerHTML = svg(k) + (k === 'chat' ? '<i hidden></i>' : ''); });
       q('[data-b=exit]').setAttribute('aria-label', L3('Quitter la partie', 'Leave the game', 'Salir de la partida')); q('[data-b=end]').setAttribute('aria-label', L3('Finir la partie', 'End game', 'Terminar la partida')); q('[data-b=chat]').setAttribute('aria-label', L3('Discussion', 'Chat', 'Chat'));
@@ -192,8 +194,8 @@
       const part = playing ? .12 + .88 * p : 0, at = fuse.getPointAtLength(fuseLen * part); fuse.style.strokeDasharray = fuseLen * part + ' ' + fuseLen;
       spark.setAttribute('transform', 'translate(' + at.x.toFixed(1) + ' ' + at.y.toFixed(1) + ') rotate(' + (still() ? 0 : Math.round(now / 90) * 24 % 360) + ') scale(' + (still() ? 1 : .85 + .35 * Math.abs(Math.sin(now / 70))).toFixed(2) + ')'); spark.style.display = playing && wait <= 0 && p > 0 ? '' : 'none';
       const mood = !playing || wait > 0 || p > .55 ? 'm0' : left < 3500 ? 'm2' : 'm1'; if (ball.dataset.mood !== mood) ball.dataset.mood = mood;
-      const hot = playing && wait <= 0 && left < 3500; ball.classList.toggle('hot', hot); q('.wb-sec').textContent = !playing ? '' : wait > 0 ? (st.turnNo ? '' : Math.ceil(wait / 1000)) : Math.ceil(left / 1000);
-      if (playing && wait <= 0 && left > 0 && !ctx.quiet) { const gap = left < 2000 ? 220 : left < 4000 ? 450 : 1000; if (now - lastTick >= gap) { lastTick = now; sfx('tick', hot ? 'rare' : 'common'); } }
+      const hot = playing && wait <= 0 && left < 3500, free = left > 1e9; ball.classList.toggle('hot', hot); q('.wb-sec').textContent = !playing ? '' : wait > 0 ? (st.turnNo ? '' : Math.ceil(wait / 1000)) : free ? '' : Math.ceil(left / 1000);
+      if (playing && wait <= 0 && left > 0 && !free && !ctx.quiet) { const gap = left < 2000 ? 220 : left < 4000 ? 450 : 1000; if (now - lastTick >= gap) { lastTick = now; sfx('tick', hot ? 'rare' : 'common'); } }
     }
     function loop() { raf = 0; if (!root.isConnected || !st || st.phase !== 'playing' || !root.offsetParent) { focusMode(!root.offsetParent || st && st.phase !== 'playing'); paint(); return; } paint(); raf = requestAnimationFrame(loop); }
     return { render, input: inp };
@@ -217,7 +219,7 @@
     if (typeof BG_CHAR_EXTRA !== 'undefined') Object.keys(BG_CHAR_EXTRA).forEach(k => { const n = C.norm(k); extra[n] = (extra[n] || []).concat(BG_CHAR_EXTRA[k]); });
     return (dict = C.build(chars, titles, extra));
   }
-  const S = () => { const s = (currentRoom && currentRoom.settings) || {}; return { lives: clampN(s.wbLives, 1, 5, C.LIVES), seconds: clampN(s.wbSeconds, 6, 20, C.SECONDS) }; };
+  const S = () => { const s = (currentRoom && currentRoom.settings) || {}; return { lives: clampN(s.wbLives, 1, 5, C.LIVES), seconds: sakuSecs(s.wbSeconds, 6, 20, C.SECONDS) }; };
   const active = r => { const x = r || currentRoom || {}, wb = x.wb || {}; return Object.keys(x.players || {}).filter(p => (x.players[p] || {}).outInGame !== wb.gameId || !wb.gameId); };
   /* Toute avancée passe par une transaction : la réponse du joueur et l'explosion décidée par l'hôte ne peuvent pas compter toutes les deux. */
   function change(from, fn) {
@@ -251,20 +253,22 @@
     timer = setInterval(() => { if (!(isHost && currentRoom && currentRoom.game === 'wordbomb' && currentRoom.state === 'playing')) { clearInterval(timer); timer = null; return; } window.wbWatchdog(); }, 250);
   };
   const BEST = 'saku_wordbomb_best_v1';
-  const best = () => { try { return Number(localStorage.getItem(BEST)) || 0; } catch (e) { return 0; } };
+  const bestKey = () => BEST + ((((currentRoom || {}).wb || {}).seconds === 0) ? '_free' : ''); // sans limite : record à part
+  const best = () => { try { return Number(localStorage.getItem(bestKey())) || 0; } catch (e) { return 0; } };
   let reported = '';
   window.updateWordbomb = function () {
     const wb = currentRoom && currentRoom.wb, el = document.getElementById('wbRoot'); if (!wb || !wb.gameId || !el) return; bindClock();
     if (!getDict() && window.sakuDataReady && !window.updateWordbomb.wait) { window.updateWordbomb.wait = 1; window.sakuDataReady.then(() => { window.updateWordbomb.wait = 0; if (currentRoom && currentRoom.game === 'wordbomb') window.updateWordbomb(); }, () => {}); }
     if (!view || viewHost !== el) {
       viewHost = el; view = View(el, { now, dict: getDict, exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(),
+        skip: n => { const from = currentRoom.wb, d = getDict(), act = active(); if (!from || from.turnNo !== n || from.seconds !== 0 || (from.turn !== playerId && !isHost)) return; change(from, c => C.explode(d, c, now(), act)).then(() => touchActivity(), () => {}); },
         type: (txt, n, bad) => { try { database.ref('rooms/' + roomCode + '/wb/typing').set({ n: n, txt: String(txt).slice(0, 40), bad: bad ? 1 : null }); } catch (e) {} },
         submit: hit => { const from = currentRoom.wb, d = getDict(), act = active(); change(from, c => now() > (c.deadline || 0) + 450 ? null : C.answer(d, c, playerId, hit, now(), act)).then(r => { if (!r || !r.committed) showNotification(L3('Trop tard, la bombe a explosé !', 'Too late, the bomb went off!', '¡Demasiado tarde, la bomba ha explotado!')); touchActivity(); }, () => {}); } });
     }
     const prev = best(), mineN = (wb.words || {})[playerId] || 0;
     if (wb.phase === 'over' && wb.solo && reported !== String(wb.gameId) && (wb.order || []).includes(playerId)) {
-      reported = String(wb.gameId); window.wbNewBest = mineN > prev; if (mineN > prev) try { localStorage.setItem(BEST, String(mineN)); } catch (e) {}
-      if (window.sakuWordbombSolo) window.sakuWordbombSolo(wb.gameId, mineN);
+      reported = String(wb.gameId); window.wbNewBest = mineN > prev; if (mineN > prev) try { localStorage.setItem(bestKey(), String(mineN)); } catch (e) {}
+      if (window.sakuWordbombSolo && wb.seconds !== 0) window.sakuWordbombSolo(wb.gameId, mineN);
     }
     view.render(wb, { players: currentRoom.players || {}, me: playerId, best: Math.max(prev, wb.phase === 'over' ? mineN : 0) });
     if (wb.phase === 'over') renderMultiEnd('wordbomb'); else document.getElementById('multiEndScreen').classList.remove('show');

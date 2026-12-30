@@ -49,8 +49,9 @@
     const rest = pids.filter(p => t[p] == null); for (let i = rest.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [rest[i], rest[k]] = [rest[k], rest[i]]; }
     rest.forEach(p => { const v = size.indexOf(Math.min(...size)); t[p] = v; size[v]++; }); return t;
   }
+  const FAR = 1e12; // seconds 0 : sans limite de temps
   function start(o) {
-    const st = { gameId: o.gameId, phase: 'answer', mode: o.mode === 'hearts' ? 'hearts' : 'points', solo: o.pids.length === 1, order: o.pids, teams: o.teams || null, items: o.items, round: 0, rounds: o.rounds, seconds: o.seconds, startAt: o.now, deadline: o.now + o.seconds * 1000 + 1200, scores: {} };
+    const st = { gameId: o.gameId, phase: 'answer', mode: o.mode === 'hearts' ? 'hearts' : 'points', solo: o.pids.length === 1, order: o.pids, teams: o.teams || null, items: o.items, round: 0, rounds: o.rounds, seconds: o.seconds, startAt: o.now, deadline: o.now + (o.seconds ? o.seconds * 1000 + 1200 : FAR), scores: {} };
     units(st).forEach(u => { st.scores[u] = 0; }); if (st.mode === 'hearts') { st.lives = {}; st.maxLives = o.lives; units(st).forEach(u => { st.lives[u] = o.lives; }); } return st;
   }
   const item = st => st.items[st.round % st.items.length];
@@ -75,7 +76,7 @@
   }
   function next(st, act, now) {
     if (ended(st, act)) return { phase: 'over', deadline: null };
-    return { phase: 'answer', round: st.round + 1, ans: null, res: null, val: null, lost: null, rush: null, revealAt: null, startAt: now, deadline: now + st.seconds * 1000 + 800 };
+    return { phase: 'answer', round: st.round + 1, ans: null, res: null, val: null, lost: null, rush: null, revealAt: null, startAt: now, deadline: now + (st.seconds ? st.seconds * 1000 + 800 : FAR) };
   }
   /* Classement des unités : cœurs restants, puis dernier éliminé, puis total. */
   function rank(st, act) {

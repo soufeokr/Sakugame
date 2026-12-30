@@ -98,7 +98,7 @@
         revealed = true; dirty = true; tru.onload = () => { tru.hidden = false; }; ready(it).then(p => { if (revealed && wantImg === it) tru.src = p.orig; }, () => {}); if (st.phase === 'reveal') { const r = (st.res || []).find(x => x.pid === ctx.me); sfx(r && r.p >= 90 ? 'reward' : r && r.p >= 50 ? 'card' : 'wrong', r && r.p >= 90 ? 'epic' : 'common'); }
         const nx = st.items[(st.round + 1) % st.items.length]; setTimeout(() => { if (rowOf(nx)) ready(nx).catch(() => {}); }, 900); // image suivante prête
       }
-      compare(row); table(); const b = q('.co-next'); b.hidden = !(st.phase === 'reveal' && host.canEnd()); b.textContent = C.ended(st, act()) ? L3('Voir le classement', 'See the results', 'Ver la clasificación') : L3('Manche suivante', 'Next round', 'Siguiente ronda');
+      compare(row); table(); const b = q('.co-next'), stop = st.seconds === 0 && st.phase === 'answer' && !st.solo; b.hidden = !((st.phase === 'reveal' || stop) && host.canEnd()); b.classList.toggle('stop', stop); b.textContent = stop ? L3('Finir la manche', 'End the round', 'Terminar la ronda') : C.ended(st, act()) ? L3('Voir le classement', 'See the results', 'Ver la clasificación') : L3('Manche suivante', 'Next round', 'Siguiente ronda');
       if (!raf) raf = requestAnimationFrame(loop);
     }
     const unitName = u => st.teams ? teamName(Number(u.slice(1))) : nameOf(u);
@@ -123,7 +123,8 @@
     }
     function tick() {
       if (!st) return; const now = host.now(), left = Math.max(0, (st.deadline || 0) - now), ans = st.phase === 'answer', s = Math.ceil(left / 1000);
-      q('.co-time i').style.transform = 'scaleX(' + (ans ? Math.min(1, left / (st.seconds * 1000)).toFixed(4) : 0) + ')'; q('.co-time span').textContent = ans ? s + ' s' : ''; box.classList.toggle('hot', ans && left < 5000);
+      const free = left > 1e9; box.classList.toggle('free', free);
+      q('.co-time i').style.transform = 'scaleX(' + (ans && !free ? Math.min(1, left / ((st.seconds || 2) * 1000)).toFixed(4) : 0) + ')'; q('.co-time span').textContent = ans && !free ? s + ' s' : ''; box.classList.toggle('hot', ans && left < 5000);
       if (ans && s !== lastSec) { if (s <= 5 && s > 0) sfx('tick', s <= 3 ? 'rare' : 'common'); lastSec = s; }
       // Une couleur réglée mais pas validée part toute seule à la fin du temps.
       if (ans && touched && left < 350 && autoSent !== key && plays()) { autoSent = key; if (sent !== hex()) { sent = hex(); host.send(sent); button(); } }
@@ -141,7 +142,7 @@
     if (data()) return Promise.resolve(); if (loading) return loading;
     return (loading = new Promise((ok, no) => { const m = document.querySelector('meta[name="color-data"]'), s = document.createElement('script'); s.src = m ? m.content : 'color-data.js'; s.onload = ok; s.onerror = () => { loading = null; no(new Error('color-data')); }; document.head.appendChild(s); }));
   }
-  const san = s => ({ rounds: clampN(s.coRounds, 3, 15, 8), seconds: clampN(s.coSeconds, 10, 60, 20), mode: s.coMode === 'hearts' ? 'hearts' : 'points', lives: clampN(s.coLives, 1, 5, 3), teams: [2, 3, 4].includes(Number(s.coTeams)) ? Number(s.coTeams) : 0 });
+  const san = s => ({ rounds: clampN(s.coRounds, 3, 15, 8), seconds: sakuSecs(s.coSeconds, 10, 60, 20), mode: s.coMode === 'hearts' ? 'hearts' : 'points', lives: clampN(s.coLives, 1, 5, 3), teams: [2, 3, 4].includes(Number(s.coTeams)) ? Number(s.coTeams) : 0 });
   const S = () => san((currentRoom && currentRoom.settings) || {}), gone = () => { const r = currentRoom || {}, id = (r.co || {}).gameId; return Object.keys(r.players || {}).filter(p => id && (r.players[p] || {}).outInGame === id); };
   const active = () => { const o = gone(); return Object.keys((currentRoom || {}).players || {}).filter(p => !o.includes(p)); }, ref = p => database.ref('rooms/' + roomCode + '/co' + (p ? '/' + p : ''));
   window.coParticipants = () => active().filter(p => (((currentRoom || {}).co || {}).order || []).includes(p));
@@ -189,11 +190,11 @@
     if (co.phase === 'reveal' && t > co.deadline) push(C.next(co, a, t));
   };
   window.ensureCoHostTimer = function () { if (timer) return; timer = setInterval(() => { if (!(isHost && currentRoom && currentRoom.game === 'color' && currentRoom.state === 'playing')) { clearInterval(timer); timer = null; return; } window.coWatchdog(); }, 300); };
-  const BEST = 'saku_color_best_v1', bests = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch (e) { return {}; } }, bestKey = co => co.mode === 'hearts' ? 'h' + co.maxLives : 'p' + co.rounds, soloScore = (co, p) => co.mode === 'hearts' ? co.round + 1 : ((co.scores || {})[p] || 0);
+  const BEST = 'saku_color_best_v1', bests = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch (e) { return {}; } }, bestKey = co => (co.mode === 'hearts' ? 'h' + co.maxLives : 'p' + co.rounds) + (co.seconds === 0 ? '_free' : ''), soloScore = (co, p) => co.mode === 'hearts' ? co.round + 1 : ((co.scores || {})[p] || 0);
   window.updateColor = function () {
     const co = currentRoom && currentRoom.co, el = document.getElementById('coRoot'); if (!co || !co.gameId || !el) return;
     if (!data() && !window.updateColor.wait) { window.updateColor.wait = 1; load().then(() => { window.updateColor.wait = 0; if (currentRoom && currentRoom.game === 'color') window.updateColor(); }, () => { window.updateColor.wait = 0; }); }
-    if (!view || viewHost !== el) { viewHost = el; view = View(el, { now, data, exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(), send: h => { ref('ans/' + playerId).set({ c: h }); touchActivity(); }, next: () => { const n = currentRoom.co; if (isHost && n && n.phase === 'reveal' && !busy) push(C.next(n, window.coParticipants(), now())); } }); }
+    if (!view || viewHost !== el) { viewHost = el; view = View(el, { now, data, exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(), send: h => { ref('ans/' + playerId).set({ c: h }); touchActivity(); }, next: () => { const n = currentRoom.co; if (!isHost || !n || busy) return; if (n.phase === 'reveal') push(C.next(n, window.coParticipants(), now())); else if (n.phase === 'answer' && n.seconds === 0) push({ rush: 1, deadline: now() + 1500 }); /* le temps d'envoyer les couleurs pas encore validées */ } }); }
     if (co.phase === 'over' && co.solo && (co.order || []).includes(playerId) && reported !== String(co.gameId)) { reported = String(co.gameId); const b = bests(), k = bestKey(co), s = soloScore(co, playerId); newBest = s > (b[k] || 0); if (newBest) { b[k] = s; try { localStorage.setItem(BEST, JSON.stringify(b)); } catch (e) {} } }
     view.render(co, { players: currentRoom.players || {}, me: playerId, out: gone() });
     if (co.phase === 'over') renderMultiEnd('color'); else document.getElementById('multiEndScreen').classList.remove('show');

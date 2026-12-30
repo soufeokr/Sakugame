@@ -39,7 +39,7 @@
     box.addEventListener('mousedown', e => { if (box.classList.contains('focus') && st.phase === 'playing' && e.target !== inp) e.preventDefault(); });
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-b]'); if (b) { inp.blur(); const f = host[b.dataset.b]; if (f) f(); return; }
-      if (e.target.closest('.bi-pass')) { if (open()) { host.pass(); sfx('tap'); } return; }
+      if (e.target.closest('.bi-pass')) { if (open() || (!mine() && host.canEnd())) { host.pass(); sfx('tap'); } return; }
       const c = e.target.closest('[data-i]'); if (c) { const i = Number(c.dataset.i), o = (st.own || {})['x' + i], id = st.cells[i]; say(plain(id) + (o ? ' : ' + ent(o.k).name + (st.solo ? '' : ' (' + nameOf(o.p) + ')') : ' — ' + help(id)), false); return; }
       if (box.classList.contains('focus') && mine()) inp.focus({ preventScroll: true });
     });
@@ -70,7 +70,7 @@
       q('[data-b=end]').hidden = !(host.end && host.canEnd());
       const left = st.cells.length - Object.keys(st.own || {}).length, turn = over ? L3('Partie terminée', 'Game over', 'Fin de la partida') : st.solo ? L3('Il reste ', '', 'Quedan ') + cases(left) + L3('', ' left', '') : me ? L3('À toi de jouer !', 'Your turn!', '¡Te toca!') : L3('Au tour de ', '', 'Turno de ') + nameOf(st.turn) + L3('', '’s turn', '');
       const t = q('.bi-turn'); t.textContent = turn; t.style.setProperty('--c', colOf(st.turn)); const mini = q('.bi-mini'); mini.textContent = turn; mini.style.setProperty('--c', colOf(st.turn));
-      q('.bi-form').hidden = over || !inGame(); q('.bi-pass').hidden = !me; q('.bi-pass').textContent = L3('Passer', 'Pass', 'Pasar'); q('.bi-send').innerHTML = '<span>' + L3('Envoyer', 'Send', 'Enviar') + '</span>' + svg('send'); q('.bi-send').setAttribute('aria-label', L3('Envoyer', 'Send', 'Enviar'));
+      q('.bi-form').hidden = over || !inGame(); q('.bi-pass').hidden = !me && !(st.seconds === 0 && !over && host.canEnd()); q('.bi-pass').textContent = me ? L3('Passer', 'Pass', 'Pasar') : L3('Passer son tour', 'Skip their turn', 'Saltar su turno'); q('.bi-send').innerHTML = '<span>' + L3('Envoyer', 'Send', 'Enviar') + '</span>' + svg('send'); q('.bi-send').setAttribute('aria-label', L3('Envoyer', 'Send', 'Enviar'));
       inp.placeholder = me ? L3('Un personnage…', 'A character…', 'Un personaje…') : L3('Prépare ta réponse…', 'Get your answer ready…', 'Prepara tu respuesta…'); inp.setAttribute('aria-label', L3('Ta réponse', 'Your answer', 'Tu respuesta'));
       grid(over); last(); who();
       const ev = st.gameId + ':' + ((st.last || {}).n === undefined ? '' : st.last.n);
@@ -101,6 +101,7 @@
     }
     function tick() {
       const bar = q('.bi-time i'), tx = q('.bi-time span'); if (st.phase !== 'playing') { bar.style.transform = 'scaleX(0)'; tx.textContent = ''; box.classList.remove('hot'); return; }
+      box.classList.toggle('free', st.seconds === 0); if (st.seconds === 0) { bar.style.transform = 'scaleX(0)'; tx.textContent = ''; box.classList.remove('hot'); return; }
       const left = Math.max(0, (st.deadline || 0) - host.now()), s = Math.min(st.seconds, Math.ceil(left / 1000)); bar.style.transform = 'scaleX(' + Math.min(1, left / (st.seconds * 1000)).toFixed(4) + ')'; tx.textContent = s + ' s'; box.classList.toggle('hot', left < 6000);
       if (s !== lastSec) { if (s <= 5 && s > 0 && mine()) sfx('tick', s <= 3 ? 'rare' : 'common'); lastSec = s; }
     }
@@ -119,7 +120,7 @@
   }
   function getBoard() { if (board) return board; const d = dict(); if (!d || typeof NICHE_DATA === 'undefined') return null; return (board = C.build(d, NICHE_DATA, typeof CHAR_ANIME_IDS !== 'undefined' ? CHAR_ANIME_IDS : {}, ANIME_COVERS)); }
   async function ready() { await load(); if (window.sakuDataReady) await window.sakuDataReady.catch(() => {}); const b = getBoard(); if (!b) throw new Error('bingo'); return b; }
-  const S = () => { const s = (currentRoom && currentRoom.settings) || {}; return { size: clampN(s.biSize, 3, 6, 5), seconds: clampN(s.biSeconds, 15, 60, 30) }; };
+  const S = () => { const s = (currentRoom && currentRoom.settings) || {}; return { size: clampN(s.biSize, 3, 6, 5), seconds: sakuSecs(s.biSeconds, 15, 60, 30) }; };
   const active = r => { const x = r || currentRoom || {}, bi = x.bi || {}; return Object.keys(x.players || {}).filter(p => (x.players[p] || {}).outInGame !== bi.gameId || !bi.gameId); };
   /* Toute avancée passe par une transaction : la réponse du joueur et la fin du temps décidée par l'hôte ne comptent jamais toutes les deux. */
   function change(from, fn) {
@@ -144,6 +145,7 @@
   };
   window.ensureBiHostTimer = function () { if (timer) return; timer = setInterval(() => { if (!(isHost && currentRoom && currentRoom.game === 'bingo' && currentRoom.state === 'playing')) { clearInterval(timer); timer = null; return; } window.biWatchdog(); }, 250); };
   const KEY = 'saku_bingo_best_v1', bests = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }; let reported = '', newBest = false;
+  const bk = bi => bi.seconds === 0 ? bi.size + '_free' : bi.size; // sans limite : record à part
   const people = n => n + ' ' + (n > 1 ? L3('personnages', 'characters', 'personajes') : L3('personnage', 'character', 'personaje'));
   const bestTxt = (b, size) => !b ? '' : b.c >= size * size ? people(b.n) : cases(b.c);
   const result = bi => ({ c: Object.keys(bi.own || {}).length, n: bi.plays || 0 });
@@ -153,17 +155,17 @@
     if (!view || viewHost !== el) {
       viewHost = el; view = View(el, { now, board: getBoard, dict, exit: () => returnToLobbyFromMulti(), end: () => hostEndGame(), canEnd: () => !!isHost, chat: () => toggleChatOverlay(),
         submit: h => { const from = currentRoom.bi, act = active(), B = getBoard(); change(from, c => now() > (c.deadline || 0) + C.LAST_OK ? null : C.answer(B, c, playerId, h.entry.key, now(), act)).then(r => { if (!r || !r.committed) showNotification(L3('Trop tard, le temps est écoulé !', 'Too late, time is up!', '¡Demasiado tarde, se acabó el tiempo!')); touchActivity(); }, () => {}); },
-        pass: () => { const from = currentRoom.bi, act = active(); change(from, c => C.pass(c, playerId, now(), act, 'pass')).then(() => touchActivity(), () => {}); } });
+        pass: () => { const from = currentRoom.bi, act = active(), who = from.turn === playerId || !isHost ? playerId : from.turn; change(from, c => C.pass(c, who, now(), act, 'pass')).then(() => touchActivity(), () => {}); } });
     }
-    if (bi.phase === 'over' && bi.solo && reported !== String(bi.gameId) && (bi.order || []).includes(playerId)) { reported = String(bi.gameId); const r = result(bi), b = bests(); newBest = r.c > 0 && C.better(r, b[bi.size]); if (newBest) { b[bi.size] = r; try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} } }
-    view.render(bi, { players: currentRoom.players || {}, me: playerId, seats: bi.seats, best: bestTxt(bests()[bi.size], bi.size) });
+    if (bi.phase === 'over' && bi.solo && reported !== String(bi.gameId) && (bi.order || []).includes(playerId)) { reported = String(bi.gameId); const r = result(bi), b = bests(), k = bk(bi); newBest = r.c > 0 && C.better(r, b[k]); if (newBest) { b[k] = r; try { localStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {} } }
+    view.render(bi, { players: currentRoom.players || {}, me: playerId, seats: bi.seats, best: bestTxt(bests()[bk(bi)], bi.size) });
     if (bi.phase === 'over') renderMultiEnd('bingo'); else document.getElementById('multiEndScreen').classList.remove('show');
   };
   /* Écran de fin : classement, puis un exemple de réponse pour les cases restées libres. */
   window.biEnd = function () {
     const bi = currentRoom.bi || {}, P = currentRoom.players || {}, n = bi.count || {}, rank = C.ranking(bi).filter(p => P[p]), rows = rank.map(p => ({ pid: p, pts: cases(n[p] || 0) })), B = getBoard(), free = B ? B.free(bi) : [];
     const extra = free.length ? '<h3>' + L3('Il fallait trouver, par exemple', 'You could have played, for example', 'Se podía jugar, por ejemplo') + '</h3><ul>' + free.map(i => { const e = B.example(bi, i); return e ? '<li>' + pic(e.img, e.name, 'bi-pic') + '<div><small>' + esc(plain(bi.cells[i])) + '</small><strong>' + esc(e.name) + '</strong></div></li>' : ''; }).join('') + '</ul>' : '';
-    if (bi.solo) { const r = result(bi), full = r.c >= bi.cells.length, b = bestTxt(bests()[bi.size], bi.size); return { won: full, title: full ? L3('Grille complète !', 'Full grid!', '¡Cartón completo!') : cases(r.c) + L3(' sur ', ' out of ', ' de ') + bi.cells.length, sub: newBest ? people(r.n) + ', ' + L3('nouveau record !', 'new personal best!', '¡nuevo récord!') : people(r.n) + (b ? ', ' + L3('ton record : ', 'your best: ', 'tu récord: ') + b : ''), rows, extra }; }
+    if (bi.solo) { const r = result(bi), full = r.c >= bi.cells.length, b = bestTxt(bests()[bk(bi)], bi.size); return { won: full, title: full ? L3('Grille complète !', 'Full grid!', '¡Cartón completo!') : cases(r.c) + L3(' sur ', ' out of ', ' de ') + bi.cells.length, sub: newBest ? people(r.n) + ', ' + L3('nouveau record !', 'new personal best!', '¡nuevo récord!') : people(r.n) + (b ? ', ' + L3('ton record : ', 'your best: ', 'tu récord: ') + b : ''), rows, extra }; }
     const win = bi.winners || [], me = win.includes(playerId), inG = (bi.order || []).includes(playerId), names = win.map(p => (P[p] || {}).name || (bi.names || {})[p] || '?').join(', ');
     return { won: inG ? me : null, title: me ? (win.length > 1 ? L3('Égalité en tête !', 'Tied for first!', '¡Empate en cabeza!') : L3('Bingo, tu gagnes !', 'Bingo, you win!', '¡Bingo, has ganado!')) : L3('Partie terminée !', 'Game over!', '¡Fin de la partida!'), sub: win.length ? names + ' : ' + cases(n[win[0]] || 0) : L3('Personne n’a coché de case.', 'Nobody ticked a square.', 'Nadie marcó ninguna casilla.'), rows, extra };
   };

@@ -3,7 +3,7 @@
    L'état de la partie est un objet simple, partagé tel quel dans le salon (rooms/<code>/wb) ; chaque action rend un nouvel état. */
 (function (global) {
   'use strict';
-  const LIVES = 3, SECONDS = 12, MIN_FUSE = 5000, SOLO_WIN = 15;
+  const FAR = 1e12, LIVES = 3, SECONDS = 12, MIN_FUSE = 5000, SOLO_WIN = 15;
   const STOP = new Set(['the', 'von', 'van', 'del', 'des', 'and', 'all', 'kun', 'san', 'chan', 'sama', 'miss', 'mrs', 'for', 'with', 'from', 'jr']);
 
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -39,6 +39,13 @@
     (titles || []).forEach(t => {
       const e = { key: 't' + t.id, kind: 'title', name: t.name, img: t.img || '', series: '', r: '', k: 1e6 + (t.k || 0), al: t.al || [] }; entries.push(e);
       [t.name].concat(t.al || []).forEach(a => { if (flat(a).length > 2) add(a, e); });
+    });
+    // Autres noms de la série d'un personnage (« Boku no Hero Academia », « L'Attaque des Titans ») : la recherche par animé s'en sert.
+    const tl = (titles || []).slice().sort((a, b) => (a.k || 0) - (b.k || 0)).map(t => { const l = [t.name].concat(t.al || []); return [l, l.map(x => norm(x) + ' ')]; }), ser = new Map();
+    entries.forEach(e => {
+      if (e.kind !== 'char' || !e.series) return; let l = ser.get(e.series);
+      if (!l) { const n = norm(e.series.replace(/\([^)]*\)/g, '')) + ' ', eq = tl.filter(t => t[1].includes(n)), near = n.length > 4 ? tl.filter(t => !eq.includes(t) && t[1].some(x => x.startsWith(n))) : []; ser.set(e.series, l = [...new Set([e.series].concat(...eq.slice(0, 2).concat(near.slice(0, 4)).map(t => t[0])))]); }
+      e.sal = l;
     });
     // Difficulté = nombre de personnages connus (1500 premiers) qui contiennent la syllabe.
     const tiers = [[], [], [], []];
@@ -91,7 +98,7 @@
   const copy = st => JSON.parse(JSON.stringify(st));
   const alive = (st, active) => (st.order || []).filter(p => ((st.lives || {})[p] || 0) > 0 && (!active || active.includes(p)));
   function fuseOf(st) {
-    const start = (st.seconds || SECONDS) * 1000, n = st.solo ? st.turnNo : Math.floor(st.turnNo / Math.max(1, (st.order || []).length));
+    if (st.seconds === 0) return FAR; const start = (st.seconds || SECONDS) * 1000, n = st.solo ? st.turnNo : Math.floor(st.turnNo / Math.max(1, (st.order || []).length));
     return Math.max(Math.min(MIN_FUSE, start), start - n * (st.solo ? 250 : 500));
   }
   function deal(dict, st, now, rnd) { // nouvelle syllabe, mèche neuve
@@ -102,7 +109,7 @@
   function start(dict, pids, opt, now, rnd) {
     opt = opt || {}; rnd = rnd || Math.random;
     const order = pids.slice(); for (let i = order.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [order[i], order[k]] = [order[k], order[i]]; }
-    const st = { gameId: opt.gameId || now, phase: 'playing', solo: order.length === 1, order, turn: order[0], turnNo: 0, lives: {}, words: {}, used: {}, max: Math.max(1, Math.min(5, opt.lives || LIVES)), seconds: Math.max(6, Math.min(20, opt.seconds || SECONDS)) };
+    const st = { gameId: opt.gameId || now, phase: 'playing', solo: order.length === 1, order, turn: order[0], turnNo: 0, lives: {}, words: {}, used: {}, max: Math.max(1, Math.min(5, opt.lives || LIVES)), seconds: opt.seconds === 0 ? 0 : Math.max(6, Math.min(20, opt.seconds || SECONDS)) };
     order.forEach(p => { st.lives[p] = st.max; st.words[p] = 0; });
     deal(dict, st, now, rnd); st.deadline += 3000; st.startAt = now + 3000; // 3 s pour se préparer
     return st;
@@ -157,7 +164,7 @@
     return (st.order || []).slice().sort((a, b) => (b === st.winner) - (a === st.winner) || (l[b] || 0) - (l[a] || 0) || (w[b] || 0) - (w[a] || 0));
   }
   /* Propositions pendant la frappe : [{e, as}] du plus probable au moins probable. `as` = surnom ou titre traduit qui correspond, s'il n'est pas le nom affiché. */
-  const soft = s => norm(s).replace(/ou/g, 'o').replace(/oo/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e'), cache = new WeakMap();
+  const soft = s => norm(s).replace(/ou/g, 'o').replace(/oo/g, 'o').replace(/uu/g, 'u').replace(/aa/g, 'a').replace(/ii/g, 'i').replace(/ee/g, 'e'), cache = new WeakMap(), sers = new WeakMap();
   const names = e => { let n = cache.get(e); if (!n) cache.set(e, n = [e.name].concat(e.al || []).map(t => [' ' + soft(t) + ' ', t]).filter(x => x[0].length > 3)); return n; };
   function suggest(list, text, max, skip) {
     const q = soft(text), ws = q.split(' ').filter(Boolean); if (q.replace(/ /g, '').length < 2) return []; const out = [];
@@ -170,11 +177,21 @@
       });
       if (best < 9) out.push([best, e, as]);
     });
-    if (!out.length && q.length >= 5) list.forEach(e => { // petite faute de frappe
+    // Recherche par animé : après les noms, les personnages de la série, du plus connu au moins connu.
+    const more = [], got = new Set(out.map(x => x[1])), memo = new Map();
+    if (q.length >= 3 && !ws.every(w => STOP.has(w))) list.forEach(e => {
+      if (!e.sal || got.has(e) || (skip && skip(e))) return; let m = memo.get(e.sal);
+      if (!m) { let s = sers.get(e.sal); if (!s) sers.set(e.sal, s = e.sal.map(t => ' ' + soft(t) + ' ')); m = { r: 9, w: ws.map(w => s.some(n => n.includes(' ' + w))) }; s.forEach(n => { const r = n === ' ' + q + ' ' ? 5 : n.startsWith(' ' + q) ? 6 : ws.every(w => n.includes(' ' + w)) ? 7 : 9; if (r < m.r) m.r = r; }); memo.set(e.sal, m); }
+      let r = m.r; if (r === 9 && ws.length > 1 && m.w.includes(true)) { const n = names(e); if (ws.some((w, i) => !m.w[i]) && ws.every((w, i) => m.w[i] || n.some(([x]) => x.includes(' ' + w)))) r = 8; } // « todoroki hero academia »
+      if (r < 9) more.push([r, e, '']);
+    });
+    if (!out.length && !more.length && q.length >= 5) list.forEach(e => { // petite faute de frappe
       if (skip && skip(e)) return; const c = q.replace(/ /g, ''), h = names(e).find(([n]) => { const f = n.replace(/ /g, ''); return (f[0] === c[0] && near(c, f)) || n.trim().split(' ').some(w => w.length > 4 && w[0] === c[0] && near(c, w)); }); if (h) out.push([5, e, h[1] === e.name ? '' : h[1]]);
     });
-    return out.sort((a, b) => a[0] - b[0] || a[1].k - b[1].k).slice(0, max || 6).map(x => ({ e: x[1], as: x[2] }));
+    const by = (a, b) => a[0] - b[0] || a[1].k - b[1].k;
+    const a = out.sort(by).slice(0, max || 6), m = more.sort(by).slice(0, 24), i = m.length && m[0][0] === 5 ? a.filter(x => x[0] < 2).length : a.length, A = x => ({ e: x[1], as: x[2] });
+    return a.slice(0, i).map(A).concat(m.map(x => ({ e: x[1], as: '', ser: 1 })), a.slice(i).map(A)); // titre exact d'un animé : sa série passe avant les surnoms
   }
-  const api = { suggest, LIVES, SECONDS, SOLO_WIN, norm, flat, canon, near, build, check, start, answer, explode, prune, alive, ranking, ABC, type, examples, level };
+  const api = { suggest, FAR, LIVES, SECONDS, SOLO_WIN, norm, flat, canon, near, build, check, start, answer, explode, prune, alive, ranking, ABC, type, examples, level };
   global.WordbombCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
