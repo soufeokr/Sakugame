@@ -10,7 +10,8 @@
     {id:'codenames',name:'Code Names',icon:'codenames'}, {id:'snapshot',name:'Snapshot!',icon:'snapshot'},
     {id:'wordbomb',name:'Wordbomb',icon:'wordbomb'},
     {id:'niche',name:'Niche!',icon:'niche'},
-    {id:'bingo',name:'Bingo',icon:'bingo'}
+    {id:'bingo',name:'Bingo',icon:'bingo'},
+    {id:'color',name:'Color Guess',icon:'color'}
   ];
   const COLLECTION_NAMES = {
     collection: 'Collection completed', boosters: 'Boosters opened',
@@ -282,7 +283,7 @@
       const counted = r.counted; delete r.counted; delete r.reason;
       if (counted) notify('Game complete: experience earned!');
       apply(r); scheduleFetch();
-    }).catch(() => { pending.delete(id); if (uid === boundUid && !(/^(wordbomb|niche|bingo)$/.test(kind) && /\/test\//.test(location.pathname))) notify('Progress could not be saved.'); });
+    }).catch(() => { pending.delete(id); if (uid === boundUid && !(/^(wordbomb|niche|bingo|color)$/.test(kind) && /\/test\//.test(location.pathname))) notify('Progress could not be saved.'); });
   }
   function round(kind, gid, index, won) {
     if (!currentAccount || !boundUid || !gid || !roomCode || !currentRoom || !['blur', 'snapshot'].includes(kind) || !Number.isInteger(index) || index < 0 || index > 199) return;
@@ -298,13 +299,16 @@
   }
   function multi(kind, room) {
     if (!room || !room.players || !room.players[playerId]) return;
-    const k = {battle: 'br', race: 'rc', blur: 'bg', snapshot: 'sn', codenames: 'cn', wordbomb: 'wb', niche: 'ni', bingo: 'bi'}[kind], g = room[k];
+    const k = {battle: 'br', race: 'rc', blur: 'bg', snapshot: 'sn', codenames: 'cn', wordbomb: 'wb', niche: 'ni', bingo: 'bi', color: 'co'}[kind], g = room[k];
     if (!g || !g.gameId || room.players[playerId].outInGame === g.gameId) return;
     let won = false;
     if (kind === 'race') { if (g.targetPid !== playerId && !(g.hunters || []).includes(playerId)) return; won = g.winner === playerId; }
     else if (kind === 'bingo') { // solo : victoire quand la grille est complète
       if (!(g.order || []).includes(playerId) || !(g.count || {})[playerId]) return;
       won = g.solo ? Object.keys(g.own || {}).length >= (g.cells || []).length : (g.winners || []).includes(playerId);
+    }
+    else if (kind === 'color') { // solo : 75 % de moyenne, ou 8 manches en mode cœurs
+      if (!(g.order || []).includes(playerId) || !(g.scores || {})[window.ColorCore.unitOf(g, playerId)]) return; won = window.coWon(g, playerId);
     }
     else if (kind === 'niche') { // solo : 50 points par manche en moyenne pour une victoire
       if (!(g.order || []).includes(playerId)) return;

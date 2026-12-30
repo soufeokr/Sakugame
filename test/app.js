@@ -32,7 +32,7 @@
     function ic(n, cls) {
       return '<svg class="ic' + (cls ? ' ' + cls : '') + '" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
     }
-    const GAME_ICONS = { guesswho: 'game-guesswho', undercover: 'game-undercover', battle: 'game-battle', race: 'game-race', blur: 'game-blur', hotcold: 'game-hotcold', codenames: 'game-codenames', snapshot: 'game-snapshot', wordbomb: 'game-wordbomb', niche: 'game-niche', bingo: 'game-bingo' }; // b279 : logos des jeux
+    const GAME_ICONS = { guesswho: 'game-guesswho', undercover: 'game-undercover', battle: 'game-battle', race: 'game-race', blur: 'game-blur', hotcold: 'game-hotcold', codenames: 'game-codenames', snapshot: 'game-snapshot', wordbomb: 'game-wordbomb', niche: 'game-niche', bingo: 'game-bingo', color: 'game-color' }; // b279 : logos des jeux
 
     // 🌐 i18n shims (lang.js). Everything stays English if lang.js fails to load.
     function tPO(id, vars) { // sentence pattern with a name/word inside
@@ -272,6 +272,10 @@
       bingo: { title: 'Bingo', icon: 'game-bingo', players: 'solo or up to 12', slides: [
         { t: 'One grid for everyone', d: 'Each square holds a trait: a type of anime, an era, a hair color… On your turn, name a character.', s: htScene(htBadges([['Pink hair', ''], ['Isekai', '']]) + htQ('Zero Two', 'SEND')) },
         { t: 'Tick as many as you can', d: 'The character ticks every free square it fits, in your color. The most squares wins the game.', s: htScene('<div class="mk-chips">' + htChip('Pink hair', 'ok') + htChip('Mecha', 'ok') + htChip('+2', '') + '</div>') }
+      ]},
+      color: { title: 'Color Guess', icon: 'game-color', players: 'solo or up to 12', slides: [
+        { t: 'Find the missing color', d: 'Part of an anime character has lost its color. Everyone mixes the color at the same time and sees the picture change live.', s: htScene('<div class="mk-chips">' + htChip('Hair', '') + htChip('?', 'ok') + '</div>') },
+        { t: 'The closer, the better', d: 'Each guess gets a percentage. Play for points, or for hearts: the furthest guess loses one. Teams score the average of their members.', s: htScene('<div class="mk-chips">' + htChip('54%', '') + htChip('96%', 'ok') + '</div>') }
       ]},
       niche: { title: 'Niche!', icon: 'game-niche', players: 'solo or up to 12', slides: [
         { t: 'Find the least known answer', d: 'Everyone gets the same category. Secretly type an answer that fits it: the less known it is, the more points you get.', s: htScene(htBadges([['Pink hair', '']]) + htQ('Yuno Gasai', 'SEND')) },
@@ -1007,7 +1011,7 @@
     // 🔒 b325: room visibility — private (code only) · friends (listed for the host's friends) · public (listed for everyone)
     function sakuVis(v) { return v === 'public' || v === 'friends' ? v : 'private'; }
     // 🧪 Le site test partage ses salons avec le vrai site : un jeu qui n'existe que sur le test reste en salon privé.
-    const SAKU_TEST_ONLY = /\/test\//.test(location.pathname) ? ['wordbomb', 'niche', 'bingo'] : [];
+    const SAKU_TEST_ONLY = /\/test\//.test(location.pathname) ? ['wordbomb', 'niche', 'bingo', 'color'] : [];
     function sakuVisLabel(v) { v = sakuVis(v); return v === 'public' ? 'Public' : v === 'friends' ? 'Friends' : 'Private'; }
     let sakuUidHealed = null;
     function sakuSeatUid() { try { return sakuMyDcId() || null; } catch (e) { return null; } }
@@ -1082,7 +1086,7 @@
     //   opponent gets a ❌ color, finds give points, ranking at the end.
     // game === 'race': one player is the TARGET (picks the mystery character
     //   & answers questions); the hunters race to find it first.
-    const GAME_LABELS = { guesswho: 'Detective', undercover: 'Undercover', battle: 'Detective Royale', race: 'Wanted!', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Code Names', snapshot: 'Snapshot!', wordbomb: 'Wordbomb', niche: 'Niche!', bingo: 'Bingo' };
+    const GAME_LABELS = { guesswho: 'Detective', undercover: 'Undercover', battle: 'Detective Royale', race: 'Wanted!', blur: 'Blur Guess', hotcold: 'Cold Case', codenames: 'Code Names', snapshot: 'Snapshot!', wordbomb: 'Wordbomb', niche: 'Niche!', bingo: 'Bingo', color: 'Color Guess' };
     let hostHcMode = 'shared';    // 🔀 Hot & Cold hint mode: 'shared' (everyone sees every proposal) | 'individual' (each seeker sees ONLY their own)
     let hostHcHideRank = false;   // 📊 Hot & Cold: hide the live points ranking until match end
     function setHostHcMode(m) {
@@ -1114,6 +1118,7 @@
     const BLUR_STAGE_SEC_MIN = 5, BLUR_STAGE_SEC_MAX = 30; // ⏱ timer slider bounds
     let hostBgRounds = BLUR_ROUNDS_DEFAULT; // rounds option on the create-room screen
     let hostBiSize = 5, hostBiSeconds = 30; // 🔢 Bingo : taille de la grille et temps par tour
+    let hostCo = { coRounds: 8, coSeconds: 20, coMode: 'points', coLives: 3, coTeams: 0 }; // 🎨 Color Guess
     let hostNiRounds = 8, hostNiSeconds = 25, hostNiTypes = 'series,anime,look,mix,special'; // 🎯 Niche!
     let hostWbLives = 3, hostWbSeconds = 12; // 💣 Wordbomb : vies et durée de départ
     let hostSnRounds = 10;              // 📸 Snapshot! rounds option (4–20)
@@ -1218,7 +1223,7 @@
       const chatBtn = document.getElementById('chatToggleBtn');
       const chatVisible = (screenId === 'lobbyScreen' || screenId === 'gameScreen' || screenId === 'undercoverScreen' || screenId === 'battleScreen' || screenId === 'raceScreen' || screenId === 'blurScreen' || screenId === 'hotcoldScreen');
       // 📱 b121: during any GAME screen the phone hides the big site logo (body.in-game)
-      document.body.classList.toggle('in-game', ['gameScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'codenamesScreen', 'hotcoldScreen', 'undercoverScreen'].indexOf(screenId) !== -1);
+      document.body.classList.toggle('in-game', ['gameScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'colorScreen', 'codenamesScreen', 'hotcoldScreen', 'undercoverScreen'].indexOf(screenId) !== -1);
       if (chatBtn) chatBtn.style.display = chatVisible ? 'flex' : 'none';
       document.body.classList.toggle('has-chat-fab', !!chatVisible); // laisse de la place sous le contenu pour la bulle de discussion
       if (!chatVisible) { closeChatOverlay(); chatUnread = 0; updateChatBadge(); }
@@ -1462,7 +1467,7 @@
     // Back/Forward arrows ONLY change the visible page — you STAY connected to your room:
     // the game keeps running, and walking forward drops you right back into it.
     const R_PAGES = { home: 'homepageScreen', rules: 'gamesMenuScreen', rooms: 'homepageScreen', join: 'joinRoomScreen', setup: 'hostRoomScreen', cards: 'cardsScreen', showcase: 'showcaseScreen', cardhome: 'cardHomeScreen', market: 'marketScreen', collection: 'collectionScreen', quests: 'questsScreen', ranking: 'leaderboardScreen', encyclopedia: 'encyclopediaScreen', summon: 'summonScreen', settings: 'preferencesScreen', account: 'accountScreen', referral: 'referralScreen', support: 'supportScreen' };
-    const R_ROOM_SCREENS = ['lobbyScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'hotcoldScreen', 'codenamesScreen', 'spectateScreen', 'selectionScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen'];
+    const R_ROOM_SCREENS = ['lobbyScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'hotcoldScreen', 'codenamesScreen', 'spectateScreen', 'selectionScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'colorScreen'];
     let R_lastRoomScreen = 'lobbyScreen'; // live room screen, so Forward re-enters the exact game view
     let R_muteHash = false;    // hash change came from us — skip the next hashchange render
     let R_fromRouter = false;  // screen change came from a route render — don't push history
@@ -1502,7 +1507,7 @@
       showScreen(R_lastRoomScreen || 'lobbyScreen');
       // Refresh the visible game, including timers and end-of-game overlays.
       if(currentRoom.state==='playing' || currentRoom.state==='finished'){
-        const updates={guesswho:updateGame,undercover:updateUndercover,battle:updateBattle,race:updateRace,blur:updateBlur,snapshot:updateSnapshot,wordbomb:updateWordbomb,niche:updateNiche,bingo:updateBingo,codenames:updateCodenames,hotcold:updateHotcold};
+        const updates={guesswho:updateGame,undercover:updateUndercover,battle:updateBattle,race:updateRace,blur:updateBlur,snapshot:updateSnapshot,wordbomb:updateWordbomb,niche:updateNiche,bingo:updateBingo,color:updateColor,codenames:updateCodenames,hotcold:updateHotcold};
         try{(updates[currentRoom.game]||updateGame)();}catch(e){console.error(e);}
       }
     }
@@ -1753,14 +1758,15 @@
         snRounds: hostSnRounds, snDiff: sakuDiffSetSan(hostSnDiff), snGroup: hostSnGroup ? 1 : 0, // 📸 Snapshot! options
         wbLives: hostWbLives, wbSeconds: hostWbSeconds, // 💣 Wordbomb
         niRounds: hostNiRounds, niSeconds: hostNiSeconds, niTypes: hostNiTypes, // 🎯 Niche!
-        biSize: hostBiSize, biSeconds: hostBiSeconds // 🔢 Bingo
+        biSize: hostBiSize, biSeconds: hostBiSeconds, // 🔢 Bingo
+        ...hostCo // 🎨 Color Guess
       };
     }
     // Restore a snapshot into the whole form (clamped + guarded)
     function applyRoomConfig(cfg) {
       if (!cfg || typeof cfg !== 'object') return;
-      const GAMES = ['guesswho', 'battle', 'race', 'blur', 'undercover', 'hotcold', 'codenames', 'snapshot', 'wordbomb', 'niche', 'bingo'];
-      if (['guesswho', 'battle', 'race', 'blur', 'undercover', 'hotcold', 'codenames', 'snapshot', 'wordbomb', 'niche', 'bingo'].indexOf(cfg.game) >= 0) { hostGame = cfg.game; document.getElementById('gameSelect').value = cfg.game; }
+      const GAMES = ['guesswho', 'battle', 'race', 'blur', 'undercover', 'hotcold', 'codenames', 'snapshot', 'wordbomb', 'niche', 'bingo', 'color'];
+      if (['guesswho', 'battle', 'race', 'blur', 'undercover', 'hotcold', 'codenames', 'snapshot', 'wordbomb', 'niche', 'bingo', 'color'].indexOf(cfg.game) >= 0) { hostGame = cfg.game; document.getElementById('gameSelect').value = cfg.game; }
       // 🔒 visibility radios
       let vis = sakuVis(cfg.visibility); if (vis === 'friends' && !currentAccount) vis = 'private';
       roomVisibility = vis;
@@ -1794,6 +1800,8 @@
       selectHostBgMode(cfg.bgMode === 'covers' ? 'covers' : 'characters');
       // 🔢 bingo
       biSetSize('host', cfg.biSize); hostBiSeconds = clampN(cfg.biSeconds, 15, 60, 30); document.getElementById('hostBiSecondsSlider').value = hostBiSeconds; updateBiSliders();
+      // 🎨 color
+      hostCo = coSan(cfg); coPaint('host', hostCo);
       // 🎯 niche
       hostNiRounds = clampN(cfg.niRounds, 3, 15, 8); document.getElementById('hostNiRoundsSlider').value = hostNiRounds;
       hostNiSeconds = clampN(cfg.niSeconds, 15, 60, 25); document.getElementById('hostNiSecondsSlider').value = hostNiSeconds;
@@ -1919,7 +1927,8 @@
         snRounds: clampN(s.snRounds, 4, 20, 10), snDiff: sakuDiffSetSan(s.snDiff), snGroup: s.snGroup ? 1 : 0,
         wbLives: clampN(s.wbLives, 1, 5, 3), wbSeconds: clampN(s.wbSeconds, 6, 20, 12),
         niRounds: clampN(s.niRounds, 3, 15, 8), niSeconds: clampN(s.niSeconds, 15, 60, 25), niTypes: niTypesSan(s.niTypes),
-        biSize: clampN(s.biSize, 3, 6, 5), biSeconds: clampN(s.biSeconds, 15, 60, 30)
+        biSize: clampN(s.biSize, 3, 6, 5), biSeconds: clampN(s.biSeconds, 15, 60, 30),
+        ...coSan(s)
       };
     }
     // …and loading writes the saved settings straight into the current room
@@ -1962,6 +1971,7 @@
         }
         if (g === 'blur') { updates['settings/bgDiff'] = sakuDiffSetSan(cfg.bgDiff); updates['settings/bgGroup'] = cfg.bgGroup ? 1 : 0; }
         if (g === 'bingo') { updates['settings/biSize'] = clampN(cfg.biSize, 3, 6, 5); updates['settings/biSeconds'] = clampN(cfg.biSeconds, 15, 60, 30); } // 🔢
+        if (g === 'color') { const c = coSan(cfg); Object.keys(c).forEach(k => { updates['settings/' + k] = c[k]; }); } // 🎨
         if (g === 'niche') { updates['settings/niRounds'] = clampN(cfg.niRounds, 3, 15, 8); updates['settings/niSeconds'] = clampN(cfg.niSeconds, 15, 60, 25); updates['settings/niTypes'] = niTypesSan(cfg.niTypes); } // 🎯
         if (g === 'wordbomb') { updates['settings/wbLives'] = clampN(cfg.wbLives, 1, 5, 3); updates['settings/wbSeconds'] = clampN(cfg.wbSeconds, 6, 20, 12); } // 💣
         if (g === 'snapshot') { updates['settings/snRounds'] = clampN(cfg.snRounds, 4, 20, 10); updates['settings/snDiff'] = sakuDiffSetSan(cfg.snDiff); updates['settings/snGroup'] = cfg.snGroup ? 1 : 0; } // 📸
@@ -1995,8 +2005,8 @@
       // 🎮 highlight the matching mini card
       document.querySelectorAll('#hostGamePick .game-pick-card').forEach(function (c) { c.classList.toggle('selected', c.dataset.game === hostGame); });
       const isUc = hostGame === 'undercover';
-      const isMulti = hostGame === 'battle' || hostGame === 'race' || hostGame === 'blur' || hostGame === 'codenames' || hostGame === 'snapshot' || hostGame === 'wordbomb' || hostGame === 'niche' || hostGame === 'bingo';
-      const isBi = hostGame === 'bingo', isNi = hostGame === 'niche', isWb = hostGame === 'wordbomb';
+      const isMulti = hostGame === 'battle' || hostGame === 'race' || hostGame === 'blur' || hostGame === 'codenames' || hostGame === 'snapshot' || hostGame === 'wordbomb' || hostGame === 'niche' || hostGame === 'bingo' || hostGame === 'color';
+      const isBi = hostGame === 'bingo', isCo = hostGame === 'color', isNi = hostGame === 'niche', isWb = hostGame === 'wordbomb';
       const isBlur = hostGame === 'blur';
       const isSnap = hostGame === 'snapshot';
       const isCn = hostGame === 'codenames';
@@ -2008,12 +2018,12 @@
       document.querySelectorAll('#hostHcSettings').forEach(el => { el.style.display = hostGame === 'hotcold' ? 'block' : 'none'; });
       // ⚙️ Game tab: pool for all but Undercover; Detective board settings for
       // guesswho/battle/race (Blur & Hot & Cold draw from the FULL pool — no count)
-      document.getElementById('hostPoolGroup').style.display = (isUc || isSnap || isWb || isNi || isBi) ? 'none' : 'block'; // b110: snapshot has no character pool
+      document.getElementById('hostPoolGroup').style.display = (isUc || isSnap || isWb || isNi || isBi || isCo) ? 'none' : 'block'; // b110: snapshot has no character pool
       // 👀🎲 HC/Blur get the simplified Random/Watched pair; Detective games keep Generic/Favorites/Mix
       const watchUi = isBlur || hostGame === 'hotcold';
       document.getElementById('hostPoolSrcGwGroup').style.display = watchUi ? 'none' : 'block';
       document.getElementById('hostPoolSrcWatchGroup').style.display = watchUi ? 'block' : 'none';
-      document.getElementById('hostGwSettings').style.display = (isUc || isBlur || isSnap || isWb || isNi || isBi || hostGame === 'hotcold' || isCn) ? 'none' : 'block'; // CN board is always a 4×6 = 24
+      document.getElementById('hostGwSettings').style.display = (isUc || isBlur || isSnap || isWb || isNi || isBi || isCo || hostGame === 'hotcold' || isCn) ? 'none' : 'block'; // CN board is always a 4×6 = 24
       document.getElementById('hostUcSettings').style.display = isUc ? 'block' : 'none';
       document.getElementById('hostMultiSettings').style.display = isMulti ? 'block' : 'none';
       // ❤️/❓ sliders are Race-only, 🌫️ options are Blur-only
@@ -2021,6 +2031,7 @@
       document.querySelectorAll('.blur-only-settings').forEach(el => { el.style.display = isBlur ? 'block' : 'none'; });
       document.querySelectorAll('.snap-only-settings').forEach(el => { el.style.display = isSnap ? 'block' : 'none'; });
       document.querySelectorAll('.bi-only-settings').forEach(el => { el.style.display = isBi ? 'block' : 'none'; });
+      document.querySelectorAll('.co-only-settings').forEach(el => { el.style.display = isCo ? 'block' : 'none'; }); if (isCo) coPaint('host', hostCo);
       document.querySelectorAll('.ni-only-settings').forEach(el => { el.style.display = isNi ? 'block' : 'none'; });
       document.querySelectorAll('.wb-only-settings').forEach(el => { el.style.display = isWb ? 'block' : 'none'; });
       if (isMulti) {
@@ -2031,8 +2042,8 @@
       try { sakuGameCardInto(document.getElementById('hostGameCard'), hostGame); } catch (e) {}
     }
     // 📱 compact game picker (phone): a small button opens a window listing all games
-    const GAME_PICK_ORDER = ['guesswho', 'battle', 'race', 'blur', 'undercover', 'hotcold', 'codenames', 'snapshot', 'wordbomb', 'niche', 'bingo'];
-    const GAME_PLAYERS_TXT = { guesswho: '2 players', battle: '3-12 players', race: '3-12 players', blur: '1-12 players', undercover: '3-12 players', hotcold: '2-12 players', codenames: '4-12 players', snapshot: '1-12 players', wordbomb: '1-12 players', niche: '1-12 players', bingo: '1-12 players' };
+    const GAME_PICK_ORDER = ['guesswho', 'battle', 'race', 'blur', 'undercover', 'hotcold', 'codenames', 'snapshot', 'wordbomb', 'niche', 'bingo', 'color'];
+    const GAME_PLAYERS_TXT = { guesswho: '2 players', battle: '3-12 players', race: '3-12 players', blur: '1-12 players', undercover: '3-12 players', hotcold: '2-12 players', codenames: '4-12 players', snapshot: '1-12 players', wordbomb: '1-12 players', niche: '1-12 players', bingo: '1-12 players', color: '1-12 players' };
     let gamePickCtx = 'host'; // 'host' = create-room button · 'modal' = lobby ⚙️ settings bar
     function openGamePickModal(mode) {
       gamePickCtx = (mode === 'modal') ? 'modal' : 'host';
@@ -2114,6 +2125,18 @@
       const s = clampN(document.getElementById('modalBiSecondsSlider').value, 15, 60, 30); document.getElementById('modalBiSecondsValue').textContent = s + 's';
       if (isHost && currentRoom && currentRoom.game === 'bingo') { await database.ref('rooms/' + roomCode + '/settings/biSeconds').set(s); touchActivity(); }
     }
+    // 🎨 Color Guess : réglages (mêmes contrôles à la création et dans le salon)
+    function coSan(s) { s = s || {}; const t = Number(s.coTeams); return { coRounds: clampN(s.coRounds, 3, 15, 8), coSeconds: clampN(s.coSeconds, 10, 60, 20), coMode: s.coMode === 'hearts' ? 'hearts' : 'points', coLives: clampN(s.coLives, 1, 5, 3), coTeams: [2, 3, 4].includes(t) ? t : 0 }; }
+    function coPaint(w, c) {
+      [['Rounds', ''], ['Seconds', 's'], ['Lives', '']].forEach(([k, u]) => { document.getElementById(w + 'Co' + k + 'Slider').value = c['co' + k]; document.getElementById(w + 'Co' + k + 'Value').textContent = c['co' + k] + u; });
+      document.querySelectorAll('#' + w + 'CoMode [data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === c.coMode)); document.querySelectorAll('#' + w + 'CoTeams [data-v]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.v) === c.coTeams));
+      document.getElementById(w + 'CoRoundsRow').style.display = c.coMode === 'hearts' ? 'none' : ''; document.getElementById(w + 'CoLivesRow').style.display = c.coMode === 'hearts' ? '' : 'none';
+    }
+    async function coSet(w, k, v) {
+      const c = coSan({ ...(w === 'host' ? hostCo : (currentRoom || {}).settings), [k]: v }); coPaint(w, c);
+      if (w === 'host') { hostCo = c; return; }
+      if (isHost && currentRoom && currentRoom.game === 'color') { await database.ref('rooms/' + roomCode + '/settings').update(c); touchActivity(); }
+    }
     // 🎯 Niche! : types de catégories choisis (au moins un)
     const NI_TYPES = ['series', 'anime', 'look', 'mix', 'special'];
     function niTypesSan(v) { const l = String(v == null ? '' : v).split(',').filter(t => NI_TYPES.includes(t)); return (l.length ? l : NI_TYPES).join(','); }
@@ -2187,8 +2210,8 @@
         const isUc = game === 'undercover';
         const isMulti = game === 'battle' || game === 'race' || game === 'blur' || game === 'codenames';
         const isWatchGame = game === 'blur' || game === 'hotcold';
-      if (!isUc && !isWatchGame && game !== 'snapshot' && game !== 'wordbomb' && game !== 'niche' && game !== 'bingo' && hostSource === 'favorites' && hostAccounts.length === 0) { showNotification('Favorites needs a synced AniList account (profile menu) — or switch the pool to Generic!'); return; }
-      if (!isUc && !isWatchGame && game !== 'snapshot' && game !== 'wordbomb' && game !== 'niche' && game !== 'bingo' && hostSource === 'watched' && hostAccounts.length === 0) { showNotification('Watched needs a synced AniList account (profile menu) — or pick another pool!'); return; }
+      if (!isUc && !isWatchGame && game !== 'snapshot' && game !== 'wordbomb' && game !== 'niche' && game !== 'bingo' && game !== 'color' && hostSource === 'favorites' && hostAccounts.length === 0) { showNotification('Favorites needs a synced AniList account (profile menu) — or switch the pool to Generic!'); return; }
+      if (!isUc && !isWatchGame && game !== 'snapshot' && game !== 'wordbomb' && game !== 'niche' && game !== 'bingo' && game !== 'color' && hostSource === 'watched' && hostAccounts.length === 0) { showNotification('Watched needs a synced AniList account (profile menu) — or pick another pool!'); return; }
       if (isWatchGame && hostPool === 'watched' && hostAccounts.length === 0) { showNotification('Watched needs synced AniList accounts — friends auto-sync when they join with a linked account (or switch the pool to Random).'); }
       roomCode = generateRoomCode(); isHost = true;
       const charCount = parseInt(document.getElementById('hostCharCountSlider').value);
@@ -2217,6 +2240,7 @@
             roomData.settings.bgGroup = hostBgGroup ? 1 : 0; // 🧩
           }
           if (game === 'bingo') { roomData.settings.biSize = hostBiSize; roomData.settings.biSeconds = hostBiSeconds; } // 🔢
+          if (game === 'color') Object.assign(roomData.settings, hostCo); // 🎨
           if (game === 'niche') { roomData.settings.niRounds = hostNiRounds; roomData.settings.niSeconds = hostNiSeconds; roomData.settings.niTypes = hostNiTypes; } // 🎯
           if (game === 'wordbomb') { roomData.settings.wbLives = hostWbLives; roomData.settings.wbSeconds = hostWbSeconds; } // 💣
           if (game === 'snapshot') { roomData.settings.snRounds = hostSnRounds; roomData.settings.snDiff = sakuDiffSetSan(hostSnDiff); roomData.settings.snGroup = hostSnGroup ? 1 : 0; } // 📸
@@ -2311,6 +2335,7 @@
         else if (g === 'wordbomb' && document.getElementById('wordbombScreen').classList.contains('active')) updateWordbomb();
         else if (g === 'niche' && document.getElementById('nicheScreen').classList.contains('active')) updateNiche();
         else if (g === 'bingo' && document.getElementById('bingoScreen').classList.contains('active')) updateBingo();
+        else if (g === 'color') { if (document.getElementById('colorScreen').classList.contains('active')) updateColor(); else coRenderTeams(); }
         else if (g === 'hotcold' && document.getElementById('hotcoldScreen').classList.contains('active')) updateHotcold();
         else if (g === 'guesswho' && document.getElementById('gameScreen').classList.contains('active')) updateGame();
       } catch (e) { /* best effort — the observer already covered static text */ }
@@ -2325,7 +2350,7 @@
       try {
         await database.ref('rooms/' + roomCode).update({
           state: 'lobby', characters: null, selections: null,
-          br: null, rc: null, bg: null, uc: null, sn: null, wb: null, ni: null, bi: null, hc: null, cn: null
+          br: null, rc: null, bg: null, uc: null, sn: null, wb: null, ni: null, bi: null, co: null, hc: null, cn: null
         });
         touchActivity();
       } catch (e) { showNotification('Could not end the game: ' + e.message); }
@@ -2436,6 +2461,15 @@
             if (participates && !sakuRoomScreenIsActive('bingoScreen')) showScreen('bingoScreen');
             if (participates) updateBingo();
             if (isHost && currentRoom.state === 'playing') { biWatchdog(); ensureBiHostTimer(); }
+          }
+        } else if (currentRoom.game === 'color') {
+          const co = currentRoom.co || {};
+          if (currentRoom.state === 'playing' || currentRoom.state === 'finished') {
+            const meP = (currentRoom.players || {})[playerId] || {};
+            const participates = co.gameId && meP.outInGame !== co.gameId;
+            if (participates && !sakuRoomScreenIsActive('colorScreen')) showScreen('colorScreen');
+            if (participates) updateColor();
+            if (isHost && currentRoom.state === 'playing') { coWatchdog(); ensureCoHostTimer(); }
           }
         } else if (currentRoom.game === 'niche') {
           const ni = currentRoom.ni || {};
@@ -2746,7 +2780,7 @@
       const isMultiGame = currentRoom.game === 'undercover' || currentRoom.game === 'battle' || currentRoom.game === 'race';
       const isBlurGame = currentRoom.game === 'blur';
       const isHcGame = currentRoom.game === 'hotcold'; // 🔥 2-6 seats (multiplayer rework)
-      const isSnGame = currentRoom.game === 'snapshot' || currentRoom.game === 'wordbomb' || currentRoom.game === 'niche' || currentRoom.game === 'bingo'; // 📸 2-8 anime-still guessers
+      const isSnGame = currentRoom.game === 'snapshot' || currentRoom.game === 'wordbomb' || currentRoom.game === 'niche' || currentRoom.game === 'bingo' || currentRoom.game === 'color'; // 📸 2-8 anime-still guessers
       const isCnGame = currentRoom.game === 'codenames'; // 🗝 4-8 (2+ per team)
       // 🗝 Ninja: the START button appears as soon as the TEAMS are
       // valid — un-teamed players are spectators (never blockers), joining = ready
@@ -2831,6 +2865,7 @@
       }
       // 🥷🎴 SPECIAL Ninja lobby: the teams board lives HERE (same screen)
       if (isCnLobby) { renderCnTeams(); if (isHost) cnPruneTeams(); }
+      if (window.coRenderTeams) coRenderTeams(); // 🎨 équipes de Color Guess
     }
 
     // Remove someone from the queue (host only)
@@ -2871,7 +2906,7 @@
       const updates = {
         state: 'lobby', characters: null, selections: null, secrets: null, currentTurn: null,
         eliminations: null, winner: null, currentQuestion: null, questionHistory: null,
-        restarts: null, uc: null, br: null, rc: null, bg: null, sn: null, wb: null, ni: null, bi: null, hc: null, cn: null,
+        restarts: null, uc: null, br: null, rc: null, bg: null, sn: null, wb: null, ni: null, bi: null, co: null, hc: null, cn: null,
         host: playerId
       };
           updates['players/' + playerId] = { id: playerId, ready: false, name: me.name || playerName, isHost: true, avatar: me.avatar || '' };
@@ -2922,6 +2957,7 @@
       else if (g === 'wordbomb') gd = currentRoom.wb;
       else if (g === 'niche') gd = currentRoom.ni;
       else if (g === 'bingo') gd = currentRoom.bi;
+      else if (g === 'color') gd = currentRoom.co;
       else if (g === 'hotcold') gd = currentRoom.hc;
       else if (g === 'codenames') gd = currentRoom.cn;
       if (!gd || !gd.gameId) return; // 2P Detective ends via its own buttons
@@ -3117,7 +3153,8 @@
       const gb = document.getElementById('bgChatUnreadBadgeRow');
       if (gb) { gb.textContent = chatUnread > 0 ? String(chatUnread) : ''; gb.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       // 📸 mirrored badge on the Snapshot! chat row button (phone)
-      document.querySelectorAll('.wb-bar [data-b=chat] i, .ni-bar [data-b=chat] i, .bi-bar [data-b=chat] i').forEach(i => { i.hidden = !(chatUnread > 0); });
+      document.querySelectorAll('.wb-bar [data-b=chat] i, .ni-bar [data-b=chat] i, .bi-bar [data-b=chat] i, .co-bar [data-b=chat] i').forEach(i => { i.hidden = !(chatUnread > 0); });
+      const cob = document.getElementById('coChatUnreadBadgeRow'); if (cob) { cob.textContent = chatUnread > 0 ? String(chatUnread) : ''; cob.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       const nib = document.getElementById('niChatUnreadBadgeRow'); if (nib) { nib.textContent = chatUnread > 0 ? String(chatUnread) : ''; nib.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       const bib = document.getElementById('biChatUnreadBadgeRow'); if (bib) { bib.textContent = chatUnread > 0 ? String(chatUnread) : ''; bib.style.display = chatUnread > 0 ? 'flex' : 'none'; }
       const wbb = document.getElementById('wbChatUnreadBadgeRow'); // 💣 Wordbomb
@@ -3185,14 +3222,14 @@
       publicRoomsCache=rooms||{};const list=document.getElementById('publicRoomsList');if(!list)return;
       const tt=s=>window.t?t(s):s, input=document.getElementById('publicRoomsSearch'),select=document.getElementById('publicRoomsGameFilter');
       const search=String(input&&input.value||'').trim().toLocaleLowerCase(),game=String(select&&select.value||'');
-      const names={guesswho:'Detective',undercover:'Undercover',battle:'Detective Royale',race:'Wanted!',blur:'Blur Guess',hotcold:'Cold Case',codenames:'Code Names',snapshot:'Snapshot!',wordbomb:'Wordbomb',niche:'Niche!',bingo:'Bingo'};
+      const names={guesswho:'Detective',undercover:'Undercover',battle:'Detective Royale',race:'Wanted!',blur:'Blur Guess',hotcold:'Cold Case',codenames:'Code Names',snapshot:'Snapshot!',wordbomb:'Wordbomb',niche:'Niche!',bingo:'Bingo',color:'Color Guess'};
       const states={lobby:'In the lobby',selection:'Picking characters',playing:'Game in progress',finished:'Game ending'};
       const entries=Object.entries(publicRoomsCache).filter(([,r])=>r&&r.players&&Object.keys(r.players).length>0).map(([code,r])=>{const playerCount=Object.keys(r.players).length,maxP=r.maxPlayers||2,queueCount=Object.keys(r.queue||{}).length;return {code,r,playerCount,maxP,queueCount,joinable:r.state==='lobby'&&playerCount<maxP};}).filter(e=>e.joinable||e.queueCount<QUEUE_MAX).filter(e=>!game||e.r.game===game).filter(e=>!search||[e.code,names[e.r.game]||'',...Object.values(e.r.players).map(p=>p.name||'')].join(' ').toLocaleLowerCase().includes(search)).sort((a,b)=>((b.r._friend?1:0)-(a.r._friend?1:0))||(b.joinable-a.joinable)||((b.r.lastActivity||0)-(a.r.lastActivity||0)));
       const count=document.getElementById('publicRoomsCount');if(count)count.textContent=String(entries.length);list.innerHTML='';
       if(!entries.length){list.innerHTML='<p class="pub-empty">'+escapeHtml(tt(search||game?'No rooms match your search.':'No public rooms open right now.'))+'</p>';return;}
       entries.forEach(({code,r,playerCount,maxP,queueCount,joinable})=>{
         const players=Object.values(r.players||{}),host=players.find(p=>p.isHost)||players[0],namesText=players.slice(0,4).map(p=>p.name||'?').join(', ')+(players.length>4?' +'+(players.length-4):''),card=document.createElement('article');card.className='public-room-card'+(r._friend?' is-friend-room':'');
-        const icon=['guesswho','undercover','battle','race','blur','hotcold','codenames','snapshot','wordbomb','niche','bingo'].includes(r.game)?'game-'+r.game:'gamepad';
+        const icon=['guesswho','undercover','battle','race','blur','hotcold','codenames','snapshot','wordbomb','niche','bingo','color'].includes(r.game)?'game-'+r.game:'gamepad';
         const button=joinable?tt('Join'):tt('Join queue')+(queueCount?' ('+queueCount+')':'');
         card.innerHTML='<div class="pub-card-head"><span class="pub-game-icon">'+ic(icon)+'</span><span class="pub-title">'+escapeHtml(tt(names[r.game]||'Game'))+'</span>'+(r._friend?'<span class="pub-friend-tag">'+ic('friends')+' '+escapeHtml(tt('Friend'))+'</span>':'')+'<span class="pub-status '+(joinable?'is-open':'')+'">'+escapeHtml(tt(states[r.state]||'In the lobby'))+'</span></div><div class="pub-host">'+escapeHtml(tt('Host'))+' · <b>'+escapeHtml(String(host&&host.name||'?'))+'</b></div><div class="pub-names">'+escapeHtml(namesText)+'</div><div class="pub-card-bottom"><span class="pub-capacity">'+ic('user')+' '+playerCount+' / '+maxP+'</span><span class="pub-code">'+escapeHtml(tt('Code'))+' '+escapeHtml(String(code))+'</span></div>'+(queueCount?'<div class="pub-queue">'+queueCount+' '+escapeHtml(tt('in queue'))+'</div>':'')+'<button type="button" class="pub-join">'+escapeHtml(button)+' <span aria-hidden="true">→</span></button>';
         card.querySelector('.pub-join').addEventListener('click',()=>joinRoomByCode(code));list.appendChild(card);
@@ -3246,6 +3283,7 @@
       if (game === 'wordbomb') { await wbDeal(); return; }
       if (game === 'niche') { await niDeal(); return; }
       if (game === 'bingo') { await biDeal(); return; }
+      if (game === 'color') { await coDeal(); return; }
       if (game === 'race') {
         const pids = Object.keys(currentRoom.players || {});
         const targetPid = pids[Math.floor(Math.random() * pids.length)];
@@ -5986,7 +6024,7 @@
       const screen = document.getElementById('multiEndScreen');
       const activeScreen = document.querySelector('.screen.active');
       const sid = activeScreen ? activeScreen.id : '';
-      if (sid !== 'battleScreen' && sid !== 'raceScreen' && sid !== 'blurScreen' && sid !== 'codenamesScreen' && sid !== 'snapshotScreen' && sid !== 'wordbombScreen' && sid !== 'nicheScreen' && sid !== 'bingoScreen') { screen.classList.remove('show'); return; }
+      if (sid !== 'battleScreen' && sid !== 'raceScreen' && sid !== 'blurScreen' && sid !== 'codenamesScreen' && sid !== 'snapshotScreen' && sid !== 'wordbombScreen' && sid !== 'nicheScreen' && sid !== 'bingoScreen' && sid !== 'colorScreen') { screen.classList.remove('show'); return; }
       const players = currentRoom.players || {};
       let sfxWon = null; // 🔊 victoire / défaite du joueur local
       if (window.sakuProgressMulti) window.sakuProgressMulti(kind, currentRoom);
@@ -6018,13 +6056,14 @@
           if (secChar) { const s = document.createElement('small'); s.style.color = 'var(--muted)'; s.style.width = '100%'; s.textContent = (found ? 'secret: ' : 'secret was: ') + (secChar.name || '?'); row.appendChild(s); row.style.flexWrap = 'wrap'; }
           list.appendChild(row);
         });
-      } else if (kind === 'wordbomb' || kind === 'niche' || kind === 'bingo') {
-        const end = kind === 'bingo' ? biEnd() : kind === 'niche' ? niEnd() : wbEnd();
+      } else if (kind === 'wordbomb' || kind === 'niche' || kind === 'bingo' || kind === 'color') {
+        const end = kind === 'bingo' ? biEnd() : kind === 'color' ? coEnd() : kind === 'niche' ? niEnd() : wbEnd();
         sfxWon = end.won; title.textContent = end.title; sub.textContent = end.sub;
         end.rows.forEach((e, i) => {
+          if (e.head) { const h = document.createElement('div'); h.className = 'me-row co-end-team'; h.style.setProperty('--c', e.color); h.innerHTML = `<span style="color:${e.color}"><b>${escapeHtml(e.head)}</b></span><span class="me-pts">${escapeHtml(e.pts)}</span>`; list.appendChild(h); return; } // équipes de Color Guess
           const p = players[e.pid] || {}, row = document.createElement('div');
           row.className = 'me-row' + (e.pid === playerId ? ' me' : '');
-          row.innerHTML = `<span class="me-rank">${(i + 1) + '.'}</span>${avatarCircle(p.avatar, 'ava-chat')}<span>${escapeHtml(String(p.name || '?'))}${e.pid === playerId ? sakuYouTag() : ''}</span><span class="me-pts">${escapeHtml(e.pts)}</span>`;
+          row.innerHTML = `${end.rows[0].head ? '' : '<span class="me-rank">' + (i + 1) + '.</span>'}${avatarCircle(p.avatar, 'ava-chat')}<span>${escapeHtml(String(p.name || '?'))}${e.pid === playerId ? sakuYouTag() : ''}</span><span class="me-pts">${escapeHtml(e.pts)}</span>`;
           list.appendChild(row);
         });
         if (end.extra) { const x = document.createElement('div'); x.className = 'bi-miss'; x.setAttribute('data-noi18n', ''); x.innerHTML = end.extra; list.appendChild(x); }
@@ -6129,7 +6168,7 @@
         });
       }
       if (sfxWon !== null && players[playerId] && window.SakuSfx) {
-        const g = currentRoom[{ battle: 'br', wordbomb: 'wb', niche: 'ni', bingo: 'bi', snapshot: 'sn', blur: 'bg', codenames: 'cn', race: 'rc' }[kind]] || {};
+        const g = currentRoom[{ battle: 'br', wordbomb: 'wb', niche: 'ni', bingo: 'bi', color: 'co', snapshot: 'sn', blur: 'bg', codenames: 'cn', race: 'rc' }[kind]] || {};
         window.SakuSfx.result(sfxWon, roomCode + ':' + kind + ':' + (g.gameId || currentRoom.createdAt || ''));
       }
       // Replay counting (same pattern as Undercover)
@@ -6240,7 +6279,7 @@
       const updates = {
         state: 'lobby', characters: null, selections: null, restarts: null, winner: null,
         secrets: null, currentTurn: null, eliminations: null, currentQuestion: null,
-        questionHistory: null, uc: null, br: null, rc: null, bg: null, sn: null, wb: null, ni: null, bi: null, hc: null, cn: null
+        questionHistory: null, uc: null, br: null, rc: null, bg: null, sn: null, wb: null, ni: null, bi: null, co: null, hc: null, cn: null
       };
       Object.keys(currentRoom.players || {}).forEach(pid => {
         updates['players/' + pid + '/ready'] = false;
@@ -6250,7 +6289,7 @@
       touchActivity();
     }
     // game data node for the current multiplayer game (battle/race/blur)
-    const multiGd = (r) => { const rr = r || currentRoom; if (!rr) return {}; return rr.game === 'battle' ? (rr.br || {}) : rr.game === 'race' ? (rr.rc || {}) : rr.game === 'blur' ? (rr.bg || {}) : rr.game === 'bingo' ? (rr.bi || {}) : rr.game === 'niche' ? (rr.ni || {}) : rr.game === 'wordbomb' ? (rr.wb || {}) : rr.game === 'snapshot' ? (rr.sn || {}) : rr.game === 'codenames' ? (rr.cn || {}) : {}; };
+    const multiGd = (r) => { const rr = r || currentRoom; if (!rr) return {}; return rr.game === 'battle' ? (rr.br || {}) : rr.game === 'race' ? (rr.rc || {}) : rr.game === 'blur' ? (rr.bg || {}) : rr.game === 'bingo' ? (rr.bi || {}) : rr.game === 'color' ? (rr.co || {}) : rr.game === 'niche' ? (rr.ni || {}) : rr.game === 'wordbomb' ? (rr.wb || {}) : rr.game === 'snapshot' ? (rr.sn || {}) : rr.game === 'codenames' ? (rr.cn || {}) : {}; };
     async function returnToLobbyFromMulti() {
       const gd = multiGd();
       const inGame = currentRoom && (currentRoom.state === 'playing' || currentRoom.state === 'finished') && gd.gameId;
@@ -6356,8 +6395,8 @@
       const game = currentRoom.game || 'guesswho';
       const isUc = game === 'undercover';
       const isRace = game === 'race';
-      const isMulti = game === 'battle' || game === 'race' || game === 'blur' || game === 'codenames' || game === 'snapshot' || game === 'wordbomb' || game === 'niche' || game === 'bingo';
-      const isBi = game === 'bingo', isNi = game === 'niche', isWb = game === 'wordbomb';
+      const isMulti = game === 'battle' || game === 'race' || game === 'blur' || game === 'codenames' || game === 'snapshot' || game === 'wordbomb' || game === 'niche' || game === 'bingo' || game === 'color';
+      const isBi = game === 'bingo', isCo = game === 'color', isNi = game === 'niche', isWb = game === 'wordbomb';
       const isBlur = game === 'blur';
       const isSnap = game === 'snapshot';
       const gsel = document.getElementById('modalGameSelect');
@@ -6381,9 +6420,9 @@
       document.querySelectorAll('#modalHcSettings').forEach(el => { el.style.display = game === 'hotcold' ? 'block' : 'none'; });
       if (game === 'hotcold') syncHcSettingsUI(); // 🌡️ Guess mode + Ranking pairs mirror the live settings
       // ⚙️ Game tab
-      document.getElementById('modalPoolGroup').style.display = (isUc || isSnap || isWb || isNi || isBi) ? 'none' : 'block'; // b110: Snapshot draws anime stills, never the character pool
+      document.getElementById('modalPoolGroup').style.display = (isUc || isSnap || isWb || isNi || isBi || isCo) ? 'none' : 'block'; // b110: Snapshot draws anime stills, never the character pool
       // Blur Guess & Hot & Cold draw from the FULL source pool — no character count board needed
-      document.getElementById('modalGwSettings').style.display = (isUc || isBlur || isSnap || isWb || isNi || isBi || game === 'hotcold' || game === 'codenames') ? 'none' : 'block'; // CN board is always a fixed 5×5 — never a char count
+      document.getElementById('modalGwSettings').style.display = (isUc || isBlur || isSnap || isWb || isNi || isBi || isCo || game === 'hotcold' || game === 'codenames') ? 'none' : 'block'; // CN board is always a fixed 5×5 — never a char count
       document.getElementById('modalUwSettings').style.display = isUc ? 'block' : 'none';
       const raceBox = document.getElementById('modalRaceSettings');
       if (raceBox) {
@@ -6422,6 +6461,7 @@
         const bs = currentRoom.settings || {}, bt = clampN(bs.biSeconds, 15, 60, 30); biSetSize('modal', bs.biSize);
         document.getElementById('modalBiSecondsSlider').value = bt; document.getElementById('modalBiSecondsValue').textContent = bt + 's';
       }
+      const coBox = document.getElementById('modalCoSettings'); if (coBox) { coBox.style.display = isCo ? 'block' : 'none'; coPaint('modal', coSan(currentRoom.settings)); }
       const niBox = document.getElementById('modalNiSettings');
       if (niBox) {
         niBox.style.display = isNi ? 'block' : 'none';
@@ -6669,7 +6709,7 @@
     }
 
     // hard player floors per game (b115) - enforced at create / update time
-    function sakuSeatFloor(g) { return { hotcold: 2, undercover: 3, battle: 3, race: 3, blur: 3, snapshot: 3, wordbomb: 3, niche: 3, bingo: 3, codenames: 4, guesswho: 2 }[g] || 3; }
+    function sakuSeatFloor(g) { return { hotcold: 2, undercover: 3, battle: 3, race: 3, blur: 3, snapshot: 3, wordbomb: 3, niche: 3, bingo: 3, color: 3, codenames: 4, guesswho: 2 }[g] || 3; }
     // Seats for a game given the room's current size: duels stay 2, the rest
     // floors at its own minimum (defaults 6 / 2 when unset).
     function seatsForGame(g) {
@@ -6722,6 +6762,7 @@
         updates['settings/bgGroup'] = s.bgGroup ? 1 : 0; // 🧩
       }
       if (newGame === 'bingo') { updates['settings/biSize'] = clampN(s.biSize, 3, 6, 5); updates['settings/biSeconds'] = clampN(s.biSeconds, 15, 60, 30); } // 🔢
+      if (newGame === 'color') { const c = coSan(s); Object.keys(c).forEach(k => { updates['settings/' + k] = c[k]; }); } // 🎨
       if (newGame === 'niche') { updates['settings/niRounds'] = clampN(s.niRounds, 3, 15, 8); updates['settings/niSeconds'] = clampN(s.niSeconds, 15, 60, 25); updates['settings/niTypes'] = niTypesSan(s.niTypes); } // 🎯
       if (newGame === 'wordbomb') { updates['settings/wbLives'] = clampN(s.wbLives, 1, 5, 3); updates['settings/wbSeconds'] = clampN(s.wbSeconds, 6, 20, 12); } // 💣
       if (newGame === 'snapshot') { updates['settings/snRounds'] = clampN(s.snRounds, 4, 20, 10); updates['settings/snDiff'] = sakuDiffSetSan(s.snDiff); updates['settings/snGroup'] = s.snGroup ? 1 : 0; } // 📸
@@ -7141,7 +7182,7 @@
     // Public, read-only snapshot of the running game (never a secret in sight)
     // 👀 =============== SPECTATOR FOLLOWS THE GAME (b105) ===============
     let specFollowScreen = null; // which game screen the spectator is parked on
-    const SPEC_GAME_SCREENS = ['undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'codenamesScreen', 'hotcoldScreen'];
+    const SPEC_GAME_SCREENS = ['undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'colorScreen', 'codenamesScreen', 'hotcoldScreen'];
     function imOnSpectateScreen() {
       const spec = document.getElementById('spectateScreen');
       if (spec && spec.classList.contains('active')) return true;
@@ -7165,6 +7206,7 @@
         wordbomb: ['wordbombScreen', updateWordbomb],
         niche: ['nicheScreen', updateNiche],
         bingo: ['bingoScreen', updateBingo],
+        color: ['colorScreen', updateColor],
         codenames: ['codenamesScreen', updateCodenames],
         hotcold: ['hotcoldScreen', updateHotcold]
       };
@@ -7999,6 +8041,13 @@
         if (!allReady) { showNotification('All players must be ready!'); return; }
         touchActivity();
         await multiDeal('bingo');
+        return;
+      }
+      if (g === 'color') {
+        if (!allReady) { showNotification('All players must be ready!'); return; }
+        const why = coTeamsGate(); if (why) { showNotification(why); return; }
+        touchActivity();
+        await multiDeal('color');
         return;
       }
       if (g === 'niche') {
@@ -9916,7 +9965,8 @@ const SAKU_HOME_GAMES={
  snapshot:{title:'Snapshot!',icon:'game-snapshot',players:'Solo or up to 12',desc:'Identify an anime from its images.'},
  wordbomb:{title:'Wordbomb',icon:'game-wordbomb',players:'Solo or up to 12',desc:'Type a character name before the bomb goes off.'},
  niche:{title:'Niche!',icon:'game-niche',players:'Solo or up to 12',desc:'One category, one answer: the less known it is, the more it scores.'},
- bingo:{title:'Bingo',icon:'game-bingo',players:'Solo or up to 12',desc:'One grid of traits: name characters that tick as many squares as possible.'}
+ bingo:{title:'Bingo',icon:'game-bingo',players:'Solo or up to 12',desc:'One grid of traits: name characters that tick as many squares as possible.'},
+ color:{title:'Color Guess',icon:'game-color',players:'Solo or up to 12',desc:'Find the exact missing color of an anime character, alone or in teams.'}
 };
 function sakuHomeGameSelect(key){
  const g=SAKU_HOME_GAMES[key];if(!g)return;sakuHomeSelectedGame=key;
@@ -9960,7 +10010,7 @@ window.sakuHomeSwitch=function(direction){if(direction>0)showCardHome();else goH
 if(window.sakuDataReady)window.sakuDataReady.then(()=>{if(document.getElementById('homepageScreen').classList.contains('active'))sakuCardHomeRefresh();}).catch(()=>{});
 
 /* Mobile primary navigation: the two home sections are separate on phones only. */
-(function(){let active='games';const cardScreens=new Set(['collectionScreen','encyclopediaScreen','summonScreen','showcaseScreen','marketScreen']);const gameScreens=new Set(['hostRoomScreen','joinRoomScreen','gamesMenuScreen','lobbyScreen','selectionScreen','spectateScreen','gameScreen','undercoverScreen','battleScreen','raceScreen','blurScreen','snapshotScreen','wordbombScreen','nicheScreen', 'bingoScreen','codenamesScreen','hotcoldScreen']);function mark(section){active=section;document.body.classList.toggle('mobile-cards-home',section==='cards');document.querySelectorAll('#mobilePrimaryNav [data-mobile-destination]').forEach(b=>{if(b.dataset.mobileDestination===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});}
+(function(){let active='games';const cardScreens=new Set(['collectionScreen','encyclopediaScreen','summonScreen','showcaseScreen','marketScreen']);const gameScreens=new Set(['hostRoomScreen','joinRoomScreen','gamesMenuScreen','lobbyScreen','selectionScreen','spectateScreen','gameScreen','undercoverScreen','battleScreen','raceScreen','blurScreen','snapshotScreen','wordbombScreen','nicheScreen', 'bingoScreen', 'colorScreen','codenamesScreen','hotcoldScreen']);function mark(section){active=section;document.body.classList.toggle('mobile-cards-home',section==='cards');document.querySelectorAll('#mobilePrimaryNav [data-mobile-destination]').forEach(b=>{if(b.dataset.mobileDestination===section)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});}
 window.sakuMobileScreenChanged=function(id){if(cardScreens.has(id))mark('cards');else if(gameScreens.has(id))mark('games');else if(id==='homepageScreen')mark(active);};
 window.sakuMobileGo=function(section){if(!['games','cards'].includes(section))return;if(typeof sakuNavClose==='function')sakuNavClose(false);mark(section);showScreen('homepageScreen');if(section==='cards'&&typeof sakuCardHomeRefresh==='function')sakuCardHomeRefresh();window.scrollTo({top:0,behavior:'auto'});};
 window.sakuMobileBrandHome=function(){if(matchMedia('(max-width:900px)').matches)sakuMobileGo('games');else goHome();};
@@ -9968,7 +10018,7 @@ window.sakuMobileBrandHome=function(){if(matchMedia('(max-width:900px)').matches
 
 
 // ---- b280 · Page Règles : filtre par nombre de joueurs, boutons « Comment jouer » et « Créer un salon » ----
-const SAKU_GAME_SEATS = { guesswho: [2, 2], undercover: [3, 12], battle: [3, 12], race: [3, 12], blur: [1, 12], hotcold: [2, 12], codenames: [4, 12], snapshot: [1, 12], wordbomb: [1, 12], niche: [1, 12], bingo: [1, 12] };
+const SAKU_GAME_SEATS = { guesswho: [2, 2], undercover: [3, 12], battle: [3, 12], race: [3, 12], blur: [1, 12], hotcold: [2, 12], codenames: [4, 12], snapshot: [1, 12], wordbomb: [1, 12], niche: [1, 12], bingo: [1, 12], color: [1, 12] };
 function sakuSeatsFit(g, n) {
   const r = SAKU_GAME_SEATS[g]; if (!r || n === 'all') return true;
   if (n === '1') return r[0] <= 1;

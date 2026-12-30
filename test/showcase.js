@@ -7,11 +7,11 @@ const validId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 const color=(s,fallback)=>/^#[0-9a-f]{6}$/i.test(String(s||''))?String(s):fallback;
 const txt=(id,s)=>{const el=$(id);if(el)el.textContent=s;};
 const num=n=>Math.max(0,Math.floor(Number(n)||0));
-const GAMES=[['classic','Detective','i-game-guesswho'],['undercover','Undercover','i-game-undercover'],['battle','Detective Royale','i-game-battle'],['race','Wanted!','i-game-race'],['blur','Blur Guess','i-game-blur'],['hotcold','Cold Case','i-game-hotcold'],['codenames','Code Names','i-game-codenames'],['snapshot','Snapshot!','i-game-snapshot'],['wordbomb','Wordbomb','i-game-wordbomb'],['niche','Niche!','i-game-niche'],['bingo','Bingo','i-game-bingo']];
+const GAMES=[['classic','Detective','i-game-guesswho'],['undercover','Undercover','i-game-undercover'],['battle','Detective Royale','i-game-battle'],['race','Wanted!','i-game-race'],['blur','Blur Guess','i-game-blur'],['hotcold','Cold Case','i-game-hotcold'],['codenames','Code Names','i-game-codenames'],['snapshot','Snapshot!','i-game-snapshot'],['wordbomb','Wordbomb','i-game-wordbomb'],['niche','Niche!','i-game-niche'],['bingo','Bingo','i-game-bingo'],['color','Color Guess','i-game-color']];
 function gameSummary(a){
  const games={};GAMES.forEach(([id])=>games[id]={played:0,wins:0,partial:false});
  const matches=a&&a.progress&&a.progress.matches||{};
- Object.keys(matches).forEach(key=>{const match=key.match(/^[^_]+_[^_]+_(classic|undercover|battle|race|blur|hotcold|codenames|snapshot|wordbomb|niche|bingo)_/);if(!match||match[1]==='blur'||match[1]==='snapshot')return;const game=games[match[1]],v=matches[key];game.played++;if(v&&typeof v==='object'&&typeof v.won==='boolean'){if(v.won)game.wins++;}else game.partial=true;});
+ Object.keys(matches).forEach(key=>{const match=key.match(/^[^_]+_[^_]+_(classic|undercover|battle|race|blur|hotcold|codenames|snapshot|wordbomb|niche|bingo|color)_/);if(!match||match[1]==='blur'||match[1]==='snapshot')return;const game=games[match[1]],v=matches[key];game.played++;if(v&&typeof v==='object'&&typeof v.won==='boolean'){if(v.won)game.wins++;}else game.partial=true;});
  Object.keys((a&&a.progress&&a.progress.rounds)||{}).forEach(key=>{const m=key.match(/^[^_]+_[^_]+_(blur|snapshot)_/);if(!m)return;const r=a.progress.rounds[key];games[m[1]].played++;if(r&&r.won===true)games[m[1]].wins++;});
  // These two games already had lifetime win/loss counters before progression existed.
  games.classic={played:num(a.wins)+num(a.losses),wins:num(a.wins),partial:false};

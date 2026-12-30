@@ -109,5 +109,5 @@
 }
 @media(prefers-reduced-motion:reduce){.wb *,.wb{animation:none!important;transition:none!important}}
 html.motion-reduce .wb *{animation:none!important;transition:none!important}
-:is(#wordbombScreen,#nicheScreen,#bingoScreen) .wb-chat{position:relative;margin-left:auto}:is(#wordbombScreen,#nicheScreen,#bingoScreen) .chat-row-badge{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:10px;background:var(--danger);color:#fff;font-size:.68rem;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
-:is(#wordbombScreen,#nicheScreen,#bingoScreen).active~#chatToggleBtn{display:none!important}
+:is(#wordbombScreen,#nicheScreen,#bingoScreen,#colorScreen) .wb-chat{position:relative;margin-left:auto}:is(#wordbombScreen,#nicheScreen,#bingoScreen,#colorScreen) .chat-row-badge{position:absolute;top:-6px;right:-4px;min-width:18px;height:18px;border-radius:10px;background:var(--danger);color:#fff;font-size:.68rem;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 4px}
+:is(#wordbombScreen,#nicheScreen,#bingoScreen,#colorScreen).active~#chatToggleBtn{display:none!important}
