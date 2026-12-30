@@ -395,10 +395,13 @@
       note.className = 'notification-message';
       note.textContent = message;
       container.appendChild(note);
-      setTimeout(() => {
+      note.setAttribute('role', 'status');
+      const hide = () => {
+        if (note._held) { setTimeout(hide, 600); return; } // le joueur est en train de la faire glisser
         note.classList.add('fade-out');
         setTimeout(() => note.remove(), 350);
-      }, duration);
+      };
+      setTimeout(hide, duration);
     }
     function showInteraction(title, message, buttons) {
       const win = document.getElementById('interactionWindow');

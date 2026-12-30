@@ -1,0 +1,29 @@
+/* Sakugame — notifications (glisser sur le côté pour les effacer) et fenêtre de discussion, dans le style des panneaux du site. */
+.notification-container{top:calc(74px + env(safe-area-inset-top,0px));width:min(400px,calc(100vw - 24px));max-width:none;display:flex;flex-direction:column;gap:8px;text-align:left;z-index:1300}
+.notification-message{display:flex;align-items:center;gap:11px;padding:12px 15px 12px 12px;border:1px solid #9bc1dd40;border-radius:14px;background:#0d1d33;color:#eaf4ff;box-shadow:0 14px 34px #000a;font:600 .93rem/1.4 Outfit,system-ui,sans-serif;animation:sakuMsgIn .24s cubic-bezier(.2,1.1,.4,1)}
+.notification-message::before{content:"";flex:none;width:30px;height:30px;border-radius:10px;background:#1c3d66 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239fd8ff' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.500a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4s2-1.500 2-6.500ZM10 19.500h4'/%3E%3C/svg%3E") center/18px no-repeat}
+.notification-message,.notif-toast,.wb-msg{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.saku-swiping{cursor:grabbing;transition:none!important;animation:none!important}
+.saku-swipe-back{transition:transform .2s ease-out,opacity .2s!important}.saku-swipe-out{transition:transform .18s ease-in,opacity .18s!important;pointer-events:none}
+@keyframes sakuMsgIn{from{transform:translateY(-14px);opacity:0}}
+html.wb-focus .notification-container{top:calc(var(--vt,0px) + 128px)}
+.wb-msg:not(:empty){border:1px solid #9bc1dd40}.wb-msg.bad:not(:empty){border-color:#ff8a9480}
+
+.chat-overlay{border:1px solid #9bc1dd40;border-radius:18px;background:#0b172b;color:#eaf4ff;box-shadow:0 24px 60px #000c;font-family:Outfit,system-ui,sans-serif}
+.chat-overlay-head{padding:12px 12px 11px 16px;border-bottom:1px solid #9bc1dd24}
+.chat-overlay-head h3{margin:0;display:flex;align-items:center;gap:8px;font:800 1.02rem Outfit,system-ui,sans-serif;color:#eaf4ff}.chat-overlay-head h3 .ic{color:#9fd8ff}
+.chat-overlay .chat-overlay-close{width:40px;height:40px;margin:0;border:0;border-radius:12px;background:#ffffff12;color:#d5e2f0;box-shadow:none}.chat-overlay .chat-overlay-close:hover{background:#ffffff22;transform:none}
+.chat-overlay .chat-messages{padding:14px 12px;background:none;overscroll-behavior:contain}
+.chat-overlay .chat-message{align-self:flex-start;max-width:84%;margin:0 0 8px;padding:8px 13px 9px;border:0;border-radius:5px 16px 16px 16px;background:#172a45;font-size:.95rem}
+.chat-overlay .chat-message.own{align-self:flex-end;border-radius:16px 5px 16px 16px;background:#245a94}
+.chat-overlay .chat-message .sender{margin-bottom:3px;font-size:.8rem;font-weight:700;color:#9fd8ff}.chat-overlay .chat-message.own .sender{display:none}
+.chat-overlay .chat-message .text{color:#f2f8ff;overflow-wrap:anywhere}
+.chat-overlay .chat-input-area{padding:10px;border-top:1px solid #9bc1dd24}.chat-overlay .chat-input-form{gap:8px}
+.chat-overlay .chat-input-form input{height:48px;min-width:0;margin:0;padding:0 14px;border:1px solid #9bc1dd40;border-radius:13px;background:#071224;color:#fff;font:500 16px Outfit,system-ui,sans-serif}.chat-overlay .chat-input-form input:focus{border-color:#9fd8ff;outline:0}
+.chat-overlay .chat-input-form button{width:auto;height:48px;min-height:0;margin:0;padding:0 18px;border:0;border-radius:13px;background:#2f78c4;color:#fff;font:800 .95rem Outfit,system-ui,sans-serif;box-shadow:none}
+/* Clavier du téléphone ouvert : la ligne de saisie reste juste au-dessus (cette règle doit passer devant celles de la barre du haut). */
+@media(max-width:900px){
+ html body.kb-open .chat-overlay.show{bottom:calc(max(var(--kb,0px),env(keyboard-inset-height,0px)) + 6px)}
+ html.wb-focus body .chat-overlay.show{top:calc(6px + env(safe-area-inset-top,0px))}
+}
+@media(prefers-reduced-motion:reduce){.notification-message{animation:none}}html.motion-reduce .notification-message{animation:none}
