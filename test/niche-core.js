@@ -7,7 +7,7 @@
   const TYPES = ['series', 'anime', 'look', 'mix', 'special'], BONUS = 10, SOLO_WIN = 400;
   // Couleurs qu'on confond facilement : dans ce cas les joueurs votent au lieu d'un refus direct (hn brun, hd noir, en marron ou noir, eb bleu ou rose).
   const NEAR = { h_white: ['h_blond', 'h_blue', 'h_purple'], h_blond: ['hn', 'h_red', 'h_white'], h_pink: ['h_red', 'h_purple'], h_blue: ['hd', 'h_purple', 'h_green', 'h_white'], h_red: ['hn', 'h_pink', 'h_blond'], h_green: ['h_blue', 'hd'], h_purple: ['hd', 'h_blue', 'h_pink', 'h_white'], e_red: ['en', 'e_purple', 'e_gold'], e_gold: ['en', 'e_red', 'e_green'], e_purple: ['eb', 'e_red'], e_green: ['eb', 'e_gold'] };
-  const unpack = s => { const o = new Set(); let p = 0; if (s) s.split('.').forEach(x => { p += parseInt(x, 36); o.add(String(p)); }); return o; };
+  const unpack = s => { const o = new Set(); let p = 0; const [n, ...m] = (s || '').split('!'); if (n) n.split('.').forEach(x => { p += parseInt(x, 36); o.add(String(p)); }); m.forEach(x => o.add(x)); return o; };
 
   /* dict : WordbombCore.build(...) · data : NICHE_DATA · genders : {id:'male'|'female'} · years : {id:année} */
   function build(dict, data, genders, years) {
