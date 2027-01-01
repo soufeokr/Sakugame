@@ -58,7 +58,7 @@
     const list = id => Array.from(keys(id)).map(k => dict.byKey.get(k)).sort((a, b) => a.k - b.k);
     // Une case jouable : assez de réponses, dont plusieurs vraiment connues, et jamais la majorité des personnages connus.
     const top = chars.slice(0, 1500), known = {}, KN = id => known[id] || (known[id] = new Set(top.filter(e => keys(id).has(e.key)).map(e => e.key)));
-    let pool = null; const playable = () => pool || (pool = Object.keys(CELLS).filter(id => { const n = KN(id).size; return keys(id).size >= 8 && n >= (CELLS[id][0] === 'special' ? 3 : 4) && n <= top.length * (CELLS[id][0] === 'anime' ? .52 : .38); }));
+    let pool = null; const playable = () => pool || (pool = Object.keys(CELLS).filter(id => { const n = KN(id).size; return keys(id).size >= 8 && n >= 4 && n <= top.length * (CELLS[id][0] === 'anime' ? .52 : .38); }));
     const alike = (a, b) => { const A = KN(a), B = KN(b); let n = 0; A.forEach(k => { if (B.has(k)) n++; }); return n / (A.size + B.size - n) > .4 || n / Math.min(A.size, B.size) > .92; };
     function pick(size, rnd, avoid) {
       rnd = rnd || Math.random; const total = size * size, out = [], old = new Set(avoid || []), P = playable(), n = {}, max = { letter: Math.max(1, Math.round(total / 18)), era: size < 4 ? 1 : size < 5 ? 2 : size < 6 ? 3 : 4 };
