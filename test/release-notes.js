@@ -50,7 +50,8 @@
   };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const ic = id => '<svg class="ic" aria-hidden="true"><use href="#' + id + '"/></svg>';
-  const seen = () => { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } };
+  const UNTIL = Date.parse('2026-12-15T23:00:00Z');   // l'annonce de la 1.1 n'a plus lieu d'être ensuite
+  const seen = () => { if (Date.now() > UNTIL) return true; try { return localStorage.getItem(KEY) === '1'; } catch (e) { return true; } };
   let open = false;
 
   function render() {

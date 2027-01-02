@@ -461,7 +461,7 @@ function cardsRenderStatsBox() {
   if (!box || !cardState) return;
   const S = cardsStatsCache && window.sakuSecureUserId ? cardsStatsCache : null;
   const owned = S ? Number(S.owned) || 0 : cardsOwnedCount();
-  const total = S ? Number(S.total) || 0 : (cardPool ? cardPool.length : 0);
+  const total = S ? Number(S.total) || 0 : Math.max(cardPool ? cardPool.length : 0, typeof ENCYCLOPEDIA !== 'undefined' && ENCYCLOPEDIA.list ? ENCYCLOPEDIA.list.reduce((n, g) => n + (g.cards || []).length, 0) : 0);
   const pct = total ? Math.floor(owned * 1000 / total) / 10 : 0;
   let tiers = '';
   CARD_RARITY_ORDER.forEach(k => {
@@ -793,7 +793,7 @@ function cardsTileHtml(r) {
         'data-card-id="' + escapeHtml(String(r.p.id)) + '" onclick="cardsOpenDetail(' + idArg + ')" onkeydown="if(event.key===String.fromCharCode(13))cardsOpenDetail(' + idArg + ')">' +
         '<span class="strongest-art">' + window.sakuStrongestCard(r.p,true) + '</span>' +
         cardsBadges(r.p.id, r.count) +
-        (r.count ? '<span class="strongest-ownership">×' + r.count + '</span>' : '<span class="strongest-ownership">' + escapeHtml((typeof t === 'function') ? t('Not obtained') : 'Not obtained') + '</span>') + '</div>';
+        (r.count ? (r.count > 1 ? '<span class="strongest-ownership">×' + r.count + '</span>' : '') : '<span class="strongest-ownership">' + escapeHtml((typeof t === 'function') ? t('Not obtained') : 'Not obtained') + '</span>') + '</div>';
     }
     return '<div class="ac-tile' + (typeof window.sakuBasicCard === 'function' ? ' basic-rendered' : '') + (r.p.rarity === 'mythic' ? ' mythic' : '') + (r.count ? '' : ' missing') + '" style="--ac-edge:' + meta.edge + ';--ac-color:' + meta.color + '" ' +
       'data-card-id="' + escapeHtml(String(r.p.id)) + '" onclick="cardsOpenDetail(' + idArg + ')" role="button" tabindex="0" ' +
@@ -891,8 +891,9 @@ function cardsEnsureReady() {
   const note = document.getElementById('cardsSaveNote');
   if (note) {
     note.textContent = currentAccount
-      ? ((typeof t === 'function') ? t('Your collection syncs with your Discord account.') : 'Your collection syncs with your Discord account.')
-      : ((typeof t === 'function') ? t('Guests keep their collection in this browser.') : 'Guests keep their collection in this browser.');
+      ? '' : ((typeof t === 'function') ? t('Sign in to keep your cards and progress.') : 'Sign in to keep your cards and progress.');
+    note.hidden = !!currentAccount;
+    const page = note.closest('.screen'); if (page) page.classList.toggle('no-account', !currentAccount);
   }
 }
 /* The character data arrives asynchronously — refresh the screen once it lands. */

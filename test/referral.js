@@ -180,7 +180,7 @@
     const tiers = s.tiers || [], n = Number(s.count) || 0, last = tiers.length ? tiers[tiers.length - 1].goal : 1;
     const pc = Math.min(100, Math.round(n / last * 100)), next = tiers.find(x => !x.ready);
     return '<section class="hub-card ref-tiers-card"><div class="hub-card-head"><span class="hub-icon ref-icon">' + ic('i-trophy') + '</span><div><h2>' + tr('Referral rewards') + '</h2><p>' +
-        (next ? esc(fmt('{n} more referrals until the next reward.', next.goal - n)) : tr('All tiers reached')) + '</p></div></div>' +
+        (next ? esc(fmt(next.goal - n === 1 ? '1 more referral until the next reward.' : '{n} more referrals until the next reward.', next.goal - n)) : tr('All tiers reached')) + '</p></div></div>' +
       '<div class="ref-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + last + '" aria-valuenow="' + n + '"><span style="width:' + pc + '%"></span></div>' +
       '<ol class="ref-tiers">' + tiers.map(x => {
         const st = x.claimed ? 'claimed' : x.ready ? 'ready' : 'locked';

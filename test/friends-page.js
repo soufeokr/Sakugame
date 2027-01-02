@@ -13,7 +13,7 @@
     'Friends': { fr: 'Amis', es: 'Amigos' },
     'Play, trade and compare collections with the players you know.': { fr: 'Joue, échange et compare tes collections avec les joueurs que tu connais.', es: 'Juega, intercambia y compara colecciones con los jugadores que conoces.' },
     'Add a friend': { fr: 'Ajouter un ami', es: 'Añadir un amigo' },
-    'Search a player by name…': { fr: 'Cherche un joueur par son pseudo…', es: 'Busca un jugador por su nombre…' },
+    'Search a player by name…': { fr: 'Pseudo du joueur…', es: 'Nombre del jugador…' },
     'Type at least 2 characters.': { fr: 'Tape au moins 2 caractères.', es: 'Escribe al menos 2 caracteres.' },
     'Searching…': { fr: 'Recherche…', es: 'Buscando…' },
     'No players found.': { fr: 'Aucun joueur trouvé.', es: 'No se encontró ningún jugador.' },

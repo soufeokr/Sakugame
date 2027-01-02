@@ -3467,7 +3467,7 @@ html.motion-reduce .machine-showcase-card,html.motion-reduce .is-active .machine
 @media(max-width:900px){#hostRoomScreen .panel{height:auto;max-height:none;overflow:visible;margin:12px auto 24px}#hostRoomScreen .cfg-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px}#hostRoomScreen .cfg-quick .host-create-top{position:static;transform:none;grid-column:1/-1;min-height:46px;width:100%}#hostRoomScreen .cfg-quick .secondary{width:100%;min-height:42px}#hostRoomScreen .game-pick-card{transition:background .18s,border-color .18s,box-shadow .18s}#hostRoomScreen .game-pick-card:active{transform:scale(.98)}#hostRoomScreen .game-pick-card.selected{border-color:#8fd5fc;box-shadow:0 0 0 1px #8fd5fc55,0 6px 16px #0005}}
 @media(hover:none){#hostRoomScreen .game-pick-card:hover{transform:none}}
 #encDetail.enc-detail{padding:18px;overflow:hidden}#encDetail .enc-info-panel .enc-detail-meta{max-width:none;max-height:none;overflow:visible;color:#eef7ff}#encDetail .card-detail-visual .enc-detail-card{width:min(240px,100%);box-shadow:0 20px 35px #03091688}#encDetail .card-detail-actions.encyclopedia-actions{position:absolute;top:14px;right:58px}#encDetail .card-detail-series{margin:0;color:#a8c2d8;font-size:.85rem}#encDetail .enc-detail-alt{margin:14px 0 0;color:#a7bed0;font-size:.7rem}.enc-test-rarity{margin-top:14px;font-size:.72rem;color:#a7bed0}.enc-test-rarity summary{cursor:pointer;padding:8px}
-@media(max-width:650px){#encDetail.enc-detail{padding:12px;align-items:center;flex-direction:row}#encDetail .enc-info-panel{grid-template-columns:minmax(105px,.75fr) minmax(0,1.25fr)}#encDetail .card-detail-actions.encyclopedia-actions{top:10px;right:54px}#encDetail .card-detail-series{font-size:.72rem}}
+@media(max-width:650px){#encDetail.enc-detail{padding:12px;align-items:center;flex-direction:row}#encDetail .enc-info-panel{grid-template-columns:minmax(0,1fr)}#encDetail .card-detail-actions.encyclopedia-actions{top:10px;right:54px}#encDetail .card-detail-series{font-size:.72rem}}
 
 
 /* ===== V2 : interrupteurs (voir saku-features.js) ===== */
@@ -5696,3 +5696,88 @@ html.motion-reduce .portal-zoom{animation:none}
 .no-limit{width:auto;min-height:0;height:38px;margin:8px 0 0;padding:0 14px;border:1.500px solid #ffffff2e;border-radius:10px;background:transparent;color:inherit;font-size:.88rem;font-weight:700;box-shadow:none}
 .no-limit[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#06202e}
 .slider-container input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+
+/* ---------- Retouches d'affichage (janvier 2027) ----------
+   Sur téléphone, `button{min-height:44px}` étirait les petits boutons ronds ou carrés en ovales.
+   Ils gardent leur forme ; la zone à toucher, elle, reste large grâce à ::after. */
+@media(max-width:900px){
+ .quick-wish,.skp-x,.skf-x,.chat-overlay .chat-overlay-close,.hc-rnd,.hc-clr,.guest-name-close,.player-pop-close,.guide-image-close,.portal-open-dismiss,.card-detail-close,.market-sell-dialog-head button,.market-offers-dialog-head button,.showcase-order-tools button,.pi-hero .portal-info-close,.trade-x,.ln-x,.wb .wb-skip,.co .co-sw button,#codenamesScreen .cn-help-btn,.saku-subrow button{min-height:0}
+ .skp-x,.skf-x,.trade-x,.ln-x,.card-detail-close,.player-pop-close,.guest-name-close,.guide-image-close,.portal-open-dismiss{touch-action:manipulation}
+ .quick-wish::after{content:"";position:absolute;inset:-7px}
+ #playMenuScreen h2,#gamesMenuScreen h2,#joinRoomScreen h2{padding-left:0}
+ #joinRoomScreen .join-browser h2,#joinRoomScreen .join-code-panel h2{font-size:1.25rem!important}
+}
+.ln-x{display:grid;place-items:center;padding:0;z-index:1}
+.ln-head h2{text-wrap:balance}
+@media(max-width:700px){
+ .rarity-chips.rarity-dots{display:flex;flex-wrap:nowrap;justify-content:space-between;width:100%}
+ .rarity-dots .rarity-dot{flex:0 1 31px;width:auto;height:auto;aspect-ratio:1}
+ .rarity-dots .rarity-all{flex:none}
+ .library-link{margin-left:0}
+ #cardsSaveNote:empty{display:none}
+ /* Classement : les jeux sur une ligne qui défile, le tableau est visible tout de suite. */
+ .lb-picks:not(.lb-picks-3):not(.lb-picks-2){display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -12px 16px;padding:3px 12px;scroll-padding:0 40px}
+ .lb-picks::-webkit-scrollbar{display:none}
+ .lb-picks:not(.lb-picks-3):not(.lb-picks-2) .lb-pick{flex:none}
+ #hostRoomScreen .host-cfg{flex-wrap:nowrap}#hostRoomScreen .host-cfg-label{flex:1;min-width:0}
+}
+#collectionScreen.no-account .ua-btns,#collectionScreen .ua-btns:has(#cardsUpgradeAll:disabled){display:none}
+/* Croix de fermeture : toujours centrée. */
+.trade-x,.card-detail-close,.player-pop-close,.guest-name-close,.guide-image-close,.market-sell-dialog-head button,.market-offers-dialog-head button{display:grid;place-items:center;padding:0;line-height:1}
+/* Fiche d'une carte sur téléphone : la carte en grand au-dessus, les infos dessous (avant : deux colonnes serrées). */
+@media(max-width:650px){
+ .card-detail-panel{grid-template-columns:minmax(0,1fr)}
+ .card-detail-visual{padding:58px 16px 20px;border-right:0;border-bottom:1px solid #a3c6dd28}
+ .card-detail-visual .card-detail-eyebrow,.card-detail-caption{display:none}
+ .card-detail-visual .ac-detail-card,#encDetail .card-detail-visual .enc-detail-card{width:min(196px,58vw)}
+ .card-detail-panel .card-detail-info{padding:18px 16px 20px}
+}
+.showcase-modal-close,.anime-modal-close{display:grid;place-items:center;padding:0;line-height:1}
+/* Marché sur téléphone : le solde est déjà dans la barre du haut. */
+@media(max-width:900px){#marketScreen .market-wallet{display:none}}
+.portal-open-dismiss{display:grid;place-items:center;padding:0;line-height:1}
+/* Ouverture sur téléphone : la carte au centre, les deux réglages sur une ligne dessous (avant : à gauche, carte décalée à droite). */
+@media(max-width:700px){
+ .portal-reveal-stage{display:flex;flex-direction:column;align-items:center;flex:none}
+ .portal-reveal-spacer{display:none}
+ .portal-reveal-stage .portal-reveal-scene{order:1;margin:0 auto 10px}
+ .portal-reveal-side{order:2;flex-direction:row;align-items:stretch;justify-content:center;max-width:none;width:100%;margin:0 0 10px;gap:8px}
+ .portal-reveal-side>*{flex:1 1 0;max-width:180px;min-height:42px;margin:0;display:flex;align-items:center;justify-content:center;flex-direction:row}
+ .portal-reveal-instruction{letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ .ua-btns .ua-btn{font-size:.78rem;padding-inline:8px;gap:6px}
+}
+@media(max-width:400px){.ua-btns .ua-btn .ic,.ua-btns .ua-btn .ua-btn-coin{display:none}}
+@media(max-width:700px){
+ .portal-reveal-side .portal-quick.portal-quick-side{flex-direction:row;align-items:center;justify-content:center;gap:8px;font-size:.8rem;padding:6px 10px}
+ .portal-results-mode .portal-reveal-instruction{margin-bottom:16px}
+}
+/* Salon sur téléphone : « Lancer la partie » / « Prêt » toujours visible en bas, partage sur une ligne. */
+@media(max-width:900px){
+ #lobbyScreen .lobby-cta{position:sticky;bottom:calc(var(--saku-nav-inset,66px) + 8px);z-index:6;min-height:50px;box-shadow:0 10px 26px #000a}
+ .has-chat-fab #lobbyScreen .lobby-cta{width:calc(100% - 62px)}
+}
+@media(max-width:650px){
+ #lobbyScreen .lobby-code-actions{display:flex;flex-wrap:nowrap;gap:7px}
+ #lobbyScreen .lobby-code-actions>button{flex:1 1 auto;min-width:0;margin:0;padding-inline:8px;white-space:nowrap}
+ #lobbyScreen .lobby-code-actions>#blurCodeBtn{flex:0 0 46px;padding:0}
+ #lobbyScreen #blurCodeBtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #cardsFavoriteOnly{flex:none}
+}
+#lobbyScreen .lobby-cta{background:#0d2b22}
+#lobbyScreen #startGameBtn:not(:disabled){background:linear-gradient(135deg,#1fbf5b,#12994a);color:#fff;border-color:#4be38a}
+#lobbyScreen #startGameBtn:disabled{background:#14243b;border-color:#8fb3cf40;color:#b9cddd;opacity:1;cursor:default;box-shadow:none}
+@media(max-width:650px){#lobbyScreen #lobbyInfoBox{display:none}#lobbyScreen .player-info .name{display:inline}#lobbyScreen .player-info .status{display:inline;margin-left:5px}}
+/* Blur Guess sur téléphone : l'image, le champ et le bouton tiennent ensemble au-dessus de la barre. */
+@media(max-width:700px){
+ #blurScreen .uc-main #bgImgWrap{width:auto;max-width:100%;justify-self:center;padding:6px}
+ #blurScreen .uc-main #bgImage{width:auto;height:min(32dvh,290px);max-width:100%;object-fit:contain}
+ :is(#blurScreen,#snapshotScreen) .uc-header{gap:5px;padding-bottom:8px}:is(#blurScreen,#snapshotScreen) .uc-header .uc-badge{padding:5px 7px;font-size:.7rem}#blurScreen .uc-header .uc-badge .ic{display:none}
+ #blurScreen .bg-status{margin:4px 0}
+ :is(#blurScreen #bgGuessBar,#snapshotScreen .question-form){flex-direction:row;align-items:stretch;gap:7px}:is(#blurScreen #bgGuessBar,#snapshotScreen .question-form)>.bg-guess-wrap{flex:1;min-width:0}:is(#blurScreen #bgGuessBar,#snapshotScreen .question-form)>.success{width:auto;flex:none;align-self:stretch;padding-inline:14px}
+ #blurScreen .rc-hunter,#raceScreen .rc-hunter{flex:0 1 auto;width:auto;max-width:48%;padding-right:9px}
+ #blurScreen .rc-hunter-name,#raceScreen .rc-hunter-name{max-width:110px}
+}
+/* Ordinateur : le bouton du salon en cours ne recouvre plus l'onglet Profil. */
+@media(min-width:901px){#bottomBar .room-window-button:not([hidden]){position:static;transform:none;margin-left:auto;flex:none}#bottomBar .room-window-button:not([hidden])~:is(.top-balances,.username-change-btn){margin-left:0!important}}
+@media(min-width:1100px){#collectionScreen .cards-filters input[type=search],#collectionScreen #cardsSearch{min-width:150px;flex:1 1 150px}}
+@media(max-width:900px){.portal-tab b{white-space:normal;overflow:visible;line-height:1.1}}

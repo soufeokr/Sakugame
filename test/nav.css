@@ -396,3 +396,12 @@ b.portal-result-new.mini{top:auto;bottom:0;transform:translate(-50%,50%);padding
 /* Derniers restes violets de la page Cartes. */
 .card-home-portal-glow{background-color:#f0b54d40!important}
 .saku-pack-arrow{border-color:#ffd98a47!important}
+
+/* Visiteur : « Se connecter » toujours visible dans la barre du haut. */
+#sakuTopLogin{display:inline-flex;align-items:center;gap:7px;height:40px;min-height:0;margin:0 0 0 6px;padding:0 14px;border:0;border-radius:12px;background:#5865f2;color:#fff;font:800 .86rem/1 Outfit,system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:none}
+#sakuTopLogin[hidden]{display:none}
+#sakuTopLogin:hover{background:#6b76f5}
+#sakuTopLogin .ic{width:18px;height:18px}
+#sakuTopLogin:focus-visible{outline:2px solid #a5ddff;outline-offset:2px}
+@media(max-width:900px){#sakuTopLogin{order:9;margin:0 4px 0 auto}}
+@media(max-width:900px){.saku-pack-arrow{display:none}}

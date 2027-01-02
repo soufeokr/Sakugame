@@ -1072,18 +1072,20 @@
     try { cat = HOST ? (HOST.catalogue() || []) : []; } catch (e) { cat = []; }
     if (!cat.length) return [];
     if (SITEID && SITEID_N === cat.length) return SITEID;
-    var byNSR = {}, byNS = {}, byN = {}, byId = {}, byPath = {}, byRomR = {}, byRom = {};
+    var byNSR = {}, byNS = {}, byN = {}, byId = {}, byPath = {}, byRomR = {}, byRom = {}, rarOf = {};
     cat.forEach(function (c) {
       var id = String(c.id), n = norm(c.name), k = n + '|' + norm(c.series); if (!byNS[k]) byNS[k] = id;
       var kr = k + '|' + (c.rarity || ''); if (!byNSR[kr]) byNSR[kr] = id;
-      (byN[n] = byN[n] || []).push(id); byId[id] = true;
+      (byN[n] = byN[n] || []).push(id); byId[id] = true; rarOf[id] = c.rarity;
       var pp = picPath(c.image); if (pp && !byPath[pp]) byPath[pp] = id;
       var r = romName(c.name); (byRomR[r + '|' + (c.rarity || '')] = byRomR[r + '|' + (c.rarity || '')] || []).push(id); (byRom[r] = byRom[r] || []).push(id);
     });
     var res = new Array(POOL.length).fill(null), claimed = {};
     POOL.forEach(function (d, i) {
-      var id = byNSR[norm(d.name) + '|' + norm(d.series) + '|' + d.rarity] || byNS[norm(d.name) + '|' + norm(d.series)];
-      if (!id) { var l = byN[norm(d.name)]; if (l && l.length === 1) id = l[0]; }
+      // Une carte normale n'est jamais reliée à la spéciale du même personnage (et inversement) : elle resterait « non possédée ».
+      var same = function (x) { return x && (rarOf[x] === 'special') === (d.rarity === 'special') ? x : null; };
+      var id = byNSR[norm(d.name) + '|' + norm(d.series) + '|' + d.rarity] || same(byNS[norm(d.name) + '|' + norm(d.series)]);
+      if (!id) { var l = (byN[norm(d.name)] || []).filter(same); if (l.length === 1) id = l[0]; }
       if (id) { res[i] = id; claimed[id] = true; }
     });
     function take(i, id) { if (id && !claimed[id]) { res[i] = id; claimed[id] = true; return true; } return false; }
@@ -1484,6 +1486,7 @@
   function casualPick() { return ['easy', 'normal', 'hard'].indexOf(SET.level) >= 0 ? SET.level : 'normal'; }
   function deckOk(f) { var d = UI.store && UI.store[f]; if (!d) return false; return keysToIdx(d.decks[d.active].cards).length === FMT[f].n; }
   function deckName(f) { var d = UI.store && UI.store[f]; return d ? d.decks[d.active].name : ''; }
+  function canLogin() { return !!(HOST && HOST.login && !me().signedIn); }
   function canOnline() { var m = me(); return !!(m.signedIn && HOST && HOST.rpc && db()); }
   function renderMenu() {
     var m = me(), f = fmt(), n = UI.decks.active, s = deckSummary(n), list = deckIdx(n);
@@ -1507,7 +1510,7 @@
     }
     function playBtn(act, f2, label, extra) {
       var ok = deckOk(f2), dis = !online || !ok;
-      return '<button class="primary bigplay" data-act="' + act + '" data-v="' + f2 + '"' + (dis ? ' disabled' : '') + '>' + (!online ? $v('Connecte-toi pour jouer en ligne') : !ok ? $v('Ton deck ') + FMT[f2].nom + $v(' doit compter ') + FMT[f2].n + $v(' cartes') : label + $v(' <small>avec ') + esc(deckName(f2)) + '</small>') + '</button>' + (extra || '');
+      return '<button class="primary bigplay" data-act="' + (online || !canLogin() ? act : 'login') + '" data-v="' + f2 + '"' + (dis && (online || !canLogin()) ? ' disabled' : '') + '>' + (!online ? $v('Connecte-toi pour jouer en ligne') : !ok ? $v('Ton deck ') + FMT[f2].nom + $v(' doit compter ') + FMT[f2].n + $v(' cartes') : label + $v(' <small>avec ') + esc(deckName(f2)) + '</small>') + '</button>' + (extra || '');
     }
     var levels = $v('<div class="seg lvseg" role="group" aria-label="Difficulté">') + ['easy', 'normal', 'hard'].map(function (k) {
       return '<button data-act="level" data-v="' + k + '" class="' + (lvk === k ? 'on' : '') + '">' + LEVEL_FR[k] + '</button>'; }).join('') + '</div>';
@@ -1520,7 +1523,7 @@
       '<section class="hero"><div class="herotx"><span class="kicker">SAKUGAME / ARENA' + (/\/test\//.test(location.pathname) ? $v(' <i class="testtag">version test</i>') : '') + '</span><h1>Arena</h1>' +
         $v('<p class="sub">Parties classées en 1v1 ou en 2v2, ou parties libres contre l’IA et entre amis. Élimine toutes les cartes adverses.</p></div>') +
         '<button class="herorank" data-act="go" data-s="ranks" style="--rk:' + RK.tier.m + ';--rkl:' + RK.tier.l + '">' + rankLogo(RK.t, 64, '', divPips(RK)) + $v('<span class="hrk"><span class="kicker">Rang · ') + (m.signedIn ? esc(m.name) : $v('invité')) + '</span><b>' + esc(RK.name) + '</b>' +
-          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + $v(' partie') + (ranked.length > 1 ? 's' : '') + (ranked.length > 1 ? $v(' classées') : $v(' classée')) + ', ' + rate + $v(' de victoires</small></span></button></section>') +
+          '<span class="rbar2"><i style="width:' + RK.pct + '%"></i></span><small>' + RK.pts + ' Elo' + (RK.hi != null ? ' / ' + RK.hi : '') + ' · ' + ranked.length + $v(' partie') + (ranked.length > 1 ? 's' : '') + (ranked.length > 1 ? $v(' classées') : $v(' classée')) + (ranked.length ? ', ' + rate + $v(' de victoires') : '') + '</small></span></button></section>' +
       (tutoDone() ? '' : $v('<div class="tbanner"><span><b>Première fois dans Arena ?</b> Le tutoriel t’explique les bases en 9 étapes.</span><button class="primary" data-act="go" data-s="tuto">Suivre le tutoriel</button><button class="linkbtn" data-act="tutoquit">Plus tard</button></div>')) +
       (UI.mm ? $v('<button class="resume" data-act="go" data-s="search">Recherche en cours · ') + esc(FMT[UI.mm.fmt].nom) + $v(' — revenir</button>') : '') +
       (UI.net && !UI.mm ? '<button class="resume" data-act="go" data-s="friendly">' + (UI.net.room && UI.net.room.arena && UI.net.room.arena.party ? $v('Équipe 2v2') : $v('Salon Amical')) + $v(' en cours · ') + esc(UI.net.code) + $v(' — revenir</button>') : '') +
@@ -1537,7 +1540,7 @@
           var cf = duelFmt(), cok = deckOk(cf);
           return '<section class="mplay"><span class="bgico" aria-hidden="true">' + icon('duel') + '</span>' +
             '<div class="mtop"><span class="ti">' + icon('duel') + $v('</span><span class="tx"><b>Partie classée</b><span>En ligne, contre des joueurs de ton niveau. Ta cote Elo change à la fin.</span></span></div>') +
-            '<div class="playrow"><button class="primary bigplay" data-act="mmstart" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + '>' + label + (online && ok ? $v(' <small>classé · ') + esc(deckName(rf)) + '</small>' : '') + '</button>' +
+            '<div class="playrow"><button class="primary bigplay" data-act="' + (online || !canLogin() ? 'mmstart' : 'login') + '" data-v="' + rf + '"' + (online && ok || (!online && canLogin()) ? '' : ' disabled') + '>' + label + (online && ok ? $v(' <small>classé · ') + esc(deckName(rf)) + '</small>' : '') + '</button>' +
             $v('<label class="msel"><span>Mode</span><select id="rankmode" aria-label="Mode de la partie classée">') + opts + '</select></label></div>' +
             '<p class="mhint">' + hint + (ok ? '' : $v(' Ton deck ') + F.nom + $v(' doit compter ') + F.n + $v(' cartes.')) + '</p>' +
             (F.team ? '<button class="ghostbtn wide2" data-act="partycreate" data-v="' + rf + '"' + (online && ok ? '' : ' disabled') + $v('>Jouer avec un ami dans ton équipe</button>') : '') + '</section>' +
@@ -1566,15 +1569,18 @@
     var b = document.querySelector('.totop'), sec = document.querySelector('.poolsec'); if (!b || !sec) return;
     b.hidden = sec.getBoundingClientRect().top > -500;
   }, { passive: true });
+  /* Recherche tolérante : accents, ponctuation, ordre des mots et voyelles longues (Gokuu / Goku, Shouto / Shoto). */
+  function fold(s) { return norm(s).replace(/ou/g, 'o').replace(/uu/g, 'u').replace(/oo/g, 'o'); }
   /* Liste des cartes de l'écran Deck : filtres, puis tri. */
   function poolList(chosen, om) {
-    var q = UI.search.trim().toLowerCase(), mine = UI.colMode === 'mine' && om;
+    var q = fold(UI.search), mine = UI.colMode === 'mine' && om, ids = siteIds();
     var list = POOL.map(function (d, i) { return { d: d, i: i }; }).filter(function (o) {
+      if (ids.length && !ids[o.i] && !chosen.has(o.i)) return false;   // doublon (Frieza / Freeza…) : aucune carte du site, donc jamais possédable
       if (mine && !isOwned(o.i, om)) return false;
       if (UI.hideChosen && chosen.has(o.i)) return false;
       if (UI.rarity !== 'all' && o.d.rarity !== UI.rarity) return false;
       if (UI.series !== 'all' && o.d.series !== UI.series) return false;
-      if (q && (o.d.name + ' ' + o.d.series).toLowerCase().indexOf(q) < 0) return false;
+      if (q && !q.split(' ').every(function (w) { return fold(o.d.name + ' ' + o.d.series).indexOf(w) >= 0; })) return false;
       return true;
     });
     var so = sortKey(), byName = function (a, b) { return String(a.d.name).localeCompare(String(b.d.name), 'fr'); };
@@ -2562,6 +2568,7 @@
     if (act === 'rwclaim') { rwClaim('week', el.dataset.k); return; }
     if (act === 'rwmonth') { rwClaim('month'); return; }
     if (act === 'rwreload') { srvRefresh(true); render(); return; }
+    if (act === 'login') { HOST.login(); return; }
     if (act === 'mmstart') { if (UI.net) { toast($v('Quitte d’abord ton salon.'), true); return; } mmStart(el.dataset.v); return; }
     if (act === 'mmcancel') { mmCancel(); return; }
     if (act === 'casualgo') { if (el.dataset.v === 'friendly') { go('friendly'); return; } SET.level = SET.level || 'normal'; startDuel(); return; }

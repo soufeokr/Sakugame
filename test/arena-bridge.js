@@ -57,6 +57,7 @@
       } catch (e) { return null; }
     },
     backSvg() { try { return window.sakuBasicBack ? window.sakuBasicBack() : null; } catch (e) { return null; } },
+    login() { try { if (typeof openAuthModal === 'function') openAuthModal(); } catch (e) {} },
     invite(code) { if (window.sakuRoomInviteOpen) window.sakuRoomInviteOpen(code, 'arena'); },
     // Fonctions serveur (recherche de partie classée) avec la session du joueur connecté.
     rpc(name, args) { return window.sakuRpc ? window.sakuRpc(name, args || {}) : Promise.reject(new Error('not_authenticated')); },

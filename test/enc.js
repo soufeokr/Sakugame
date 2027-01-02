@@ -381,7 +381,7 @@ function encGroupEl(v) {
   sec.className = 'enc-anime' + (open ? ' open' : '');
   sec.dataset.encGroup = String(v.gi);
   const filtered = v.cards.length !== total;
-  const count = (filtered ? v.cards.length + ' / ' : '') + total + ' ' + encTr('cards', 'cards') + (v.g.special ? ' · ' + v.g.special + ' ' + (v.g.special === 1 ? encTr('special·1', 'special') : encTr('special', 'special')) : '');
+  const count = (filtered ? v.cards.length + ' / ' : '') + total + ' ' + (total === 1 ? encTr('card', 'card') : encTr('cards', 'cards')) + (v.g.special ? ' · ' + v.g.special + ' ' + (v.g.special === 1 ? encTr('special·1', 'special') : encTr('special', 'special')) : '');
   sec.innerHTML = '<button type="button" class="enc-anime-head" aria-expanded="' + (open ? 'true' : 'false') + '">' +
     '<span class="anime-cover">' + (cover && cover.u ? '<img src="' + encEsc(encThumb(cover.u)) + '" alt="" loading="lazy" decoding="async" onerror="this.style.opacity=0">' : '') + '</span>' +
     '<span class="anime-info"><strong>' + encEsc(v.label) + '</strong><span class="anime-progress">' + encEsc(count) + '</span>' +
@@ -631,8 +631,7 @@ function encRenderHero() {
   }
   const sub = document.getElementById('encSub');
   if (sub) sub.textContent = (encGroups.length || d.groups).toLocaleString(((window.SAKU_I18N || {}).lang) || 'en') + ' ' +
-    encTr('anime franchises', 'anime franchises') + ' · ' +
-    encTr('including special cards', 'including special cards');
+    encTr('anime franchises', 'anime franchises');
   const rf = document.getElementById('encRarityFilter');
   if (rf) {
     const tal = encTally();

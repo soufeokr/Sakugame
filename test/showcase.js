@@ -33,11 +33,21 @@ function collectionStats(){if(!accountData||!accountData.cards||!ensurePool())re
 function identity(){const d=lastData||{},url=String(myAvatar()||'');return {name:String(d.name||playerName||'').slice(0,60),avatar:/^https:\/\/[^\s"'<>]+$/i.test(url)?url.slice(0,1200):'',level:d.level==null?null:d.level,showDiscord:privacy.discord,showAni:privacy.anilist,discord:privacy.discord?String(d.name||playerName||'').slice(0,80)||null:null,anilist:privacy.anilist?String(currentAccount&&currentAccount.anilist||'').slice(0,80)||null:null,gameStats:d.gameStats||{games:{}},collectionStats:d.collectionStats||null};}
 function theme(data){const screen=$('showcaseScreen'),root=document.documentElement;[['--show-bg',color(data.background,'#141d3d')],['--show-bg2',color(data.secondary,'#272047')],['--show-accent',color(data.accent,'#9fd8ff')]].forEach(([key,value])=>{screen.style.setProperty(key,value);root.style.setProperty(key,value);});}
 function cardHTML(c){return (c.edition==='strongest'||(c.edition==='hoshi'||c.edition==='hyoka'||c.edition==='kizuna'))&&window.sakuStrongestCard?window.sakuStrongestCard(c,true):window.sakuBasicCard?window.sakuBasicCard(c,true,c.level==null?{finish:true}:{level:Math.max(0,Math.min(3,Number(c.level)||0)),finish:true}):'';}
+// Rang Arena : le classement donne celui du joueur connecté et celui des 50 meilleurs ; sinon la case n'apparaît pas.
+let rankAsk=0,rankMemo=null;
+async function showRank(id){
+ const box=$('showcaseArena');if(!box)return;const ask=++rankAsk;box.hidden=true;
+ try{const b=window.sakuBackend;if(!id||!b||!b.leaderboardArena)return;
+  if(!rankMemo||Date.now()-rankMemo.at>60000)rankMemo={at:Date.now(),p:b.leaderboardArena('global')};
+  const d=await rankMemo.p;if(ask!==rankAsk||!d)return;const top=Array.isArray(d.top)?d.top:[],r=id===myId()?(d.me||top.find(x=>x.me)):top.find(x=>x.id!=null&&String(x.id)===String(id));
+  if(!r||!window.sakuArenaTierName)return;const tier=r.tier!=null?r.tier:d.tier;if(tier==null)return;box.querySelector('strong').textContent=window.sakuArenaTierName(tier);box.hidden=false;
+ }catch(e){rankMemo=null;}
+}
 let viewed=null;window.sakuShowcaseViewed=()=>viewed;
 function buildView(data){
  {const tb=$('showcaseTradeBtn'),other=!!(data&&data.isOwner===false&&data.id&&myId());viewed=other?data:null;if(tb)tb.hidden=!other;$('showcaseHero').classList.toggle('can-trade',other);}
  if(!data){$('showcasePreview').hidden=true;$('showcaseHero').classList.remove('is-loaded');return;}theme(data);$('showcasePreview').hidden=false;$('showcaseHero').classList.add('is-loaded');
- txt('showcaseName',String(data.name||tr('Player')).slice(0,60));txt('showcaseLevel',data.level?String(Math.max(1,Math.floor(Number(data.level)||1))):'—');avatar($('showcaseAvatar'),data.avatar);
+ showRank(ownerId);txt('showcaseName',String(data.name||tr('Player')).slice(0,60));txt('showcaseLevel',data.level?String(Math.max(1,Math.floor(Number(data.level)||1))):'—');avatar($('showcaseAvatar'),data.avatar);
  const dc=data.showDiscord===true&&!!data.discord,ani=data.showAni===true&&!!data.anilist;$('showcaseDiscordWrap').hidden=!dc;$('showcaseAniWrap').hidden=!ani;$('showcaseConnections').hidden=!dc&&!ani;txt('showcaseDiscord',dc?String(data.discord).slice(0,80):'');txt('showcaseAni',ani?String(data.anilist).slice(0,80):'');
  renderGames(data.gameStats);
  const cs=data.collectionStats, total=cs?num(cs.total):0,owned=cs?Math.min(total,num(cs.owned)):0,pct=total?Math.round(1000*owned/total)/10:0;

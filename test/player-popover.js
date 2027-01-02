@@ -70,7 +70,7 @@
     document.getElementById('playerPopXp').textContent=p?p.xp+' / '+p.needed+' XP':'—';
     const bar=document.getElementById('playerPopBar'),pc=p?Math.min(100,Math.floor(p.xp/p.needed*100)):0;
     bar.firstElementChild.style.width=pc+'%';bar.setAttribute('aria-valuenow',String(pc));
-    document.getElementById('playerPopCoins').textContent=p?p.coins.toLocaleString()+' '+tr('coins'):'—';
+    document.getElementById('playerPopCoins').textContent=p?p.coins.toLocaleString((window.SAKU_I18N&&SAKU_I18N.lang)||undefined)+' '+tr('coins'):'—';
     document.getElementById('playerPopDraws').textContent=state?state.available+' / '+MAX+(state.bonus?' + '+state.bonus+' '+tr('bonus'):''):'—';
     let text=tr('Loading…');
     if(state){

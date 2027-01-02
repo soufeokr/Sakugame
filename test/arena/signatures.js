@@ -1351,6 +1351,10 @@
     "Killua Zoldyck|Hunter x Hunter (2011)|special": [['tempo', 'Godspeed'], ['paralysie', 'Narukami']],
     "Toushirou Hitsugaya|Bleach|special": [['blizzard', 'Hyōten Hyakkasō'], ['eveil', 'Bankai : Daiguren Hyōrinmaru']],
     "Edward Elric|Fullmetal Alchemist|special": [['incisif', "Lame d'alchimie"], ['bouclier', 'Mur de transmutation']],
+    /* Hoshi ajoutées après coup. */
+    "Akaza|DEMON SLAYER|special": [["combo", "Hakai Satsu : Ranshiki"], ["regen", "Régénération de Lune supérieure"]],
+    "Hobie Brown|SPIDER-MAN: SPIDER-VERSE|special": [["frappe", "Guitare de Spider-Punk"], ["insaisissable", "Sens d’araignée"]],
+    "Rei Ayanami|EVANGELION|special": [["bouclier", "Bouclier de l'opération Yashima"], ["tirprecision", "Lance de Longinus"]],
     /* Kizuna : capacités de niveau Spéciale, deux par carte (au plus une passive). */
     "Accelerator|A Certain Magical Index|special": [["riposte", "Réflexion vectorielle"], ["deferlante", "Tempête de plasma"]],
     "Asa Mitaka|Chainsaw Man|special": [["incisif", "Épée-uniforme"], ["eveil", "Pacte avec Yoru"]],

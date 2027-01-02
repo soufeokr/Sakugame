@@ -137,6 +137,13 @@
       if (got.free && window.sakuFreeDrawsPrime) try { window.sakuFreeDrawsPrime(user.id, got.free); } catch (e) {}
       await sakuAdoptAccount(Object.assign({}, local, { dc: dc, cards: got.cards }));
       if (typeof cardsRenderStats === 'function') try { cardsRenderStats(); } catch (e) {}
+      // Page ouverte directement par son adresse : la session arrive après l'affichage, on remplace « Connecte-toi » par le vrai contenu.
+      try {
+        var act = (document.querySelector('.screen.active') || {}).id, guest = document.getElementById('marketGuest');
+        if (act === 'marketScreen' && guest && !guest.hidden && window.showMarket) window.showMarket();
+        else if (act === 'showcaseScreen' && document.getElementById('showcaseGuest') && !document.getElementById('showcaseGuest').hidden) showShowcase(((location.hash || '').split('/')[2]) || '');
+        else if (act === 'sakuFriendsScreen' && window.sakuFriendsPage) window.sakuFriendsPage.open();
+      } catch (e) {}
       var album = document.getElementById('collectionScreen');
       if (typeof cardsRenderAlbum === 'function' && album && album.classList.contains('active')) cardsRenderAlbum();
     } finally {

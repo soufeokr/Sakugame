@@ -1467,7 +1467,7 @@
     // Pages: #/home · #/rules · #/rooms · #/join · #/setup · #/room (lobby + live game share one page).
     // Back/Forward arrows ONLY change the visible page — you STAY connected to your room:
     // the game keeps running, and walking forward drops you right back into it.
-    const R_PAGES = { home: 'homepageScreen', rules: 'gamesMenuScreen', rooms: 'homepageScreen', join: 'joinRoomScreen', setup: 'hostRoomScreen', cards: 'cardsScreen', showcase: 'showcaseScreen', cardhome: 'cardHomeScreen', market: 'marketScreen', collection: 'collectionScreen', quests: 'questsScreen', ranking: 'leaderboardScreen', encyclopedia: 'encyclopediaScreen', summon: 'summonScreen', settings: 'preferencesScreen', account: 'accountScreen', referral: 'referralScreen', support: 'supportScreen' };
+    const R_PAGES = { home: 'homepageScreen', rules: 'gamesMenuScreen', rooms: 'homepageScreen', join: 'joinRoomScreen', setup: 'hostRoomScreen', cards: 'cardsScreen', showcase: 'showcaseScreen', cardhome: 'cardHomeScreen', market: 'marketScreen', collection: 'collectionScreen', quests: 'questsScreen', ranking: 'leaderboardScreen', encyclopedia: 'encyclopediaScreen', summon: 'summonScreen', settings: 'preferencesScreen', account: 'accountScreen', referral: 'referralScreen', support: 'supportScreen', friends: 'sakuFriendsScreen' };
     const R_ROOM_SCREENS = ['lobbyScreen', 'gameScreen', 'undercoverScreen', 'battleScreen', 'raceScreen', 'blurScreen', 'hotcoldScreen', 'codenamesScreen', 'spectateScreen', 'selectionScreen', 'snapshotScreen', 'wordbombScreen', 'nicheScreen', 'bingoScreen', 'colorScreen'];
     let R_lastRoomScreen = 'lobbyScreen'; // live room screen, so Forward re-enters the exact game view
     let R_muteHash = false;    // hash change came from us — skip the next hashchange render
@@ -1550,6 +1550,7 @@
         else if (route === 'cardhome') showCardHome();
         else if (route === 'collection') showCollection();
         else if (route === 'market') showMarket();
+        else if (route === 'friends') { if (window.sakuFriendsPage) window.sakuFriendsPage.open(); else showScreen('homepageScreen'); }
         else if (route === 'quests') showQuests();
         else if (route === 'ranking') { if (window.showLeaderboard) window.showLeaderboard(); else showScreen('homepageScreen'); }
         else if (route === 'summon') { showScreen('summonScreen'); if (window.portalDashboardRefresh) window.portalDashboardRefresh(); if (window.sakuPortalShowcaseRefresh) window.sakuPortalShowcaseRefresh(); if (window.sakuPortalSummonEnter) window.sakuPortalSummonEnter(); requestAnimationFrame(summonUpdateAtmosphere); }
@@ -1572,7 +1573,8 @@
         if (!location.hash || location.hash === '#/' || location.hash === '#/home') { try { history.replaceState(null, '', '#/home'); } catch (e) {} return; }
         routerRender();
       };
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+      // Tous les scripts « defer » doivent être chargés (marché, quêtes, classement, vitrine…), sinon la page demandée retombait sur l'accueil.
+      if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', boot); else boot();
     })();
     async function goHome() {
       showScreen('homepageScreen');
@@ -2779,7 +2781,7 @@
         playersList.appendChild(card);
       });
       const playerCount = lobbyPlayers.length;
-      const allReady = lobbyPlayers.every(p => p.ready);
+      const allReady = lobbyPlayers.every(p => p.ready || p.isHost); // l'hôte n'a pas à se dire prêt : il lance
       // ⏳ Queue: who's waiting for a seat (FIFO by join time)
       const queueList = Object.values(currentRoom.queue || {}).filter(q => q && q.name)
         .sort((a, b) => ((a.joinedAt || 0) - (b.joinedAt || 0)) || String(a.id).localeCompare(String(b.id)));
@@ -2795,7 +2797,18 @@
       // 🗝 Ninja: the START button appears as soon as the TEAMS are
       // valid — un-teamed players are spectators (never blockers), joining = ready
       const canStart = (isHost && sakuIsAdmin() && allReady) ? true : isCnGame ? cnTeamsGate().ok : isSnGame ? (allReady && playerCount >= 1) : isMultiGame ? (allReady && playerCount >= 3) : isBlurGame ? (allReady && playerCount >= 1) : isHcGame ? (allReady && playerCount >= 2) : (allReady && playerCount === 2); // 🌫️😉 Blur & Snapshot! are playable SOLO · 🛠️ admins launch anything solo
-      document.getElementById('startGameBtn').style.display = (isHost && canStart && !imQueued) ? 'block' : 'none';
+      // Hôte : un seul bouton. Tant que la partie ne peut pas partir, il dit ce qui manque.
+      const startBtn = document.getElementById('startGameBtn'), hostOnly = isHost && !imQueued && !isCnGame;
+      startBtn.style.display = (isHost && !imQueued && (canStart || hostOnly)) ? 'block' : 'none';
+      startBtn.disabled = !canStart;
+      {
+        const l = (window.SAKU_I18N && SAKU_I18N.lang) || 'en', need = (isMultiGame ? 3 : (isBlurGame || isSnGame) ? 1 : 2) - playerCount;
+        const wait = lobbyPlayers.filter(p => !p.ready && !p.isHost).length;
+        const txt = canStart ? { fr: 'LANCER LA PARTIE', es: 'EMPEZAR PARTIDA', en: 'START GAME' }[l]
+          : need > 0 ? { fr: 'Il manque ' + need + (need > 1 ? ' joueurs' : ' joueur'), es: need > 1 ? 'Faltan ' + need + ' jugadores' : 'Falta 1 jugador', en: need + (need > 1 ? ' more players needed' : ' more player needed') }[l]
+          : { fr: 'En attente de ' + wait + (wait > 1 ? ' joueurs' : ' joueur'), es: 'Esperando a ' + wait + (wait > 1 ? ' jugadores' : ' jugador'), en: 'Waiting for ' + wait + (wait > 1 ? ' players' : ' player') }[l];
+        if (startBtn.dataset.txt !== txt) { startBtn.dataset.txt = txt; startBtn.setAttribute('data-noi18n', ''); startBtn.innerHTML = (canStart ? ic('gamepad') + ' ' : '') + txt; }
+      }
       // My own "you're waiting" banner + hide Ready while queued
       const qBanner = document.getElementById('queueBanner');
       const readyBtn = document.getElementById('readyBtn');
@@ -2815,7 +2828,7 @@
         if (readyBtn) readyBtn.style.display = 'none';
       } else {
         qBanner.style.display = 'none';
-        if (readyBtn) readyBtn.style.display = 'block';
+        if (readyBtn) readyBtn.style.display = hostOnly ? 'none' : 'block';
       }
       // 🥷🎴 no Ready button in the merged CN lobby — joining a team IS your ready
       if (readyBtn && isCnLobby) readyBtn.style.display = 'none';
@@ -8022,6 +8035,8 @@
       // ⏳ Fill free seats from the queue BEFORE dealing, so waiting players
       // are part of this game
       await maybePromoteQueue(true);
+      // Lancer vaut « prêt » pour l'hôte.
+      { const me = currentRoom.players && currentRoom.players[playerId]; if (me && !me.ready && currentRoom.game !== 'codenames') await database.ref('rooms/' + roomCode + '/players/' + playerId + '/ready').set(true); }
       const snap = await database.ref('rooms/' + roomCode).once('value');
       currentRoom = snap.val();
       const allReady = Object.values(currentRoom.players || {}).every(p => p.ready);

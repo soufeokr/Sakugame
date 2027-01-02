@@ -1160,3 +1160,12 @@ html.in-site ::-webkit-scrollbar-track{background:transparent}
 .dockchat{display:none}
 @media(min-width:901px){.hb-chat{display:none}}
 @media(max-width:900px){.dockchat{display:block}.dockchat .chatbox{padding:8px}.dockchat .clist{max-height:110px}}
+
+/* Retouches téléphone (janvier 2027) */
+.tbanner{margin-top:14px}
+@media(max-width:760px){
+ .turnbadge{letter-spacing:.01em;font-size:10px;padding:5px 8px;gap:5px;max-width:none}
+ .deckrow button:not(.infob){min-width:34px;min-height:34px}
+ .deckrow .infob{width:28px;height:28px}
+}
+html,body{max-width:100%;overflow-x:clip}

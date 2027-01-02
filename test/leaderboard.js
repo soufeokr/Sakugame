@@ -7,8 +7,8 @@ const nf=n=>Number(n||0).toLocaleString((window.SAKU_I18N||{}).lang||undefined);
 const $=id=>document.getElementById(id);
 const GAMES=[['classic','Detective','guesswho'],['undercover','Undercover','undercover'],['battle','Detective Royale','battle'],['race','Wanted!','race'],['blur','Blur Guess','blur'],['hotcold','Cold Case','hotcold'],['codenames','Code Names','codenames'],['snapshot','Snapshot!','snapshot'],['wordbomb','Wordbomb','wordbomb'],['wordbomb_solo','Wordbomb solo','wordbomb'],['niche','Niche!','niche'],['bingo','Bingo','bingo'],['color','Color Guess','color']];
 const COLL=()=>[['mythic',L3('Mythiques','Mythics','Míticas'),'#ff7ad9'],['special',L3('Spéciales','Specials','Especiales'),'#ffd36e'],['cards',L3('Cartes','Cards','Cartas'),'#a7dbf7']];
-const TIERS=['Bronze','Argent','Or','Platine','Diamant','Maître','Légende'];
-const tierName=t=>TIERS[Math.max(0,Math.min(6,Number(t)||0))];
+const TIERS=()=>L3(['Bronze','Argent','Or','Platine','Diamant','Maître','Légende'],['Bronze','Silver','Gold','Platinum','Diamond','Master','Legend'],['Bronce','Plata','Oro','Platino','Diamante','Maestro','Leyenda']);
+const tierName=t=>TIERS()[Math.max(0,Math.min(6,Number(t)||0))];
 let section='games',game='classic',coll='mythic',aview='global',seq=0;
 const cache={};
 function key(){return section==='games'?'g:'+game:section==='arena'?'a:'+aview:'c:'+coll;}
@@ -31,6 +31,7 @@ function initial(n){const s=String(n||'?').trim();return esc((s[0]||'?').toUpper
 // Photo de profil (https uniquement) par-dessus l'initiale ; si l'image ne charge pas, l'initiale reste visible.
 function face(r){const u=String(r&&r.avatar||'');return initial(r&&r.name)+(/^https:\/\/[^\s"'<>]+$/i.test(u)?'<img src="'+esc(u)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'');}
 function nameBtn(r,cls){return '<button type="button" class="lb-name '+(cls||'')+'" data-id="'+esc(r.id)+'" title="'+esc(L3('Voir la vitrine','View showcase','Ver la vitrina'))+'" data-noi18n>'+esc(r.name)+'</button>';}
+window.sakuArenaTierName=tierName;
 function podium(top){
  const order=[top[1],top[0],top[2]];
  return '<div class="lb-podium">'+order.map((r,i)=>{if(!r)return '<div class="lb-pod lb-pod-empty" aria-hidden="true"></div>';const place=[2,1,3][i];
@@ -65,8 +66,10 @@ function render(){
  }
  const cd=cache[key()],myT=cd&&cd.data&&cd.data.tier;
  const title=section==='arena'?(aview==='global'?L3('Meilleurs joueurs Arena','Top Arena players','Mejores jugadores de Arena'):myT==null?L3('Ma ligue','My league','Mi liga'):L3('Ligue '+tierName(myT),'League '+tierName(myT),'Liga '+tierName(myT))):section==='games'?(GAMES.find(g=>g[0]===game)||[])[1]:section==='collection'?L3({mythic:'Plus de cartes mythiques',special:'Plus de cartes spéciales',cards:'Plus de cartes différentes'}[coll],{mythic:'Most mythic cards',special:'Most special cards',cards:'Most different cards'}[coll],{mythic:'Más cartas míticas',special:'Más cartas especiales',cards:'Más cartas distintas'}[coll]):'';
+ const strip=root.querySelector('.lb-picks'),sx=strip?strip.scrollLeft:0;
  root.innerHTML='<div class="lb-seg" role="tablist" aria-label="'+esc(L3('Classements','Leaderboards','Clasificaciones'))+'">'+segs.map(s=>'<button type="button" role="tab" data-sec="'+s[0]+'" aria-selected="'+(s[0]===section)+'">'+esc(s[1])+'</button>').join('')+'</div>'+
   picker+(title?'<div class="lb-head"><h2 data-noi18n>'+esc(title)+'</h2><span>'+esc(section==='games'&&game==='wordbomb_solo'?L3('Top 50 · meilleure partie','Top 50 · best run','Top 50 · mejor partida'):section==='games'?L3('Top 50 · victoires','Top 50 · wins','Top 50 · victorias'):section==='arena'?L3('Top 50 · Elo classé','Top 50 · ranked Elo','Top 50 · Elo clasificatorio'):L3('Top 50','Top 50','Top 50'))+'</span></div>':'')+'<div class="lb-board" aria-live="polite">'+body+'</div>';
+ if(sx){const n=root.querySelector('.lb-picks');if(n)n.scrollLeft=sx;}
 }
 document.addEventListener('click',e=>{
  const root=$('leaderboardContent');if(!root||!root.contains(e.target))return;

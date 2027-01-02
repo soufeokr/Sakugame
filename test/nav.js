@@ -38,6 +38,7 @@
     'Display': { fr: 'Affichage', es: 'Pantalla' },
     'Next pack in': { fr: 'Prochain pack dans', es: 'Próximo sobre en' },
     'All packs are ready': { fr: 'tous les packs sont prêts', es: 'todos los sobres están listos' },
+    'Sign in': { fr: 'Se connecter', es: 'Entrar' },
     'Guest ': { fr: 'Invité', es: 'Invitado' }
   };
   function L(k) {
@@ -241,7 +242,9 @@
   function refreshProfileHead() {
     const head = $('sakuProfileHead'); if (!head) return;
     let me = null; try { me = window.sakuArenaBridge && window.sakuArenaBridge.me(); } catch (e) {}
-    const signed = !!(me && me.signedIn);
+    const signed = !!(me && me.signedIn), bar = $('bottomBar'); let login = $('sakuTopLogin');
+    if (bar && !login) { login = el('button', { type: 'button', id: 'sakuTopLogin' }, icon('i-discord') + '<span>' + T('Sign in') + '</span>'); login.addEventListener('click', () => { if (typeof openAuthModal === 'function') openAuthModal(); }); const mb = bar.querySelector('.nav-menu-toggle'); if (mb) mb.before(login); else bar.appendChild(login); }
+    if (login) login.hidden = signed;
     const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const txt = id => { const n = $(id); const v = n && n.textContent.trim(); return v && v !== '—' ? v : ''; };
     const ava = me && me.avatar ? '<img src="' + esc(me.avatar) + '" alt="">' : icon('i-user');

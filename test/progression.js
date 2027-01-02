@@ -223,7 +223,7 @@
     const limit = Math.max(1, safe(s.needed)), pc = Math.min(100, Math.floor(100 * safe(s.xp) / limit));
     return '<div class="progress-top"><div><span class="progress-eyebrow">' + tr('Your progression') + '</span><h2>' + tr('Level') + ' ' + safe(s.level) +
       '</h2></div><div class="progress-balance">' + coin() + '<strong>' +
-      (window.sakuInfiniteCoins && window.sakuInfiniteCoins(boundUid) ? '∞' : safe(s.coins).toLocaleString()) + '</strong><span>' + tr('coins') + '</span></div></div>' +
+      (window.sakuInfiniteCoins && window.sakuInfiniteCoins(boundUid) ? '∞' : num(s.coins)) + '</strong><span>' + tr('coins') + '</span></div></div>' +
       '<div class="progress-xp-label"><span>' + tr('Experience') + '</span><b>' + safe(s.xp) + ' / ' + limit + ' XP</b></div><div class="progress-bar"><span style="width:' + pc +
       '%"></span></div><p class="progress-next">' + tr('Next level reward') + ' : ' + coin() + ' ' + safe(s.next_reward) + ' ' + tr('coins') + '</p>';
   }

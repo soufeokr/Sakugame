@@ -78,7 +78,8 @@
 
   // Attend que la page soit prête et qu'aucune autre fenêtre (lancement, nouveautés, consentement…) ne soit ouverte.
   function check() {
-    if (Date.now() > EXPIRES || seen() || open) return;
+    if (window.SAKU_SWAP || Date.now() > EXPIRES || seen() || open) return;   // depuis Kizuna, seule l'annonce la plus récente s'affiche
+    if (!window.sakuSecureUserId) { setTimeout(check, 3000); return; }
     const consent = document.getElementById('sakuConsent');
     if (document.querySelector('dialog[open]') || (consent && consent.offsetParent)) { setTimeout(check, 1500); return; }
     render();

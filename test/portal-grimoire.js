@@ -23,7 +23,7 @@
   const SNOW_BIG='M0 -32 V-184 M0 -112 L-40 -152 M0 -112 L40 -152 M0 -152 L-24 -176 M0 -152 L24 -176';
   const rot6=(d,extra)=>[0,60,120,180,240,300].map(a=>'<path '+(extra||'')+(a?' transform="rotate('+a+')"':'')+' d="'+d+'"/>').join('');
   const lang=()=>((window.SAKU_I18N||{}).lang||'en');
-  const L={fr:{title:'GRIMOIRE D’INVOCATION',skip:'Clique pour passer'},en:{title:'SUMMONING GRIMOIRE',skip:'Tap to skip'},es:{title:'GRIMORIO DE INVOCACIÓN',skip:'Pulsa para saltar'}};
+  const L={fr:{title:'GRIMOIRE D’INVOCATION',skip:'Touche pour passer'},en:{title:'SUMMONING GRIMOIRE',skip:'Tap to skip'},es:{title:'GRIMORIO DE INVOCACIÓN',skip:'Pulsa para saltar'}};
   const tx=k=>(L[lang()]||L.en)[k];
   /* Underground : plaque d'égout (médaillon et sceaux) ; couverture graffiti. */
   const ringRects=(n,r,w,h,off)=>Array.from({length:n},(_,k)=>'<rect x="'+(-w/2)+'" y="'+(-r-h/2)+'" width="'+w+'" height="'+h+'" rx=".8" transform="rotate('+(k*360/n+(off||0))+')"/>').join('');

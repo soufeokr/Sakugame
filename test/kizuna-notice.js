@@ -132,7 +132,8 @@
 
   // Attend que la page soit prête et qu'aucune autre fenêtre (lancement, nouveautés, consentement…) ne soit ouverte.
   function check() {
-    if (!window.SAKU_SWAP || Date.now() > EXPIRES || seen() || open) return;
+    if (!window.SAKU_SWAP || Date.now() > EXPIRES || seen() || open || window.sakuWelcomed) return;
+    if (!window.sakuSecureUserId) { setTimeout(check, 3000); return; }   // pas de fenêtre devant un visiteur qui découvre le site
     const consent = document.getElementById('sakuConsent');
     if (document.querySelector('dialog[open]') || (consent && consent.offsetParent)) { setTimeout(check, 1500); return; }
     render();

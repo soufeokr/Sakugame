@@ -31,7 +31,7 @@
     'Ends on': { fr: 'Fin le', es: 'Termina el' },
     'End date announced on Discord': { fr: 'Date de fin annoncée sur le Discord', es: 'Fecha de fin anunciada en Discord' },
     'Contest over': { fr: 'Concours terminé', es: 'Concurso terminado' },
-    'Which character do you want as a special in the next promo? Send it to {h} on Discord.': { fr: 'Quel personnage veux-tu en spéciale dans la prochaine promo ? Envoie-le à {h} sur Discord.', es: '¿Qué personaje quieres como especial en la próxima promo? Envíaselo a {h} por Discord.' },
+    'Got an idea for a special card? Send it to {h} on Discord.': { fr: 'Une idée de carte spéciale ? Envoie-la à {h} sur Discord.', es: '¿Una idea de carta especial? Envíasela a {h} por Discord.' },
     'Player ideas': { fr: 'Idées des joueurs', es: 'Ideas de los jugadores' },
     'Close': { fr: 'Fermer', es: 'Cerrar' },
     'left': { fr: 'restants', es: 'restantes' }
@@ -109,10 +109,10 @@
       document.body.appendChild(bar);
     }
     bar.setAttribute('aria-label', L('Player ideas'));
-    bar.innerHTML = '<button type="button" class="skp-go"><span class="skp-dc">' + icon('i-discord') + '</span><span class="skp-text">' + L('Which character do you want as a special in the next promo? Send it to {h} on Discord.').replace('{h}', '<strong data-noi18n>' + IDEAS_TO + '</strong>') + '</span><b aria-live="polite">' + L('Copy') + '</b></button>' +
+    bar.innerHTML = '<button type="button" class="skp-go"><span class="skp-dc">' + icon('i-discord') + '</span><span class="skp-text">' + L('Got an idea for a special card? Send it to {h} on Discord.').replace('{h}', '<strong data-noi18n>' + IDEAS_TO + '</strong>') + '</span><b aria-live="polite">' + L('Copy') + '</b></button>' +
       '<button type="button" class="skp-x" aria-label="' + L('Close') + '"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>';
   }
-  function promoScreen(id) { const bar = $('sakuContestPromo'); if (bar) bar.hidden = id === 'sakuContestScreen'; }
+  function promoScreen(id) { const bar = $('sakuContestPromo'); if (bar) bar.hidden = !/^(cardHome|collection)Screen$/.test(id || ''); }   // jamais par-dessus un bouton de jeu
 
   window.sakuContestPage = { open: open, label: () => L('Contest') };
   function init() { build(); promo(); window.addEventListener('saku-lang-change', () => { render(); promo(); }); document.addEventListener('saku-screen-show', e => promoScreen(e.detail)); const a = document.querySelector('.screen.active'); if (a) promoScreen(a.id); }
