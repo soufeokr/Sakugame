@@ -13,7 +13,7 @@
   const P = { exit: 'M14 5H6v14h8M10 12h10m0 0-3.500-3.500M20 12l-3.500 3.500', end: 'm6 6 12 12M18 6 6 18', chat: 'M4 5h16v11H11l-4 4v-4H4Z', send: 'M5 12h13m0 0-5.500-5.500M18 12l-5.500 5.500' };
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[k] + '"/></svg>';
   const COL = ['#ffc94d', '#62c6ff', '#ff8d7d', '#7fe08a', '#d3a0ff', '#ffa552', '#5fe3cf', '#ff90ca', '#c2dc55', '#a5b4ff', '#e2c3a2', '#ccd6e1'];
-  const label = id => ((C.CELLS[id] || [])[2] || (((typeof currentRoom !== 'undefined' && currentRoom || {}).bi || {}).lab || {})[((typeof currentRoom !== 'undefined' && currentRoom || {}).bi || { cells: [] }).cells.indexOf(id)] || ['?', '?', '?'])[lang()], plain = id => label(id).replace(/\u00ad/g, ''), help = id => { const c = C.CELLS[id]; return c ? C.HELP[c[0]][lang()] : ''; };
+  const label = id => ((C.CELLS[id] || [])[2] || (((typeof currentRoom !== 'undefined' && currentRoom || {}).bi || {}).lab || {})[((typeof currentRoom !== 'undefined' && currentRoom || {}).bi || { cells: [] }).cells.indexOf(id)] || ['?', '?', '?'])[lang()], plain = id => label(id).replace(/\u00ad/g, ''), help = id => C.help(id, lang());
   const cases = n => n + ' ' + (n > 1 ? L3('cases', 'squares', 'casillas') : L3('case', 'square', 'casilla'));
 
   /* host : { submit(hit), pass(), now(), board(), dict(), exit, end, canEnd, chat } */
