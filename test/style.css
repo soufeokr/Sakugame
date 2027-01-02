@@ -5781,3 +5781,8 @@ html.motion-reduce .portal-zoom{animation:none}
 @media(min-width:901px){#bottomBar .room-window-button:not([hidden]){position:static;transform:none;margin-left:auto;flex:none}#bottomBar .room-window-button:not([hidden])~:is(.top-balances,.username-change-btn){margin-left:0!important}}
 @media(min-width:1100px){#collectionScreen .cards-filters input[type=search],#collectionScreen #cardsSearch{min-width:150px;flex:1 1 150px}}
 @media(max-width:900px){.portal-tab b{white-space:normal;overflow:visible;line-height:1.1}}
+@media(max-width:900px){
+ body .portal-tabs .portal-tab .portal-tab-text b{white-space:normal!important;overflow:visible;line-height:1.1}
+ .anime-wish{min-height:0}
+ .hub-text-link{display:inline-flex;align-items:center;gap:6px}.hub-text-link>span{flex:none}
+}
