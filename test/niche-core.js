@@ -31,11 +31,15 @@
       const out = new Set(); titles.forEach(e => { if (!ids.has(e.key.slice(1))) return; out.add(e); const n = W.norm(e.name) + ' '; groups.get(rootOf(e)).forEach(o => { if (o !== e && n.startsWith(W.norm(o.name) + ' ')) out.add(o); }); });
       return Array.from(out);
     }
+    /* Une catégorie de la liste voyage entre les joueurs par son contenu (« K:c:main+g_isekai »), jamais par son numéro de ligne :
+       la liste change d'une mise à jour à l'autre, et deux joueurs pas à jour en même temps verraient deux catégories différentes. */
+    const idOf = c => 'K:' + c[0] + ':' + c[2].join('+'), byCat = new Map(data.cats.map(c => [idOf(c).slice(2), c]));
+    const catOf = v => { if (byCat.has(v)) return byCat.get(v); const k = v[0], s = v.slice(2).split('+'); return (k === 'c' || k === 'a') && v[1] === ':' && s.every(x => data[k][x] !== undefined) ? [k, 'mix', s, '', '', ''] : null; };
     const letters = 'ABCDEFGHIJKLMNORSTUVWYZ'.split('');
     function resolve(id) {
       if (cache[id]) return cache[id]; let k = 'c', t, list, strict = true, g, far = new Set(); const i = id.indexOf(':'), h = i < 0 ? id : id.slice(0, i), v = id.slice(i + 1);
-      if (h[0] === 'N' && i < 0) {
-        const c = data.cats[Number(id.slice(1))]; if (!c) return null; k = c[0]; g = c[1]; t = c.slice(3, 6); strict = false;
+      if ((h[0] === 'N' && i < 0) || h === 'K') {
+        const c = h === 'K' ? catOf(v) : data.cats[Number(id.slice(1))]; if (!c) return null; k = c[0]; g = c[1]; t = c.slice(3, 6); strict = false;
         const s = c[2].map(n => get(k, n)), ids = new Set(Array.from(s[0]).filter(x => s.every(y => y.has(x))));
         list = k === 'c' ? chars.filter(e => ids.has(e.key.slice(1))) : c[2].some(x => x === 'movie' || x === 'original') ? titles.filter(e => ids.has(e.key.slice(1))) : franchise(ids); if (c[2][0] === 'movie') strict = true; if (k === 'a') far = extra(m => c[2].every(x => m.g.has(x)));
       } else if (h === 'S') { g = 'series'; list = series.get(v) || []; t = ['Un personnage de ' + v, 'A character from ' + v, 'Un personaje de ' + v]; strict = false; }
@@ -47,7 +51,7 @@
       else return null;
       list = list.slice().sort((a, b) => kOf(a) - kOf(b) || a.k - b.k);
       // Réfutable à coup sûr (autre couleur de cheveux ou d'yeux connue, autre genre, autre série) : refus direct, sans vote.
-      const req = h[0] === 'N' && i < 0 ? data.cats[Number(id.slice(1))][2] : h === 'SF' ? ['f'] : h === 'SM' ? ['m'] : [];
+      const req = h === 'K' ? catOf(v)[2] : h[0] === 'N' && i < 0 ? data.cats[Number(id.slice(1))][2] : h === 'SF' ? ['f'] : h === 'SM' ? ['m'] : [];
       const word = s => (W.norm(s).split(' ').find(w => w.length > 3) || W.norm(s)), kin = (a, b) => W.norm(a).includes(word(b)) || W.norm(b).includes(word(a));
       const never = e => k === 'c' && (req.some(r => r === 'f' ? gender(e) === 'male' : r === 'm' ? gender(e) === 'female' : r === 'h_two' ? false : !!NEAR[r] && known(r[0]).has(e.key.slice(1)) && !NEAR[r].some(x => (/_/.test(x) ? get('c', x) : known(x)).has(e.key.slice(1)))) || (h[0] === 'S' && !kin(e.series, v)));
       return (cache[id] = { never, id, kind: k, type: g, title: t, list, strict, far, keys: new Set(list.map(e => e.key).concat(Array.from(far))) });
@@ -57,9 +61,9 @@
       rnd = rnd || Math.random; const on = TYPES.filter(t => (types || TYPES).includes(t)); const use = on.length ? on : TYPES, one = l => l[Math.floor(rnd() * l.length)], out = [], seen = new Set(avoid || []);
       const draw = t => {
         if (t === 'series') { const r = rnd(); return r < .6 ? 'S:' + one(big) : r < .8 ? 'SF:' + one(bigG('female')) : 'SM:' + one(bigG('male')); }
-        if (t === 'anime') { const r = rnd(); if (r < .14) return 'Y:' + (2006 + Math.floor(rnd() * 20)); if (r < .18) return 'YB:' + one([1990, 2000]); if (r < .26) return 'LA:' + one(letters); return 'N' + one(byType(rnd() < .35 ? 'studio' : 'anime')); }
+        if (t === 'anime') { const r = rnd(); if (r < .14) return 'Y:' + (2006 + Math.floor(rnd() * 20)); if (r < .18) return 'YB:' + one([1990, 2000]); if (r < .26) return 'LA:' + one(letters); return idOf(data.cats[one(byType(rnd() < .35 ? 'studio' : 'anime'))]); }
         if (t === 'mix' && rnd() < .08) return 'LC:' + one(letters);
-        return 'N' + one(byType(t));
+        return idOf(data.cats[one(byType(t))]);
       };
       let bag = [];
       for (let guard = 0; out.length < n && guard < 600; guard++) {

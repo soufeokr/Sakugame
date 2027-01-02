@@ -55,6 +55,9 @@
     units(st).forEach(u => { st.scores[u] = 0; }); if (st.mode === 'hearts') { st.lives = {}; st.maxLives = o.lives; units(st).forEach(u => { st.lives[u] = o.lives; }); } return st;
   }
   const item = st => st.items[st.round % st.items.length];
+  /* Fiche d'une image : celle envoyée dans le salon (st.rows) d'abord, sinon celle du fichier local. Un numéro de ligne seul
+     désignerait une autre image chez un joueur qui n'a pas encore la dernière version de la liste. */
+  function rowOf(st, n, data) { const i = ((st || {}).items || []).indexOf(n), t = i >= 0 && ((st || {}).rows || {})[i]; if (t) try { const r = JSON.parse(t); if (Array.isArray(r) && isHex(r[3])) return r; } catch (e) {} return (data || [])[n]; }
   /* Fin de manche. target : couleur vraie · act : joueurs présents. Renvoie les champs à écrire. */
   function resolve(st, target, act, now) {
     const res = playing(st, act).map(p => { const a = (st.ans || {})[p], c = a && isHex(a.c) ? a.c.toLowerCase() : null; return { pid: p, c, p: c ? pct(c, target) : 0 }; }).sort((a, b) => b.p - a.p || (b.c ? 1 : 0) - (a.c ? 1 : 0));
@@ -88,6 +91,6 @@
     rnd = rnd || Math.random; const all = data.map((_, i) => i); for (let i = all.length - 1; i > 0; i--) { const k = Math.floor(rnd() * (i + 1)); [all[i], all[k]] = [all[k], all[i]]; }
     const old = new Set(seen || []), l = all.filter(i => !old.has(i)).concat(all.filter(i => old.has(i))), out = [], names = new Set(), late = []; l.forEach(i => { if (names.has(data[i][0])) late.push(i); else { names.add(data[i][0]); out.push(i); } }); return out.concat(late).slice(0, n);
   }
-  const api = { hslToHex, hexToHsl, toRgb, toHex, okl, unokl, isHex, lut, pct, de2000, lab, unitOf, units, members, alive, playing, assign, start, item, resolve, ended, next, rank, winners, pick, SOLO_MIN, SOLO_WIN };
+  const api = { hslToHex, hexToHsl, toRgb, toHex, okl, unokl, isHex, lut, pct, de2000, lab, unitOf, units, members, alive, playing, assign, start, item, rowOf, resolve, ended, next, rank, winners, pick, SOLO_MIN, SOLO_WIN };
   global.ColorCore = api; if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

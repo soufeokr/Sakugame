@@ -206,7 +206,8 @@
   if (window.WORDBOMB_DEMO) return;
   let dict = null, view = null, viewHost = null, timer = null, busy = false, offset = 0, offBound = false;
   const now = () => Date.now() + offset;
-  function bindClock() { if (offBound) return; offBound = true; try { database.ref('.info/serverTimeOffset').on('value', s => { offset = Number(s.val()) || 0; }); } catch (e) {} }
+  let clockSet = null; const clockOk = new Promise(r => { clockSet = r; });
+  function bindClock() { if (offBound) return; try { database.ref('.info/serverTimeOffset').on('value', s => { offset = Number(s.val()) || 0; clockSet(); }); offBound = true; } catch (e) {} }
   function getDict() {
     if (dict) return dict; if (typeof ENCYCLOPEDIA === 'undefined' || typeof ANIME_COVERS === 'undefined') return null;
     const chars = []; ENCYCLOPEDIA.list.forEach(g => g.edition ? 0 : g.cards.forEach(c => chars.push({ id: c.i, name: c.m, img: c.u, series: g.label, al: c.a, k: c.k, r: c.r })));
@@ -230,9 +231,11 @@
     });
   }
   window.sakuNameDict = getDict; window.sakuServerNow = () => { bindClock(); return now(); }; // partagés avec Niche!
+  // À attendre avant de lancer une partie : sans l'heure du serveur, le chrono serait décalé chez les autres joueurs.
+  window.sakuClockReady = () => { bindClock(); return Promise.race([clockOk, new Promise(r => setTimeout(r, 2500))]); };
   window.wbParticipants = () => active().filter(p => (((currentRoom || {}).wb || {}).order || []).includes(p));
   window.wbDeal = async function () {
-    bindClock(); const d = getDict(); if (!d) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
+    await window.sakuClockReady(); const d = getDict(); if (!d) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
     const snap = await database.ref('rooms/' + roomCode).once('value'), room = snap.val() || {}, o = S();
     const st = C.start(d, Object.keys(room.players || {}), { lives: o.lives, seconds: o.seconds, gameId: Date.now() }, now());
     const upd = { state: 'playing', characters: null, selections: null, restarts: null, wb: st };

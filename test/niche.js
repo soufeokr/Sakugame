@@ -59,7 +59,7 @@
       if (!q('[data-b]').innerHTML) ['exit', 'end', 'chat'].forEach(x => { q('[data-b=' + x + ']').innerHTML = svg(x) + (x === 'chat' ? '<i hidden></i>' : ''); });
       q('[data-b=exit]').setAttribute('aria-label', L3('Quitter la partie', 'Leave the game', 'Salir de la partida')); q('[data-b=end]').setAttribute('aria-label', L3('Finir la partie', 'End game', 'Terminar la partida')); q('[data-b=chat]').setAttribute('aria-label', L3('Discussion', 'Chat', 'Chat'));
       q('[data-b=exit]').hidden = !host.exit; q('[data-b=end]').hidden = !(host.end && host.canEnd()); q('[data-b=chat]').hidden = !host.chat;
-      q('.ni-round').textContent = L3('Manche ', 'Round ', 'Ronda ') + (st.round + 1) + '/' + st.rounds; q('.ni-cat').textContent = c ? T3(c.title) : '…';
+      q('.ni-round').textContent = L3('Manche ', 'Round ', 'Ronda ') + (st.round + 1) + '/' + st.rounds; q('.ni-cat').textContent = T3((st.titles || {})[st.round]) || (c ? T3(c.title) : '…');
       const ans = st.phase === 'answer'; q('.ni-form').hidden = !ans || !me; q('.ni-send').innerHTML = '<span>' + (mine ? L3('Changer', 'Change', 'Cambiar') : L3('Envoyer', 'Send', 'Enviar')) + '</span>' + svg('send'); q('.ni-send').setAttribute('aria-label', L3('Envoyer', 'Send', 'Enviar'));
       inp.placeholder = mine ? L3('Encore plus niche ?', 'Even more niche?', '¿Aún más nicho?') : c && c.kind === 'a' ? L3('Un animé peu connu…', 'A little-known anime…', 'Un anime poco conocido…') : L3('Un personnage peu connu…', 'A little-known character…', 'Un personaje poco conocido…'); inp.setAttribute('aria-label', L3('Ta réponse', 'Your answer', 'Tu respuesta'));
       const mk = ans && mine ? (() => { const e = ent(mine.key); return pic(e.img, e.name, 'ni-pic') + '<div><strong>' + esc(e.name) + '</strong><small>' + esc(e.series || '') + '</small><em class="' + (mine.ok === 2 ? 'ask' : '') + '">' + (mine.ok === 2 ? L3('Pas dans la liste : les autres voteront', 'Not on the list: the others will vote', 'No está en la lista: los demás votarán') : svg('ok') + L3('Réponse valable', 'Valid answer', 'Respuesta válida')) + '</em></div>'; })() : ''; const mb = q('.ni-mine'); mb.classList.remove('top'); if (st.phase !== 'reveal' && mb._h !== mk) { mb._h = mk; mb.innerHTML = mk; }
@@ -142,10 +142,10 @@
   const ref = p => database.ref('rooms/' + roomCode + '/ni' + (p ? '/' + p : ''));
   window.niParticipants = () => active().filter(p => (((currentRoom || {}).ni || {}).order || []).includes(p));
   window.niDeal = async function () {
-    let e; try { e = await ready(); } catch (x) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
+    let e; try { e = await ready(); if (window.sakuClockReady) await window.sakuClockReady(); } catch (x) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
     const snap = await database.ref('rooms/' + roomCode).once('value'), room = snap.val() || {}, o = S(), pids = Object.keys(room.players || {}), t = now(), scores = {};
     pids.forEach(p => { scores[p] = 0; }); const cats = e.pick(o.types, o.rounds, null, room.niSeen || []);
-    const upd = { state: 'playing', characters: null, selections: null, restarts: null, niSeen: cats, ni: { gameId: Date.now(), phase: 'answer', solo: pids.length === 1, order: pids, cats, cat: cats[0], round: 0, rounds: cats.length, seconds: o.seconds, startAt: t, deadline: t + (o.seconds ? o.seconds * 1000 + 1200 : FAR), scores } };
+    const upd = { state: 'playing', characters: null, selections: null, restarts: null, niSeen: cats, ni: { titles: cats.map(c => e.resolve(c).title), gameId: Date.now(), phase: 'answer', solo: pids.length === 1, order: pids, cats, cat: cats[0], round: 0, rounds: cats.length, seconds: o.seconds, startAt: t, deadline: t + (o.seconds ? o.seconds * 1000 + 1200 : FAR), scores } };
     pids.forEach(p => { if ((room.players[p] || {}).outInGame) upd['players/' + p + '/outInGame'] = null; });
     await database.ref('rooms/' + roomCode).update(upd);
   };

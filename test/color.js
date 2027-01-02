@@ -1,5 +1,5 @@
 /* Sakugame — Color Guess : affichage (ColorView), équipes du lobby et branchement au salon (rooms/<code>/co). Règles : color-core.js.
-   Images dans color-img/ : <n>a = zone en gris, <n>m = masque de la zone, <n>o = image d'origine (montrée à la révélation seulement). */
+   Images dans color-img/ : <empreinte>a = zone en gris, m = masque de la zone, o = image d'origine (montrée à la révélation seulement). */
 (function () {
   'use strict';
   const C = window.ColorCore;
@@ -37,13 +37,13 @@
     /* --- Image --- */
     const load = (src, cors) => new Promise((ok, no) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
     const made = new Map(); // images prêtes (la manche en cours et la suivante)
-    const rowOf = n => (host.data() || [])[n];
+    const rowOf = n => C.rowOf(st, n, host.data());
     function ready(n) {
-      if (made.has(n)) return made.get(n); const row = rowOf(n), p = row && row[5] ? fromAnilist(n, row) : fromFiles(n); made.set(n, p); p.catch(() => made.delete(n)); if (made.size > 3) made.delete(made.keys().next().value); return p;
+      if (made.has(n)) return made.get(n); const row = rowOf(n), p = row && row[5] && row[5].img ? fromAnilist(n, row) : fromFiles(n, row); made.set(n, p); p.catch(() => made.delete(n)); if (made.size > 3) made.delete(made.keys().next().value); return p;
     }
-    async function fromFiles(n) {
-      const [a, m] = await Promise.all([load('color-img/' + n + 'a.webp'), load('color-img/' + n + 'm.webp')]), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 480;
-      x.drawImage(m, 0, 0, 480, 480); const M = x.getImageData(0, 0, 480, 480).data, al = new Uint8Array(230400); for (let i = 0; i < 230400; i++) al[i] = M[i * 4] > 6 ? M[i * 4] : 0; x.drawImage(a, 0, 0, 480, 480); return prep(n, x.getImageData(0, 0, 480, 480), al, 'color-img/' + n + 'o.webp');
+    async function fromFiles(n, row) {
+      const f = 'color-img/' + String(((row || [])[5] || {}).f || n).replace(/\W/g, ''), [a, m] = await Promise.all([load(f + 'a.webp'), load(f + 'm.webp')]), c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 480;
+      x.drawImage(m, 0, 0, 480, 480); const M = x.getImageData(0, 0, 480, 480).data, al = new Uint8Array(230400); for (let i = 0; i < 230400; i++) al[i] = M[i * 4] > 6 ? M[i * 4] : 0; x.drawImage(a, 0, 0, 480, 480); return prep(n, x.getImageData(0, 0, 480, 480), al, f + 'o.webp');
     }
     async function fromAnilist(n, row) {
       const o = row[5], i = await load(window.ColorMask.SRC + o.img + '?c=1', true); await new Promise(r => setTimeout(r, 30)); // laisse l'écran se dessiner avant le calcul
@@ -58,10 +58,10 @@
     async function picture(n) {
       if (wantImg === n) return; wantImg = n; pix = null; g.fillStyle = '#14233a'; g.fillRect(0, 0, 480, 480); box.classList.add('wait');
       for (let k = 0; k < 3 && wantImg === n; k++) try { const p = await ready(n); if (wantImg !== n) return; pix = p; box.classList.remove('wait'); dirty = true; return; } catch (e) { await new Promise(r => setTimeout(r, 700)); }
-      if (wantImg === n) wantImg = -1; // nouvel essai au prochain rendu
+      if (wantImg === n) { wantImg = -1; setTimeout(() => { if (wantImg === -1 && st && root.isConnected && C.item(st) === n) picture(n); }, 1500); } // connexion lente : on réessaie tant que la manche dure
     }
     function paint(h) {
-      if (!pix) return; const { D, I, A, V, B } = pix, d = D.data, row = (host.data() || [])[pix.n]; if (!row) return; const T = h ? C.lut(h, row[4]) : null;
+      if (!pix) return; const { D, I, A, V, B } = pix, d = D.data, row = rowOf(pix.n); if (!row) return; const T = h ? C.lut(h, row[4]) : null;
       for (let j = 0; j < I.length; j++) { const i = I[j], v = V[j] * 3, a = A[j] / 255, b = j * 3; if (!T) { d[i] = B[b]; d[i + 1] = B[b + 1]; d[i + 2] = B[b + 2]; } else { d[i] = B[b] + a * (T[v] - V[j]); d[i + 1] = B[b + 1] + a * (T[v + 1] - V[j]); d[i + 2] = B[b + 2] + a * (T[v + 2] - V[j]); } }
       g.putImageData(D, 0, 0);
     }
@@ -83,8 +83,8 @@
     function button() { const b = q('.co-ok'), same = sent && sent === hex(); b.classList.toggle('sent', !!same); b.innerHTML = same ? svg('ok') + L3('Validé', 'Locked in', 'Confirmado') : sent ? L3('Valider le changement', 'Lock in the change', 'Confirmar el cambio') : L3('Valider', 'Lock in', 'Confirmar'); }
 
     function render(state, context) {
-      st = state; ctx = context || {}; const data = host.data(), it = C.item(st), row = data && data[it], me = plays(), ans = st.phase === 'answer';
-      const k = st.gameId + ':' + st.round, fresh = k !== key; if (fresh) { key = k; lastSec = 99; hsl = C.hexToHsl(START); hsl[2] = 60; touched = false; sent = ((st.ans || {})[ctx.me] || {}).c || null; if (sent) { hsl = C.hexToHsl(sent); touched = true; } knobs(); revealed = false; tru.hidden = true; tru.removeAttribute('src'); }
+      st = state; ctx = context || {}; const it = C.item(st), row = rowOf(it), me = plays(), ans = st.phase === 'answer';
+      const k = st.gameId + ':' + st.round, fresh = k !== key; if (fresh) { if (key.split(':')[0] !== String(st.gameId)) { made.clear(); wantImg = -1; pix = null; } key = k; lastSec = 99; hsl = C.hexToHsl(START); hsl[2] = 60; touched = false; sent = ((st.ans || {})[ctx.me] || {}).c || null; if (sent) { hsl = C.hexToHsl(sent); touched = true; } knobs(); revealed = false; tru.hidden = true; tru.removeAttribute('src'); }
       box.className = box.className.replace(/\bp-\w+/g, '').trim() + ' p-' + st.phase; box.classList.toggle('solo', !!st.solo); box.classList.toggle('watch', !me); focusMode();
       if (!q('[data-b]').innerHTML) ['exit', 'end', 'chat'].forEach(x => { q('[data-b=' + x + ']').innerHTML = svg(x) + (x === 'chat' ? '<i hidden></i>' : ''); });
       q('[data-b=exit]').setAttribute('aria-label', L3('Quitter la partie', 'Leave the game', 'Salir de la partida')); q('[data-b=end]').setAttribute('aria-label', L3('Finir la partie', 'End game', 'Terminar la partida')); q('[data-b=chat]').setAttribute('aria-label', L3('Discussion', 'Chat', 'Chat'));
@@ -169,10 +169,10 @@
   };
 
   window.coDeal = async function () {
-    try { await load(); } catch (e) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
+    try { await load(); if (window.sakuClockReady) await window.sakuClockReady(); } catch (e) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
     const snap = await database.ref('rooms/' + roomCode).once('value'), room = snap.val() || {}, o = san(room.settings || {}), pids = seated(room), t = now(), D = data(); let teams = null;
     if (o.teams) { teams = C.assign(pids, room.coTeams, o.teams); if (new Set(Object.values(teams)).size < 2) { showNotification(L3('Il faut au moins 2 équipes avec un joueur.', 'You need at least 2 teams with a player.', 'Hacen falta al menos 2 equipos con un jugador.')); return; } }
-    const items = C.pick(D, o.mode === 'hearts' ? D.length : o.rounds, room.coSeen || []), upd = { state: 'playing', characters: null, selections: null, restarts: null, coSeen: items.slice(0, o.mode === 'hearts' ? 25 : o.rounds), co: C.start({ gameId: Date.now(), pids, teams, items, rounds: o.rounds, seconds: o.seconds, mode: o.mode, lives: o.lives, now: t }) };
+    const items = C.pick(D, o.mode === 'hearts' ? D.length : o.rounds, room.coSeen || []), upd = { state: 'playing', characters: null, selections: null, restarts: null, coSeen: items.slice(0, o.mode === 'hearts' ? 25 : o.rounds), co: C.start({ gameId: Date.now(), pids, teams, items, rounds: o.rounds, seconds: o.seconds, mode: o.mode, lives: o.lives, now: t }) }; upd.co.rows = items.map(i => JSON.stringify(D[i]));
     if (teams) upd.coTeams = teams; pids.forEach(p => { if ((room.players[p] || {}).outInGame) upd['players/' + p + '/outInGame'] = null; });
     await database.ref('rooms/' + roomCode).update(upd);
   };
@@ -185,7 +185,7 @@
     if (co.phase === 'answer') {
       const p = C.playing(co, a); if (!p.length || (co.teams && C.units(co, a).length < 2) || (co.mode === 'hearts' && !co.solo && C.units(co, a).filter(u => C.alive(co, u)).length < 2)) { push({ phase: 'over', deadline: null }); return; }
       const all = p.every(x => (co.ans || {})[x]); if (all && !co.rush && co.deadline - t > 2000) { push({ rush: 1, deadline: t + 2000 }); return; } // tout le monde a validé : 2 s pour changer d'avis
-      if (t < co.deadline + 700) return; push(C.resolve(co, data()[C.item(co)][3], a, t)); return;
+      if (t < co.deadline + 700) return; push(C.resolve(co, C.rowOf(co, C.item(co), data())[3], a, t)); return;
     }
     if (co.phase === 'reveal' && t > co.deadline) push(C.next(co, a, t));
   };

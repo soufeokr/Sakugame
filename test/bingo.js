@@ -13,7 +13,7 @@
   const P = { exit: 'M14 5H6v14h8M10 12h10m0 0-3.500-3.500M20 12l-3.500 3.500', end: 'm6 6 12 12M18 6 6 18', chat: 'M4 5h16v11H11l-4 4v-4H4Z', send: 'M5 12h13m0 0-5.500-5.500M18 12l-5.500 5.500' };
   const svg = k => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + P[k] + '"/></svg>';
   const COL = ['#ffc94d', '#62c6ff', '#ff8d7d', '#7fe08a', '#d3a0ff', '#ffa552', '#5fe3cf', '#ff90ca', '#c2dc55', '#a5b4ff', '#e2c3a2', '#ccd6e1'];
-  const label = id => ((C.CELLS[id] || [])[2] || ['?', '?', '?'])[lang()], plain = id => label(id).replace(/\u00ad/g, ''), help = id => { const c = C.CELLS[id]; return c ? C.HELP[c[0]][lang()] : ''; };
+  const label = id => ((C.CELLS[id] || [])[2] || (((typeof currentRoom !== 'undefined' && currentRoom || {}).bi || {}).lab || {})[((typeof currentRoom !== 'undefined' && currentRoom || {}).bi || { cells: [] }).cells.indexOf(id)] || ['?', '?', '?'])[lang()], plain = id => label(id).replace(/\u00ad/g, ''), help = id => { const c = C.CELLS[id]; return c ? C.HELP[c[0]][lang()] : ''; };
   const cases = n => n + ' ' + (n > 1 ? L3('cases', 'squares', 'casillas') : L3('case', 'square', 'casilla'));
 
   /* host : { submit(hit), pass(), now(), board(), dict(), exit, end, canEnd, chat } */
@@ -130,8 +130,8 @@
   }
   window.biParticipants = () => active().filter(p => (((currentRoom || {}).bi || {}).order || []).includes(p));
   window.biDeal = async function () {
-    let B; try { B = await ready(); } catch (x) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
-    const snap = await database.ref('rooms/' + roomCode).once('value'), room = snap.val() || {}, o = S(), pids = Object.keys(room.players || {}), cells = B.pick(o.size, null, room.biSeen || []), st = C.start(cells, pids, { gameId: Date.now(), size: o.size, seconds: o.seconds }, now()); st.seats = pids; st.names = Object.fromEntries(pids.map(p => [p, String((room.players[p] || {}).name || '?').slice(0, 40)]));
+    let B; try { B = await ready(); if (window.sakuClockReady) await window.sakuClockReady(); } catch (x) { showNotification('Game data failed to load — check your connection and hard-refresh (Ctrl+Shift+R).'); return; }
+    const snap = await database.ref('rooms/' + roomCode).once('value'), room = snap.val() || {}, o = S(), pids = Object.keys(room.players || {}), cells = B.pick(o.size, null, room.biSeen || []), st = C.start(cells, pids, { gameId: Date.now(), size: o.size, seconds: o.seconds }, now()); st.seats = pids; st.lab = cells.map(c => C.CELLS[c][2]); st.names = Object.fromEntries(pids.map(p => [p, String((room.players[p] || {}).name || '?').slice(0, 40)]));
     const upd = { state: 'playing', characters: null, selections: null, restarts: null, biSeen: cells, bi: st }; pids.forEach(p => { if ((room.players[p] || {}).outInGame) upd['players/' + p + '/outInGame'] = null; });
     await database.ref('rooms/' + roomCode).update(upd);
   };
